@@ -2,7 +2,7 @@
 
 > 本文是 P5 批次的**详细执行计划**，术语与总体进度以 [`2026-12-26-PLAN.md`](2026-12-26-PLAN.md) 为准，改版功能依据见 [`../../analysis/c450-changelog.txt`](../../analysis/c450-changelog.txt)、[`../../analysis/INVENTORY.md`](../../analysis/INVENTORY.md) 与 [`../../analysis/c450-delta.md`](../../analysis/c450-delta.md)。
 > 当前状态：**未开始**（P4 模块 B/I 已完成于 `mod/p4-b-i`，见 [`../../adr/0032-p4-b-i-online-cheats-mods-share.md`](../../adr/0032-p4-b-i-online-cheats-mods-share.md)）。
-> 说明：**双屏伴侣 / 伴侣套件相关功能已拆出，暂缓（可能不做）**，见 [`2026-12-26-DEFERRED-companion-kits.md`](2026-12-26-DEFERRED-companion-kits.md)；本计划只保留活跃的 P5-1~P5-5。
+> 说明：**只把涉及双屏伴侣/伴侣套件的分支拆出暂缓（可能不做）**，见 [`2026-12-26-DEFERRED-companion-kits.md`](2026-12-26-DEFERRED-companion-kits.md)；共享文件（`KitAsk`/`KitShelf`/`KitVersions`/`GameSheet`/`NoMediaGuard` 等）的非伴侣部分仍在活跃的 P5-1~P5-5 照常移植，不整文件跳过。
 
 ## 1. 范围与总目标
 
@@ -58,6 +58,7 @@
 **目标**：补齐改版对构建系统的局部修正与 c444–c450 新增构建体验。
 
 - **新增/改动类**：`build/BuildPort`（121）、`launch/ReadinessGate`（53）；改动 `build/BuildHistory`、`BuildPipeline`、`BuildService`、`BuildTime`、`BuildSteps`、`BuildsPage`、`Prepare`、`PackService`、`Kits`/`KitsAhead`/`KitRun`/`KitAsk`/`KitFile`/`KitShelf`/`KitRows`/`KitRow`/`KitsPage`、`PnkFeedClient`、`BuildCheck`、`SetupSteps`、`SetupPage`、`GamePage`、`GameSheet`，以及 `ingame/KeyWrap`（游戏内菜单按键提示自动换行）。
+  - **混合文件注意**：`KitAsk`/`KitShelf`/`KitVersions`/`KitRows`/`GameSheet` 同时含“双屏伴侣”分支（内置汉化版、保留/切换官方版、跨区说明、从文件安装等），这些伴侣分支按 [`2026-12-26-DEFERRED-companion-kits.md`](2026-12-26-DEFERRED-companion-kits.md) §1.4 **只跳过伴侣部分**；构建套件保护、构建进度、卸载、网盘等非伴侣改动照常移植。
 - **功能点**：
   - **构建进度修复**（c443）：按本机同游戏历史构建时间/文件扫描实际速度估算剩余时间，避免“正在查找着色器”卡 99%；暂停/继续时从重新扫描的计数开始、进度不回退；步骤百分比有文件计数时按计数显示；“代码”步骤用时不再计入等待时间。
   - **构建套件保护**（c448）：应用自带配置不再显示“还不在本设备上”/多余“获取套件”；改过内置配置的游戏（巫师3 欧版、异度神剑2 日版）更新/切换官方套件前确认“保留汉化版/切换到官方版”，“全部更新”跳过；官方套件覆盖后游戏页提示可移除；《蝙蝠侠 阿卡姆疯人院》内置配置同步官方 1.0.2；新增 `assets/kits/own-versions.tsv`。
@@ -72,7 +73,7 @@
 - **新增类**：`PureMode`（11，开关）、`NoMedia`（141）、`NoMediaGuard`（211）。
 - **主要改动文件**：`Library`、`MainActivity`、`BuildService`、`NxApp`、`GameActivity`、`Folders`、`SettingsPage`/`LibrarySettings`、`GamePage`/`GameSheet`、在线/同步/HD 震动入口相关类。
 - **功能点**：
-  - `NoMedia`/`NoMediaGuard`：识别无媒体目录、防止 Android 媒体扫描器把应用存档/工作目录/游戏产物/截图等收入相册/媒体库（放置 `.nomedia`/拦截媒体扫描）。
+  - `NoMedia`/`NoMediaGuard`：识别无媒体目录、防止 Android 媒体扫描器把应用存档/工作目录/游戏产物/截图等收入相册/媒体库（放置 `.nomedia`/拦截媒体扫描）。其中 `NoMediaGuard` 对 `dev.peanuts.companion.Games` / `companionRoot()` 的**伴侣目录隐藏分支**属于伴侣相关，暂缓并按 DEFERRED 文档保留现状；其余媒体防护照常做。
   - `PureMode`：纯净版开关。纯净版保留界面与游戏名汉化、游戏构建、本地 Mod/金手指导入、单游戏存档备份恢复、网盘链接、固件与驱动；去掉双版本同步、网盘同步、在线 Mod/金手指目录、HD 震动模块、卸载清理助手等联网/扩展功能。
   - **与 E 的耦合点（必须同步处理）**：`app/PadChannel` 与 `app/PadHaptics` 中 6 处 `PureMode.on()` 分支——纯净版下 `nodeFor()` 返回 null、`prepareAsync`/`maybeRetry` 跳过、不安装 `peanuts_pad_rumble` 模块、`PadHaptics` 不走 HD 通道回退普通震动；同时决定 `assets/pad/peanuts_pad_rumble-v3.1.zip` 是否随纯净版打进包。
   - 变体/签名：纯净版有普通/共存/安兔兔包名版三种构建变体，签名与变体校验按变体分别处理（本 fork 可按自有包名/构建参数实现，不照搬签名）。
