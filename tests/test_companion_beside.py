@@ -118,9 +118,9 @@ class Menus(unittest.TestCase):
 
     def test_setting_only_without_a_second_screen(self):
         src = read('dev/peanuts/ui/LibrarySettings.java')
-        self.assertRegex(src, r'if \(!dev\.peanuts\.companion\.Companion\.hasSecondDisplay\(a\)\) \{\n\s+besideRow = new PUi\.Setting\(a, "", "Companion beside the game", null\)')
-        self.assertIn('r("Companion beside the game", "beside")', read('dev/peanuts/ui/SettingsSections.java'))
-        self.assertIn('put(m, "Companion beside the game",', read('dev/peanuts/ui/SettingsHelp.java'))
+        self.assertRegex(src, r'if \(!dev\.peanuts\.companion\.Companion\.hasSecondDisplay\(a\)\) \{\n\s+besideRow = new PUi\.Setting\(a, "", "游戏旁的双屏伴侣", null\)')
+        self.assertIn('r("游戏旁的双屏伴侣", "beside")', read('dev/peanuts/ui/SettingsSections.java'))
+        self.assertIn('put(m, "游戏旁的双屏伴侣",', read('dev/peanuts/ui/SettingsHelp.java'))
 
 
 if __name__ == '__main__':

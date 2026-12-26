@@ -104,7 +104,7 @@ class Sources(unittest.TestCase):
         sections = (APP / 'main/java/dev/peanuts/ui/SettingsSections.java').read_text(encoding='utf-8')
         app = sections[sections.index('new Section("app"'):sections.index('new Section("help"')]
         controls = sections[sections.index('new Section("controls"'):sections.index('new Section("screens"')]
-        self.assertIn('new Group("In-game panel", r("Mods tab", "mods"))', app, 'Settings › App › In-game panel has the Mods tab row')
+        self.assertIn('new Group("游戏内面板", r("Mod 标签页", "mods"))', app, 'Settings › App › In-game panel has the Mods tab row')
         self.assertNotIn('Mods tab', controls, "Settings › Controls is the controller's: buttons, touch and the controller")
 
     def test_a_value_cheat_has_a_number(self):   # Part F

@@ -73,7 +73,7 @@ public final class SettingsHelp {
         put(m, "无伴侣的游戏", "游玩没有双屏伴侣的游戏时，第二块屏幕显示的内容：Android 自身界面、游戏实时数据或游戏封面。数据页的齿轮可选择显示内容与 OLED 防护选项。", "Stats");
         put(m, "互换屏幕", "为外接上屏设计：游戏在另一块屏幕启动，双屏伴侣在这一块。下次启动游戏时生效。", "Off");
         put(m, "跟随主屏亮度", "伴侣页显示时，它的屏幕跟随主屏亮度。关闭则由 Android 分别管理各屏亮度，第二块屏保持自己的。下次启动游戏时生效。", "Off");
-        put(m, "Companions", "Companions are pages made for one game that show while you play, like its map, items or stats: on a second screen, beside the game or from the in-game menu. Install, update or remove them here, also from a .dsmod.zip file without the internet.", null);
+        put(m, "双屏伴侣", "Companions are pages made for one game that show while you play, like its map, items or stats: on a second screen, beside the game or from the in-game menu. Install, update or remove them here, also from a .dsmod.zip file without the internet.", null);
         put(m, "游戏旁的双屏伴侣", "在只有一块屏幕的设备上，连接手柄时游戏和它的伴侣共用屏幕：游戏在左侧或上方，伴侣在它旁边。游戏内菜单的「排列屏幕」可以移动和调整它们。没接手柄时触摸控件需要整块屏幕，游戏就独占。", "Off, on a handheld with its own controls On");
         put(m, "电视上的双屏伴侣", "在本机游玩时，用线或无线连接的电视或显示器会显示游戏的伴侣。开启「在电视上游玩」后游戏到电视上，伴侣留在这台设备上。", "Off");
         put(m, "电视与显示器", "已连接的电视或显示器显示什么。“系统”像普通应用一样交给 Android 和设备处理。“在电视上游玩”会让游戏全屏显示在那台设备上，原屏幕熄灭。", "System");

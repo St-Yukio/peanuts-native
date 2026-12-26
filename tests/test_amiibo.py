@@ -166,14 +166,14 @@ class Page(unittest.TestCase):
         """Settings › Users › amiibo pictures: off by default (AmiiboSwitch.pictures), the row names the host"""
         ui = APP / 'main/java/dev/peanuts/ui'
         lib = (ui / 'LibrarySettings.java').read_text(encoding='utf-8')
-        row = lib[lib.index('new PUi.Setting(a, "", "amiibo pictures", null)'):]
+        row = lib[lib.index('new PUi.Setting(a, "", "amiibo 图片", null)'):]
         row = row[:row.index('card.addView(pics.view);')]
         self.assertIn('raw.githubusercontent.com', row, 'the host is named')
-        self.assertIn('"Turning this on downloads each amiibo\'s picture from AmiiboAPI on GitHub', row, 'the row says what turning it on does')
-        self.assertIn('Off: Peanuts\' own card, nothing downloaded.', row)
+        self.assertIn('"开启后，页面显示 amiibo 时会从 GitHub 上的 AmiiboAPI（raw.githubusercontent.com）下载它的图片', row, 'the row says what turning it on does')
+        self.assertIn('关闭：用 Peanuts 自带的卡片，什么都不下载。', row)
         self.assertIn('dev.peanuts.amiibo.AmiiboSwitch.pictures(a, on)', row)
-        self.assertIn('new Group("amiibo", r("amiibo", "amiibo"), r("amiibo pictures", "amiibo"))', (ui / 'SettingsSections.java').read_text(encoding='utf-8'))
-        self.assertIn('put(m, "amiibo pictures",', (ui / 'SettingsHelp.java').read_text(encoding='utf-8'))
+        self.assertIn('new Group("amiibo", r("amiibo", "amiibo"), r("amiibo 图片", "amiibo"))', (ui / 'SettingsSections.java').read_text(encoding='utf-8'))
+        self.assertIn('put(m, "amiibo 图片",', (ui / 'SettingsHelp.java').read_text(encoding='utf-8'))
 
     def test_pictures_only_on_demand(self):
         """Pictures are fetched when a page shows an amiibo (AmiiboPictures.load from the page), never at start or in the background"""

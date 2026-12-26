@@ -109,13 +109,13 @@ public final class SettingsSectionsJvmTest {
 
         // icons that show what a row is set to: its value line's first word(s), or its switch
         SettingsSections.Place screens = SettingsSections.place("下屏", null);
-        eq("companion", SettingsSections.icon(screens, "下屏", "On: a second screen shows the game you are on", null));
-        eq("screens-android", SettingsSections.icon(screens, "下屏", "Off: a second screen shows Android's own launcher", null));
-        eq("swap-on", SettingsSections.icon(screens, "互换屏幕", "On: games start on the other screen", null));
-        eq("swap-off", SettingsSections.icon(screens, "互换屏幕", "Off: games start on this screen", null));
+        eq("companion", SettingsSections.icon(screens, "下屏", "开：第二块屏显示你当前选中的游戏", null));
+        eq("screens-android", SettingsSections.icon(screens, "下屏", "关：你在这个界面时，第二块屏显示 Android 自带的桌面", null));
+        eq("swap-on", SettingsSections.icon(screens, "互换屏幕", "开：游戏在另一块屏启动", null));
+        eq("swap-off", SettingsSections.icon(screens, "互换屏幕", "关：游戏在这块屏启动", null));
         eq("swap-off", SettingsSections.icon(SettingsSections.place("互换屏幕", null), "互换屏幕", "Onward", null));   // a word, not a prefix: the table's icon
-        eq("screens-cover", SettingsSections.icon(screens, "无伴侣的游戏", "The game's cover stays on the second screen", null));
-        eq("screens-android", SettingsSections.icon(screens, "无伴侣的游戏", "Needs Bottom screen on.", null));
+        eq("screens-cover", SettingsSections.icon(screens, "无伴侣的游戏", "游玩时在副屏常驻显示游戏封面", null));
+        eq("screens-android", SettingsSections.icon(screens, "无伴侣的游戏", "需要先开启「下屏」。", null));
         eq("screen-rotate", SettingsSections.icon(screens, "屏幕旋转", "自动：游戏跟随手机旋转，也支持竖屏", null));
         eq("screen-landscape", SettingsSections.icon(screens, "屏幕旋转", "横屏：手机上游戏窗口保持横屏", null));
         eq("screen-landscape", SettingsSections.icon(screens, "屏幕旋转", "横屏（固定）：固定保持一侧横屏", null));
@@ -136,7 +136,7 @@ public final class SettingsSectionsJvmTest {
         eq("[副屏, 双屏伴侣, 电视, 显示, 更多]", SettingsSections.groupOrder(SettingsSections.section("screens")));
         eq("screens/双屏伴侣", SettingsSections.place("游戏旁的双屏伴侣", null));
         eq("screens/双屏伴侣", SettingsSections.place("电视上的双屏伴侣", null));
-        eq("app/游戏专用", SettingsSections.place("Companions", null));
+        eq("app/游戏专用", SettingsSections.place("双屏伴侣", null));
         eq("app/游戏专用", SettingsSections.place("构建套件", null));
         eq("screens/电视", SettingsSections.place("电视与显示器", null));
         eq("beside", SettingsSections.icon(SettingsSections.place("游戏旁的双屏伴侣", null), "游戏旁的双屏伴侣", "On", true));

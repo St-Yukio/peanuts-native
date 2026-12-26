@@ -149,12 +149,12 @@ public final class KitsPage extends Activity {
         LinearLayout end = PUi.row(this);
         end.setGravity(Gravity.CENTER_VERTICAL);
         if (wide) end.addView(count);
-        bin = icon("trash", "Remove", v -> remove(!removing));
+        bin = icon("trash", "移除", v -> remove(!removing));
         end.addView(bin);
-        ImageView glass = icon("search", "Search", v -> search(!searching));
+        ImageView glass = icon("search", "搜索", v -> search(!searching));
         ((LinearLayout.LayoutParams) glass.getLayoutParams()).setMarginStart(PUi.dp(this, 8));
         end.addView(glass);
-        return PUi.header(this, PUi.back(this, v -> leave()), companions ? "Companions" : "Build kits", end);
+        return PUi.header(this, PUi.back(this, v -> leave()), companions ? "双屏伴侣" : "构建套件", end);
     }
 
     private ImageView icon(String name, String says, View.OnClickListener l) {
@@ -224,11 +224,11 @@ public final class KitsPage extends Activity {
     }
 
     private View tiles() {
-        check = new Tile("update", "Check now", v -> check());
-        download = new Tile("download", "Download", v -> { if (KitsAhead.running() && !companions) KitsUi.progress(this, this::load); else choose(); });
-        file = new Tile("folder", "Import a file", v -> KitFile.pick(this, companions, null, this::load));
-        all = new Tile("sync", "Update all", v -> { if (KitWork.run(companions) != null) KitWork.stop(companions); else updateAll(); });
-        file.say("Import a file", companions ? ".dsmod.zip" : ".pnk or older .zip", 0, false, -1);
+        check = new Tile("update", "立即检查", v -> check());
+        download = new Tile("download", "下载", v -> { if (KitsAhead.running() && !companions) KitsUi.progress(this, this::load); else choose(); });
+        file = new Tile("folder", "导入文件", v -> KitFile.pick(this, companions, null, this::load));
+        all = new Tile("sync", "全部更新", v -> { if (KitWork.run(companions) != null) KitWork.stop(companions); else updateAll(); });
+        file.say("导入文件", companions ? ".dsmod.zip" : ".pnk 或旧版 .zip", 0, false, -1);   // fork-i18n-ok: file extensions
         Tile[] t = {check, download, file, all};
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -247,32 +247,32 @@ public final class KitsPage extends Activity {
     /** The tiles as the work stands now */
     private void work() {
         if (isDestroyed()) return;
-        if (checking) check.say("Check now", "Looking at GitHub", 0, true, -1);
-        else check.say("Check now", offline ? "No internet" : checked(), offline ? R.color.pn_danger : 0, false, -1);
+        if (checking) check.say("立即检查", "正在查看 GitHub", 0, true, -1);
+        else check.say("立即检查", offline ? "无网络" : checked(), offline ? R.color.pn_danger : 0, false, -1);
         Kits.Tally t = KitsAhead.run();
         if (!companions && KitsAhead.running() && t != null && t.end == null)
-            download.say("Downloading", t.of == 0 ? "Looking what is new" : t.have + " of " + t.of + " kits", 0, true, t.of == 0 ? -1 : t.permille());
-        else download.say("Download", offline ? "Needs internet" : modeWord(), 0, false, -1);
+            download.say("正在下载", t.of == 0 ? "正在查找新内容" : t.have + " / 共 " + t.of + " 个套件", 0, true, t.of == 0 ? -1 : t.permille());
+        else download.say("下载", offline ? "需要网络" : modeWord(), 0, false, -1);
         int[] run = KitWork.run(companions);
         int ups = 0;
         for (KitShelf.Item i : items) if (i.state == KitShelf.State.UPDATE) ups++;
-        if (run != null) all.say(run[1] == 1 ? "Working" : "Updating " + run[0] + " of " + run[1], "Tap to stop", 0, true, run[2]);
-        else all.say("Update all", offline ? "Needs internet" : ups == 0 ? "Nothing to do" : ups == 1 ? "1 ready" : ups + " ready", ups > 0 && !offline ? R.color.pn_accent : 0, false, -1);
+        if (run != null) all.say(run[1] == 1 ? "正在处理" : "正在更新 " + run[0] + " / 共 " + run[1], "点按停止", 0, true, run[2]);
+        else all.say("全部更新", offline ? "需要网络" : ups == 0 ? "无需操作" : ups == 1 ? "1 个就绪" : ups + " 个就绪", ups > 0 && !offline ? R.color.pn_accent : 0, false, -1);
         banner();
     }
 
     private String checked() {
         long at = companions ? KitShelf.catalogAt() : KitsUi.fetchedAt();
-        if (at <= 0) return "Not checked yet";
+        if (at <= 0) return "尚未检查";
         long min = Math.max(0, (System.currentTimeMillis() - at) / 60_000);
-        return min < 1 ? "Just now" : min == 1 ? "1 minute ago" : min < 60 ? min + " minutes ago" : min < 120 ? "1 hour ago" : min < 48 * 60 ? min / 60 + " hours ago" : min / 1440 + " days ago";
+        return min < 1 ? "刚刚" : min == 1 ? "1 分钟前" : min < 60 ? min + " 分钟前" : min < 120 ? "1 小时前" : min < 48 * 60 ? min / 60 + " 小时前" : min / 1440 + " 天前";
     }
 
     private String modeWord() {
-        if (companions) return PeanutsPrefs.companionsAuto(this) ? "For my games" : "Only when I ask";
-        if (!PnkFeedClient.feedAllowed(this)) return "Off";
+        if (companions) return PeanutsPrefs.companionsAuto(this) ? "我的游戏" : "仅在我询问时";
+        if (!PnkFeedClient.feedAllowed(this)) return "关闭";
         String m = PeanutsPrefs.kitsAhead(this);
-        return m.equals("all") ? "All games" : m.equals("build") ? "Only when I build" : "My games";
+        return m.equals("all") ? "所有游戏" : m.equals("build") ? "仅在我构建时" : "我的游戏";
     }
 
     // ---- What they do ----
@@ -320,9 +320,9 @@ public final class KitsPage extends Activity {
         int games = 0;
         long bytes = 0;
         for (KitShelf.Item i : items) if (i.entry != null && i.entry.newest() != null) { games++; bytes += i.entry.newest().sizeBytes; }
-        String[][] m = companions ? new String[][] {{"mine", "For my games", "After a build, and updates once a day"}, {"ask", "Only when I ask", "The app shows what is new and waits for you"}}
-                : new String[][] {{"mine", "My games", "New kits and updates, once a day"}, {"all", games == 0 ? "All games" : "All " + games + " games", (bytes == 0 ? "" : BuildLogBundle.size(bytes) + " once, then ") + "only what is new"},
-                        {"build", "Only when I build", "A game gets its kit when you build it"}, {"off", "Off", "Nothing is looked for or downloaded by itself"}};
+        String[][] m = companions ? new String[][] {{"mine", "我的游戏", "构建后更新，每天一次"}, {"ask", "仅在我询问时", "应用会显示新内容并等你确认"}}
+                : new String[][] {{"mine", "我的游戏", "每天一次，获取新套件和更新"}, {"all", games == 0 ? "所有游戏" : "全部 " + games + " 个游戏", (bytes == 0 ? "" : BuildLogBundle.size(bytes) + " 一次，之后") + "只获取新内容"},
+                        {"build", "仅在我构建时", "构建游戏时才会获取它的套件"}, {"off", "关闭", "不会自动查找或下载任何内容"}};
         String now = companions ? PeanutsPrefs.companionsAuto(this) ? "mine" : "ask" : !PnkFeedClient.feedAllowed(this) ? "off" : PeanutsPrefs.kitsAhead(this);
         for (String[] x : m) {
             android.widget.RadioButton rb = new android.widget.RadioButton(this);
@@ -340,9 +340,9 @@ public final class KitsPage extends Activity {
         }
         g.setOnCheckedChangeListener((x, id) -> { View v = g.findViewById(id); if (v != null) mode((String) v.getTag()); });
         box.group(g);
-        if (!companions) box.row(toggle("clock", "Kits for the next app too", "They wait here and are used after its update", PeanutsPrefs.kitsNext(this), on -> PeanutsPrefs.kitsNext(this, on)));
-        box.row(toggle("globe", "Use mobile data", "Off, they load on Wi-Fi only", PeanutsPrefs.kitsMobile(this), on -> { PeanutsPrefs.kitsMobile(this, on); KitsAhead.schedule(this); }));
-        AlertDialog d = new Sheet(this).icon("download").setTitle(companions ? "Download companions" : "Download kits").setView(box).setPositiveButton("Done", (x, w) -> {
+        if (!companions) box.row(toggle("clock", "也为下一版应用准备套件", "它们会留在这里，应用更新后使用", PeanutsPrefs.kitsNext(this), on -> PeanutsPrefs.kitsNext(this, on)));
+        box.row(toggle("globe", "使用移动数据", "关闭时仅在 Wi-Fi 下加载", PeanutsPrefs.kitsMobile(this), on -> { PeanutsPrefs.kitsMobile(this, on); KitsAhead.schedule(this); }));
+        AlertDialog d = new Sheet(this).icon("download").setTitle(companions ? "下载双屏伴侣" : "下载构建套件").setView(box).setPositiveButton("完成", (x, w) -> {
             work();
             if (companions) { if (PeanutsPrefs.companionsAuto(this)) KitsAhead.start(this, false); }
             else if (PnkFeedClient.feedAllowed(this) && !PeanutsPrefs.kitsAhead(this).equals("build")) KitsUi.download(this, this::load);
@@ -438,7 +438,7 @@ public final class KitsPage extends Activity {
         filters.removeAllViews();
         if (searching) {
             EditText e = new EditText(this);
-            e.setHint("Search for a game");
+            e.setHint("搜索游戏");
             e.setSingleLine(true);
             e.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI);   // held sideways: the keyboard below the list, not over it
             e.setText(find);
@@ -462,8 +462,8 @@ public final class KitsPage extends Activity {
         int sel = 0;
         for (int i = 0; i < keys.length; i++) {
             if (keys[i].equals(filter)) sel = i;
-            words[i] = keys[i].equals("mine") ? "My games" : keys[i].equals("all") ? "All " + items.size()
-                    : (keys[i].equals("up") ? "Updates " : keys[i].equals("wait") ? "Waiting " : wide ? "From a file " : "Files ") + n(keys[i]);
+            words[i] = keys[i].equals("mine") ? "我的游戏" : keys[i].equals("all") ? "全部 " + items.size()
+                    : (keys[i].equals("up") ? "更新 " : keys[i].equals("wait") ? "等待 " : wide ? "从文件 " : "文件 ") + n(keys[i]);
         }
         PUi.Segmented s = new PUi.Segmented(this, words, sel, k -> { filter = keys[k]; show(); });
         if (!wide && keys.length > 4) {   // held upright five do not fit with their words: they move sideways, the chosen one in sight
@@ -479,7 +479,7 @@ public final class KitsPage extends Activity {
         if (focused) s.getChildAt(sel).requestFocus();
         int here = 0;
         for (KitShelf.Item i : items) if (i.have != null || i.here) here++;
-        count.setText(items.isEmpty() ? "" : here + " of " + items.size() + " on this device");
+        count.setText(items.isEmpty() ? "" : here + " / 共 " + items.size() + " 个在本机");
     }
 
     private static boolean isIn(View v, View group) {
@@ -517,7 +517,7 @@ public final class KitsPage extends Activity {
         for (int k = from; k < to; k++) {
             KitShelf.Item i = l.get(k);
             if (heads && (k == 0 || l.get(k - 1).mine != i.mine)) {
-                TextView h = PUi.section(this, i.mine ? "My games" : "Games you do not have yet");
+                TextView h = PUi.section(this, i.mine ? "我的游戏" : "尚未拥有的游戏");
                 h.setPadding(PUi.dp(this, 10), PUi.dp(this, k == 0 ? 8 : 16), 0, PUi.dp(this, 4));
                 list.addView(h);
             }
@@ -532,12 +532,12 @@ public final class KitsPage extends Activity {
     }
 
     private void nothing() {
-        String[] s = searching ? new String[] {"No game with that name", "Try a part of it"}
-                : filter.equals("up") ? new String[] {"Everything is up to date", "The app looks again tomorrow"}
-                : filter.equals("wait") ? new String[] {"Nothing waits", "Every kit here works with this app"}
-                : filter.equals("file") ? new String[] {"Nothing from a file", "Import a file puts it here"}
-                : filter.equals("mine") ? new String[] {"No games yet", "Your games show here once they are in the library"}
-                : new String[] {"Nothing to show yet", "Check now looks what is there"};
+        String[] s = searching ? new String[] {"没有这个名称的游戏", "试试只输入一部分名称"}
+                : filter.equals("up") ? new String[] {"全部已是最新", "应用明天会再次检查"}
+                : filter.equals("wait") ? new String[] {"没有等待中的项目", "这里的每个套件都适用于此应用"}
+                : filter.equals("file") ? new String[] {"没有来自文件的套件", "「导入文件」会把文件放在这里"}
+                : filter.equals("mine") ? new String[] {"还没有游戏", "游戏加入游戏库后会显示在这里"}
+                : new String[] {"暂无可显示的项目", "点「立即检查」查看有什么"};
         TextView t = PUi.text(this, s[0], 16, R.color.pn_text, 700), u = PUi.small(this, s[1]);
         t.setGravity(Gravity.CENTER);
         u.setGravity(Gravity.CENTER);
@@ -554,18 +554,18 @@ public final class KitsPage extends Activity {
         int failed = 0;
         for (KitShelf.Item i : items) { KitWork.Step s = KitWork.of(i.key()); if (s != null && !s.runs()) failed++; }
         Kits.Tally t = companions ? null : KitsAhead.run();
-        if (offline) { say = "No internet. This is what is on this device."; word = "Try again"; r = this::check; }
+        if (offline) { say = "无网络。以下是本机已有的内容。"; word = "重试"; r = this::check; }
         else if (failed > 0) {
-            say = (failed == 1 ? "1 " + (companions ? "companion" : "kit") : failed + (companions ? " companions" : " kits")) + " could not be downloaded.";
-            word = "Try again";
+            say = (failed == 1 ? "1" : String.valueOf(failed)) + " 个" + (companions ? "双屏伴侣" : "套件") + "无法下载。";
+            word = "重试";
             r = () -> { for (KitShelf.Item i : items) { KitWork.Step s = KitWork.of(i.key()); if (s != null && !s.runs()) KitRow.start(this, i, null); } };
         } else if (t != null && t.end == Kits.Tally.End.METERED) {
-            say = (t.of - t.have <= 0 ? "Kits wait" : t.of - t.have == 1 ? "1 kit waits" : (t.of - t.have) + " kits wait") + " for Wi-Fi.";
-            word = "Use mobile data this time";
+            say = (t.of - t.have <= 0 ? "套件等待" : t.of - t.have == 1 ? "1 个套件等待" : (t.of - t.have) + " 个套件等待") + " Wi-Fi 网络。";
+            word = "这次使用移动数据";
             r = () -> KitsUi.start(this, true);
         } else if (t != null && t.end == Kits.Tally.End.SPACE) {
-            say = "Not enough space for " + BuildLogBundle.size(t.ofBytes - t.haveBytes) + " of kits.";
-            word = "Only my games";
+            say = "空间不足，无法放下 " + BuildLogBundle.size(t.ofBytes - t.haveBytes) + " 的套件。";
+            word = "仅我的游戏";
             r = () -> { mode("mine"); KitsUi.download(this, this::load); };
         }
         if (java.util.Objects.equals(say, said)) return;

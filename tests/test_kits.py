@@ -105,7 +105,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('if (!allowed(c))', read(BUILD / 'Kits.java'))
         lib = read(APP / 'src/main/java/dev/peanuts/ui/Library.java')
         self.assertIn('"允许下载构建套件"', lib, 'the build card asks')
-        self.assertIn('{"off", "Off", ', read(APP / 'src/main/java/dev/peanuts/ui/KitsPage.java'), 'and Settings has the choice')
+        self.assertIn('{"off", "关闭", ', read(APP / 'src/main/java/dev/peanuts/ui/KitsPage.java'), 'and Settings has the choice')
 
     def test_a_pending_fix_waits_for_its_kit(self):
         """The cover and the check at the start ask KitsAhead.judged, which brings the newer kit of a pending fix when a check may download, and asks as before

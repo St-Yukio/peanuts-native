@@ -12,8 +12,8 @@ class Busy(unittest.TestCase):
 
     def test_free_up_space_row(self):
         free = self.src[self.src.index('static void freeUpSpace('):self.src.index('static void error(')]
-        delete = free[free.index('"Delete", () -> {'):free.index('new Thread(() -> {')]
-        self.assertIn('row[0].value("Deleting " + f.getName() + "…");', delete, 'the row says it deletes before the thread starts')
+        delete = free[free.index('"删除", () -> {'):free.index('new Thread(() -> {')]
+        self.assertIn('row[0].value("正在删除 " + f.getName() + "…");', delete, 'the row says it deletes before the thread starts')
         self.assertIn('row[0].view.setEnabled(false);', delete, 'and takes no second tap')
         self.assertIn('box.row(row[0].view);', free)
 
@@ -21,8 +21,8 @@ class Busy(unittest.TestCase):
         copy = self.src[self.src.index('private static void pickedFirmwareZip('):self.src.index('private static String displayName(')]
         self.assertIn('long size = sizeOf(a, u);', copy)
         self.assertIn('if (now - shown >= 500) {', copy, 'twice a second, not for every MB')
-        self.assertIn('"Copying the firmware zip, " + (total >> 20) + (size > 0 ? " of " + (size >> 20) : "") + " MB"', copy)
-        self.assertIn('fontsState.startsWith("Copying the firmware zip")', copy, 'a late line never covers what came after the copy')
+        self.assertIn('"正在复制固件 zip，已 " + (total >> 20) + (size > 0 ? " / 共 " + (size >> 20) : "") + " MB"', copy)
+        self.assertIn('fontsState.startsWith("正在复制固件 zip")', copy, 'a late line never covers what came after the copy')
         self.assertIn('OpenableColumns.SIZE', self.src[self.src.index('private static long sizeOf('):])
 
 

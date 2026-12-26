@@ -84,7 +84,7 @@ public final class SettingsSections {
                     new Group("Miis", r("Miis", "mii")),
                     new Group("amiibo", r("amiibo", "amiibo"), r("amiibo 图片", "amiibo"))),
             new Section("app", "应用", "settings", "应用的外观与手感、弹窗、游戏内面板，以及它的更新。",
-                    new Group("游戏专用", r("构建套件", "kit"), r("Companions", "companion")),
+                    new Group("游戏专用", r("构建套件", "kit"), r("双屏伴侣", "companion")),
                     new Group("外观", r("主界面布局", "library"), r("主题", "contrast")),
                     new Group("手感", r("触感反馈", "haptics"), r("动效", "motion"), r("音效", "sound")),
                     new Group("弹窗", r("弹窗", "info"), r("在游戏中的位置", "aim"), r("弹窗时长", "clock"), r("弹窗大小", "resize"),
@@ -182,9 +182,9 @@ public final class SettingsSections {
      * for it. A row with a switch has the pairs "on" and "off" instead. A value that starts otherwise (upstream changed its text) keeps the table's icon
      */
     static final String[][] BY_VALUE = {
-            {"下屏", "On", "companion", "Off", "screens-android"},
-            {"无伴侣的游戏", "The game's cover", "screens-cover", "Stats", "gauge", "Android's", "screens-android", "Needs", "screens-android"},
-            {"互换屏幕", "On", "swap-on", "Off", "swap-off"},
+            {"下屏", "开：", "companion", "关：", "screens-android"},
+            {"无伴侣的游戏", "游玩时在副屏", "screens-cover", "性能状态", "gauge", "游玩时显示", "screens-android", "需要先", "screens-android"},
+            {"互换屏幕", "开：", "swap-on", "关：", "swap-off"},
             {"游戏旁的双屏伴侣", "on", "beside", "off", "screen-landscape"},
             {"电视上的双屏伴侣", "on", "tv-companion", "off", "tv"},
             {"屏幕旋转", "自动", "screen-rotate", "横屏", "screen-landscape", "反向横屏", "screen-landscape-reverse"},

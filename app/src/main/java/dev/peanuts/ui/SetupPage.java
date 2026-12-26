@@ -496,7 +496,7 @@ final class SetupPage {
         String state = LibrarySettings.firmwareState();
         String fw = PeanutsPrefs.firmwareDir(a);
         String name = fw == null ? "固件" : new File(fw).getName();
-        boolean reading = state != null && (state.startsWith("Reading") || state.startsWith("Copying"));
+        boolean reading = state != null && (state.startsWith("正在读取") || state.startsWith("正在复制"));   // fork-i18n-ok: compare LibrarySettings firmware state
         if (reading) {
             LinearLayout card = new LinearLayout(a);
             card.setOrientation(LinearLayout.VERTICAL);
@@ -521,17 +521,17 @@ final class SetupPage {
             buttons.add(primary = next(a, Step.FIRMWARE));
             return;
         }
-        if (state != null && state.startsWith("Firmware not added: add your prod.keys")) {
+        if (state != null && state.startsWith("固件未添加：请先添加 prod.keys")) {   // fork-i18n-ok: compare LibrarySettings firmware state
             body.addView(chip(a, "warning", "请先添加密钥：读取固件要用到它们", null, Chip.WARN, null), PUi.wrap());
             buttons.add(quiet(a, "稍后", v -> later(a, "firmware_later", Step.FIRMWARE)));
             buttons.add(primary = main(a, "前往密钥", "key", v -> go(a, Step.KEYS)));
             return;
         }
-        if (state != null && state.startsWith("Waiting for file access")) {
+        if (state != null && state.startsWith("正在等待文件访问权限")) {   // fork-i18n-ok: compare LibrarySettings firmware state
             View access = chip(a, "lock", "允许文件访问：之后就会读取固件", null, Chip.WARN, v -> LibrarySettings.openAccessSettings(a));
             body.addView(access, PUi.wrap());
             firstChoice = access;
-        } else if (state != null && state.startsWith("Firmware not added")) {
+        } else if (state != null && state.startsWith("固件未添加")) {   // fork-i18n-ok: compare LibrarySettings firmware state
             body.addView(chip(a, "warning", "未读取。请选择你自己主机的固件，版本要与密钥一致", null, Chip.WARN, null), PUi.wrap());
         }
         LinearLayout tiles = new LinearLayout(a);

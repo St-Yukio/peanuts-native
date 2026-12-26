@@ -73,7 +73,7 @@ class SettingsAndFeedUi(unittest.TestCase):
 
     def test_two_pages_of_the_same_parts(self):
         page = read_ui('KitsPage.java')
-        for word in ('"Check now"', '"Download"', '"Import a file"', '"Update all"', '"My games"', '"From a file "', '"Waiting "'):
+        for word in ('"立即检查"', '"下载"', '"导入文件"', '"全部更新"', '"我的游戏"', '"从文件 "', '"等待 "'):
             self.assertIn(word, page)
         versions = read_ui('KitVersions.java')
         self.assertNotIn('"Remove', versions, 'the versions hold the changelog alone; the bin on the page removes')
@@ -116,10 +116,10 @@ class AboutEntries(unittest.TestCase):
 
     def test_about_page_explains_signed_verification(self):
         page = read_ui('AboutPage.java')
-        self.assertIn('Signed build kits', page)
-        self.assertIn('root keys', page)
-        self.assertIn('delegation', page)
-        self.assertIn('revocation', page)
+        self.assertIn('已签名构建套件', page)
+        self.assertIn('根密钥', page)
+        self.assertIn('委托', page)
+        self.assertIn('撤销', page)
 
 
 class UpdateBadges(unittest.TestCase):
