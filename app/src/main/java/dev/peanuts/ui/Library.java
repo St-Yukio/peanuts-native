@@ -1518,8 +1518,9 @@ public final class Library {
         LinearLayout chipRow = PUi.row(a);
         if (chipsOn[ALL]) chip(chipRow, "全部 " + all, ALL);
         if (building > 0) {
-            SpannableString s = new SpannableString("构建中 " + building);
-            if (filter != BUILDING) s.setSpan(new ForegroundColorSpan(PUi.col(a, R.color.pn_primary)), 9, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);   // the count in banana: something runs
+            String buildingWord = "构建中 ";
+            SpannableString s = new SpannableString(buildingWord + building);
+            if (filter != BUILDING) s.setSpan(new ForegroundColorSpan(PUi.col(a, R.color.pn_primary)), buildingWord.length(), s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);   // the count in banana: something runs
             chip(chipRow, s, BUILDING);
         }
         if (chipsOn[READY]) chip(chipRow, "就绪 " + ready, READY);

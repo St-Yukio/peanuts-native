@@ -25,7 +25,7 @@ app/src/main/res/values/arrays.xml	0002	res-i18n	low	0	new-file-or-untouched
 app/src/main/res/values/colors.xml	0002	res-i18n	low	1	upstream 1 commits/30d
 app/src/main/res/values/strings.xml	0002	res-i18n	low	2	upstream 2 commits/30d
 app/src/main/java/dev/peanuts/ui/GameSheet.java	0002,0007,0010	zh-hooks	high	8	upstream 8 commits/30d
-app/src/main/java/dev/peanuts/ui/Library.java	0002,0007,0011,0012,0014,0015	zh-hooks	high	7	upstream 7 commits/30d
+app/src/main/java/dev/peanuts/ui/Library.java	0002,0007,0011,0012,0014,0015,0030	zh-hooks	high	7	upstream 7 commits/30d
 app/src/jvmtest/java/dev/peanuts/app/FixFinderJvmTest.java	0003	tests	low	1	upstream 1 commits/30d
 app/src/jvmtest/java/dev/peanuts/ui/SettingsHelpJvmTest.java	0003	tests	low	2	upstream 2 commits/30d
 app/src/jvmtest/java/dev/peanuts/ui/SettingsSearchJvmTest.java	0003	tests	med	3	upstream 3 commits/30d
