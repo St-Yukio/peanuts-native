@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The icon's background (deep green) behind the banana -->
-    <color name="ic_launcher_background">#FF1E5B3A</color>
+    <!-- The icon's background (red) behind the banana -->
+    <color name="ic_launcher_background">#FFD32F2F</color>
 </resources>

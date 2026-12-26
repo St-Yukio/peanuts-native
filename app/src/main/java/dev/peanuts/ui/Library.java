@@ -249,7 +249,7 @@ public final class Library {
             if (b == null || b.id != id) return;
             // The end is felt and seen only while one of the app's screens is in front; away from the app the service's notification tells it (BuildPipeline.endChannel)
             if (ok) {
-                Toasts.makeText(a, b.name + " is ready to play.", Toast.LENGTH_LONG).show();
+                Toasts.makeText(a, dev.peanuts.GameNames.of(b.titleId, b.name) + " is ready to play.", Toast.LENGTH_LONG).show();
                 if (inFront) { Haptics.play(anchor(), Haptics.Word.DONE); popReady = b.titleId; popReadyAt = android.os.SystemClock.uptimeMillis(); }
                 TextView tile = tiles.get(b.titleId);
                 CoverMarks.BuildPill pill = coverPill;
@@ -1790,14 +1790,14 @@ public final class Library {
         p.setGravity(Gravity.CENTER_VERTICAL);
         int pad = PUi.dp(a, 6);
         p.setPadding(pad, pad, PUi.dp(a, 14), pad);
-        TextView tile = PUi.tile(a, r.name(), 30);
+        TextView tile = PUi.tile(a, dev.peanuts.GameNames.of(r.id(), r.name()), 30);
         Bitmap bm = icons.get(r.id());
         if (bm != null) PUi.tileIcon(tile, bm);
         p.addView(tile, new LinearLayout.LayoutParams(PUi.dp(a, 30), PUi.dp(a, 30)));
         LinearLayout words = new LinearLayout(a);
         words.setOrientation(LinearLayout.VERTICAL);
         words.addView(PUi.text(a, "Continue", 11, R.color.pn_accent, 800));
-        TextView n = PUi.text(a, r.name(), 14, R.color.pn_text, 700);
+        TextView n = PUi.text(a, dev.peanuts.GameNames.of(r.id(), r.name()), 14, R.color.pn_text, 700);
         n.setSingleLine(true);
         n.setEllipsize(TextUtils.TruncateAt.END);
         n.setMaxWidth(PUi.dp(a, Math.max(220, widthDp() * 2 / 5)));   // a game's whole name where the tabs leave room (220 dp cut the Thor's short)
@@ -1809,7 +1809,7 @@ public final class Library {
         focusRing(p, PUi.col(a, R.color.pn_tint));
         p.setFocusable(true);
         p.setClickable(true);
-        p.setContentDescription("Continue " + r.name());
+        p.setContentDescription("Continue " + dev.peanuts.GameNames.of(r.id(), r.name()));
         p.setOnClickListener(v -> { Haptics.play(v, Haptics.Word.HEAVY); Motion.press(tile); play(r); });
         p.setOnKeyListener(shoulders);
         track(p, "continue", null);
@@ -1875,14 +1875,14 @@ public final class Library {
         int pad = PUi.dp(a, 12);
         c.setPadding(pad, pad, pad, pad);
         c.setBackground(PUi.round(PUi.col(a, R.color.pn_tint), PUi.dp(a, 20), 0, 0));
-        TextView tile = PUi.tile(a, r.name(), 64);
+        TextView tile = PUi.tile(a, dev.peanuts.GameNames.of(r.id(), r.name()), 64);
         Bitmap bm = icons.get(r.id());
         if (bm != null) PUi.tileIcon(tile, bm);
         c.addView(tile, new LinearLayout.LayoutParams(PUi.dp(a, 64), PUi.dp(a, 64)));
         LinearLayout words = new LinearLayout(a);
         words.setOrientation(LinearLayout.VERTICAL);
         words.addView(PUi.text(a, "Continue", 12, R.color.pn_accent, 800));
-        TextView n = PUi.text(a, r.name(), 17, R.color.pn_text, 800);
+        TextView n = PUi.text(a, dev.peanuts.GameNames.of(r.id(), r.name()), 17, R.color.pn_text, 800);
         n.setMaxLines(2);
         n.setEllipsize(TextUtils.TruncateAt.END);
         words.addView(n);

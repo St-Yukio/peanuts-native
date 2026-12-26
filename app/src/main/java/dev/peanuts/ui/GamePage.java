@@ -244,7 +244,7 @@ public final class GamePage {
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(PUi.dp(a, 14), 0, 0, 0);
-        TextView name = PUi.text(a, f.name, 20, R.color.pn_text, 800);
+        TextView name = PUi.text(a, dev.peanuts.GameNames.of(f.titleId, f.name), 20, R.color.pn_text, 800);
         name.setMaxLines(3);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         name.setAccessibilityHeading(true);
@@ -360,7 +360,7 @@ public final class GamePage {
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(PUi.dp(a, 140), PUi.dp(a, 140));
         cp.topMargin = PUi.dp(a, 10);
         side.addView(cover, cp);
-        TextView name = PUi.text(a, f.name, 18, R.color.pn_text, 800);
+        TextView name = PUi.text(a, dev.peanuts.GameNames.of(f.titleId, f.name), 18, R.color.pn_text, 800);
         name.setMaxLines(3);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         name.setAccessibilityHeading(true);

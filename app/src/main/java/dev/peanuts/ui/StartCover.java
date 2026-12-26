@@ -88,7 +88,7 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
         if (!Smooth.hides(act, SmoothItems.START_LOG) || dev.peanuts.build.ShaderCapture.active(act)) return;
         root = into; rootAt = at; close = end; leaving = false;
         Motion.refresh(act);
-        shown = new StartCover(act, act.getIntent().getStringExtra("title_id"), act.getIntent().getStringExtra("name"), Motion.on() ? LaunchLift.from(act.getIntent()) : null, false, true);
+        shown = new StartCover(act, act.getIntent().getStringExtra("title_id"), dev.peanuts.GameNames.of(act.getIntent().getStringExtra("title_id"), act.getIntent().getStringExtra("name")), Motion.on() ? LaunchLift.from(act.getIntent()) : null, false, true);
         into.addView(shown, Math.min(at, into.getChildCount()), new FrameLayout.LayoutParams(-1, -1));
         log.setVisibility(View.GONE);
         GameScreen.refresh();   // the bottom screen opened before this (Companion.start): its start page from now on, until the first frame
@@ -108,7 +108,7 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
         if (!showLog) log.setVisibility(View.GONE);
         if (failed) {
             if (shown == null || shown.a != act) {   // after the first frame: the card over the game's last picture
-                shown = new StartCover(act, act.getIntent().getStringExtra("title_id"), act.getIntent().getStringExtra("name"), null, false, true);
+                shown = new StartCover(act, act.getIntent().getStringExtra("title_id"), dev.peanuts.GameNames.of(act.getIntent().getStringExtra("title_id"), act.getIntent().getStringExtra("name")), null, false, true);
                 root.addView(shown, Math.min(rootAt, root.getChildCount()), new FrameLayout.LayoutParams(-1, -1));
             }
             shown.animate().cancel();

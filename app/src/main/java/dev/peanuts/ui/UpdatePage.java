@@ -26,6 +26,7 @@ import dev.peanuts.app.BuildConfig;
 import dev.peanuts.app.R;
 import dev.peanuts.update.Offer;
 import dev.peanuts.update.Problem;
+import dev.peanuts.update.NotesZh;
 import dev.peanuts.update.Updates;
 
 /**
@@ -278,7 +279,7 @@ public final class UpdatePage extends Activity {
             headLine.setVisibility(o == null ? View.GONE : View.VISIBLE);
         }
         if (headBeta != null) headBeta.setVisibility(o != null && o.beta ? View.VISIBLE : View.GONE);
-        if (o != null && !o.tag.equals(notesOf)) { notesOf = o.tag; notes(o.notes, o.tag); }
+        if (o != null && !o.tag.equals(notesOf)) { notesOf = o.tag; notes(NotesZh.of(this, o.tag, o.notes), o.tag); }
         else if (o == null && notesOf == null && Updates.phase() != Updates.Phase.CHECKING) { notesOf = ""; changelog(); }
     }
 
@@ -470,7 +471,7 @@ public final class UpdatePage extends Activity {
         notes.addView(wait, PUi.fill());
         Updates.changelog(this, source, (md, bad) -> {
             if (isDestroyed()) return;
-            if (bad == null) { notes(md, BuildConfig.VERSION_NAME); return; }
+            if (bad == null) { notes(NotesZh.of(this, BuildConfig.VERSION_NAME, md), BuildConfig.VERSION_NAME); return; }
             notes.removeAllViews();
             PUi.add(notes, PUi.heading(this, bad.why.title), 0);
             PUi.add(notes, PUi.body(this, bad.why == Problem.Why.CHECK_OFFLINE ? "The changelog comes from GitHub and is kept after that. Connect, then try again." : bad.text), 4);

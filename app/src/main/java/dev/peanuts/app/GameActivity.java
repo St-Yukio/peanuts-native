@@ -289,7 +289,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             int total = (int) (progress >>> 32), done = (int) progress;
             if (prewarmCover == null) {
                 GpuDriver.Info drv = GpuDriver.selected(this, titleId());
-                prewarmCover = new dev.peanuts.ui.PrepareCover(this, titleId(), getIntent().getStringExtra("name"), drv == null ? null : drv.label(),
+                prewarmCover = new dev.peanuts.ui.PrepareCover(this, titleId(), dev.peanuts.GameNames.of(titleId(), getIntent().getStringExtra("name")), drv == null ? null : drv.label(),
                         Native::prewarmSkip, this::end);
                 rootView.addView(prewarmCover, rootView.indexOfChild(pausedView), new FrameLayout.LayoutParams(-1, -1));
             }
@@ -859,7 +859,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         String[] denv = Readiness.gameEnv(genv, PROTECTED);
         readinessEnv = denv.length;
         probedChoice = probedChoice(denv, id);
-        overlay.setText(getIntent().getStringExtra("name") + ": checking this phone's GPU…");
+        overlay.setText(dev.peanuts.GameNames.of(id, getIntent().getStringExtra("name")) + ": checking this phone's GPU…");
         final boolean[] answered = {false};
         Runnable decide = () -> {   // on the UI thread, once: with the facts, or without them after READINESS_WAIT_MS
             if (answered[0] || isFinishing()) return;
@@ -1379,7 +1379,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
      */
     private void fail(String why) {
         if (dev.peanuts.build.ShaderCapture.active(this)) { dev.peanuts.build.ShaderCapture.failure(this, why); end(); return; }   // Build owns preparation errors
-        new dev.peanuts.ui.Sheet(this).setTitle("Cannot start " + getIntent().getStringExtra("name")).setMessage(why)
+        new dev.peanuts.ui.Sheet(this).setTitle("Cannot start " + dev.peanuts.GameNames.of(titleId(), getIntent().getStringExtra("name"))).setMessage(why)
                 .setPositiveButton("OK", (d, w) -> end()).setCancelable(false).show();
     }
 
@@ -1430,8 +1430,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         super.onNewIntent(i);
         String want = i.getStringExtra("title_id"), have = getIntent().getStringExtra("title_id");
         if (want == null || want.equals(have)) return;
-        new dev.peanuts.ui.Sheet(this).setTitle(getIntent().getStringExtra("name") + " is running")
-                .setMessage("Stop it first (the in-game panel › Stop the game), then start " + i.getStringExtra("name") + ". One game runs at a time.")
+        new dev.peanuts.ui.Sheet(this).setTitle(dev.peanuts.GameNames.of(have, getIntent().getStringExtra("name")) + " is running")
+                .setMessage("Stop it first (the in-game panel › Stop the game), then start " + dev.peanuts.GameNames.of(want, i.getStringExtra("name")) + ". One game runs at a time.")
                 .setPositiveButton("OK", null).show();
     }
 

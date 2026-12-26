@@ -110,7 +110,7 @@ public final class GameSheet {
         this.a = a;
         this.titleId = titleId;
         this.title = titleOf(titleId);
-        this.name = title != null && !title.name.isEmpty() ? title.name : name;
+        this.name = dev.peanuts.GameNames.of(titleId, title != null && !title.name.isEmpty() ? title.name : name);   // shown: the Chinese name when one is known
         this.companion = CompanionPort.forTitle(Library.catalogNow(), titleId);
         if (title != null) chosenUpdate = chosenOf(a, title);
         if (title == null || title.base == null || !title.base.plainNsp) {

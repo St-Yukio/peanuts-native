@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the rendering preset sheets (RenderPresets.java) -->
+    <string-array name="render_gfx">
+        <item>质量优先</item>
+        <item>性能优先</item>
+    </string-array>
+    <string-array name="render_upscale">
+        <item>原生</item>
+        <item>质量优先</item>
+        <item>均衡</item>
+        <item>性能优先</item>
+        <item>极限性能</item>
+    </string-array>
+</resources>
