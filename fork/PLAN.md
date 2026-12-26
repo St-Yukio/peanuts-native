@@ -1,0 +1,119 @@
+# fork/PLAN.md — 复刻计划、术语表与进度总表
+
+本文件是**仓库内的单一事实来源**：术语（P0–P7、P1-A/B/C、批 N、模块 A–J）、当前进度、每批对应哪个 ADR/分支/提交，都看这里。
+更细的原始分析（65 个新类职责表、文件级清单、资产明细、原生库改动）在工作区的 `INVENTORY.md`（分析产物，不随仓库提交）；Agent Skill 只是引用本文件与 ADR。
+
+## 1. 基本事实
+
+| 项 | 值 |
+|---|---|
+| 上游仓库 | `igawa6/peanuts-native`（远端 `upstream`，只读） |
+| 复刻基线 | tag `v0.2.3-1`，commit `cd676cc6d68df43675f784ad2942ad8f6ce42a57`（见 `fork/baseline.txt`） |
+| 对照改版 | 花生汉化版 0.2.3c443（`443.apk`，共存版 `dev.nxnative.android.peanuts.co`，含 54 个 c 版本变更日志 `443.txt`） |
+| 本 fork | `St-Yukio/peanuts-native`（远端 `origin`） |
+| 包名/显示名 | 共存包名 `dev.yukio.peanuts`；应用名 `Peanuts Native`；图标背景红 `#FFD32F2F`；签名自建 key |
+| 主线分支 | `main` 同步上游；`mod/c443` 复刻起点（= v0.2.3-1）；**`mod/p1-zh` 当前集成主线**（含 ADR 0001–0008）；各批次用 `mod/c2-*` 等 topic 分支，验收后快进合入 `mod/p1-zh` |
+
+## 2. 术语表
+
+### 2.1 模块 A–J（按改版功能划分，详见工作区 INVENTORY.md §1）
+
+| 代号 | 功能 | 改版新增核心类（数量） | 当前状态 |
+|---|---|---|---|
+| A | 汉化与中文名（含界面文案、游戏名/设置项/更新说明/Mod 名） | `ZhNames`、`GameNames`、`GameNamesAsset`、`NotesZh`、`ModNames`（5） | 基础设施+设置标签+部分 UI 文案已完成，**进行中** |
+| B | 金手指 / Mod（在线获取、中文名、pchtxt 转换、守护） | `CheatFetch`、`CheatNames`、`CheatGuard`、`ModFetch`、`Pchtxt`（5） | 未开始（数据表已入） |
+| C | WebDAV 云备份 + 双机同步 | `WebDavClient`、`SaveCloud`、`DavAccount`、`CloudConfig`、`CloudSection`、`CheatSync`、`CheatMerge`、`BackupName`、`SyncHub`、`SyncPage`、`SyncApply`、`SyncBusy`、`SyncNote`、`SaveVault`、`CloudCmd`（15） | 未开始 |
+| D | 新版界面设计系统 | `DesignWidgets`、`HomeLayout`、`DesignChrome`、`DesignTokens`、`RingCarouselStripView`、`SwitchRowStripView` 等（12） | 未开始 |
+| E | HD 震动 / 手柄输入 | `HidRumble`、`PadChannel`、`PadHaptics`、`PadNodes`、`PadRumbleStatus`、`RumbleRule`、`StickKeyDriver`、`StickNav`（8） | 未开始（含 `libnxlaunch.so` JNI） |
+| F | 构建 / 库合并 / 区域版 | `Originals`、`RegionalResolver`、`Aliases`、`GameListMerge`、`SyncKeys`、`SyncMerge`、`ThreeWay`、`BuildPort`、`ReadinessGate`、`KeyWrap`（10） | 未开始 |
+| G | 内置资产 | `BuiltinAssets`、`NupCache`（2） | 未开始（keys/固件/Lossless.dll 不入库） |
+| H | 纯净版 / 无媒体防护 | `PureMode`、`NoMedia`、`NoMediaGuard`（3） | 未开始 |
+| I | 网盘分享链接 | `ShareLinks`、`ShareRemote`、`ShareTable`（3） | 未开始（`quark.json` 数据未入） |
+| J | 卸载 / 伴随版本 | `GameUninstall`、`CompanionVersions`（2） | 未开始 |
+
+另有原生层两处小改动：`libnxhost.so`（amiibo 无限使用，归 E/P2）与 `libnxlaunch.so`（HD 震动 JNI，归 E）。
+
+### 2.2 阶段 P0–P7 与汉化子阶段
+
+| 代号 | 含义 | 备注 |
+|---|---|---|
+| **P0** | 基线环境：固定 tag、包名覆盖、编译链路、图标/应用名等框架性改动 | ADR 0001（包名）；图标红底在 0002 的 resources 提交 |
+| **P1** | 数据与汉化（= 原 INVENTORY 的「P1 纯数据」+「P3 汉化层」合并推进） | 当前主战场；子阶段见下 |
+| **P1-A** | 汉化**基础设施与数据**：资源文件、`assets/cheats/zh-*.tsv`、`notes-zh`、5 个汉化类、核心接入 | ADR 0002（最初在对话里叫「阶段 A」） |
+| **P1-B** | **设置页标签**：SettingsSections/SettingsHelp/SettingsPage/AdvancedTable 等标签中文化（值文本除外） | ADR 0003（对话里叫「阶段 B」） |
+| **P1-C** | **全量 UI 文案**：按批移植改版界面文案 | ADR 0005 起（对话里叫「阶段 C」）；批次见 §3 |
+| **P2** | 独立小功能：amiibo 无限使用、HD 震动、金手指名修复、构建进度条修复等 | 未开始 |
+| P4 | 金手指/Mod 在线获取 + 网盘卡片（模块 B、I） | 未开始 |
+| P5 | 构建/卸载/纯净版/内置资产（模块 F、G、H、J） | 未开始 |
+| P6 | WebDAV 云备份 + 双机同步、新版设计系统（模块 C、D） | 未开始 |
+| P7 | 收尾：更新源/版本号/文档/打包发布 | 未开始 |
+
+> 约定：对话与旧 ADR 里的「阶段 A/B/C」分别等同于 **P1-A / P1-B / P1-C**；今后新 ADR 的「批次与模块」统一写 `P?-? 批N / 模块 X` 格式，不再单独写字母阶段。原 INVENTORY 的「P3 汉化层」已并入 P1-C。
+
+### 2.3 P1-C 的「批」
+
+| 批次 | 内容 | ADR | 状态 |
+|---|---|---|---|
+| 批 1（ui 样板） | `ThemePage`、`KitImportUi`、`QuickButton`、`BottomPanel`、`ModKitUi`、`StatsConfig`、`CustomTheme`、`KitReport`、`LayoutChoice`、`MaliDriver`、`PUi`（11 文件，约 241 处） | 0005 | 完成 |
+| 批 2（套件组） | `KitFile`、`KitAsk`、`KitVersions`、`KitShelf`、`KitRow`、`KitTests`、`KitWork`、`KitsUi`（8 文件，约 530 处） | 0006 | 完成 |
+| 批 3（core 第 1 部分） | 状态词统一（见 `fork/data/state-words-zh.tsv`）+ `BottomScreen` + `GameSheet` 130 条 + `Library` 59 条（两文件仍未翻完） | 0007 | **部分完成** |
+| 批 4+ | `GameSheet`/`Library` 剩余、`MainActivity`、`NextendoText`/`LocalText`、`GameSettings`、`TouchPage`、`SidePanel`、`ControllersActivity`、`LocalText`、`CheatsPage`、`ModsSection`、`GameHelp`、`BuildService`、`GameActivity`、`Ondevice`、`BuildsPage`、`SaveUi`、`TouchControls`、`SetupPage` 等 | 待建 | 待做 |
+
+## 3. 进度总表（截至 2026-12-26 16:08）
+
+| 阶段/批次 | 状态 | 分支 | 提交 | ADR |
+|---|---|---|---|---|
+| P0 包名覆盖（`-PnxApplicationId`） | 完成 | `mod/p1-zh` | `c2576a000` | 0001 |
+| P1-A 汉化基础设施与数据（res/assets/5 类/核心接入） | 完成 | `mod/p1-zh` | `84709910a` | 0002 |
+| P1-B 设置页标签中文化 + 测试适配 | 完成 | `mod/p1-zh` | `108c1266b` | 0003 |
+| 流程层：`fork/` 记录、ADR hooks、Skill、冲突预测/扫描工具 | 完成 | `mod/p1-zh` | `c029e56a2` | 0004 |
+| P1-C 批 1（ui 样板 11 文件） | 完成 | `mod/c2-ui-sample`（已并入 `mod/p1-zh`） | `c95439a1d` | 0005 |
+| P1-C 批 2（套件组 8 文件） | 完成 | `mod/c2-ui-kits`（已并入） | `0df643c54` | 0006 |
+| P1-C 批 3（core 第 1 部分：状态词、BottomScreen、GameSheet/Library 切片） | 部分完成 | `mod/c2-ui-core`（已并入） | `b38f9748a` | 0007 |
+| 文档：计划/术语/进度入库（本文件） | 完成 | `fork/plan-docs`（并入） | 见 `git log` | 0008 |
+| P1-C 批 4+（其余 UI 文案） | 待做 | — | — | — |
+| P2 / P4 / P5 / P6 / P7 | 待做 | — | — | — |
+
+### P1-C 覆盖率（按「改版的新中文字符串是否已出现在本仓库源码」估算，偏保守）
+
+| 指标 | 数值 |
+|---|---|
+| 官方 0.2.3 既有文件的汉化需求 | 385 文件 / 9,496 条不同中文字符串 |
+| 当前仓库已命中 | **1,269 条（13.4%）** |
+| 基本完成（≥90%）/ 部分（2–90%）/ 几乎未动（≤2%） | 23 / 13 / 349 文件 |
+
+> 该统计把多行拼接长句按 dex 合并后的整串比对，命中会略偏低；每次批次后由 `fork/tools/` 与工作区脚本重算并更新本表。
+
+## 4. 已完成改动速查（ADR 一览）
+
+| ADR | 内容 |
+|---|---|
+| 0001 | `-PnxApplicationId` 属性覆盖，支持 `dev.yukio.peanuts` 共存包 |
+| 0002 | 汉化资源（strings/arrays/图标红底）、`assets/cheats/zh-*.tsv`、`notes-zh`、`GameNames`/`ZhNames`/`NotesZh`/`ModNames` 及核心显示接入 |
+| 0003 | 设置页与高级设置标签中文化（`SettingsSections`/`SettingsHelp`/`SettingsPage`/`AdvancedTable` 等，标签层，值文本未翻） |
+| 0004 | `fork/` 记录层、ADR 强约束与 hooks、`sync_report.py`/`scan_literals.py`、项目 Skill `peanuts-fork` |
+| 0005 | P1-C 批 1：ui 样板 11 文件 |
+| 0006 | P1-C 批 2：套件组 8 文件（KitsUi 拼接句按改版整句改写） |
+| 0007 | P1-C 批 3：状态词统一（`fork/data/state-words-zh.tsv`）、`BottomScreen`、`GameSheet`/`Library` 切片；记录并回退 3 处自动映射误配 |
+| 0008 | 本计划/术语/进度文档化（`fork/PLAN.md` 入库） |
+
+## 5. 文档地图
+
+| 文件 | 作用 |
+|---|---|
+| `fork/PLAN.md` | **本文件**：术语表 + 进度总表（唯一事实来源） |
+| `fork/README.md` | `fork/` 目录说明与提交 trailer 约定 |
+| `fork/adr/README.md` + `0001..000N-*.md` | ADR 规则、模板、索引与每次改动记录 |
+| `fork/baseline.txt` | 上游基线 tag + commit |
+| `fork/upstream-map.tsv` | 我们改过的上游文件 → ADR/模块/风险/上游 30 天提交数（`tools/sync_report.py` 用） |
+| `fork/data/settings-labels-zh.tsv` | 设置页标签英中对照（同步后重放用） |
+| `fork/data/state-words-zh.tsv` | 状态词英中对照及产出/消费方 |
+| `fork/tools/` | `check_adr.py`、`sync_report.py`、`scan_literals.py`、`install-hooks.sh` |
+| 工作区 `INVENTORY.md`、`inventory-files.tsv`、`inventory-new-classes.tsv` | 原始分析产物（不进仓库）：模块 A–J 细表、65 新类职责、文件级改动清单 |
+| Skill `.workbuddy/skills/peanuts-fork/` | Agent 工作流与 references（引用本文件与 ADR） |
+
+## 6. 维护约定
+
+1. 每完成/推进一个批次：更新 §3 进度表与覆盖率、在 `fork/adr/README.md` 加索引行、在 `upstream-map.tsv` 登记改动文件；新 ADR 的「批次与模块」用本文件术语。
+2. 出现新术语/新批次（如 P2 的 amiibo 子项）先更新本文件 §2，再在新 ADR 里引用。
+3. 本文件与上游无关（只在 `fork/`），不得写入本地绝对路径、个人邮箱等隐私数据（`scripts/check-publish.sh` 会扫）。

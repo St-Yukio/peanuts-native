@@ -1,5 +1,7 @@
 # ADR — 本 fork 的架构决策记录
 
+> 术语（模块 A–J、阶段 P0–P7、P1-A/B/C、批 N）与当前进度见 [`../PLAN.md`](../PLAN.md)；新 ADR 的「批次与模块」一律用那里的写法（如 `P1-C 批4 / 模块 A`）。
+
 ## 规则
 
 1. 每次改动**上游受管文件**（即 `fork/` 以外的任何文件）的提交，必须：
@@ -17,7 +19,7 @@
 ## 状态
 active | superseded by ADR-XXXX | rejected   （最后更新 YYYY-MM-DD）
 ## 批次与模块
-P*/模块（对应工作区 INVENTORY.md 的 A–J / P0–P7）
+P?-? 批N / 模块 X（术语见 ../PLAN.md §2）
 ## 上游基线
 tag 与 commit（fork/baseline.txt 中的基线，或注明基于哪个基线）
 ## 背景与动机
@@ -47,3 +49,4 @@ commit 短 hash 列表
 | [0005](0005-stage-c-ui-sample.md) | 阶段 C 样板：ui 包 11 个文件界面文案汉化 | active | P1-C |
 | [0006](0006-stage-c-ui-kits.md) | 阶段 C 第二批：套件（KitsUi 组）界面文案汉化 | active | P1-C |
 | [0007](0007-stage-c-ui-core.md) | 阶段 C 第三批（部分）：状态词统一 + BottomScreen + GameSheet/Library 对齐片段 | active | P1-C |
+| [0008](0008-plan-and-progress-doc.md) | 计划、术语表与进度总表入库（fork/PLAN.md） | active | 流程/文档 |
