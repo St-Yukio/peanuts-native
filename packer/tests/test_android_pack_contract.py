@@ -64,7 +64,7 @@ class Launcher(unittest.TestCase):
         d = self.tmp / 'pack'; d.mkdir(exist_ok=True)
         for m in ('main', 'sdk'): (d / f'{m}.patched.bin').write_bytes(b'code')
         (d / 'pack.tsv').write_text(text, encoding='utf-8')
-        r = subprocess.run(['java', '-cp', str(self.tmp / 'classes'), 'dev.peanuts.app.PackContractJvmTest', str(d)], capture_output=True, text=True)
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.tmp / 'classes'), 'dev.peanuts.app.PackContractJvmTest', str(d)], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         out = r.stdout.splitlines()
         if out and out[0].startswith('refused '): return out

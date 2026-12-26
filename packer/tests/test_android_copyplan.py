@@ -16,7 +16,7 @@ class CopyPlanJvm(unittest.TestCase):
     def test_jvm(self):
         with tempfile.TemporaryDirectory() as d:
             subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, str(SRC), str(TEST)], check=True, capture_output=True, text=True)
-            r = subprocess.run(['java', '-cp', d, 'dev.peanuts.app.CopyPlanJvmTest'], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', d, 'dev.peanuts.app.CopyPlanJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

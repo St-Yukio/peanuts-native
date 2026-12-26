@@ -95,15 +95,15 @@ public final class CheckDueJvmTest {
         File failed = new File(d, CheckDue.FAILED);
         put(failed, "{\"library\": \"" + LIB + "\", \"replaced\": true, \"differ_count\": 300, \"missing_count\": 0, \"extra_count\": 2, \"kept\": 9564, \"differ\": [], \"of\": 9766}");
         String t = CheckDue.replacedText(d, "Animal Crossing: New Horizons", since);
-        check(t != null && t.startsWith("302 of its 9,766 shaders came out different"), String.valueOf(t));
-        check(t.contains("Animal Crossing: New Horizons now uses the ones made from the start"), t);
+        check(t != null && t.startsWith("它的 9,766 个着色器中有 302 个从头重新生成后结果与原来不同"), String.valueOf(t));
+        check(t.contains("Animal Crossing: New Horizons 现在使用从头重新生成的那一份，无需再做任何处理。"), t);
         check(!t.contains("·") && !t.contains("—") && !t.contains("–") && !t.contains("!"), "UI rules: " + t);
         check(CheckDue.replacedText(d, "x", System.currentTimeMillis() + 60_000) == null, "an older check.failed says nothing");
         put(failed, "{\"library\": \"" + LIB + "\", \"replaced\": false, \"differ_count\": 3, \"of\": 9766}");
         check(CheckDue.replacedText(d, "x", since) == null, "the pack held another library: nothing replaced, nothing to say");
         put(failed, "not json");
         check(CheckDue.replacedText(d, "x", since) == null, "a check.failed that does not read");
-        check(CheckDue.text("x", 0, 0).startsWith("Some of its shaders"), "no counts");
+        check(CheckDue.text("x", 0, 0).startsWith("部分着色器"), "no counts");
 
         CheckDue.drop(d); failed.delete(); d.delete();
         System.out.println("ok");

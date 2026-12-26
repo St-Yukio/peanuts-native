@@ -98,7 +98,7 @@ class ProfileLockRows(unittest.TestCase):
         script.append("args.each { g -> println(g + '|' + fpsLockOf(g)) }")
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / 'rows.groovy').write_text('\n'.join(script), encoding='utf-8')
-            r = subprocess.run(['java', '-cp', groovy_jar(), 'groovy.ui.GroovyMain', str(Path(d) / 'rows.groovy')] + games, capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', groovy_jar(), 'groovy.ui.GroovyMain', str(Path(d) / 'rows.groovy')] + games, capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr[-2000:])
             env = dict(l.split('|', 1) for l in r.stdout.splitlines())
             self.assertEqual(sorted(env), games)

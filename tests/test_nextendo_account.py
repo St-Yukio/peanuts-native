@@ -143,7 +143,7 @@ class Jvm(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             c = subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d] + [str(s) for s in srcs], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
-            r = subprocess.run(['java', '-cp', d, cls], capture_output=True, text=True, timeout=300)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', d, cls], capture_output=True, text=True, timeout=300)
             self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
             self.assertEqual(r.stdout.strip(), 'ok')
 

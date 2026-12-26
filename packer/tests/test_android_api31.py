@@ -151,7 +151,7 @@ public final class StreamsApi31JvmTest {
             r = subprocess.run(['javac', '-Xlint:all', '-Werror', '-d', str(Path(d) / 'classes'), str(SRC / 'main/java/dev/peanuts/app/Streams.java'), str(t)],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            r = subprocess.run(['java', '-cp', str(Path(d) / 'classes'), 'dev.peanuts.app.StreamsApi31JvmTest'], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(Path(d) / 'classes'), 'dev.peanuts.app.StreamsApi31JvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn('OK', r.stdout)
 

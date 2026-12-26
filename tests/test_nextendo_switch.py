@@ -85,7 +85,7 @@ class Jvm(unittest.TestCase):
             srcs = [ONLINE / 'OnlineStatus.java', JAVA / 'dev/peanuts/play/OnlineRun.java', APP / 'jvmtest/java/dev/peanuts/play/NextendoSwitchJvmTest.java']
             c = subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d] + [str(s) for s in srcs], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
-            r = subprocess.run(['java', '-cp', d, 'dev.peanuts.play.NextendoSwitchJvmTest'], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', d, 'dev.peanuts.play.NextendoSwitchJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
             self.assertEqual(r.stdout.strip(), 'ok')
 

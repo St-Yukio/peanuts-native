@@ -300,7 +300,7 @@ class Winter(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='themeunlock_') as t:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(self.UI / 'ThemeUnlock.java'),
                             str(APP / 'jvmtest/java/dev/peanuts/ui/ThemeUnlockJvmTest.java')], check=True)
-            r = subprocess.run(['java', '-cp', t, 'dev.peanuts.ui.ThemeUnlockJvmTest'], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', t, 'dev.peanuts.ui.ThemeUnlockJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertRegex(r.stdout, r'^ok \d+')
 
@@ -577,7 +577,7 @@ class Parts(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='spring_') as t:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(self.UI / 'Spring.java'),
                             str(APP / 'jvmtest/java/dev/peanuts/ui/SpringJvmTest.java')], check=True)
-            r = subprocess.run(['java', '-cp', t, 'dev.peanuts.ui.SpringJvmTest'], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', t, 'dev.peanuts.ui.SpringJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertRegex(r.stdout, r'^ok \d+')
 

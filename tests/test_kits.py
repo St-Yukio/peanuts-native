@@ -77,7 +77,7 @@ class KitsJvm(unittest.TestCase):
             src.append(APP / 'src/jvmtest/java/dev/peanuts/build/KitsJvmTest.java')
             c = subprocess.run(['javac', '-encoding', 'UTF-8', '-d', str(d / 'classes')] + [str(s) for s in src], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
-            r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.build.KitsJvmTest'], capture_output=True, text=True, timeout=120, cwd=d)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(d / 'classes'), 'dev.peanuts.build.KitsJvmTest'], capture_output=True, text=True, timeout=120, cwd=d)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

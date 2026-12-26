@@ -90,7 +90,7 @@ class Jvm(unittest.TestCase):
             c = subprocess.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-implicit:none', '-sourcepath', str(APP / 'main/java'), '-cp', str(jar()),
                                 '-d', d] + [str(s) for s in srcs], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
-            r = subprocess.run(['java', '-cp', d + os.pathsep + str(jar()), 'dev.peanuts.local.LocalGameJvmTest'], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', d + os.pathsep + str(jar()), 'dev.peanuts.local.LocalGameJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

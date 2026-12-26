@@ -33,7 +33,7 @@ class Jvm(unittest.TestCase):
             subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), str(SRC / 'Cheats.java'), str(SRC / 'Json.java'), str(TEST)],
                            check=True, capture_output=True, text=True)
             (d / 'work').mkdir()
-            r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.app.CheatsJvmTest', str(d / 'work'), str(OOT)], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(d / 'classes'), 'dev.peanuts.app.CheatsJvmTest', str(d / 'work'), str(OOT)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

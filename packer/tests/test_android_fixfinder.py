@@ -36,7 +36,7 @@ class Finder(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='fixfinder_') as t:
             subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', t, str(JAVA / 'AdvancedTable.java'), str(JAVA / 'ZhNames.java'), str(JAVA / 'FixFinder.java'), str(TEST)],
                            check=True, capture_output=True, text=True)
-            r = subprocess.run(['java', '-cp', t, 'dev.peanuts.app.FixFinderJvmTest', str(REPO / 'peanuts-docs/reference/advanced_settings.tsv'), str(REPO / 'packer/advanced_fix.tsv')],
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', t, 'dev.peanuts.app.FixFinderJvmTest', str(REPO / 'peanuts-docs/reference/advanced_settings.tsv'), str(REPO / 'packer/advanced_fix.tsv')],
                                capture_output=True, text=True)
             self.assertEqual(r.stdout.strip(), 'ok', r.stdout + r.stderr)
 

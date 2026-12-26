@@ -452,7 +452,7 @@ public final class BuildConfig {
             subprocess.run(['javac', '-d', str(t / 'classes')] + [str(src / f'{c}.java') for c in ('Nup', 'Nsp', 'Zstd', 'Pack', 'DumpLayout', 'BuildCheck', 'RomfsCheck', 'Profile', 'ShaderLibs', 'PickedPath', 'CopyPlan')]
                            + [str(REPO / 'app/src/jvmtest/java/dev/peanuts/app/NupJvmTest.java'), str(t / 'BuildConfig.java')], check=True, capture_output=True, text=True)
             (t / 'run').mkdir()
-            r = subprocess.run(['java', '-cp', str(t / 'classes'), 'dev.peanuts.app.NupJvmTest', str(REPO), str(t / 'run')] + ([sys.executable] if have_zstd() else []),
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(t / 'classes'), 'dev.peanuts.app.NupJvmTest', str(REPO), str(t / 'run')] + ([sys.executable] if have_zstd() else []),
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout[-2000:] + r.stderr[-2000:])
             self.assertRegex(r.stdout, r'^ok \d+')

@@ -99,7 +99,7 @@ public final class ModBuildTest {
         self.mods_dir = Path(tempfile.mkdtemp(dir=self.root, prefix='mods_'))
 
     def run_cmd(self, *args):
-        r = subprocess.run(['java', '-cp', str(self.classes), 'dev.peanuts.mods.ModBuildTest', str(self.mods_dir), *args],
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.classes), 'dev.peanuts.mods.ModBuildTest', str(self.mods_dir), *args],
                             capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return r.stdout.strip()

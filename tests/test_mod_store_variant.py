@@ -75,7 +75,7 @@ public final class ModStoreVariantTest {
         self.title = '0100000011D90000'
 
     def run_cmd(self, *args):
-        r = subprocess.run(['java', '-cp', str(self.classes), 'dev.peanuts.mods.ModStoreVariantTest',
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.classes), 'dev.peanuts.mods.ModStoreVariantTest',
                              str(self.mods_root), self.title, *args], check=True, capture_output=True, text=True)
         return r.stdout.strip()
 

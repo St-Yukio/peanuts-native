@@ -445,7 +445,7 @@ class PnkRealRoundtripTests(unittest.TestCase):
             work = d / "work"
             work.mkdir()
             run_rt = subprocess.run(
-                ["java", "-cp", str(cls_dir), "dev.peanuts.build.PnkRealRoundtripDriver", str(work), str(dist), *REAL_TIDS],
+                ["java", "-Dfile.encoding=UTF-8", "-cp", str(cls_dir), "dev.peanuts.build.PnkRealRoundtripDriver", str(work), str(dist), *REAL_TIDS],
                 capture_output=True,
                 text=True,
             )
@@ -503,7 +503,7 @@ class PnkRealRoundtripTests(unittest.TestCase):
             want_150 = len(tagged_keys("v1441792"))
             self.assertGreater(want_144, 0, "expected MK8D v1507328-only shader keys")
             run_sl = subprocess.run(
-                ["java", "-cp", str(cls_dir), "dev.peanuts.app.ShaderLibsCheck", str(mk8)],
+                ["java", "-Dfile.encoding=UTF-8", "-cp", str(cls_dir), "dev.peanuts.app.ShaderLibsCheck", str(mk8)],
                 capture_output=True,
                 text=True,
             )

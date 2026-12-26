@@ -24,7 +24,7 @@ class Jvm(unittest.TestCase):
             (Path(t) / 'catalog.tsv').write_text('\n'.join(lines) + '\n', encoding='utf-8', newline='\n')
             subprocess.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(UI / 'GameSearch.java'),
                             str(APP / 'jvmtest/java/dev/peanuts/ui/GameSearchJvmTest.java')], check=True)
-            r = subprocess.run(['java', '-cp', t, 'dev.peanuts.ui.GameSearchJvmTest', str(Path(t) / 'catalog.tsv')], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', t, 'dev.peanuts.ui.GameSearchJvmTest', str(Path(t) / 'catalog.tsv')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertRegex(r.stdout, r'^ok \d+')
 

@@ -25,7 +25,7 @@ class SavePickJvm(unittest.TestCase):
     def test_jvm(self):
         with tempfile.TemporaryDirectory() as d:
             subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, str(SRC), str(TEST)], check=True, capture_output=True, text=True)
-            r = subprocess.run(['java', '-cp', d, 'dev.peanuts.app.SavePickJvmTest'], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', d, 'dev.peanuts.app.SavePickJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 
@@ -39,7 +39,7 @@ class SavePickJvm(unittest.TestCase):
             r = subprocess.run(['javac', '-Xlint:all,-try', '-Werror', '-encoding', 'UTF-8', '-d', d, *(str(app / f'{n}.java') for n in names), str(TEST.parent / 'CollectionSaveJvmTest.java'),
                                 str(stub)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            r = subprocess.run(['java', '-cp', d, 'dev.peanuts.app.CollectionSaveJvmTest', str(Path(d) / 'work')], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', d, 'dev.peanuts.app.CollectionSaveJvmTest', str(Path(d) / 'work')], capture_output=True, text=True)
             self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stderr)
 
 

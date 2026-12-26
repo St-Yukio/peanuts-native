@@ -135,7 +135,7 @@ public final class ModdedBuildTest {
         self.work = Path(tempfile.mkdtemp(dir=self.root, prefix='work_'))
 
     def run_cmd(self, *args):
-        r = subprocess.run(['java', '-cp', str(self.classes), 'dev.peanuts.mods.ModdedBuildTest', str(self.work), *args],
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.classes), 'dev.peanuts.mods.ModdedBuildTest', str(self.work), *args],
                             capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return r.stdout.strip()

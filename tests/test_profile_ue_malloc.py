@@ -96,7 +96,7 @@ class Environment(unittest.TestCase):
         script.append("args.drop(1).each { g -> println(g + '|' + ueMallocOf(g)) }")
         with tempfile.TemporaryDirectory() as d:
             (pathlib.Path(d) / 'ue.groovy').write_text('\n'.join(script), encoding='utf-8')
-            r = subprocess.run(['java', '-cp', groovy_jar(), 'groovy.ui.GroovyMain', str(pathlib.Path(d) / 'ue.groovy'), str(ROOT)] + games(),
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', groovy_jar(), 'groovy.ui.GroovyMain', str(pathlib.Path(d) / 'ue.groovy'), str(ROOT)] + games(),
                                capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr[-2000:])
         lines = dict(l.split('|', 1) for l in r.stdout.splitlines() if '|' in l)

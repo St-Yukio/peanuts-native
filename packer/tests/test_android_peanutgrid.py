@@ -26,7 +26,7 @@ class Grid(unittest.TestCase):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def java(self, *args):
-        r = subprocess.run(['java', '-cp', str(self.tmp / 'classes'), 'dev.peanuts.app.PeanutGridJvmTest', *map(str, args)], capture_output=True, text=True)
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.tmp / 'classes'), 'dev.peanuts.app.PeanutGridJvmTest', *map(str, args)], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout.split()
 

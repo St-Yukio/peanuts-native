@@ -313,7 +313,7 @@ public final class OrigFillTest {
 
     def java(self, pack, module, name='main'):
         f = self.d / f'module-{self._testMethodName}-{len(list(self.d.iterdir()))}'; f.write_bytes(module)
-        r = subprocess.run(['java', '-cp', str(self.d / 'classes'), 'dev.peanuts.pack.OrigFillTest', str(pack), name, str(f)], capture_output=True, text=True)
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.d / 'classes'), 'dev.peanuts.pack.OrigFillTest', str(pack), name, str(f)], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return r.stdout.strip()
 

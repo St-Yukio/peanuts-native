@@ -20,7 +20,7 @@ class Jvm(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             d = Path(t)
             subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d)] + [str(s) for s in SRCS], check=True, capture_output=True, text=True)
-            r = subprocess.run(['java', '-cp', str(d), 'dev.peanuts.local.ModsFingerprintJvmTest'], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(d), 'dev.peanuts.local.ModsFingerprintJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

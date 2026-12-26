@@ -1490,7 +1490,7 @@ class PnkImporterTests(unittest.TestCase):
             self.assertEqual(javac_res.returncode, 0, javac_res.stdout + javac_res.stderr)
 
             java_res = subprocess.run(
-                ["java", "-cp", str(cls_dir), "dev.peanuts.build.PnkImporterJvmTest", str(ops_dir)],
+                ["java", "-Dfile.encoding=UTF-8", "-cp", str(cls_dir), "dev.peanuts.build.PnkImporterJvmTest", str(ops_dir)],
                 capture_output=True,
                 text=True,
             )
@@ -1554,7 +1554,7 @@ class PnkImporterTests(unittest.TestCase):
 
             work_dir = d / "pnk_v1_shaders"
             java_res = subprocess.run(
-                ["java", "-cp", str(cls_dir), "dev.peanuts.build.PnkImporterJvmTest", "--shaders-only", str(work_dir)],
+                ["java", "-Dfile.encoding=UTF-8", "-cp", str(cls_dir), "dev.peanuts.build.PnkImporterJvmTest", "--shaders-only", str(work_dir)],
                 capture_output=True,
                 text=True,
             )

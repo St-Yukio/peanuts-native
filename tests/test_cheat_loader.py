@@ -38,7 +38,7 @@ class Jvm(unittest.TestCase):
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             (d / 'work').mkdir()
-            args = ['java', '-cp', str(d / 'classes'), 'dev.peanuts.mods.CheatLoaderJvmTest', str(d / 'work')]
+            args = ['java', '-Dfile.encoding=UTF-8', '-cp', str(d / 'classes'), 'dev.peanuts.mods.CheatLoaderJvmTest', str(d / 'work')]
             real = os.environ.get('PEANUTS_CHEATS_REAL')
             if real:
                 args.append(real)

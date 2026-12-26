@@ -49,7 +49,7 @@ class Gate(unittest.TestCase):
     def tearDownClass(cls): shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def java(self, *a):
-        r = subprocess.run(['java', '-cp', str(self.tmp / 'classes'), 'dev.peanuts.app.AdbControlJvmTest', *a], capture_output=True, text=True)
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.tmp / 'classes'), 'dev.peanuts.app.AdbControlJvmTest', *a], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout.rstrip('\n').split(' ', 1)[1] if ' ' in r.stdout.strip() else ''
 

@@ -87,8 +87,8 @@ class Wiring(unittest.TestCase):
         self.assertIn('SceneRes.overlay(pack.scenes, packDir, rp.id)', act)
         self.assertLess(act.index('SceneRes.envLine(ov)'), act.index('env.addAll(user);'), "the player's own DM_ROMFS_OVERLAY line comes later and wins")
         gs = (SRC / 'GameSettings.java').read_text(encoding='utf-8')
-        self.assertIn('"Resolution", v -> presets(a, g, again)', gs)
-        self.assertIn('"Window", v -> resolution(a, g, again)', gs); self.assertIn('"3D scene", v -> scene(a, g, again)', gs)
+        self.assertIn('"分辨率", v -> presets(a, g, again)', gs)
+        self.assertIn('"窗口", v -> resolution(a, g, again)', gs); self.assertIn('"3D 场景", v -> scene(a, g, again)', gs)
         prefs = (SRC / 'Prefs.java').read_text(encoding='utf-8')
         self.assertIn('"res_preset"', prefs.split('GAME_SETTINGS')[1].split(';')[0], 'Reset to defaults forgets it')
         side = (SRC / 'SidePanel.java').read_text(encoding='utf-8')
@@ -106,7 +106,7 @@ class ResPresetsJvm(unittest.TestCase):
             r = subprocess.run(['javac', '-Xlint:all,-try', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), *map(str, srcs), str(TEST), str(d / 'stub/BuildConfig.java')],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.app.ResPresetsJvmTest', str(d / 'run')], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(d / 'classes'), 'dev.peanuts.app.ResPresetsJvmTest', str(d / 'run')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

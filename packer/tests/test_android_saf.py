@@ -33,7 +33,7 @@ class SaveZipJvm(unittest.TestCase):
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             (t / 'run').mkdir()
-            r = subprocess.run(['java', '-cp', str(t / 'classes'), 'dev.peanuts.app.SaveZipJvmTest', str(t / 'run')], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(t / 'classes'), 'dev.peanuts.app.SaveZipJvmTest', str(t / 'run')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout[-3000:] + r.stderr[-3000:])
             self.assertRegex(r.stdout, r'^ok \d+')
 

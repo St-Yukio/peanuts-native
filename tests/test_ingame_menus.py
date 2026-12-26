@@ -82,7 +82,7 @@ class BackupBesideACommit(unittest.TestCase):
             srcs = [LAUNCHER / 'SaveStore.java', APP / 'jvmtest/java/dev/peanuts/app/InGameBackupJvmTest.java']
             r = subprocess.run(['javac', '-Xlint:all,-try', '-Werror', '-encoding', 'UTF-8', '-d', d, *map(str, srcs)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            r = subprocess.run(['java', '-cp', d, 'dev.peanuts.app.InGameBackupJvmTest'], capture_output=True, text=True, timeout=120)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', d, 'dev.peanuts.app.InGameBackupJvmTest'], capture_output=True, text=True, timeout=120)
             self.assertEqual(r.returncode, 0, r.stdout[-3000:] + r.stderr[-3000:])
             self.assertIn('PASS', r.stdout)
 
@@ -214,7 +214,7 @@ class Rows(unittest.TestCase):
                 srcs = [INGAME / f'{name}.java', APP / f'jvmtest/java/dev/peanuts/ingame/{name}JvmTest.java']
                 r = subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, *map(str, srcs)], capture_output=True, text=True)
                 self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-                r = subprocess.run(['java', '-cp', d, f'dev.peanuts.ingame.{name}JvmTest'], capture_output=True, text=True, timeout=60)
+                r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', d, f'dev.peanuts.ingame.{name}JvmTest'], capture_output=True, text=True, timeout=60)
                 self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
                 self.assertEqual(r.stdout.strip(), 'ok')
 

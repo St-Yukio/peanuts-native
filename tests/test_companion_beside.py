@@ -27,7 +27,7 @@ class Layout(unittest.TestCase):
     def test_jvm(self):
         with tempfile.TemporaryDirectory() as t:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(PEANUTS / 'companion/BesideLayout.java'), str(JVMTEST / 'companion/BesideLayoutJvmTest.java')], check=True)
-            r = subprocess.run(['java', '-cp', t, 'dev.peanuts.companion.BesideLayoutJvmTest'], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', t, 'dev.peanuts.companion.BesideLayoutJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

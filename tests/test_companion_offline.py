@@ -60,7 +60,7 @@ class Jvm(unittest.TestCase):
             (d / 'root/There/package.json').write_text('{}', encoding='utf-8')
             c = subprocess.run(['javac', '-encoding', 'UTF-8', '-d', str(d / 'out'), str(BUILD / 'Companions.java'), *src], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
-            r = subprocess.run(['java', '-cp', str(d / 'out'), 'dev.peanuts.build.OfflineTest', str(d / 'root')], capture_output=True, text=True, timeout=120)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(d / 'out'), 'dev.peanuts.build.OfflineTest', str(d / 'root')], capture_output=True, text=True, timeout=120)
             self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stderr)
 
 

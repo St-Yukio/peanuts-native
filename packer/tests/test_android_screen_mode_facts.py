@@ -91,7 +91,7 @@ def gradle_columns(ts):
     script.append("args.drop(1).each { g -> println(([g, screenModeFreeOf(g), screenModeHandheldOf(g), screenModeNoteOf(g), firmwareFontsOf(g)]).join('|')) }")
     with tempfile.TemporaryDirectory() as d:
         (Path(d) / 'cols.groovy').write_text('\n'.join(script), encoding='utf-8')
-        r = subprocess.run(['java', '-cp', groovy_jar(), 'groovy.ui.GroovyMain', str(Path(d) / 'cols.groovy'), str(REPO)] + ts, capture_output=True, text=True)
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', groovy_jar(), 'groovy.ui.GroovyMain', str(Path(d) / 'cols.groovy'), str(REPO)] + ts, capture_output=True, text=True)
     if r.returncode: raise AssertionError(r.stderr[-2000:])
     return {l.split('|')[0]: l.split('|')[1:] for l in r.stdout.splitlines()}
 
@@ -110,7 +110,7 @@ def parse_with_profile(cols):
         (Path(d) / 'table.tsv').write_text('\n'.join(table), encoding='utf-8')
         subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, str(SRC / 'Profile.java'), str(Path(d) / 'BuildConfig.java'), str(Path(d) / 'ScreenFacts.java')],
                        check=True, capture_output=True, text=True)
-        r = subprocess.run(['java', '-cp', d, 'dev.peanuts.app.ScreenFacts', str(Path(d) / 'table.tsv')], capture_output=True, text=True, check=True)
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', d, 'dev.peanuts.app.ScreenFacts', str(Path(d) / 'table.tsv')], capture_output=True, text=True, check=True)
     return {l.split('|')[0]: tuple(l.split('|')[1:]) for l in r.stdout.splitlines()}
 
 

@@ -27,7 +27,7 @@ class Policy(unittest.TestCase):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def run_on(self, *lines):
-        r = subprocess.run(['java', '-cp', str(self.tmp), 'dev.peanuts.app.PackPolicyJvmTest', *lines], capture_output=True, text=True)
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.tmp), 'dev.peanuts.app.PackPolicyJvmTest', *lines], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout.splitlines()
 

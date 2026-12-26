@@ -680,7 +680,7 @@ class PortFormats(unittest.TestCase):
             subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes')] + [str(s) for s in srcs] + [str(test)],
                            check=True, capture_output=True, text=True)
             (d / 'work').mkdir()
-            r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.mods.ModPortJvmTest', str(d / 'work')], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(d / 'classes'), 'dev.peanuts.mods.ModPortJvmTest', str(d / 'work')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

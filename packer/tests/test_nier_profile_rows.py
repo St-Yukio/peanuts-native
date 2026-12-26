@@ -91,7 +91,7 @@ class NierRows(unittest.TestCase):
         script.append("args.each { g -> println(g + '|' + fpsLockOf(g) + '|' + drsFloorOf(g)) }")
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / 'rows.groovy').write_text('\n'.join(script), encoding='utf-8')
-            r = subprocess.run(['java', '-cp', groovy_jar(), 'groovy.ui.GroovyMain', str(Path(d) / 'rows.groovy')] + sorted({x[0] for x in REMOVED + ADDED}), capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', groovy_jar(), 'groovy.ui.GroovyMain', str(Path(d) / 'rows.groovy')] + sorted({x[0] for x in REMOVED + ADDED}), capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr[-2000:])
             env = {l.split('|')[0]: l.split('|')[1:] for l in r.stdout.splitlines()}
             p = Parsers(d)

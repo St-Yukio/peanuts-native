@@ -28,7 +28,7 @@ class GameLanguage(unittest.TestCase):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def run_on(self, *args):
-        r = subprocess.run(['java', '-cp', str(self.tmp), 'dev.peanuts.app.GameLanguageJvmTest', *args], capture_output=True, text=True)
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.tmp), 'dev.peanuts.app.GameLanguageJvmTest', *args], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         return [l.split('\t') for l in r.stdout.splitlines()]
 

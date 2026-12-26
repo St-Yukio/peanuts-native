@@ -103,7 +103,7 @@ class OldKitTests(unittest.TestCase):
             srcs = [*src.iterdir(), *(JAVA / f'{n}.java' for n in ('OldKit', 'PnkImporter', 'PnkNative'))]
             r = subprocess.run(['javac', '-Xlint:all,-try', '-Werror', '-encoding', 'UTF-8', '-d', str(cls), *map(str, srcs)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            r = subprocess.run(['java', '-cp', str(cls), 'dev.peanuts.build.OldKitJvmTest', str(zips), str(staging)], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(cls), 'dev.peanuts.build.OldKitJvmTest', str(zips), str(staging)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(r.stdout.splitlines(), [expected[n].replace('\tNone\t', '\tnull\t') for n in sorted(expected)])
             self.assertEqual(sorted(p.name for p in d.iterdir()), ['cls', 'src', 'staging', 'zips'])   # nothing slipped out

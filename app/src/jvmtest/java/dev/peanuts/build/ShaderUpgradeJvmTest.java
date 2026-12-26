@@ -190,15 +190,15 @@ public final class ShaderUpgradeJvmTest {
         p = ShaderUpgrade.progress("progress: 40/40\nstage: saving the shaders: 1,200 of 9,800 MB\n");
         check(p != null && p[0] == 1200 && p[1] == 9800, "then the file's write, in MB");
         check(ShaderUpgrade.progress("stage: x\n") == null && ShaderUpgrade.progress(null) == null, "none yet");
-        check(ShaderUpgrade.progressText(new long[] {12, 40}).equals("Updating the game's shaders for this app version, 30 %."), ShaderUpgrade.progressText(new long[] {12, 40}));
-        check(ShaderUpgrade.progressText(null).equals("Updating the game's shaders for this app version."), "before any progress");
-        check(ShaderUpgrade.waitText(1L << 20, true).equals("This usually takes a few seconds. Then the game starts."), ShaderUpgrade.waitText(1L << 20, true));
-        check(ShaderUpgrade.waitText(1L << 20, false).equals("This usually takes a few seconds."), "the game page's Update shaders: no game starts");
-        check(ShaderUpgrade.waitText(3L << 30, false).equals("This can take a minute."), "a big library");
+        check(ShaderUpgrade.progressText(new long[] {12, 40}).equals("正在为当前应用版本更新游戏着色器，30 %。"), ShaderUpgrade.progressText(new long[] {12, 40}));
+        check(ShaderUpgrade.progressText(null).equals("正在为当前应用版本更新游戏着色器。"), "before any progress");
+        check(ShaderUpgrade.waitText(1L << 20, true).equals("这通常只需几秒钟。之后游戏即会启动。"), ShaderUpgrade.waitText(1L << 20, true));
+        check(ShaderUpgrade.waitText(1L << 20, false).equals("这通常只需几秒钟。"), "the game page's Update shaders: no game starts");
+        check(ShaderUpgrade.waitText(3L << 30, false).equals("这可能需要大约一分钟。"), "a big library");
         check(ShaderUpgrade.summary("a\nupgraded G v-1 -> v-2: 3 entries\n").equals("upgraded G v-1 -> v-2: 3 entries") && ShaderUpgrade.summary("x").isEmpty(), "summary");
         String k = ShaderUpgrade.refusedKey(a, CUR);
         check(k.equals(ShaderUpgrade.refusedKey(a, CUR)) && !k.equals(ShaderUpgrade.refusedKey(a, OLD)) && !k.equals(ShaderUpgrade.refusedKey(b, CUR)), "a refusal is the library's and this version's");
-        check(ShaderUpgrade.logFile(new File("/f"), "0100abcd00000000").getPath().equals("/f/upgrade/0100ABCD00000000.log"), "the log's place");
+        check(ShaderUpgrade.logFile(new File("/f"), "0100abcd00000000").getPath().replace('\\', '/').equals("/f/upgrade/0100ABCD00000000.log"), "the log's place");
         check(ShaderUpgrade.libraryId(junk) == null && !aid.equals(ShaderUpgrade.libraryId(b)), "ids");
 
         // ---- the job record an upgrade makes current (review M1) ----

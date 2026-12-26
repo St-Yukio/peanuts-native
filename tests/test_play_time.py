@@ -70,7 +70,7 @@ class Ledger(unittest.TestCase):
             d = Path(d)
             (d / 'Driver.java').write_text(DRIVER, encoding='utf-8')
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', str(d), str(LEDGER), str(d / 'Driver.java')], check=True, capture_output=True)
-            r = subprocess.run(['java', '-cp', str(d), 'Driver'], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(d), 'Driver'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn('ok', r.stdout)
 

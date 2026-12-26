@@ -241,7 +241,7 @@ public final class FirstImportJvmTest {
         check(!leftovers(target.getParentFile()), "no .partial or .replaced left");
         check(read(new File(src, "main.patched.bin")).equals("code new"), "the source is only read");
         check(listed().isEmpty(), "no list entry for a game with no .nup yet");
-        check(d.detail.contains("Pack folder: " + target), "the details name the pack folder");
+        check(d.detail.contains("游戏包文件夹：" + target), "the details name the pack folder");
         check(!PackImport.busy(ID), "busy again after it");
     }
 
@@ -265,7 +265,7 @@ public final class FirstImportJvmTest {
         check(r != null && r.getMessage().startsWith("That pack was made from update 1.0.1 of Donkey Kong Bananza, and Build uses the base game here.")
                 && r.getMessage().endsWith("Nothing was changed."), "a pack of another version than Build uses: " + (r == null ? null : r.getMessage()));
         check(read(new File(target, "main.patched.bin")).equals("code old") && !leftovers(target.getParentFile()), "the old pack as it was, nothing left");
-        check(r.detail.contains("The pack's version: " + V), "the details: the pack's version");
+        check(r.detail.contains("游戏包的版本：" + V), "the details: the pack's version");
     }
 
     /**
@@ -393,7 +393,7 @@ public final class FirstImportJvmTest {
         write(job, "failed\t" + new File(t, "elsewhere/pack"));
         PackImport.Refused r = refused(() -> imp(game(null, V, target, nup), src, TITLES));
         check(r != null && r.getMessage().startsWith("A build of Donkey Kong Bananza stopped part way, and the next Build would go on with it"), "the game's own unfinished job: " + (r == null ? null : r.getMessage()));
-        check(r.detail.contains("Working files: " + new File(t, "games/DK/" + ID + "-work")) && !target.exists(), "the details: the working files; nothing written");
+        check(r.detail.contains("工作文件夹：" + new File(t, "games/DK/" + ID + "-work")) && !target.exists(), "the details: the working files; nothing written");
         write(job, "running\t" + target);
         r = refused(() -> imp(game(null, V, target, nup), src, TITLES));
         check(r != null && r.getMessage().startsWith("Donkey Kong Bananza is being built now."), "a running job");
@@ -419,7 +419,7 @@ public final class FirstImportJvmTest {
         f.put("pack", picked.getPath());
         PackImport.Done d = imp(game(null, V, target, null), src, TITLES);
         check(!p.containsKey(ID) && !f.containsKey("pack"), "the picked pack folder let go (it would win at the next Build)");
-        check(d.detail.contains("The pack folder picked before (" + picked + ") is kept as it was") && read(new File(picked, "main.patched.bin")).equals("code picked"), "it is kept as it was");
+        check(d.detail.contains("\n之前选择的游戏包文件夹（" + picked + "）保持原样；游戏现在使用这一个。") && read(new File(picked, "main.patched.bin")).equals("code picked"), "it is kept as it was");
     }
 
     static void dumpFits(File t) throws Exception {
@@ -452,7 +452,7 @@ public final class FirstImportJvmTest {
         pack(old, ID, V, "old");
         check(PackImport.aside(target), "the old pack aside, no pack folder: aside");
         PackImport.Refused r = PackImport.failed(g, "cannot name the new pack", "Pack folder: " + target);
-        check(r.getMessage().equals(FirstImport.swapFailed(g)) && r.detail.startsWith("Kept as: " + old.getPath() + "\n"), "the old pack's place in the details: " + r.getMessage());
+        check(r.getMessage().equals(FirstImport.swapFailed(g)) && r.detail.startsWith("保留为：" + old.getPath() + "\n"), "the old pack's place in the details: " + r.getMessage());
         pack(target, ID, V, "new");
         check(!PackImport.aside(target), "both there (a removal that stopped): not aside");
     }

@@ -94,7 +94,7 @@ class ReadinessJvm(unittest.TestCase):
         cls.tmp.cleanup()
 
     def java(self, *args):
-        return subprocess.run(['java', '-cp', str(self.classes), 'dev.peanuts.app.ReadinessJvmTest', *map(str, args)], capture_output=True, text=True)
+        return subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.classes), 'dev.peanuts.app.ReadinessJvmTest', *map(str, args)], capture_output=True, text=True)
 
     def test_decisions(self):
         r = self.java()

@@ -45,7 +45,7 @@ class Retry(unittest.TestCase):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def run_on(self, d):
-        r = subprocess.run(['java', '-cp', str(self.classes), 'dev.peanuts.app.ShaderResultsJvmTest', str(d)], capture_output=True, text=True)
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.classes), 'dev.peanuts.app.ShaderResultsJvmTest', str(d)], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         return [l.split(' ', 1)[1].split('\t') for l in r.stdout.splitlines()]
 

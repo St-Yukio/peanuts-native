@@ -121,10 +121,10 @@ public final class AmiiboJvmTest {
         AmiiboImport.Result pack = new AmiiboImport.Result();
         AmiiboImport.zip(files, new ByteArrayInputStream(zb.toByteArray()), pack);
         check(pack.added == 1 && pack.known == 1 && pack.skipped == 1, "a pack: one new, one already there, one no amiibo: " + pack.words());
-        check(pack.words().equals("1 amiibo added. 1 was already there. 1 file is no amiibo. 2 encrypted, without game data."),
+        check(pack.words().equals("已添加 1 个 amiibo。 1 个之前就已经有了。 1 个文件不是 amiibo。 2 个是加密的，没有游戏数据。"),
                 "its line: " + pack.words());
-        check(one.encrypted == 1 && one.words().equals("1 amiibo added. 1 encrypted, without game data."), "one: " + one.words());
-        check(new AmiiboImport.Result().words().equals("No amiibo found there."), "nothing found");
+        check(one.encrypted == 1 && one.words().equals("已添加 1 个 amiibo。 1 个是加密的，没有游戏数据。"), "one: " + one.words());
+        check(new AmiiboImport.Result().words().equals("那里没有找到 amiibo。"), "nothing found");
         // a folder by its path (the folder registry's): its subfolders, a pack in it, other files left alone
         File tree = new File(work, "tree"), deep = new File(tree, "a/b");
         check(deep.mkdirs(), "a folder tree");
@@ -136,7 +136,7 @@ public final class AmiiboJvmTest {
         File treeFiles = new File(work, "files-tree");
         AmiiboImport.Result walked = AmiiboImport.folder(treeFiles, tree);
         check(walked.added == 3 && walked.known == 1 && walked.skipped == 1, "a folder: three new, one twice (its pack has it too), one no amiibo: " + walked.words());
-        check(AmiiboImport.folder(treeFiles, new File(work, "missing")).words().equals("No amiibo found there."), "a folder that is not there");
+        check(AmiiboImport.folder(treeFiles, new File(work, "missing")).words().equals("那里没有找到 amiibo。"), "a folder that is not there");
 
         // a decrypted dump: the amiibo and its game data; Peanuts' own data of that game stays when the file comes again
         File plainFiles = new File(work, "files-plain");
@@ -148,7 +148,7 @@ public final class AmiiboJvmTest {
         AmiiboImport.bytes(plainFiles, "wolf-plain.bin", plain(uid4, madeUp, 0x0e0f1011, gameData), dec);
         wolf = AmiiboStore.find(plainFiles, madeUp + "-04414243444546");
         check(dec.known == 1 && dec.data == 1 && dec.encrypted == 0, "the same amiibo, decrypted: its game data taken: " + dec.words());
-        check(dec.words().equals("1 was already there. 1 with game data."), "its line: " + dec.words());
+        check(dec.words().equals("1 个之前就已经有了。 1 个带游戏数据。"), "its line: " + dec.words());
         check(!wolf.encryptedDump() && AmiiboStore.dumpData(wolf), "no longer only from an encrypted file; the data came with it");
         List<AmiiboStore.Area> wa = AmiiboStore.areas(wolf);
         check(wa.size() == 1 && wa.get(0).access.equals("0e0f1011") && wa.get(0).titleId == null && java.util.Arrays.equals(wa.get(0).data, gameData),
@@ -161,7 +161,7 @@ public final class AmiiboJvmTest {
         check(again.data == 0 && AmiiboStore.areas(wolf).get(0).data[0] == 0x20, "a game's later writes are not replaced by the file");
         AmiiboImport.Result bare = new AmiiboImport.Result();
         AmiiboImport.bytes(plainFiles, "fresh.bin", plain(uid1, wedding, 0, null), bare);
-        check(bare.added == 1 && bare.data == 0 && bare.encrypted == 0 && bare.words().equals("1 amiibo added."), "a decrypted dump without game data: " + bare.words());
+        check(bare.added == 1 && bare.data == 0 && bare.encrypted == 0 && bare.words().equals("已添加 1 个 amiibo。"), "a decrypted dump without game data: " + bare.words());
 
         // ---- the player's amiibo ----
         List<AmiiboStore.Own> own = AmiiboStore.list(files);

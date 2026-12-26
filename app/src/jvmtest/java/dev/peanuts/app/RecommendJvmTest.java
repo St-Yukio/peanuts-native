@@ -125,9 +125,9 @@ public final class RecommendJvmTest {
         check(st.get(1).changed() && !st.get(0).changed() && st.get(1).source().equals("yours"), "a state");
         check(Recommend.changedCount(st) == 1 && Recommend.changedLine(1).equals("You changed 1 of these.") && Recommend.changedLine(0) == null, "the card's changed line, none at 0");
         check(Recommend.changedCount(st.subList(0, 1)) == 0, "nothing changed");
-        check("Recommended".equals(Recommend.tag(st.get(0))) && "Changed".equals(Recommend.tag(st.get(1))) && Recommend.tag(st.get(2)) == null && Recommend.tag(null) == null,
+        check("推荐".equals(Recommend.tag(st.get(0))) && "已修改".equals(Recommend.tag(st.get(1))) && Recommend.tag(st.get(2)) == null && Recommend.tag(null) == null,
               "the tags: Recommended, Changed, none without a recommendation");
-        check("Recommended".equals(Recommend.tag(new Recommend.State("hold60", "Hold 60 fps", "on", true, "on"))), "the player's value is the recommended one: Recommended");
+        check("推荐".equals(Recommend.tag(new Recommend.State("hold60", "Hold 60 fps", "on", true, "on"))), "the player's value is the recommended one: Recommended");
 
         // No facts kept for the phone's own driver (a fresh install, or a start whose DM_VK_DRIVER line names the system driver): GLES's strings stand in
         // (Recommend.glFacts, kept by Prefs.rememberGlFacts at the launcher's start), so Ocarina of Time's card shows on this Adreno 840 before the first game start

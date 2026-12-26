@@ -34,17 +34,17 @@ public final class BuiltWithJvmTest {
         check(!BuiltWith.upgradable("c679ddfbc5db", null, V18, DM18), "no DMSH_CHAIN: no upgrade");
 
         // the words
-        check("Built with 0.1.3".equals(BuiltWith.label(BuiltWith.of("4d3a924dcd04", CUR, DM))), "old label");
-        check(("This game's graphics were prepared with Peanuts Native 0.1.3. It still plays, but it misses the graphics fixes since then. Rebuild it to get them.")
+        check("构建版本:0.1.3".equals(BuiltWith.label(BuiltWith.of("4d3a924dcd04", CUR, DM))), "old label");
+        check(("此游戏的画面由 Peanuts Native 0.1.3 准备。它仍可游玩，但会缺少此后的画面修正。重新构建即可获得。")
                 .equals(BuiltWith.warning(BuiltWith.of("4d3a924dcd04", CUR, DM))), "old warning");
-        String note = "This app version makes shaders in a new way, so this game's shaders are made again once, with Rebuild or Update shaders. It plays with the shaders it has until then.";
+        String note = "本应用版本以新的方式制作着色器，此游戏的着色器要重新制作一次，点「重新构建」即可。在此之前它会用现有的着色器游玩，此后的画面修正要重新构建后才有。";
         for (String c : new String[] {"c679ddfbc5db", V18}) {
             BuiltWith.Result r = BuiltWith.of(c, CUR, DM);
-            check(("Built with " + r.release).equals(BuiltWith.label(r)) && BuiltWith.warning(r) == null && note.equals(BuiltWith.note(r)), c + ": a plain line, no warning");
+            check(("构建版本:" + r.release).equals(BuiltWith.label(r)) && BuiltWith.warning(r) == null && note.equals(BuiltWith.note(r)), c + ": a plain line, no warning");
         }
-        check("Built with 0.1.7".equals(BuiltWith.label(BuiltWith.of("c679ddfbc5db", V18, DM18))) && BuiltWith.warning(BuiltWith.of("c679ddfbc5db", V18, DM18)) == null
+        check("构建版本:0.1.7".equals(BuiltWith.label(BuiltWith.of("c679ddfbc5db", V18, DM18))) && BuiltWith.warning(BuiltWith.of("c679ddfbc5db", V18, DM18)) == null
                 && BuiltWith.note(BuiltWith.of("c679ddfbc5db", V18, DM18)) == null, "a quick upgrade is quiet");
-        check("Built with this app version".equals(BuiltWith.label(BuiltWith.of(CUR, CUR, DM))) && BuiltWith.warning(BuiltWith.of(CUR, CUR, DM)) == null
+        check("构建版本:本应用版本".equals(BuiltWith.label(BuiltWith.of(CUR, CUR, DM))) && BuiltWith.warning(BuiltWith.of(CUR, CUR, DM)) == null
                 && BuiltWith.note(BuiltWith.of(CUR, CUR, DM)) == null, "current is quiet");
         check(BuiltWith.label(BuiltWith.of("66d1dd2cd5ff", CUR, DM)) == null && BuiltWith.warning(BuiltWith.of("66d1dd2cd5ff", CUR, DM)) == null, "unknown says nothing");
         for (String[] o : old) check(BuiltWith.note(BuiltWith.of(o[0], CUR, DM)) == null, o[1] + ": the warning, no note");

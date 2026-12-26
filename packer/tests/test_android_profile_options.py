@@ -78,7 +78,7 @@ class ProfileOptionsJvm(unittest.TestCase):
             stub.write_text(STUB)
             subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, str(SRC), str(TEST), str(stub)],
                            check=True, capture_output=True, text=True)
-            r = subprocess.run(['java', '-cp', d, 'dev.peanuts.app.ProfileOptionsJvmTest'], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', d, 'dev.peanuts.app.ProfileOptionsJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

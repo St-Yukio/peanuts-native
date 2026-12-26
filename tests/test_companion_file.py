@@ -85,7 +85,7 @@ class Jvm(unittest.TestCase):
             d = Path(d)
             r = subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), str(FILE), str(TEST)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
-            r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.companion.CompanionFileJvmTest'], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(d / 'classes'), 'dev.peanuts.companion.CompanionFileJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

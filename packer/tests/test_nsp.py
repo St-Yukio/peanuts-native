@@ -364,7 +364,7 @@ public final class BuildConfig {
         for f in (g, d, g0): nsp_extract.extract(f, out, say=lambda *a: None) if f != g0 else nsp_extract.extract(f, self.dir / 'dump0', say=lambda *a: None)
         for nspf, sel, folder, pid in ((g, 'update/131072', out / 'updates/131072', f'{TID:016X}'), (g0, 'base', self.dir / 'dump0/base', f'{TID:016X}'),
                                        (d, f'addon/{DLC:016x}', out / f'dlc/{DLC:016X}/0', '-')):
-            r = subprocess.run(['java', '-cp', str(self.dir / 'classes'), 'dev.peanuts.app.NspJvmTest', str(nspf), sel, str(folder), pid], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.dir / 'classes'), 'dev.peanuts.app.NspJvmTest', str(nspf), sel, str(folder), pid], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertTrue(r.stdout.startswith('ok '), r.stdout)
         beside = self.dir / 'beside'
@@ -382,10 +382,10 @@ public final class BuildConfig {
         (bad / 'junk.nsp').write_bytes(b'not an nsp' * 40)
         (bad / 'nometa.nsp').write_bytes(pfs0([('readme.txt', b'hello' * 40)]))
         (bad / 'dlc.nsp').write_bytes(build('dlc', DLC, 0, DLCT))
-        r = subprocess.run(['java', '-cp', str(self.dir / 'classes'), 'dev.peanuts.app.NspJvmTest', 'refused'] + [str(bad / f) for f in ('encrypted.nsp', 'cut.nsp', 'junk.nsp', 'nometa.nsp', 'dlc.nsp')],
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.dir / 'classes'), 'dev.peanuts.app.NspJvmTest', 'refused'] + [str(bad / f) for f in ('encrypted.nsp', 'cut.nsp', 'junk.nsp', 'nometa.nsp', 'dlc.nsp')],
                            capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        r = subprocess.run(['java', '-cp', str(self.dir / 'classes'), 'dev.peanuts.app.NspJvmTest', 'beside', str(beside), 'newer.nsp', 'older.nsp', 'any name.nsp'], capture_output=True, text=True)
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.dir / 'classes'), 'dev.peanuts.app.NspJvmTest', 'beside', str(beside), 'newer.nsp', 'older.nsp', 'any name.nsp'], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 

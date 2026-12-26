@@ -96,7 +96,7 @@ class Jvm(unittest.TestCase):
             srcs = [JAVA / 'dev/peanuts/mods/ModShare.java', APP / 'src/jvmtest/java/dev/peanuts/mods/ModShareJvmTest.java']
             c = subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d)] + [str(s) for s in srcs], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
-            r = subprocess.run(['java', '-cp', str(d), 'dev.peanuts.mods.ModShareJvmTest'], capture_output=True, text=True, timeout=120)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(d), 'dev.peanuts.mods.ModShareJvmTest'], capture_output=True, text=True, timeout=120)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

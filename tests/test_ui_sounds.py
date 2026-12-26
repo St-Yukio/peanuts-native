@@ -31,7 +31,7 @@ class Tones(unittest.TestCase):
     def test_jvm(self):
         with tempfile.TemporaryDirectory(prefix='uitones_') as t:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(UI / 'UiTones.java'), str(TEST)], check=True)
-            r = subprocess.run(['java', '-cp', t, 'dev.peanuts.ui.UiTonesJvmTest'], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', t, 'dev.peanuts.ui.UiTonesJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertRegex(r.stdout, r'^ok \d+')
 

@@ -28,7 +28,7 @@ class UsersJvm(unittest.TestCase):
             r = subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(t / 'classes'), str(SRC), str(TEST), *map(str, (t / 'stub').rglob('*.java'))],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            r = subprocess.run(['java', '-cp', str(t / 'classes'), 'dev.peanuts.app.UsersJvmTest'], capture_output=True, text=True, encoding='utf-8')
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(t / 'classes'), 'dev.peanuts.app.UsersJvmTest'], capture_output=True, text=True, encoding='utf-8')
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

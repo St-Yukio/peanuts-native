@@ -22,7 +22,7 @@ class EmulatorSaveJvm(unittest.TestCase):
             srcs = [SRC / 'EmulatorSave.java', SRC / 'SaveStore.java', TEST]
             r = subprocess.run(['javac', '-Xlint:all,-try', '-Werror', '-encoding', 'UTF-8', '-d', d, *map(str, srcs)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            r = subprocess.run(['java', '-cp', d, 'dev.peanuts.app.EmulatorSaveJvmTest', work], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', d, 'dev.peanuts.app.EmulatorSaveJvmTest', work], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout[-3000:] + r.stderr[-3000:])
             self.assertIn('PASS', r.stdout)
 

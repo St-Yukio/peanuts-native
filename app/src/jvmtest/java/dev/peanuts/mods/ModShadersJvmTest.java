@@ -47,15 +47,15 @@ public final class ModShadersJvmTest {
         offA.get(0).enabled = false;
         check(ModShaders.envLine(offA, V).equals("DM_VK_SHLIB_MODS=" + ModShaders.lib(b, V).getPath()), "a mod switched off gives nothing");
 
-        check(ModShaders.progressText(null).equals("Getting ready."), "before the log");
-        check(ModShaders.progressText("== mod: Track Pack\n").equals("Track Pack: finding its shaders."), "a mod begun");
+        check(ModShaders.progressText(null).equals("正在准备…"), "before the log");
+        check(ModShaders.progressText("== mod: Track Pack\n").equals("Track Pack：正在查找着色器…"), "a mod begun");
         String log = "== mod: Track Pack\nsplit: J=4\nprogress: 449/1123\n";
-        check(ModShaders.progressText(log).equals("Track Pack: finding its shaders, 39 %."), ModShaders.progressText(log));
+        check(ModShaders.progressText(log).equals("Track Pack：正在查找着色器，39%"), ModShaders.progressText(log));
         log += "mod shaders: 11,997 shaders\nprogress 0 1190 translate\nprogress 440 1190 translate\n";
-        check(ModShaders.progressText(log).equals("Track Pack: translating its new shaders, 1,190 of them, 36 %."), ModShaders.progressText(log));
+        check(ModShaders.progressText(log).equals("Track Pack：正在转译新着色器（共 1,190 个），36%"), ModShaders.progressText(log));
         log += "== mod: Skins\n";
-        check(ModShaders.progressText(log).equals("Skins: finding its shaders."), "the next mod starts over");
-        check(ModShaders.waitText(true).endsWith("Then the game starts.") && !ModShaders.waitText(false).contains("game starts"), "the line under it");
+        check(ModShaders.progressText(log).equals("Skins：正在查找着色器…"), "the next mod starts over");
+        check(ModShaders.waitText(true).endsWith("完成后将自动启动游戏。") && !ModShaders.waitText(false).contains("game starts"), "the line under it");
         check(ModShaders.logFile(new File("files"), "0100152000022000").getPath().endsWith("0100152000022000.log"), "the log");
         System.out.println("ok");
     }

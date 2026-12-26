@@ -53,7 +53,7 @@ class Jvm(unittest.TestCase):
             out = d / 'img'
             out.mkdir()
             subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d), str(CODE), str(TEST)], check=True, capture_output=True, text=True)
-            r = subprocess.run(['java', '-cp', str(d), 'dev.peanuts.local.LdnGamesJvmTest', str(out)], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(d), 'dev.peanuts.local.LdnGamesJvmTest', str(out)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             lines = r.stdout.split('\n')
             self.assertEqual(lines[-2] if lines[-1] == '' else lines[-1], 'ok')

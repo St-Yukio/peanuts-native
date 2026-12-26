@@ -1032,7 +1032,7 @@ class PnkFeedClientTests(unittest.TestCase):
             self.assertEqual(javac_res.returncode, 0, javac_res.stdout + javac_res.stderr)
 
             java_res = subprocess.run(
-                ["java", "-cp", str(cls_dir), "dev.peanuts.build.PnkFeedClientJvmTest", str(d / "work")],
+                ["java", "-Dfile.encoding=UTF-8", "-cp", str(cls_dir), "dev.peanuts.build.PnkFeedClientJvmTest", str(d / "work")],
                 capture_output=True,
                 text=True,
             )

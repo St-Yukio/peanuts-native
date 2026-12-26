@@ -21,7 +21,7 @@ class SplitOutputs(unittest.TestCase):
             classes = tmp / 'classes'
             subprocess.run(['javac', '-d', str(classes), str(SRC), str(TEST)], check=True)
             work = tmp / 'work'; work.mkdir()
-            r = subprocess.run(['java', '-cp', str(classes), 'dev.peanuts.app.OutputsJvmTest', str(work)], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(classes), 'dev.peanuts.app.OutputsJvmTest', str(work)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn('all ok', r.stdout)
         finally:

@@ -28,7 +28,7 @@ class Picture(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='devicescreens_') as t:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(UI / 'DeviceScreens.java'), str(JVMTEST / 'DeviceScreensJvmTest.java')],
                            check=True)
-            r = subprocess.run(['java', '-cp', t, 'dev.peanuts.ui.DeviceScreensJvmTest'], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', t, 'dev.peanuts.ui.DeviceScreensJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertRegex(r.stdout, r'^ok \d+')
 

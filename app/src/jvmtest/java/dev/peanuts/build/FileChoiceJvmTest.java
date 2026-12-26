@@ -73,23 +73,23 @@ public final class FileChoiceJvmTest {
         // a file picked as the update that holds another title's only (#2816: the update of another region's game)
         String mine = "0100152000022000", theirs = "0100152000032000";
         String other = FileChoice.otherGames("Update [JP].nsp", "Game", mine, Arrays.asList(theirs));
-        check(other != null && other.startsWith("Update [JP].nsp is an update for another title (" + theirs + "), not for Game (" + mine + "), so it was not taken."), "named: " + other);
+        check(other != null && other.startsWith("Update [JP].nsp 是另一个编号（" + theirs + "）的游戏的更新，不是 Game（" + mine + "）的更新，所以没有被采用。"), "named: " + other);
         check(FileChoice.otherGames("u.nsp", "Game", mine, Arrays.asList(theirs, mine.toLowerCase())) == null, "one of several is this game's");
         check(FileChoice.otherGames("u.nsp", "Game", "010015200002A000", Arrays.asList("010015200002a000")) == null, "whatever the case");
         check(FileChoice.otherGames("u.nsp", "Game", mine, Collections.<String>emptyList()) == null, "nothing read from it: the import says");
-        check(FileChoice.otherGames("u.nsp", "Game", mine, Arrays.asList(theirs, theirs, "0100152000042000")).contains("(" + theirs + ", 0100152000042000)"), "each once");
+        check(FileChoice.otherGames("u.nsp", "Game", mine, Arrays.asList(theirs, theirs, "0100152000042000")).contains("（" + theirs + ", 0100152000042000）"), "each once");
 
         // a file picked as DLC that holds another title's DLC only, or holds non-DLC Switch content (base game / update)
         String otherDlc = FileChoice.otherGamesDlc("DLC [JP].nsp", "Game", mine, Arrays.asList(theirs));
-        check(otherDlc != null && otherDlc.startsWith("DLC [JP].nsp is DLC for another title (" + theirs + "), not for Game (" + mine + "), so it was not added."), "named dlc: " + otherDlc);
+        check(otherDlc != null && otherDlc.startsWith("DLC [JP].nsp 是另一个编号（" + theirs + "）的游戏的 DLC，不是 Game（" + mine + "）的 DLC，所以没有被加入。"), "named dlc: " + otherDlc);
         check(FileChoice.otherGamesDlc("d.nsp", "Game", mine, Arrays.asList(theirs, mine.toLowerCase())) == null, "one of several DLCs is this game's");
         check(FileChoice.otherGamesDlc("d.nsp", "Game", "010015200002A000", Arrays.asList("010015200002a000")) == null, "dlc whatever the case");
         check(FileChoice.otherGamesDlc("d.nsp", "Game", mine, Collections.<String>emptyList()) == null, "nothing read from dlc: the build still takes it");
-        check(FileChoice.otherGamesDlc("d.nsp", "Game", mine, Arrays.asList(theirs, theirs, "0100152000042000")).contains("(" + theirs + ", 0100152000042000)"), "dlc each once");
+        check(FileChoice.otherGamesDlc("d.nsp", "Game", mine, Arrays.asList(theirs, theirs, "0100152000042000")).contains("（" + theirs + ", 0100152000042000）"), "dlc each once");
         String notDlcBase = FileChoice.notDlcFile("base.nsp", "a base game", "Game (" + mine + ")");
-        check(notDlcBase != null && notDlcBase.equals("base.nsp is a base game, not DLC for Game (" + mine + "), so it was not added."), "notDlc base: " + notDlcBase);
+        check(notDlcBase != null && notDlcBase.equals("base.nsp 是a base game，不是 Game (" + mine + ") 的 DLC，所以没有被加入。"), "notDlc base: " + notDlcBase);
         String notDlcUpd = FileChoice.notDlcFile("upd.nsp", "an update", "Game (" + mine + ")");
-        check(notDlcUpd != null && notDlcUpd.equals("upd.nsp is an update, not DLC for Game (" + mine + "), so it was not added."), "notDlc update: " + notDlcUpd);
+        check(notDlcUpd != null && notDlcUpd.equals("upd.nsp 是an update，不是 Game (" + mine + ") 的 DLC，所以没有被加入。"), "notDlc update: " + notDlcUpd);
         check(FileChoice.notDlcFile("x.nsp", null, "Game") == null && FileChoice.notDlcFile("x.nsp", "", "Game") == null, "notDlc unknown kind: null");
 
         // a dump folder as the base skips the import, which alone takes in separate files: they are left out, and the build says so (#2494)
@@ -99,11 +99,11 @@ public final class FileChoiceJvmTest {
             check(dump.mkdir() && direct.mkdir() && manifest.createNewFile(), "the folders");
             BuildRequest f = new BuildRequest("0100152000022000", "Game", dump, upd, Arrays.asList(dlc), null, null);
             check(f.leftOut().equals(Arrays.asList(upd, dlc)), "a dump folder: its update and DLC files are left out: " + f.leftOut());
-            check(f.leftOutNote().startsWith(" Its update and DLC files beside it were not taken in: a game built from a dump folder"), f.leftOutNote());
+            check(f.leftOutNote().startsWith(" 它的更新和 DLC 文件放在它旁边，没有被带进来：以转储文件夹构建的游戏只有文件夹里自带的内容。"), f.leftOutNote());
             f.update = null;
-            check(f.leftOutNote().startsWith(" Its DLC files beside it"), "only DLC: " + f.leftOutNote());
+            check(f.leftOutNote().startsWith(" 它的 DLC 文件放在它旁边"), "only DLC: " + f.leftOutNote());
             f.update = upd; f.dlcs.clear();
-            check(f.leftOutNote().startsWith(" Its update file beside it"), "only the update: " + f.leftOutNote());
+            check(f.leftOutNote().startsWith(" 它的更新文件放在它旁边"), "only the update: " + f.leftOutNote());
             f.update = null;
             check(f.leftOut().isEmpty() && f.leftOutNote().isEmpty(), "a dump folder alone: nothing left out");
             for (File base : new File[] {new File(dir, "game.nsp"), new File(dir, "game.xci"), new File(dir, "Game.nup"), direct}) {

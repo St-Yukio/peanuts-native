@@ -23,7 +23,7 @@ class Plan(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix='rewrite_beside_'))
         subprocess.run(['javac', '-d', str(cls.tmp / 'classes'), str(SRC), str(TEST)], check=True)
-        r = subprocess.run(['java', '-cp', str(cls.tmp / 'classes'), 'dev.peanuts.app.RewriteBesidePlanJvmTest'], capture_output=True, text=True, check=True)
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(cls.tmp / 'classes'), 'dev.peanuts.app.RewriteBesidePlanJvmTest'], capture_output=True, text=True, check=True)
         cls.out = dict(l.split(' ', 1) for l in r.stdout.splitlines())
 
     @classmethod

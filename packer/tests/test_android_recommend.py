@@ -54,7 +54,7 @@ class Wiring(unittest.TestCase):
         modes = java_list((SRC / 'GameUpscaler.java').read_text(encoding='utf-8'), 'MODES')
         self.assertEqual(len(modes), len(recommend.UPSCALERS))
         for word, label in zip(recommend.UPSCALERS, modes):
-            self.assertTrue(label.lower().replace(' ', '').startswith({'nearest': 'nearest', 'bilinear': 'bilinear', 'fsr1': 'fsr1', 'native': 'native', 'sgsr1': 'sgsr1'}[word]), (word, label))
+            self.assertTrue(label.lower().replace(' ', '').startswith({'nearest': '最近邻', 'bilinear': '双线性', 'fsr1': 'fsr1', 'native': '原生', 'sgsr1': 'sgsr1'}[word]), (word, label))
         dl = java_list((SRC / 'DlssTune.java').read_text(encoding='utf-8'), 'MODE_NAMES')
         self.assertEqual([x.split(' (')[0].lower().replace(' ', '').replace('.1', '') for x in dl], recommend.DLSS_MODES)
         prefs = (SRC / 'Prefs.java').read_text(encoding='utf-8')
@@ -140,7 +140,7 @@ class RecommendJvm(unittest.TestCase):
             r = subprocess.run(['javac', '-Xlint:all,-try', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), *map(str, srcs), str(TEST), str(d / 'stub/BuildConfig.java')],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.app.RecommendJvmTest', str(FACTS), recommend.column(game.load(FE)), recommend.column(game.load(OOT))], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(d / 'classes'), 'dev.peanuts.app.RecommendJvmTest', str(FACTS), recommend.column(game.load(FE)), recommend.column(game.load(OOT))], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 

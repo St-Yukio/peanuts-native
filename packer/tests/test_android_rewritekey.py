@@ -409,7 +409,7 @@ class Kept(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             subprocess.run(['javac', '-Xlint:all', '-Werror', '-d', d + '/classes', str(SRC), str(CACHE), str(CACHE_TEST)], check=True, capture_output=True, text=True)
             (Path(d) / 'w').mkdir()
-            r = subprocess.run(['java', '-cp', d + '/classes', 'dev.peanuts.app.KeyCacheJvmTest', d + '/w'], capture_output=True, text=True, timeout=300)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', d + '/classes', 'dev.peanuts.app.KeyCacheJvmTest', d + '/w'], capture_output=True, text=True, timeout=300)
             self.assertEqual(r.returncode, 0, r.stderr[-3000:])
             self.assertEqual(r.stdout.strip(), 'ok')
 

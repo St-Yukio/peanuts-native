@@ -75,7 +75,7 @@ class ManifestJvm(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             c = javac(d)
             self.assertEqual(c.returncode, 0, c.stderr)
-            r = subprocess.run(['java', '-cp', d, 'dev.peanuts.build.ProfileManifestJvmTest'], capture_output=True, text=True, timeout=120)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', d, 'dev.peanuts.build.ProfileManifestJvmTest'], capture_output=True, text=True, timeout=120)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 
@@ -104,7 +104,7 @@ class ManifestJvm(unittest.TestCase):
             start = info.header_offset + 30 + struct.unpack('<H', head[26:28])[0] + struct.unpack('<H', head[28:30])[0]
             out = d / 'out'
             out.mkdir()
-            r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.build.ProfileManifestJvmTest', str(apk), str(start), str(info.file_size), str(out)]
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(d / 'classes'), 'dev.peanuts.build.ProfileManifestJvmTest', str(apk), str(start), str(info.file_size), str(out)]
                                + [g.name for g in games], capture_output=True, text=True, timeout=300)
             self.assertEqual(r.returncode, 0, r.stderr)
             made = 0

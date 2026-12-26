@@ -73,7 +73,7 @@ def compile_and_run(test, d, srcs, main, *args, lint=('-Xlint:all', '-Werror')):
         (d / 'src' / name).write_text(code)
     c = subprocess.run(['javac', *lint, '-encoding', 'UTF-8', '-d', str(d / 'classes')] + [str(s) for s in srcs], capture_output=True, text=True)
     test.assertEqual(c.returncode, 0, c.stderr)
-    r = subprocess.run(['java', '-cp', str(d / 'classes'), main] + [str(a) for a in args], capture_output=True, text=True, timeout=300, cwd=d)
+    r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(d / 'classes'), main] + [str(a) for a in args], capture_output=True, text=True, timeout=300, cwd=d)
     test.assertEqual(r.returncode, 0, r.stderr)
     test.assertEqual(r.stdout.strip(), 'ok')
 

@@ -28,7 +28,7 @@ class Words(unittest.TestCase):
             stub = Path(t) / 'BuildConfig.java'
             stub.write_text(STUB)
             subprocess.run(['javac', '-Xlint:all', '-Werror', '-d', t, str(SRC / 'PrepareText.java'), str(SRC / 'Profile.java'), str(stub), str(TEST)], check=True)
-            r = subprocess.run(['java', '-cp', t, 'dev.peanuts.app.PrepareTextJvmTest'], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', t, 'dev.peanuts.app.PrepareTextJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertRegex(r.stdout, r'^ok \d+')
 

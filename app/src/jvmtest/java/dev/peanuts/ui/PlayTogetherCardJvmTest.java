@@ -8,11 +8,11 @@ public final class PlayTogetherCardJvmTest {
     }
 
     public static void main(String[] args) {
-        eq(PlayTogetherCard.line(true), "With others on this Wi-Fi or a phone's hotspot. Tested with 2 players.", "tested (board T2)");
-        eq(PlayTogetherCard.line(false), "With others on this Wi-Fi or a phone's hotspot. Not tested yet.", "not tested");
+        eq(PlayTogetherCard.line(true), "和同一 Wi-Fi 或手机热点下的其他人一起玩。已用 2 名玩家测试。", "tested (board T2)");
+        eq(PlayTogetherCard.line(false), "和同一 Wi-Fi 或手机热点下的其他人一起玩。尚未测试。", "not tested");
         eq(PlayTogetherCard.nearby(0, null), null, "no rooms: no line");
-        eq(PlayTogetherCard.nearby(1, "Lena"), "1 room nearby: Lena's room", "one room, by its host's name (board T2)");
-        eq(PlayTogetherCard.nearby(3, "Lena"), "3 rooms nearby", "several");
+        eq(PlayTogetherCard.nearby(1, "Lena"), "附近有 1 个房间：Lena 的房间", "one room, by its host's name (board T2)");
+        eq(PlayTogetherCard.nearby(3, "Lena"), "3 个附近的房间", "several");
         System.out.println("ok");
     }
 }

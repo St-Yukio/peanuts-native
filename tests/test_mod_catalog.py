@@ -134,7 +134,7 @@ def javac(test, d, srcs):
 
 
 def java(test, d, main, *args):
-    r = subprocess.run(['java', '-cp', str(d), main, *[str(a) for a in args]], capture_output=True, text=True, timeout=300)
+    r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(d), main, *[str(a) for a in args]], capture_output=True, text=True, timeout=300)
     test.assertEqual(r.returncode, 0, r.stderr + r.stdout)
     return r.stdout.strip()
 

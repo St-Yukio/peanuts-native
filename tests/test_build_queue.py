@@ -30,7 +30,7 @@ class QueueJvm(unittest.TestCase):
             c = subprocess.run(['javac', '-Xlint:all,-serial', '-Werror', '-encoding', 'UTF-8', '-d', d] + [str(s) for s in SRC] + [str(TEST), str(WATCH_TEST)], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
             for cls in ('BuildQueueJvmTest', 'BuildWatchJvmTest'):
-                r = subprocess.run(['java', '-cp', d, 'dev.peanuts.build.' + cls, d], capture_output=True, text=True, timeout=300)
+                r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', d, 'dev.peanuts.build.' + cls, d], capture_output=True, text=True, timeout=300)
                 self.assertEqual(r.returncode, 0, cls + ': ' + r.stderr)
                 self.assertEqual(r.stdout.strip(), 'ok', cls)
 

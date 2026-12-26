@@ -268,7 +268,7 @@ public class DisplayTest {
                 paths.append(str(path))
             paths += [str(java / 'dev/peanuts/display' / name) for name in ('RunningDisplayMode.java', 'RunningDisplayPolicy.java')]
             subprocess.run(['javac', '-d', td, *paths], check=True)
-            subprocess.run(['java', '-cp', td, 'dev.peanuts.app.DisplayTest'], check=True)
+            subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', td, 'dev.peanuts.app.DisplayTest'], check=True)
 
     @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
     def test_requested_frame_generation_state_precedes_rendering(self):

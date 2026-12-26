@@ -56,7 +56,7 @@ public final class RuntimeShaderMapTest {
         with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
             for name, text in entries.items():
                 z.writestr(name, text)
-        args = ['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', str(archive), title]
+        args = ['java', '-Dfile.encoding=UTF-8', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', str(archive), title]
         if library is not None:
             args.append(str(library))
         if static:
@@ -72,12 +72,12 @@ public final class RuntimeShaderMapTest {
         with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
             for name, text in entries.items():
                 z.writestr(name, text)
-        r = subprocess.run(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', str(archive), title, 'capture-keys'],
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', str(archive), title, 'capture-keys'],
                            check=True, capture_output=True, text=True)
         return r.stdout.strip()
 
     def still_missing(self, need, before, have, left, runtime_left):
-        r = subprocess.run(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', 'still-missing', *map(str, (need, before, have, left, runtime_left))],
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', 'still-missing', *map(str, (need, before, have, left, runtime_left))],
                            check=True, capture_output=True, text=True)
         return int(r.stdout.strip())
 
@@ -210,7 +210,7 @@ public final class RuntimeShaderMapTest {
         want, have = self.root / 'want.tsv', self.root / 'have.tsv'
         want.write_text(profile)
         have.write_text(found)
-        return subprocess.check_output(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', str(want), 'unused', str(have), 'runtime-files'], text=True).strip()
+        return subprocess.check_output(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', str(want), 'unused', str(have), 'runtime-files'], text=True).strip()
 
     def test_first_build_accepts_only_runtime_generated_deficit(self):
         title = '010055D009F78000'
@@ -284,7 +284,7 @@ public final class RuntimeShaderMapTest {
     def all_runtime(self, text):
         f = self.root / 'all_runtime_map.tsv'
         f.write_text(text)
-        return subprocess.check_output(['java', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', str(f), 'all-runtime'], text=True).strip()
+        return subprocess.check_output(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.root), 'dev.peanuts.build.RuntimeShaderMapTest', str(f), 'all-runtime'], text=True).strip()
 
     def test_all_runtime_profiles(self):
         # a map whose every row is a run-time capture, as The Binding of Isaac: Afterbirth+'s (43 GLSLC outputs at boot)

@@ -111,7 +111,7 @@ def run_harness(titles):
         (Path(d) / 'table.tsv').write_text(table(titles), encoding='utf-8')
         subprocess.run(['javac', '-encoding', 'UTF-8', '-d', d, str(JAVA / 'Profile.java'), str(JAVA / 'FrameRateCaps.java'), str(Path(d) / 'BuildConfig.java'), str(Path(d) / 'FrameRateGames.java')],
                        check=True, capture_output=True, text=True)
-        r = subprocess.run(['java', '-cp', d, 'dev.peanuts.app.FrameRateGames', str(Path(d) / 'table.tsv')], capture_output=True, text=True, check=True)
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', d, 'dev.peanuts.app.FrameRateGames', str(Path(d) / 'table.tsv')], capture_output=True, text=True, check=True)
         return {l.split('|')[0]: tuple(l.split('|')[1:]) for l in r.stdout.splitlines()}
 
 
@@ -185,7 +185,7 @@ class ReleaseGameCaps(unittest.TestCase):
         script.append('args.each { g -> println(([g] + [' + ', '.join(f'{f}(g)' for f in cols.values()) + "]).join('|')) }")
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / 'cols.groovy').write_text('\n'.join(script).replace("'" + str(REPO) + "'", '"' + str(REPO) + '"'), encoding='utf-8')
-            r = subprocess.run(['java', '-cp', groovy_jar(), 'groovy.ui.GroovyMain', str(Path(d) / 'cols.groovy')] + release(), capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', groovy_jar(), 'groovy.ui.GroovyMain', str(Path(d) / 'cols.groovy')] + release(), capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr[-2000:])
         kinds = lock_kinds()
         for line in r.stdout.splitlines():

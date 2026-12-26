@@ -52,7 +52,7 @@ class WaitTextTest(unittest.TestCase):
         d = Path(cls.tmp.name)
         (d / 'Driver.java').write_text(DRIVER)
         subprocess.run(['javac', '-d', str(d), str(MOD_STORE), str(MOD_BUILD), str(MODDED_BUILD), str(d / 'Driver.java')], check=True, capture_output=True, text=True)
-        cls.lines = subprocess.run(['java', '-cp', str(d), 'Driver'], check=True, capture_output=True, text=True).stdout.splitlines()
+        cls.lines = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(d), 'Driver'], check=True, capture_output=True, text=True).stdout.splitlines()
 
     @classmethod
     def tearDownClass(cls):

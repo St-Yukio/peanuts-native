@@ -221,8 +221,8 @@ class Words(unittest.TestCase):
     """build-text-style.md: what the player reads"""
     def test_player_text(self):
         u, s = read(UI), read(UP)
-        self.assertEqual(java_string(s, 'TEXT'), "Updating the game's shaders for this app version")
-        shown = [java_string(s, 'TEXT')] + re.findall(r'PUi\.(?:body|small|sheet)\(a, "([^"]+)"', u) + re.findall(r'"(This [^"]+)"', s) + [" Then the game starts."]
+        self.assertEqual(java_string(s, 'TEXT'), "正在为当前应用版本更新游戏着色器")
+        shown = [java_string(s, 'TEXT'), "这可能需要大约一分钟。", "这通常只需几秒钟。", "之后游戏即会启动。"] + re.findall(r'PUi\.(?:body|small|sheet)\(a, "([^"]+)"', u)
         self.assertGreaterEqual(len(shown), 4)
         self.assertNotIn('a few seconds. The game starts right after', u + s)
         pack = read(APP / 'main/java/dev/peanuts/app/Pack.java')
@@ -239,7 +239,7 @@ class Words(unittest.TestCase):
         self.assertNotIn('note += " " + lp;', add)
         f = read(APP / 'main/java/dev/peanuts/app/Folders.java')
         self.assertNotIn('setMessage(dir + "\\n\\n"', f)
-        self.assertIn('Ui.explain(a, "Build folder set", lp == null ? "It has this app version\'s shaders. The game is ready to play." : Pack.libraryText(dir, p.titleId),', f)
+        self.assertIn('Ui.explain(a, "构建文件夹已设置", lp == null ? "里面是本应用版本的着色器。游戏已可以游玩。" : Pack.libraryText(dir, p.titleId),', f)
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')
@@ -249,7 +249,7 @@ class Jvm(unittest.TestCase):
             d = Path(d)
             r = subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(d / 'classes'), str(UP), str(DUE), str(TEST)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.build.ShaderUpgradeJvmTest', str(d / 'run')], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(d / 'classes'), 'dev.peanuts.build.ShaderUpgradeJvmTest', str(d / 'run')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn('ok', r.stdout)
             # a library's id is shader_reuse.py's, which the marker lines hold (Java reads them, Python writes them)
@@ -263,7 +263,7 @@ class Jvm(unittest.TestCase):
             L = delta.Library(str(lib))
             try: want = sr.library_id(L)
             finally: L.close()
-            r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.build.ShaderUpgradeJvmTest', '--id', str(lib)], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(d / 'classes'), 'dev.peanuts.build.ShaderUpgradeJvmTest', '--id', str(lib)], capture_output=True, text=True)
             self.assertEqual(r.stdout.strip(), want)
             if TOOL.is_file():
                 sys.path.insert(0, str(REPO / 'packer'))

@@ -40,7 +40,7 @@ class PanelJvm(unittest.TestCase):
     def test_jvm(self):
         with tempfile.TemporaryDirectory() as d:
             self.compiled(d)
-            r = subprocess.run(['java', '-cp', d, 'dev.peanuts.app.PanelJvmTest'], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', d, 'dev.peanuts.app.PanelJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
 
@@ -48,7 +48,7 @@ class PanelJvm(unittest.TestCase):
     def test_same_rect_as_present(self):
         with tempfile.TemporaryDirectory() as d:
             self.compiled(d)
-            j = subprocess.run(['java', '-cp', d, 'dev.peanuts.app.PanelJvmTest', 'grid'], capture_output=True, text=True, check=True).stdout
+            j = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', d, 'dev.peanuts.app.PanelJvmTest', 'grid'], capture_output=True, text=True, check=True).stdout
             c_src = Path(d) / 'grid.c'
             c_src.write_text(C_GRID)
             exe = Path(d) / 'grid'

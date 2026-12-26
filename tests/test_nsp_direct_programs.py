@@ -61,7 +61,7 @@ class OtherPrograms(unittest.TestCase):
                     root / 'BuildConfig.java', root / 'ProgramsJvmTest.java', root / 'Importer.java']
             c = subprocess.run(['javac', '-encoding', 'UTF-8', '-d', str(classes), *map(str, srcs)], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stdout + c.stderr)
-            r = subprocess.run(['java', '-cp', str(classes), 'dev.peanuts.app.ProgramsJvmTest'], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(classes), 'dev.peanuts.app.ProgramsJvmTest'], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             out = dict(line.split('=', 1) for line in r.stdout.split())
             self.assertEqual(out['sonic'], '01005EA01C0FC001', 'program 0 of a game with another program: a .nup')

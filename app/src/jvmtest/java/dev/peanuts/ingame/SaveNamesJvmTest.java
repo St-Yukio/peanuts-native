@@ -13,12 +13,12 @@ public final class SaveNamesJvmTest {
         check(SaveNames.label(SaveNames.at("20261101-080000"), today), "1 Nov", "longer ago");
         check(SaveNames.at("my backup"), null, "a folder with a name of its own");
         check(SaveNames.at("20261322-210533-guard"), null, "no such month");
-        check(SaveNames.day(LocalDate.of(2026, 12, 22), today), "Today", "today");
-        check(SaveNames.day(LocalDate.of(2026, 12, 21), today), "Yesterday", "yesterday");
+        check(SaveNames.day(LocalDate.of(2026, 12, 22), today), "今天", "today");
+        check(SaveNames.day(LocalDate.of(2026, 12, 21), today), "昨天", "yesterday");
         check(SaveNames.day(LocalDate.of(2026, 12, 16), today), "Wednesday", "six days ago");
         check(SaveNames.day(LocalDate.of(2026, 12, 15), today), "15 December 2026", "a week ago");
         check(SaveNames.day(LocalDate.of(2026, 12, 23), today), "23 December 2026", "a clock that was set back");
-        check(SaveNames.kind("20261222-210533-guard"), "Kept when the game saved", "guard");
+        check(SaveNames.kind("20261222-210533-guard"), "游戏存档时保留", "guard");
         check(SaveNames.kind("20261222-210533-before-restore"), "Your save before you went back", "before");
         check(SaveNames.kind("20261222-210533"), "Your own backup", "own");
         System.out.println("ok");

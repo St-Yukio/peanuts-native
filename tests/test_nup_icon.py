@@ -107,7 +107,7 @@ public final class BuildConfig {
             # upstream's Nup and only what it needs (-sourcepath: the launcher's sources, which javac reads as Nup reaches them); NupIcon reaches it by reflection
             subprocess.run(['javac', '-encoding', 'UTF-8', '-nowarn', '-sourcepath', os.pathsep.join([str(REPO / 'app/src/main/java'), str(Path(t) / 'stub')]), '-d', str(Path(t) / 'classes'),
                             str(UPSTREAM / 'Nup.java'), str(UI / 'NupIcon.java'), str(JVMTEST)], check=True)
-            r = subprocess.run(['java', '-cp', str(Path(t) / 'classes'), 'dev.peanuts.ui.NupIconJvmTest', str(self.dir)], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(Path(t) / 'classes'), 'dev.peanuts.ui.NupIconJvmTest', str(self.dir)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertRegex(r.stdout, r'^ok \d+')
 

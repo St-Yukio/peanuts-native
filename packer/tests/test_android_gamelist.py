@@ -54,10 +54,10 @@ class GameListJvm(unittest.TestCase):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def java(self, *args):
-        return subprocess.run(['java', '-cp', str(self.tmp / 'classes'), 'dev.peanuts.app.GameListJvmTest', *map(str, args)], capture_output=True, text=True)
+        return subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.tmp / 'classes'), 'dev.peanuts.app.GameListJvmTest', *map(str, args)], capture_output=True, text=True)
 
     def skip_java(self):
-        return subprocess.run(['java', '-cp', str(self.tmp / 'classes'), 'dev.peanuts.app.UntestedVersionSkipJvmTest'], capture_output=True, text=True)
+        return subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.tmp / 'classes'), 'dev.peanuts.app.UntestedVersionSkipJvmTest'], capture_output=True, text=True)
 
     def test_list_and_build_check(self):
         run = self.tmp / 'run'

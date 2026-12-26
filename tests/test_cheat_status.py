@@ -109,7 +109,7 @@ public class StatusTest {
             test = Path(td) / 'StatusTest.java'
             test.write_text(harness, encoding='utf-8')
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', td, str(test)], check=True)
-            subprocess.run(['java', '-cp', td, 'dev.peanuts.app.StatusTest'], check=True)
+            subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', td, 'dev.peanuts.app.StatusTest'], check=True)
 
 
 if __name__ == '__main__':

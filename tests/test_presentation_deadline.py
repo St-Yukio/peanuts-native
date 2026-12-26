@@ -44,7 +44,7 @@ public long getPresentationDeadlineNanos(){return deadline;}}''')
             test = Path(td) / 'DeadlineTest.java'
             test.write_text(harness)
             subprocess.run(['javac', '-d', td, str(display), str(test)], check=True)
-            subprocess.run(['java', '-cp', td, 'dev.peanuts.app.DeadlineTest'], check=True)
+            subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', td, 'dev.peanuts.app.DeadlineTest'], check=True)
 
     @unittest.skipUnless(shutil.which('cc'), 'C compiler required')
     def test_jni_64_bit_values_and_unavailable_host(self):

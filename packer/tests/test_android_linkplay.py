@@ -18,7 +18,7 @@ class LinkPlay(unittest.TestCase):
             stub.write_text('package dev.peanuts.app; public final class BuildConfig { public static final String NX_PROFILES = ""; }', encoding='utf-8')
             subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', tmp, str(SRC / 'LinkPlayConfig.java'),
                             str(SRC / 'Profile.java'), str(TEST), str(stub)], check=True)
-            result = subprocess.run(['java', '-cp', tmp, 'dev.peanuts.app.LinkPlayJvmTest'], capture_output=True, text=True)
+            result = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', tmp, 'dev.peanuts.app.LinkPlayJvmTest'], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn('configuration checks passed', result.stdout)
 

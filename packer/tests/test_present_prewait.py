@@ -89,7 +89,7 @@ class Equivalence(unittest.TestCase):
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             args = [';'.join(f'{k}={v}' for k, v in f.items()) for _, f in DRIVERS]
-            r = subprocess.run(['java', '-cp', str(d / 'classes'), 'dev.peanuts.app.PrewaitProbe', column, *args], capture_output=True, text=True)
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(d / 'classes'), 'dev.peanuts.app.PrewaitProbe', column, *args], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             return [v == 'on' for v in r.stdout.split()]
 

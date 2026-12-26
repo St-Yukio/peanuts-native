@@ -46,7 +46,7 @@ public class CaptureEnvTest {
             path = Path(td) / 'CaptureEnvTest.java'
             path.write_text(harness)
             subprocess.run(['javac', str(path)], check=True)
-            subprocess.run(['java', '-cp', td, 'CaptureEnvTest'], check=True)
+            subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', td, 'CaptureEnvTest'], check=True)
 
 
 if __name__ == '__main__':

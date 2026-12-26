@@ -31,4 +31,4 @@ public class DriverLaunchTest {
             test.write_text(source)
             subprocess.run(['javac', '-Xlint:all', '-Werror', '-d', tmp,
                             str(ROOT / 'app/src/main/java/dev/peanuts/app/DriverLaunch.java'), str(test)], check=True)
-            subprocess.run(['java', '-cp', tmp, 'dev.peanuts.app.DriverLaunchTest'], check=True)
+            subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', tmp, 'dev.peanuts.app.DriverLaunchTest'], check=True)

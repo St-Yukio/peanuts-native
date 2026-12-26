@@ -134,7 +134,7 @@ class ModRuntimeHomeJvmTest(unittest.TestCase):
             self.assertEqual(c.returncode, 0, c.stderr)
             work = tmp / 'work'
             work.mkdir()
-            r = subprocess.run(['java', '-cp', str(classes), 'dev.peanuts.mods.ModRuntimeHomeTest', str(work)],
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(classes), 'dev.peanuts.mods.ModRuntimeHomeTest', str(work)],
                                capture_output=True, text=True, timeout=60)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), 'ok')
