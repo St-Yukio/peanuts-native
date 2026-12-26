@@ -125,6 +125,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 类别：金手指原因/导入校验、手柄按键名、叠加层开关、联机游玩、Mod 构建提示、Mod 导入错误、站点关联、清数据确认、本地联机槽位/列表、弹窗设置、Mod 套件获取、GPU 驱动管理、存储清理、游戏图片/文件夹/伴侣导入、报告表单、主题名与说明。
 - 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 52s，EXIT=0。
 - 覆盖率：7,637→**7,898/9,496=83.2%**（剩余 1,502 条）。
+- 文档修复：本批 `upstream-map.tsv` 追加行曾误写字面 `\t`/`\n`，已清理并补正 4 行。
 - 剩余手工文件 33 个（约 600+ 条），含 `GameActivity`、`HudSettings`、`Pack`、`PnkStore`、`SaveStore`、`Updater`、`PackUi`、`ModShareActivity`、`UsersPage`、`Reimport`、`FirstImport`、`Kits`、`Nsp` 等，下一轮继续。
 
 ## 后续清扫规则
