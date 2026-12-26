@@ -44,7 +44,7 @@ import dev.peanuts.app.R;
 final class AboutPage {
     private AboutPage() {}
 
-    static final String[] TABS = {"Overview", "Games", "Credits", "Licenses"};
+    static final String[] TABS = {"概览", "游戏", "致谢", "许可证"};
     private static int tab, filter;
 
     /** The About section's page below its top: the tabs and the one picked. update and faq press the App and Help rows' own actions */
@@ -106,15 +106,15 @@ final class AboutPage {
             tag.setTextIsSelectable(true);
             PUi.add(info, tag, 10, PUi.wrap());
         }
-        TextView what = PUi.body(a, "Plays your own Switch games natively on this device.");
+        TextView what = PUi.body(a, "在这台设备上原生游玩你自己的 Switch 游戏。");
         what.setLineSpacing(0, 1.3f);
         PUi.add(info, what, 12);
         Flow buttons = new Flow(a, PUi.dp(a, 8));
-        buttons.addView(PUi.button(a, "Check for updates", PUi.Kind.PRIMARY, v -> update.run()));
-        buttons.addView(PUi.button(a, "Website", PUi.Kind.TONAL, v -> open(a, AboutData.SITE)));
+        buttons.addView(PUi.button(a, "检查更新", PUi.Kind.PRIMARY, v -> update.run()));
+        buttons.addView(PUi.button(a, "官网", PUi.Kind.TONAL, v -> open(a, AboutData.SITE)));
         buttons.addView(PUi.button(a, "GitHub", PUi.Kind.TONAL, v -> open(a, AboutData.REPO)));
         buttons.addView(PUi.button(a, "Forgejo", PUi.Kind.TONAL, v -> open(a, AboutData.MIRROR)));
-        buttons.addView(PUi.button(a, "Questions and answers", PUi.Kind.TONAL, v -> faq.run()));
+        buttons.addView(PUi.button(a, "常见问答", PUi.Kind.TONAL, v -> faq.run()));
         PUi.add(info, buttons, 14);
         View cracked = crackedCard(a, wide);
         if (wide) {
@@ -148,11 +148,11 @@ final class AboutPage {
         count.setFontFeatureSettings("tnum");
         count.setGravity(Gravity.CENTER);
         PUi.add(card, count, 6, PUi.wrap());
-        TextView label = PUi.text(a, "Peanuts cracked", 15, R.color.pn_text, 700);
+        TextView label = PUi.text(a, "敲碎的花生", 15, R.color.pn_text, 700);
         label.setGravity(Gravity.CENTER);
         PUi.add(card, label, 0, PUi.wrap());
-        card.setContentDescription(number(Cracked.total(a)) + " peanuts cracked");
-        Runnable update = () -> { long n = Cracked.total(a); count.setText(number(n)); card.setContentDescription(number(n) + " peanuts cracked"); };
+        card.setContentDescription(number(Cracked.total(a)) + " 颗花生已敲碎");
+        Runnable update = () -> { long n = Cracked.total(a); count.setText(number(n)); card.setContentDescription(number(n) + " 颗花生已敲碎"); };
         card.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override public void onViewAttachedToWindow(View v) { Cracked.listen(a, update); update.run(); Cracked.settle(a); }
             @Override public void onViewDetachedFromWindow(View v) { Cracked.unlisten(update); }
@@ -196,7 +196,7 @@ final class AboutPage {
     }
 
     private static void games(Activity a, LinearLayout body, boolean wide) {
-        if (GameCatalog.all(a).isEmpty()) { field = null; body.addView(PUi.small(a, "The list of games is not in this build.")); return; }
+        if (GameCatalog.all(a).isEmpty()) { field = null; body.addView(PUi.small(a, "此版本不含游戏列表。")); return; }
         LinearLayout results = new LinearLayout(a);
         results.setOrientation(LinearLayout.VERTICAL);
         body.addView(searchField(a, results, wide), PUi.fill());
@@ -214,7 +214,7 @@ final class AboutPage {
         glass.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         f.addView(glass, new LinearLayout.LayoutParams(PUi.dp(a, 22), PUi.dp(a, 22)));
         EditText e = new EditText(a);
-        e.setHint("Name, short name or title ID");
+        e.setHint("搜索名称、简称或标题 ID");
         e.setText(query);
         e.setSelection(query.length());
         e.setSingleLine(true);
@@ -224,13 +224,13 @@ final class AboutPage {
         e.setHintTextColor(PUi.col(a, R.color.pn_text_2));
         e.setImeOptions(EditorInfo.IME_ACTION_SEARCH | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         e.setPadding(PUi.dp(a, 10), 0, PUi.dp(a, 6), 0);
-        e.setContentDescription("Search the games");
+        e.setContentDescription("搜索游戏");
         f.addView(e, new LinearLayout.LayoutParams(0, PUi.dp(a, 48), 1));
         ImageView x = new ImageView(a);
         x.setImageDrawable(CoverMarks.icon(a, "close", PUi.col(a, R.color.pn_text)));
         x.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         x.setPadding(PUi.dp(a, 10), PUi.dp(a, 10), PUi.dp(a, 10), PUi.dp(a, 10));
-        x.setContentDescription("Clear the search");
+        x.setContentDescription("清除搜索");
         x.setBackground(PUi.ripple(a, PUi.round(PUi.col(a, R.color.pn_tint), PUi.dp(a, 999), 0, 0)));
         x.setOnClickListener(Haptics.on(Haptics.Word.CLICK, v -> e.setText("")));
         x.setVisibility(query.isEmpty() ? View.INVISIBLE : View.VISIBLE);
@@ -282,7 +282,7 @@ final class AboutPage {
         has[0] = true;
         for (GameCatalog.Entry g : all) { has[1] |= g.isNew; has[2] |= g.companion; }
         String app = GameCatalog.appVersion;
-        String[] labels = {"All", "New in " + app, "With a dual-screen companion"};
+        String[] labels = {"全部", "本版新增 " + app, "含双屏伴侣"};
         int[] counts = {list.size(), fresh.size(), comp.size()};
         LinearLayout grid = new LinearLayout(a);
         grid.setOrientation(LinearLayout.VERTICAL);
@@ -309,14 +309,14 @@ final class AboutPage {
         for (TextView t : chipViews) styleChip(a, t, ((Integer) t.getTag()) == filter);
         box.addView(chips, PUi.fill());
         if (found != null && list.isEmpty()) {
-            String said = found.idUnknown ? "No game this app includes has that title ID. The list holds every game it builds."
-                    : "No game matches “" + query + "”." + (close.isEmpty() ? " Try a short name or the title ID on your file." : "");
+            String said = found.idUnknown ? "本应用不含这个标题 ID 的游戏。列表里是它支持构建的全部游戏。"
+                    : "没有匹配 “" + query + "” 的游戏。" + (close.isEmpty() ? " 可以试试简称，或你文件上的标题 ID。" : "");
             PUi.add(box, PUi.body(a, said), 12);
         }
         PUi.add(box, grid, 12);
         grid(a, grid, wide, filter == 1 ? fresh : filter == 2 ? comp : list, chipViews);
         if (!close.isEmpty()) {
-            PUi.add(box, PUi.section(a, "Close matches"), PUi.SECTION_GAP);
+            PUi.add(box, PUi.section(a, "相近的结果"), PUi.SECTION_GAP);
             LinearLayout near = new LinearLayout(a);
             near.setOrientation(LinearLayout.VERTICAL);
             PUi.add(box, near, 8);
@@ -389,7 +389,7 @@ final class AboutPage {
             v.setFontFeatureSettings("tnum");
             line.addView(v);
         }
-        String tag = g.isNew ? "New in " + GameCatalog.appVersion : g.companion ? "Companion" : null;
+        String tag = g.isNew ? "本版新增 " + GameCatalog.appVersion : g.companion ? "双屏" : null;
         if (tag != null) {
             TextView t = PUi.text(a, tag, 11, R.color.pn_text_2, 600);
             t.setSingleLine(true);
@@ -397,7 +397,7 @@ final class AboutPage {
             t.setPadding(PUi.dp(a, 8), PUi.dp(a, 2), PUi.dp(a, 8), PUi.dp(a, 2));
             line.addView(t);
         }
-        if (mine != null) line.addView(PUi.status(a, "In your library", R.color.pn_leaf));
+        if (mine != null) line.addView(PUi.status(a, "已在库", R.color.pn_leaf));
         if (line.getChildCount() > 0) PUi.add(col, line, 3);
         String why = why(s);
         if (why != null) {
@@ -423,16 +423,16 @@ final class AboutPage {
         GameCatalog.Entry g = s.game;
         if (h.file >= 0 && h.why != GameSearch.Why.DLC) {
             String v = g.version(h.file);
-            if (h.file == 0) return v != null || g.updates().isEmpty() ? "This file is the base game. This app builds it." : "This file is the base game.";
-            if (v != null) return "This file is update " + v + ". This app builds it.";
-            return "This file is an update this app does not build. Dump update " + GameCatalog.or(g.updates()) + ".";
+            if (h.file == 0) return v != null || g.updates().isEmpty() ? "这是本体。本应用会构建它。" : "这是本体。";
+            if (v != null) return "这是更新档 " + v + "，本应用会构建它。";
+            return "这是本应用不构建的更新档。请导出版本 " + GameCatalog.or(g.updates()) + "。";
         }
         switch (h.why) {
-            case SHORT: return "Found by its short name " + h.by;
-            case AKA: return "Also known as " + h.by;
-            case ID: return "Found by its title ID";
-            case UPDATE: return "This title ID is its update";
-            case DLC: return "This title ID is a DLC of it";
+            case SHORT: return "由简称 “" + h.by + "” 找到";
+            case AKA: return "别名：" + h.by;
+            case ID: return "由标题 ID 找到";
+            case UPDATE: return "这个标题 ID 是它的更新档";
+            case DLC: return "这个标题 ID 是它的 DLC";
             default: return null;
         }
     }
@@ -490,29 +490,29 @@ final class AboutPage {
             e.key = "game:" + g.titleId;
             e.icon = "game";
             e.title = g.name;
-            e.place = "About, Games";
-            e.text = st == null ? "Not in your library." : "In your library, " + st.toLowerCase(java.util.Locale.ROOT) + ".";
+            e.place = "关于 › 游戏";
+            e.text = st == null ? "不在你的库中。" : "已在库中，" + st + "。";
             e.rows = new ArrayList<>();
             List<String> ups = g.updates();
-            e.rows.add(new CharSequence[] {"What you need", ups.isEmpty() ? "The base game, title ID " + g.titleId : "The base game and update " + GameCatalog.or(ups)});
-            if (!ups.isEmpty()) e.rows.add(new CharSequence[] {"Title IDs", g.titleId + " and " + g.updateId()});
+            e.rows.add(new CharSequence[] {"需要什么", ups.isEmpty() ? "本体，标题 ID " + g.titleId : "本体和更新档 " + GameCatalog.or(ups)});
+            if (!ups.isEmpty()) e.rows.add(new CharSequence[] {"标题 ID", g.titleId + " 和 " + g.updateId()});
             List<String> with = new ArrayList<>();
-            if (g.companion) with.add("Dual-screen companion");
-            if (dev.peanuts.local.LdnGames.tested(g.titleId)) with.add("Play together");
-            if (!dev.peanuts.build.ModKits.mods(a, g.titleId).isEmpty()) with.add("Mod kit");
-            if (GameCatalog.facts(g.titleId).cheats) with.add("Cheats");
-            if (!with.isEmpty()) e.rows.add(new CharSequence[] {"Supported", String.join(", ", with)});
+            if (g.companion) with.add("双屏伴侣");
+            if (dev.peanuts.local.LdnGames.tested(g.titleId)) with.add("一起游玩");
+            if (!dev.peanuts.build.ModKits.mods(a, g.titleId).isEmpty()) with.add("Mod 套件");
+            if (GameCatalog.facts(g.titleId).cheats) with.add("金手指");
+            if (!with.isEmpty()) e.rows.add(new CharSequence[] {"已支持", String.join(", ", with)});
             List<dev.peanuts.build.KitNotes.Version> h = dev.peanuts.build.Kits.history(a, g.titleId);
             if (!h.isEmpty() && !h.get(0).notes.isEmpty()) {
                 String d = KitsUi.day(h.get(0).date);
-                e.rows.add(new CharSequence[] {"Newest change, " + h.get(0).version + (d == null ? "" : ", " + d), h.get(0).notes.get(0).text});
+                e.rows.add(new CharSequence[] {"最新改动 " + h.get(0).version + (d == null ? "" : ", " + d), h.get(0).notes.get(0).text});
             }
             List<String[]> k = new ArrayList<>();
-            k.add(new String[] {"A", "Open"});
-            k.add(new String[] {"Y", "Search"});
+            k.add(new String[] {"A", "打开"});
+            k.add(new String[] {"Y", "搜索"});
             k.add(new String[] {"ZL", ""});
-            k.add(new String[] {"ZR", "Letter"});
-            k.add(new String[] {"B", "Back"});
+            k.add(new String[] {"ZR", "按字母"});
+            k.add(new String[] {"B", "返回"});
             e.keys = k;
             BottomScreen.explain(a, e);
         };
@@ -525,12 +525,12 @@ final class AboutPage {
         BottomScreen.Explain e = new BottomScreen.Explain();
         e.key = "games:search";
         e.icon = "search";
-        e.title = "Search the games";
-        e.place = "About, Games";
-        e.text = "A name or part of one in any order, a short name like SMO or BotW, a title ID, or the name of your file with its version.";
+        e.title = "搜索游戏";
+        e.place = "关于 › 游戏";
+        e.text = "可以输入游戏名或其中几个字（顺序不限）、简称（如 SMO、BotW）、标题 ID，或带你文件版本号的文件名。";
         List<String[]> k = new ArrayList<>();
-        k.add(new String[] {"A", "Keyboard"});
-        k.add(new String[] {"B", "Back"});
+        k.add(new String[] {"A", "键盘"});
+        k.add(new String[] {"B", "返回"});
         e.keys = k;
         BottomScreen.explain(a, e);
     }
@@ -538,9 +538,9 @@ final class AboutPage {
     // ---- Credits ----
 
     private static void credits(Activity a, LinearLayout body, boolean wide) {
-        LinearLayout made = section(a, "Made by");
+        LinearLayout made = section(a, "开发者");
         for (String[] m : AboutData.MADE_BY) made.addView(linkRow(a, m[0], m[1], null, m[2], initial(a, m[0], 36, 11)));
-        LinearLayout people = section(a, "Contributors");
+        LinearLayout people = section(a, "贡献者");
         Flow names = new Flow(a, PUi.dp(a, 8));
         for (String c : AboutData.CONTRIBUTED) names.addView(person(a, c));
         LinearLayout pad = new LinearLayout(a);
@@ -548,11 +548,11 @@ final class AboutPage {
         int p = PUi.dp(a, 8);
         pad.setPadding(p, PUi.dp(a, 4), p, p);
         pad.addView(names, PUi.fill());
-        TextView everyone = PUi.button(a, "Everyone on GitHub", PUi.Kind.QUIET, v -> open(a, AboutData.CONTRIBUTORS));
+        TextView everyone = PUi.button(a, "在 GitHub 上查看全部", PUi.Kind.QUIET, v -> open(a, AboutData.CONTRIBUTORS));
         everyone.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, Icons.get(a, "external", Icons.Ink.NORMAL), null);
         everyone.setCompoundDrawablePadding(PUi.dp(a, 6));
         PUi.add(pad, everyone, 8, PUi.wrap());
-        TextView thanks = PUi.small(a, "Thanks to everyone who tested a game on their device and wrote what they saw.");
+        TextView thanks = PUi.small(a, "感谢所有在自己的设备上测试游戏并反馈所见的人。");
         PUi.add(pad, thanks, 6);
         people.addView(pad);
         pair(a, body, wide, made, people);
@@ -590,17 +590,17 @@ final class AboutPage {
     // ---- Licenses ----
 
     private static void licenses(Activity a, LinearLayout body, boolean wide) {
-        LinearLayout built = section(a, "Built on");
+        LinearLayout built = section(a, "构建基础");
         for (String[] l : AboutData.BUILT_ON) built.addView(linkRow(a, l[0], l[1], l[2], l[3], null));
-        LinearLayout third = section(a, "In this app");
+        LinearLayout third = section(a, "内置组件");
         for (String[] l : AboutData.THIRD_PARTY) third.addView(linkRow(a, l[0], l[1], l[2], l[3], null));
         pair(a, body, wide, built, third);
-        LinearLayout verify = section(a, "Signed build kits");
+        LinearLayout verify = section(a, "已签名构建套件");
         LinearLayout pad = new LinearLayout(a);
         pad.setOrientation(LinearLayout.VERTICAL);
         int p = PUi.dp(a, 10);
         pad.setPadding(p, PUi.dp(a, 4), p, p);
-        TextView note = PUi.body(a, "Every .pnk build kit is verified against bundled root keys and signed delegation and revocation lists before installation. Outdated or revoked signatures are refused.");
+        TextView note = PUi.body(a, "每个 .pnk 构建套件在安装前都会用内置根密钥以及已签名的委托列表和撤销列表校验。过期或已撤销的签名会被拒绝。");
         note.setLineSpacing(0, 1.3f);
         pad.addView(note, PUi.fill());
         verify.addView(pad);
@@ -658,7 +658,7 @@ final class AboutPage {
         r.addView(out, new LinearLayout.LayoutParams(PUi.dp(a, 18), PUi.dp(a, 18)));
         r.setClickable(true);
         r.setFocusable(true);
-        r.setContentDescription(title + (line == null ? "" : ", " + line) + ", opens the browser");
+        r.setContentDescription(title + (line == null ? "" : ", " + line) + "，将在浏览器中打开");
         r.setOnClickListener(v -> { Haptics.play(v, Haptics.Word.TICK); open(a, url); });
         return r;
     }
@@ -666,7 +666,7 @@ final class AboutPage {
     /** A page in the browser */
     static void open(Activity a, String url) {
         try { a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
-        catch (android.content.ActivityNotFoundException e) { Toasts.makeText(a, "No browser to open " + url, Toast.LENGTH_LONG).show(); }
+        catch (android.content.ActivityNotFoundException e) { Toasts.makeText(a, "没有浏览器可打开 " + url, Toast.LENGTH_LONG).show(); }
     }
 
     /** Views side by side, wrapping to the next line when one does not fit (AdvancedPage's chips do the same) */

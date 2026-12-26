@@ -128,9 +128,9 @@ public final class GameCatalogPage extends Activity {
 
     private void copyId() {
         ClipboardManager cm = getSystemService(ClipboardManager.class);
-        if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Title ID", game.titleId));
+        if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("标题 ID", game.titleId));
         Haptics.play(getWindow().getDecorView(), Haptics.Word.TICK);
-        Toasts.makeText(this, "Title ID " + game.titleId + " copied.", Toast.LENGTH_SHORT).show();
+        Toasts.makeText(this, "已复制标题 ID " + game.titleId + "。", Toast.LENGTH_SHORT).show();
     }
 
     // ---- The page
@@ -229,9 +229,9 @@ public final class GameCatalogPage extends Activity {
     /** In your library, and its state in Home's words; null when it is not in the library */
     private View state() {
         String s = state;
-        if (s == null) return PUi.small(this, "Not in your library");
+        if (s == null) return PUi.small(this, "不在你的游戏库里");
         boolean ready = s.equals("就绪");   // fork-i18n-ok: state labels translated with Library
-        TextView t = PUi.status(this, "In your library, " + s.toLowerCase(Locale.ROOT), ready ? R.color.pn_leaf : s.equals("需要构建") ? R.color.pn_text_2 : R.color.pn_danger);   // fork-i18n-ok: state labels translated with Library
+        TextView t = PUi.status(this, "已在你的游戏库里，" + s, ready ? R.color.pn_leaf : s.equals("需要构建") ? R.color.pn_text_2 : R.color.pn_danger);   // fork-i18n-ok: state labels translated with Library
         t.setMaxLines(2);
         return t;
     }
@@ -295,8 +295,8 @@ public final class GameCatalogPage extends Activity {
         }
         if ("版本不符".equals(state)) {   // the files are a version this app does not build   // fork-i18n-ok: state labels translated with Library
             LinearLayout w = PUi.inner(this, R.color.pn_warn_tint);
-            w.addView(PUi.text(this, "Your files have an update this app does not build", 15, R.color.pn_text, 700));
-            PUi.add(w, PUi.body(this, "Dump update " + GameCatalog.or(game.updates()) + " (title ID " + game.updateId() + ") and add it, then build again."), 4);
+            w.addView(PUi.text(this, "你的文件带了一个本应用不构建的更新档", 15, R.color.pn_text, 700));
+            PUi.add(w, PUi.body(this, "请导出更新档 " + GameCatalog.or(game.updates()) + "（标题 ID " + game.updateId() + "）并添加进来，然后重新构建。"), 4);
             LinearLayout.LayoutParams lp = PUi.fill();
             if (wide) lp.bottomMargin = PUi.dp(this, 10); else lp.topMargin = PUi.dp(this, 14);
             column.addView(w, wide ? 0 : column.indexOfChild(need.card) - 1, lp);
@@ -304,7 +304,7 @@ public final class GameCatalogPage extends Activity {
         known(column);
         if (!history.isEmpty()) changelog(column, history);
         if (!game.contributors.isEmpty()) {
-            PUi.add(column, PUi.section(this, "Brought by"), PUi.SECTION_GAP);
+            PUi.add(column, PUi.section(this, "贡献者"), PUi.SECTION_GAP);
             AboutPage.Flow names = new AboutPage.Flow(this, PUi.dp(this, 8));
             for (String c : game.contributors) names.addView(AboutPage.person(this, c));
             PUi.add(column, names, 8);
@@ -313,41 +313,41 @@ public final class GameCatalogPage extends Activity {
 
     /** What you need: the base game, the update this app builds, DLC, and the player's own files */
     private Section need() {
-        Section s = new Section("What you need");
+        Section s = new Section("需要什么");
         List<String> ups = game.updates();
-        String base = "Title ID " + game.titleId;
+        String base = "标题 ID " + game.titleId;
         if (ups.isEmpty()) {
             String v = game.versions.isEmpty() ? "" : game.versions.get(0);
-            s.row("The base game", base + (v.isEmpty() ? ". No update." : ". Version " + v + ", no update."));
+            s.row("游戏本体", base + (v.isEmpty() ? "。无需更新档。" : "。版本 " + v + "，无需更新档。"));
         } else {
-            s.row("The base game", base);
+            s.row("游戏本体", base);
             String newest = ups.get(ups.size() - 1);
-            String more = (ups.size() > 1 ? " " + newest + " is the newest." : "") + (game.baseAlone() ? " Without it, the base game builds too." : "");
-            s.row("Update " + GameCatalog.or(ups), "Title ID " + game.updateId() + (more.isEmpty() ? "" : "." + more));   // a title ID alone ends as the base game's does
+            String more = (ups.size() > 1 ? " " + newest + " 是最新的。" : "") + (game.baseAlone() ? " 没有它，本体也能构建。" : "");
+            s.row("更新 " + GameCatalog.or(ups), "标题 ID " + game.updateId() + (more.isEmpty() ? "" : "。" + more));   // a title ID alone ends as the base game's does
         }
-        s.row("DLC", "Optional. DLC you own goes with the game into the build.");
-        if (state != null) s.row("Your files", yours(state));
+        s.row("DLC", "可选。你自己拥有的 DLC 会随游戏一起进构建。");
+        if (state != null) s.row("你的文件", yours(state));
         return s;
     }
 
     private String yours(String state) {
         if (mine == null) return state + ".";   // only in upstream's list: no files the scan read
-        String v = mine.updates.isEmpty() ? "The base game" : "The base game and an update";
+        String v = mine.updates.isEmpty() ? "只有本体" : "本体加一个更新档";
         if (!mine.dlcs.isEmpty()) v += ", " + mine.dlcs.size() + " DLC";
         return v + ". " + state + ".";
     }
 
     /** How it runs: the build kit's sentence of what it builds, the game versions it added, its newest version, Android's status and memory */
     private Section runs(List<KitNotes.Version> h) {
-        Section s = new Section("How it runs");
+        Section s = new Section("运行情况");
         if (!h.isEmpty()) {
             KitNotes.Version first = h.get(h.size() - 1), newest = h.get(0);
             String said = null;
             for (KitNotes.Note n : first.notes) if (n.kind.equals(KitNotes.NEW) && n.text.startsWith("Builds")) { said = n.text; break; }
             String day = KitsUi.day(newest.date);
-            String kit = "Build kit " + newest.version + (day == null ? "" : ", " + day);
+            String kit = "构建套件 " + newest.version + (day == null ? "" : ", " + day);
             if (said != null) s.row(stripDot(said), kit);
-            for (KitNotes.Version v : h) for (KitNotes.Note n : v.notes) if (n.kind.equals(KitNotes.GAME)) s.row(stripDot(n.text), "Build kit " + v.version);
+            for (KitNotes.Version v : h) for (KitNotes.Note n : v.notes) if (n.kind.equals(KitNotes.GAME)) s.row(stripDot(n.text), "构建套件 " + v.version);
             if (said == null) s.row(kit, null);
         }
         GameCatalog.Facts f = GameCatalog.facts(game.titleId);
@@ -361,19 +361,19 @@ public final class GameCatalogPage extends Activity {
 
     /** Supported: what comes with the game here, only what it has */
     private Section supported() {
-        Section s = new Section("Supported");
+        Section s = new Section("支持的功能");
         GameCatalog.Facts f = GameCatalog.facts(game.titleId);
-        if (game.companion) s.row("Dual-screen companion", "On the second screen while you play, from Settings, App.");
-        if (LdnGames.tested(game.titleId)) s.row("Play together", "Tested between two devices on the same Wi-Fi.");
+        if (game.companion) s.row("双屏伴侣", "游玩时显示在第二块屏幕上，可在「设置 › 屏幕」里调整。");
+        if (LdnGames.tested(game.titleId)) s.row("一起游玩", "已在同一 Wi-Fi 下的两台设备间测试通过。");
         for (ModKits.Mod m : ModKits.mods(this, game.titleId)) {
             ModKits.Kit k = ModKits.newest(this, game.titleId, m.port, false);
-            s.row("Mod kit: " + m.name + (k == null ? "" : " " + k.version), "Add the mod in the game's Mods & Cheats, the build kit makes it run.");
+            s.row("Mod 套件：" + m.name + (k == null ? "" : " " + k.version), "在游戏的「Mod 与金手指」里添加 mod，构建时由构建套件让它生效。");
         }
-        if (f.cheats) s.row("Cheats come with it", "Turn them on in the game's Mods & Cheats.");
-        if (f.linkPlay) s.row("Link Play", "Plays together with a PC that hosts the game.");
-        if (f.fpsMax > 60) s.row("Up to " + f.fpsMax + " fps", "Frame rate cap, in the game's Graphics.");
-        if (f.fill) s.row("Display Fill", f.fillUntested ? "Not tested on this game yet." : "The picture takes the shape of your screen.");
-        if (f.options > 0) s.row(f.options == 1 ? "A game option of its own" : f.options + " game options of its own", "In the game's Game options.");
+        if (f.cheats) s.row("自带金手指", "在游戏的「Mod 与金手指」里打开。");
+        if (f.linkPlay) s.row("联机游玩", "与托管游戏的电脑联机游玩。");
+        if (f.fpsMax > 60) s.row("最高 " + f.fpsMax + " 帧", "帧率上限，在游戏的「画面」里调。");
+        if (f.fill) s.row("画面填充", f.fillUntested ? "本游戏尚未测试。" : "画面会撑满你屏幕的形状。");
+        if (f.options > 0) s.row(f.options == 1 ? "1 个独有游戏选项" : f.options + " 个独有游戏选项", "在游戏的「游戏选项」里。");
         return s;
     }
 
@@ -401,24 +401,24 @@ public final class GameCatalogPage extends Activity {
 
     /** Known issues: the build kit's known rows (none: that none is listed), and the players' reports on GitHub, found by the title ID */
     private void known(LinearLayout column) {
-        Section s = new Section("Known issues");
+        Section s = new Section("已知问题");
         for (KitNotes.Note n : Kits.known(this, game.titleId)) s.row(n.text, KitNotes.by(n.authors));
-        if (s.rows.isEmpty()) s.row("None listed", "Reports from players are on GitHub.");
+        if (s.rows.isEmpty()) s.row("暂无记录", "玩家反馈在 GitHub 上。");
         PUi.add(column, PUi.section(this, s.label), PUi.SECTION_GAP);
         s.card = card(s);
         PUi.add(column, s.card, 8);
-        Button reports = PUi.button(this, "Reports on GitHub", PUi.Kind.QUIET, Haptics.on(Haptics.Word.TICK, v -> AboutPage.open(this, AboutData.REPO + "/issues?q=" + game.titleId)));
+        Button reports = PUi.button(this, "在 GitHub 上反馈", PUi.Kind.QUIET, Haptics.on(Haptics.Word.TICK, v -> AboutPage.open(this, AboutData.REPO + "/issues?q=" + game.titleId)));
         reports.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, Icons.get(this, "external", Icons.Ink.NORMAL), null);
         reports.setCompoundDrawablePadding(PUi.dp(this, 6));
-        reports.setContentDescription("Reports on GitHub, opens the browser");
-        reports.setOnFocusChangeListener((v, has) -> { if (has) explain(s, "Reports on GitHub"); });
+        reports.setContentDescription("在 GitHub 上反馈，用浏览器打开");
+        reports.setOnFocusChangeListener((v, has) -> { if (has) explain(s, "在 GitHub 上反馈"); });
         PUi.add(column, reports, 4, PUi.wrap());
         sections.add(s);
     }
 
     /** The build kit's versions, newest first, two of them open, the rest behind a button (the game page's What's new draws them the same) */
     private void changelog(LinearLayout column, List<KitNotes.Version> h) {
-        Section s = new Section("Changelog");
+        Section s = new Section("更新日志");
         PUi.add(column, PUi.section(this, s.label), PUi.SECTION_GAP);
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -436,7 +436,7 @@ public final class GameCatalogPage extends Activity {
         ((LinearLayout.LayoutParams) box.getLayoutParams()).topMargin = PUi.dp(this, 8);
         if (h.size() > SHOWN) {
             int rest = h.size() - SHOWN;
-            Button more = PUi.button(this, rest == 1 ? "Show the older version" : "Show " + rest + " older versions", PUi.Kind.QUIET, null);
+            Button more = PUi.button(this, rest == 1 ? "显示更早的版本" : "显示其余 " + rest + " 个版本", PUi.Kind.QUIET, null);
             more.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> {
                 more.setVisibility(View.GONE);
                 older.setVisibility(View.VISIBLE);
@@ -461,17 +461,17 @@ public final class GameCatalogPage extends Activity {
         Section need = sections.isEmpty() ? null : sections.get(0);
         if (s == null) {
             e.icon = "dlc";
-            e.title = "What you need";
-            e.text = game.updates().isEmpty() ? "Dump the base game. This app builds it without an update."
-                    : "Dump the base game and one of its updates. Their title IDs differ in the last three digits only: 000 is the game, 800 its update.";
+            e.title = "需要什么";
+            e.text = game.updates().isEmpty() ? "导出游戏本体即可，本应用不依赖更新档就能构建。"
+                    : "导出游戏本体和它的任意一个更新档。两者的标题 ID 只有末三位不同：000 是本体，800 是更新档。";
             e.rows = need == null ? new ArrayList<>() : need.rows;
             e.key = "need";
         } else {
-            e.icon = s.label.equals("Changelog") ? "history" : s.label.equals("Supported") ? "check" : s.label.equals("How it runs") ? "gauge" : s.label.equals("Known issues") ? "warning" : "dlc";
+            e.icon = s.label.equals("更新日志") ? "history" : s.label.equals("支持的功能") ? "check" : s.label.equals("运行情况") ? "gauge" : s.label.equals("已知问题") ? "warning" : "dlc";   // fork-i18n-ok: checks this class's translated section labels
             e.title = s.label;
             e.rows = s.rows;
             e.key = s.label;
-            if (s.label.equals("Known issues")) {   // whole sentences: a row's title on the second screen is one line
+            if (s.label.equals("已知问题")) {   // fork-i18n-ok: checks this class's translated section labels; whole sentences: a row's title on the second screen is one line
                 StringBuilder t = new StringBuilder();
                 for (CharSequence[] r : s.rows) t.append(t.length() == 0 ? "" : "\n").append(r[0]).append(r[1] == null || r[1].length() == 0 ? "" : "\n" + r[1]);
                 e.text = t.toString();
@@ -481,8 +481,8 @@ public final class GameCatalogPage extends Activity {
         e.place = game.name;
         List<String[]> keys = new ArrayList<>();
         if (press != null) keys.add(new String[] {"A", press});   // a section's card has nothing to press
-        keys.add(new String[] {"X", "Copy title ID"});
-        keys.add(new String[] {"B", "Back"});
+        keys.add(new String[] {"X", "复制标题 ID"});
+        keys.add(new String[] {"B", "返回"});
         e.keys = keys;
         BottomScreen.pageExplain(e);
     }

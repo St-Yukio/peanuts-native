@@ -64,3 +64,4 @@ commit 短 hash 列表
 | [0020](0020-stage-c-ui-gamesettings-controllers-cheats.md) | 阶段 C 批 3l：GameSettings / ControllersActivity / CheatsPage 三页面中文化 | active | P1-C |
 | [0021](0021-stage-c-ui-modssection-gameactivity-touchcontrols.md) | 阶段 C 批 3m：ModsSection / GameActivity / TouchControls 界面中文化 | active | P1-C |
 | [0022](0022-stage-c-ui-mainactivity-gameareas-gamehelp.md) | 阶段 C 批 3n：MainActivity 中文化，GameAreas/GameHelp 行标题统一切换中文 | active | P1-C |
+| [0023](0023-stage-c-ui-readiness-catalog-about.md) | 阶段 C 批 3o：ReadinessActivity / GameCatalogPage / AboutPage 界面中文化 | active | P1-C |

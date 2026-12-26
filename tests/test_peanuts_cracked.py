@@ -132,7 +132,7 @@ class About(unittest.TestCase):
 
     def test_about_page(self):
         page = (UI / 'AboutPage.java').read_text(encoding='utf-8')
-        self.assertIn('TABS = {"Overview", "Games", "Credits", "Licenses"}', page)
+        self.assertIn('TABS = {"概览", "游戏", "致谢", "许可证"}', page)
         self.assertIn('GameCatalog.all(a)', page, 'the Games tab lists the catalog')
         self.assertIn('getIdentifier("peanuts_games", "raw"', (UI / 'GameCatalog.java').read_text(encoding='utf-8'))
         settings = (UI / 'SettingsPage.java').read_text(encoding='utf-8')
