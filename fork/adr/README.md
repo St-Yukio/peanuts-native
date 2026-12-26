@@ -70,3 +70,4 @@ commit 短 hash 列表
 | [0026](0026-stage-c-ui-core2-ctl-pages.md) | 阶段 C 批 3r（核心 2）：Ctl / GameLive / StatsView / DriverActivity / GamePage / UpdatePage 界面中文化 | active | P1-C |
 | [0027](0027-stage-c-ui-core3-amiibo-saves-dump.md) | 阶段 C 批 3s（核心 3）：AmiiboPage / Problem / Folders / UserSaves / DefaultSaves / DumpLayout 界面中文化 | active | P1-C |
 | [0028](0028-stage-c-ui-sec1-folders-help-controls.md) | 阶段 C 批 3t（次级 1）：FolderKinds / SettingsHelp / SetupSteps / PlayerWords / ControlsDoc / CheatFile / ModImportUi 界面中文化 | active | P1-C |
+| [0029](0029-stage-c-ui-sec2-logs-padmap-advanced-amiibo.md) | 阶段 C 批 3u（次级 2）：LogChoice / BuildLogUi / PadMapUi / AdvancedPage / AmiiboTab 界面中文化 | active | P1-C |
