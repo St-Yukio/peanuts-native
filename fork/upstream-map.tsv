@@ -126,3 +126,5 @@ app/src/main/java/dev/peanuts/ui/BuildsPage.java	0016	ui-strings	med	2	upstream 
 app/src/ondevice/java/dev/peanuts/app/Ondevice.java	0016	ui-strings	med	5	upstream 5 commits/30d
 app/src/jvmtest/java/dev/peanuts/build/BuildHistoryJvmTest.java	0016	tests	low	2	upstream 2 commits/30d
 app/src/jvmtest/java/dev/peanuts/build/BuildQueueJvmTest.java	0016	tests	low	2	upstream 2 commits/30d
+app/src/main/java/dev/peanuts/ui/GameHelp.java	0017	ui-strings	med	6	upstream 6 commits/30d
+app/src/jvmtest/java/dev/peanuts/ui/GameHelpJvmTest.java	0017	tests	low	0	new-file-or-untouched

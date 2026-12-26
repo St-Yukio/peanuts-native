@@ -12,7 +12,7 @@ public final class GameHelpJvmTest {
             String h = GameHelp.of(t);
             if (t.equals("Cheats") || t.equals("Cheat files")) continue;   // Mods & Cheats' rows explain themselves (dev.peanuts.mods.CheatsPage)
             yes(h != null, t + " is explained");
-            yes(h.endsWith("."), t + ": a sentence");
+            yes(h.endsWith("。") || h.endsWith("."), t + ": a sentence");
             yes(!h.contains("·") && !h.contains("—") && !h.contains("–") && !h.contains("!"), t + ": no separator glyph, dash or exclamation");
             yes(h.length() <= 170, t + ": short enough for the second screen");
         }

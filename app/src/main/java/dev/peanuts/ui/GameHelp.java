@@ -17,70 +17,70 @@ public final class GameHelp {
     static {
         Map<String, String> m = new HashMap<>();
         // Graphics
-        m.put("GPU driver", "The Vulkan driver this game runs on. A driver picked here is for this game only; Default follows Settings.");
-        m.put("Resolution", "The size the game draws at. Higher is sharper and needs more of the GPU. From the next start.");
-        m.put("Window", "The size of the game's window, set apart from its 3D scene. For testers.");
-        m.put("3D scene", "The size of the game's 3D scene inside its window. Menus and text stay sharp. From the next start.");
-        m.put("Console mode", "Docked draws as on a TV, up to 1080p. Handheld draws as on the Switch's own screen, which is lighter, and turns on its touch screen.");
-        m.put("Resolution scale", "Draws the game's picture at a multiple of the size it asks for. Above 1x is sharper and heavier, below 1x is lighter. From the next start.");
-        m.put("Upscaler", "How the game's picture is scaled up to the screen. FSR and SGSR also sharpen it. It changes at once in a running game.");
-        m.put("Motion clarity", "How much of the frames before the upscaler keeps. Steady hides shimmer, Clear shows less ghosting.");
-        m.put("Sharpness", "How strongly the upscaler sharpens the picture. Higher is crisper and can show hard edges.");
-        m.put("Temporal sharpness", "How strongly the upscaler sharpens the picture. Higher is crisper and can show hard edges.");
-        m.put("FSR sharpness", "How strongly FSR sharpens the picture. Higher is crisper and can show hard edges.");
-        m.put("Display", "Fit keeps the game's shape with bars at its sides, Stretch fills the screen, and Fill lets a game that can draw for this screen's shape fill it.");
-        m.put("Aspect ratio", "A wider picture where the game can draw one. From the next start.");
-        m.put("Frame rate cap", "The highest frame rate this game runs at. A lower cap saves battery and keeps the device cooler. It changes at once in a running game.");
-        m.put("Hold 60 fps", "Keeps the game at 60 when a frame is late, instead of dropping to 30.");
-        m.put("Full game speed", "Keeps the game at its normal speed when the frame rate drops. Off, it slows down with the frame rate, as on the console.");
-        m.put("Dynamic resolution", "Lets the game draw smaller while a scene is heavy, so its frame rate holds.");
-        m.put("Frame generation", "Draws frames between the game's own, for smoother motion with a little more input delay. ZeroFG is built in. LSFG uses your own Lossless.dll. Default follows Settings.");
+        m.put("GPU driver", "这个游戏运行所用的 Vulkan 驱动。在这里选定的驱动只对这个游戏生效；「默认」跟随「设置」。");
+        m.put("Resolution", "游戏渲染的分辨率。越高越清晰，但更吃 GPU。下次启动开始生效。");
+        m.put("Window", "游戏窗口的大小，与它的 3D 场景分开设置。供测试用。");
+        m.put("3D scene", "窗口内 3D 场景的大小。菜单和文字保持清晰。下次启动开始生效。");
+        m.put("Console mode", "主机模式按电视输出来渲染，最高 1080p；掌机模式按 Switch 自带屏幕来渲染，负载更轻，并启用触摸屏。");
+        m.put("Resolution scale", "按游戏请求分辨率的倍数来渲染画面。高于 1 倍更清晰也更重，低于 1 倍更轻。下次启动开始生效。");
+        m.put("Upscaler", "画面放大到屏幕的方式。FSR 和 SGSR 还会顺便锐化。游戏运行中会立即生效。");
+        m.put("Motion clarity", "放大前保留多少帧的信息。「稳健」抑制闪烁，「清晰」减少拖影。");
+        m.put("Sharpness", "放大锐化画面的强度。越高越锐利，但可能出现硬边。");
+        m.put("Temporal sharpness", "放大锐化画面的强度。越高越锐利，但可能出现硬边。");
+        m.put("FSR sharpness", "FSR 锐化画面的强度。越高越锐利，但可能出现硬边。");
+        m.put("Display", "适应：保持游戏画面比例，两侧留黑边；拉伸：铺满屏幕；填充：让能为这个屏幕比例绘制的游戏铺满。");
+        m.put("Aspect ratio", "在游戏支持的情况下提供更宽的画面。下次启动开始生效。");
+        m.put("Frame rate cap", "这个游戏的最高帧率。上限越低越省电、机身越凉。游戏运行中会立即生效。");
+        m.put("Hold 60 fps", "有一帧迟到时仍保持 60 帧，而不是掉到 30。");
+        m.put("Full game speed", "帧率下降时游戏仍按正常速度运行。关闭后游戏会随帧率变慢，和主机上一样。");
+        m.put("Dynamic resolution", "场景负载高时让游戏降分辨率渲染，以保住帧率。");
+        m.put("Frame generation", "在游戏原有帧之间补帧，画面更流畅但会略微增加输入延迟。已内置 Lossless.dll，开箱即用。「默认」跟随「设置」。");
         // Game options
-        m.put("Switch 2 Edition", "Which game Play starts: the Switch game or its Switch 2 Edition. Both use one save.");
-        m.put("Full vegetation", "All grass and foliage, or less of it for less work on the GPU.");
-        m.put("Hidden layers off", "Skips layers the picture covers anyway. Faster; turn it off if something is missing from the picture.");
-        m.put("Link Play", "Plays together with a PC that hosts the game.");
-        m.put("Game language", "The language the game starts in. Default follows the phone's language where the game has it.");
+        m.put("Switch 2 Edition", "「游玩」启动哪一个：Switch 版还是 Switch 2 版。两者共用一份存档。");
+        m.put("Full vegetation", "完整渲染所有草木植被，或者减少一些以减轻 GPU 负载。");
+        m.put("Hidden layers off", "跳过反正会被遮住的图层。更快；如果画面有缺失就关掉。");
+        m.put("Link Play", "与托管游戏的电脑联机游玩。");
+        m.put("Game language", "游戏启动时使用的语言。「默认」会跟随手机语言（游戏支持的前提下）。");
         // Controls
-        m.put("Rumble", "Lets this game rumble the controller, or the phone when no controller is connected.");
-        m.put("Button mapping", "Which button of your controller presses which Switch button, for this game. Default follows Settings.");
-        m.put("On-screen controller", "The touch buttons for this game: its own Show, Size, sticks and layout. What is not set here follows Settings.");
-        m.put("Controller layout", "Which touch layout this game uses: the one for all games, your own for it, or one its build kit brought. A kit's layout is never changed; editing it makes it yours.");
-        m.put("Motion sensitivity", "How far the phone's gyro turns the aim. From the next start.");
-        m.put("amiibo", "Lets this game find your amiibo on Peanuts' own stand. Off, it finds none, as before. Default follows Settings › Users › amiibo. From the next start.");
+        m.put("Rumble", "让这个游戏震动手柄；没接手柄时震动手机。");
+        m.put("Button mapping", "这个游戏里手柄按键各自对应哪个 Switch 按键。「默认」跟随「设置」。");
+        m.put("On-screen controller", "此游戏的屏幕触摸按键设置：显示时机、大小、摇杆模式与布局。未单独设置的项目将跟随全局设置。");
+        m.put("Controller layout", "此游戏使用的屏幕按键布局：全局布局、你为它单独做的，或游戏套件附带的。套件附带的布局不会被改动；编辑后就算你自己的了。");
+        m.put("Motion sensitivity", "手机陀螺仪转动瞄准的灵敏度。下次启动开始生效。");
+        m.put("amiibo", "让这个游戏在花生自带的支架上找到你的 amiibo。关闭后和以前一样找不到任何 amiibo。「默认」跟随「设置 › 用户 › amiibo」。下次启动开始生效。");
         // Companion
-        m.put("Companion", "The page made for this game that shows while it runs: install it, update it or go back to an earlier one.");
-        m.put("Show the companion", "Whether the companion shows on the second screen, a TV or beside the game while it runs.");
+        m.put("Companion", "为这个游戏制作的第二屏页面：安装、更新或移除。");
+        m.put("Show the companion", "游戏运行时双屏伴侣是否显示在第二屏（电视，或游戏旁边）上。");
         // Saves
-        m.put("Back up saves", "Copies the save into a backup you can bring back. The game and its save stay as they are.");
-        m.put("Restore saves", "Brings back a backup. The save you have now is backed up first.");
-        m.put("Import save", "Takes a save from a .zip or a folder. The save you have now is backed up first.");
-        m.put("Copy to another user", "Gives this save to another user of this device. Their save is backed up first.");
-        m.put("Delete save data", "Backs the save up, then deletes it, so the game starts from the beginning.");
+        m.put("Back up saves", "把存档复制成一份可随时恢复的备份。游戏和当前存档保持原样。");
+        m.put("Restore saves", "恢复一份备份。当前存档会先被备份。");
+        m.put("Import save", "从 .zip 或文件夹导入存档。当前存档会先被备份。");
+        m.put("Copy to another user", "把这份存档交给本机的另一个用户。对方现有存档会先被备份。");
+        m.put("Delete save data", "先备份存档再删除，让游戏从头开始。");
         // Build: the area's rows of upstream's Prepare
-        m.put("Prepare again", "Makes the game's pack again from its dump, for what no longer fits.");
-        m.put("Preparing", "The preparation of this game that runs now: forget it, or delete its files.");
-        m.put("Export pack…", "Saves the game's pack as one .zip, in a folder you pick.");
-        m.put("Import pack…", "Takes a pack from a .zip or a folder. It is checked before it replaces anything.");
-        m.put("Folders", "Where the game's files, its pack and its saves are.");
-        m.put("Add to home screen", "A shortcut on the phone's home screen that starts this game.");
+        m.put("Prepare again", "用游戏转储重新生成游戏包，用于修复不再匹配的内容。");
+        m.put("Preparing", "这个游戏正在准备中：可以放弃这个任务，或删除它留下的文件。");
+        m.put("Export pack…", "把游戏包保存为一个 .zip，放在你选择的文件夹里。");
+        m.put("Import pack…", "从 .zip 或文件夹导入游戏包。替换任何东西前都会先校验。");
+        m.put("Folders", "游戏的游戏文件、游戏包和存档所在的位置。");
+        m.put("Add to home screen", "在手机主屏上创建一个启动这个游戏的快捷方式。");
         // Help
-        m.put("Played", "The time you played this game in this app, counted only while it runs.");
-        m.put("Try again", "Your report about this game is marked fixed in the version you have: play it, then say Fixed or Still broken.");
-        m.put("Share log…", "Sends the newest log of a run or a build of this game, for a bug report.");
-        m.put("Share log", "Sends the newest log of a run of this game, for a bug report.");
-        m.put("Share build log", "Sends the logs of this game's build in one .zip, for a bug report.");
-        m.put("Report how it runs…", "Writes a test report with your phone, GPU, driver and versions, for others with the same GPU. You send it yourself.");
+        m.put("Played", "你在这个应用里玩这个游戏的总时长，只统计游戏运行期间。");
+        m.put("Try again", "这个游戏的问题报告在你当前版本里已标为已修复：玩一下，再选「已修复」或「仍未解决」。");
+        m.put("Share log…", "发送这个游戏最近一次运行或构建的日志，用于反馈问题。");
+        m.put("Share log", "发送这个游戏最近一次运行的日志，用于反馈问题。");
+        m.put("Share build log", "把这个游戏的构建日志打包成一个 .zip 发送，用于反馈问题。");
+        m.put("Report how it runs…", "生成一份测试报告，含你的手机、GPU、驱动和版本，供使用同款 GPU 的人参考。由你自己发送。");
         // Advanced
-        m.put("GPU timing", "What the game's GPU timestamps measure. Per segment lets its dynamic resolution see the real GPU time.");
-        m.put("Instanced draws", "Draws repeated meshes as one: less work for the GPU. For testing.");
-        m.put("Classic render passes", "Render passes as before dynamic rendering: less work on the CPU with Qualcomm's driver. For testing.");
-        m.put("Background pipelines", "Makes the game's pipelines in the background: a short pop-in instead of a stutter.");
-        m.put("RAM saver", "Keeps texture data in a file instead of compressed memory. Needs gigabytes free.");
-        m.put("Use fast cores", "Keeps the game's busiest threads off the small cores. Faster, and a little warmer.");
-        m.put("Pause on return", "When you come back to the game from another app, it waits paused until a tap.");
-        m.put("Advanced switches", "Every switch the app's host has for this game, by area, with a search. Each starts at Auto.");
-        m.put("Extra environment", "Lines for the game's environment, for testers.");
+        m.put("GPU timing", "游戏的 GPU 时间戳按什么粒度统计。按分段可让动态分辨率看到真实的 GPU 耗时。");
+        m.put("Instanced draws", "把重复的网格一次画出：减轻 GPU 负载。供测试用。");
+        m.put("Classic render passes", "按动态渲染之前的方式做渲染通道：在高通驱动下减轻 CPU 负载。供测试用。");
+        m.put("Background pipelines", "在后台预先创建游戏的管线：只会短暂弹出，而不是卡顿。");
+        m.put("RAM saver", "把纹理数据放在文件里而不是压缩进内存。需要数 GB 空闲空间。");
+        m.put("Use fast cores", "让游戏里最忙的线程不跑小核。更快，也会稍微热一些。");
+        m.put("Pause on return", "从别的应用切回游戏时，游戏会保持暂停，等点一下再继续。");
+        m.put("Advanced switches", "应用宿主为这个游戏提供的所有开关，按区域分组并支持搜索。每个初始都是「自动」。");
+        m.put("Extra environment", "游戏运行环境变量，每行一条。供测试用。");
         ALL = Collections.unmodifiableMap(m);
     }
 
