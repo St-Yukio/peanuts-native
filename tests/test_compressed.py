@@ -217,11 +217,11 @@ class Wiring(unittest.TestCase):
         self.assertIn('BuildListener.FILE_DAMAGED', svc)
         self.assertIn('String missingKey = Compressed.keys(why, name, !deleted);', svc)
         self.assertIn('String otherUpdate = Compressed.notItsUpdate(why, name, !deleted);', svc)
-        self.assertLess(svc.index('Compressed.notItsUpdate('), svc.index('throw new IOException("The import stopped."'), 'before the card that only says Retry')
+        self.assertLess(svc.index('Compressed.notItsUpdate('), svc.index('throw new IOException("导入已停止。"'), 'before the card that only says Retry')
         c = (REPO / 'engine/peanuts/import/nximport.c').read_text(encoding='utf-8')
         self.assertIn('that was picked is not in the game\'s files"', c, "the importer's words that notItsUpdate looks for")
         self.assertIn('deleteUnpacked(tmp);', svc)
-        direct = svc[svc.index('private File runDirectExtract('):svc.index('throw new IOException("Direct NSP/XCI setup failed: ')]   # the direct extract asks the same
+        direct = svc[svc.index('private File runDirectExtract('):svc.index('throw new IOException("NSP/XCI 直读准备失败：')]   # the direct extract asks the same
         self.assertIn('Compressed.failure(why, name, true)', direct)
         self.assertIn('Compressed.keys(why, name, true)', direct)
         lib = self.read('ui/Library.java')

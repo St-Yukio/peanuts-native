@@ -55,7 +55,7 @@ class Wiring(unittest.TestCase):
         # and while a pack of the next game is being imported (Import pack, #44): the import writes the folder the build would use
         self.assertIn('PackImport.busy(next.titleId())) return BuildQueue.WAIT_PACK;', s)
         # the storage check before each game: the import's exact size, and a floor for the pack
-        self.assertIn('Not enough free space to import " + name + ": its game file needs about', s)
+        self.assertIn('导入 " + name + " 的空间不足：其游戏文件需要约 "', s)
         self.assertIn('packFree < MIN_PACK_FREE', s)
         # a Stop in Prepare pauses the packer's job too (the next game's Prepare would wait for it), but only once this game's job was started:
         # before, the packer runs another game's job
@@ -66,7 +66,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('if (timedOut && !ok) {', s)
         # "2 of 5", Cancel all, one alert for the queue's end
         self.assertIn('q.placeText(it)', s)
-        self.assertIn('action("Cancel all", ACTION_CANCEL_ALL, 2)', s)
+        self.assertIn('action("全部取消", ACTION_CANCEL_ALL, 2)', s)
         self.assertIn('queueDone(q.readyCount() == total, q.summary(), cancelAll)', s)
 
     def test_watchdog(self):
@@ -87,7 +87,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('"peanuts-import-watch"', s)
         self.assertIn('iw.done();', s)
         self.assertIn('if (iw.hung() && rc != 0)', s)
-        self.assertRegex(s, r'made no progress for " \+ minutes\(hangMs\) \+ ", so it was stopped and the queue went on\."[^;]*BuildListener\.OTHER\);')
+        self.assertRegex(s, r'已 " \+ minutes\(hangMs\) \+ " 没有进展，因此被停止，队列继续处理下一个。"[^;]*BuildListener\.OTHER\);')
         self.assertIn('android.os.Process.killProcess(android.os.Process.myPid());', s)
         self.assertIn('BuildWatch.full(why)', s)
         # the test time is read only by a build with the fake engine
@@ -122,7 +122,7 @@ class Wiring(unittest.TestCase):
         self.assertRegex(j, r'case "hung": return "[^"]+";')
         self.assertRegex(j, r'case "ended": return "[^"]+";')
         # the packer's own sentence for a full disk is not said twice on the card
-        self.assertIn('first.contains("Free up") || first.contains("Free some")', read(APP / 'main/java/dev/peanuts/ui/Library.java'))
+        self.assertIn('first.contains("腾出") || first.contains("释放")', read(APP / 'main/java/dev/peanuts/ui/Library.java'))
 
     def test_packer_jobs_one_at_a_time(self):
         p = read(BUILD / 'Prepare.java')

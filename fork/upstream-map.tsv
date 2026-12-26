@@ -25,7 +25,7 @@ app/src/main/res/values/arrays.xml	0002	res-i18n	low	0	new-file-or-untouched
 app/src/main/res/values/colors.xml	0002	res-i18n	low	1	upstream 1 commits/30d
 app/src/main/res/values/strings.xml	0002	res-i18n	low	2	upstream 2 commits/30d
 app/src/main/java/dev/peanuts/ui/GameSheet.java	0002,0007,0010	zh-hooks	high	8	upstream 8 commits/30d
-app/src/main/java/dev/peanuts/ui/Library.java	0002,0007,0011,0012,0014	zh-hooks	high	7	upstream 7 commits/30d
+app/src/main/java/dev/peanuts/ui/Library.java	0002,0007,0011,0012,0014,0015	zh-hooks	high	7	upstream 7 commits/30d
 app/src/jvmtest/java/dev/peanuts/app/FixFinderJvmTest.java	0003	tests	low	1	upstream 1 commits/30d
 app/src/jvmtest/java/dev/peanuts/ui/SettingsHelpJvmTest.java	0003	tests	low	2	upstream 2 commits/30d
 app/src/jvmtest/java/dev/peanuts/ui/SettingsSearchJvmTest.java	0003	tests	med	3	upstream 3 commits/30d
@@ -82,11 +82,11 @@ tests/test_pnk_ui.py	0006,0007	tests	high	8	upstream 8 commits/30d
 app/src/main/java/dev/peanuts/ui/BottomScreen.java	0007	ui-strings	med	3	upstream 3 commits/30d
 app/src/main/java/dev/peanuts/ui/GameCatalogPage.java	0007	ui-strings	low	2	upstream 2 commits/30d
 tests/test_home_filters.py	0007	tests	low	2	upstream 2 commits/30d
-tests/test_build_queue.py	0010,0011	tests	med	5	upstream 5 commits/30d
-tests/test_compressed.py	0010,0014	tests	med	4	upstream 4 commits/30d
+tests/test_build_queue.py	0010,0011,0015	tests	med	5	upstream 5 commits/30d
+tests/test_compressed.py	0010,0014,0015	tests	med	4	upstream 4 commits/30d
 tests/test_file_choice.py	0010	tests	med	5	upstream 5 commits/30d
 tests/test_first_import.py	0010	tests	med	3	upstream 3 commits/30d
-tests/test_nsp_direct_programs.py	0010	tests	med	3	upstream 3 commits/30d
+tests/test_nsp_direct_programs.py	0010,0015	tests	med	3	upstream 3 commits/30d
 tests/test_pnk_importer.py	0010,0012	tests	high	8	upstream 8 commits/30d
 tests/test_reimport.py	0010,0011,0014	tests	med	3	upstream 3 commits/30d
 tests/test_frontend_folder.py	0011	tests	med	6	upstream 6 commits/30d
@@ -94,7 +94,7 @@ tests/test_frontend_media.py	0011	tests	low	2	upstream 2 commits/30d
 tests/test_game_search.py	0011	tests	med	4	upstream 4 commits/30d
 tests/test_local_home_card.py	0011	tests	med	3	upstream 3 commits/30d
 tests/test_update_found.py	0011	tests	low	2	upstream 2 commits/30d
-packer/tests/test_android_preparetext.py	0011	tests	low	2	upstream 2 commits/30d
+packer/tests/test_android_preparetext.py	0011,0015	tests	low	2	upstream 2 commits/30d
 app/src/main/java/dev/peanuts/build/Kits.java	0012	ui-strings	med	7	upstream 7 commits/30d
 app/src/main/java/dev/peanuts/build/PnkStore.java	0012	ui-strings	high	12	upstream 12 commits/30d
 app/src/main/java/dev/peanuts/build/UpdateFound.java	0012	ui-strings	low	1	upstream 1 commits/30d
@@ -116,3 +116,6 @@ app/src/ondevice/java/dev/peanuts/app/PackPolicy.java	0014	ui-strings	low	2	upst
 tests/test_program_build_missing.py	0014	tests	med	3	upstream 3 commits/30d
 tests/test_version_folder.py	0014	tests	med	3	upstream 3 commits/30d
 packer/tests/test_android_packpolicy.py	0014	tests	low	2	upstream 2 commits/30d
+app/src/main/java/dev/peanuts/app/PrepareText.java	0015	ui-strings	med	5	upstream 5 commits/30d
+app/src/main/java/dev/peanuts/build/BuildService.java	0015	ui-strings	high	10	upstream 10 commits/30d
+app/src/jvmtest/java/dev/peanuts/app/PrepareTextJvmTest.java	0015	tests	med	5	upstream 5 commits/30d

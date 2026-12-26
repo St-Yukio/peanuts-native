@@ -115,7 +115,7 @@ public final class BuildService extends Service {
         super.onCreate();
         alive = true;
         nm = getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Building games", NotificationManager.IMPORTANCE_LOW));
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "正在构建游戏", NotificationManager.IMPORTANCE_LOW));
         pm = getSystemService(PowerManager.class);
         wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "peanuts:build");
         wake.setReferenceCounted(false);
@@ -177,7 +177,7 @@ public final class BuildService extends Service {
         try {
             BuildQueue.Item next = q.running() != null ? q.running() : q.next();
             String parkedFor = BuildPipeline.waitReason();   // a queue parked for the night keeps its wait's notification while it looks again
-            startForeground(NOTE, next == null ? note(0, "Starting") : worker == null ? parkedFor != null ? waitNote(next, parkedFor) : note(next, 0, "Starting") : current(),
+            startForeground(NOTE, next == null ? note(0, "正在启动") : worker == null ? parkedFor != null ? waitNote(next, parkedFor) : note(next, 0, "正在启动") : current(),
                     ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
             nm.cancel(PARKED);   // the service's own notification shows the wait now
         } catch (RuntimeException e) {   // ForegroundServiceStartNotAllowedException, or the manifest lacks the service type
@@ -461,7 +461,7 @@ public final class BuildService extends Service {
         BuildPipeline.started(it.id, it.titleId(), name);
         wakeHeld(true);
         String place = q.placeText(it);
-        main.post(() -> { if (worker != null) nm.notify(NOTE, note(it, 0, "Starting")); });
+        main.post(() -> { if (worker != null) nm.notify(NOTE, note(it, 0, "正在启动")); });
         int cutReason = cutEnd == null ? 0 : cutEnd.getReason();
         String cutThread = cutReason == BuildWatch.CRASH_NATIVE ? crashThread(cutEnd) : null;   // the thread that crashed, from its tombstone
         if (cut) BuildLogShare.line(this, it.titleId(), "queue: the last run of " + name + " ended with the app's process in its " + (cutStep.isEmpty() ? "first" : cutStep) + " step ("
@@ -476,7 +476,7 @@ public final class BuildService extends Service {
             if (part != null && part.isFile()) { BuildLogShare.line(this, it.titleId(), "queue: deleting what the import wrote: " + part); part.delete(); }
             if (part != null) deleteUnpacked(part);
             BuildLogShare.line(this, it.titleId(), "queue: the importer crashed on these game files: " + name + " stops, the queue goes on with the next game");
-            end = new String[] {"The app crashed while importing " + name + "'s game files, so the queue went on without it. What the import wrote was deleted. " + Prepare.RETRY_SHARE, BuildListener.OTHER};
+            end = new String[] {"导入 “" + name + "” 的游戏文件时应用崩溃了，队列已跳过它继续。导入过程中写入的内容已删除。" + Prepare.RETRY_SHARE, BuildListener.OTHER};
         } else end = run(it.request, place);
         boolean ok = "".equals(end[1]);
         String code = ok ? "" : end[1], message = end[0];
@@ -485,7 +485,7 @@ public final class BuildService extends Service {
         boolean packerPaused = !ok && BuildListener.CANCELLED.equals(code) && !cancelled;
         if (timedOut && !ok) {
             q.requeue(it.id);
-            message = "Paused: Android allows only so much background work a day. The build of " + name + " goes on when you open the app.";
+            message = "已暂停：Android 每天只允许有限的后台工作。" + name + " 的构建会在你打开应用时接着进行。";
             code = BuildListener.CANCELLED;
             ok = false;
         } else if (!ok && (pausing || packerPaused)) {
@@ -540,7 +540,7 @@ public final class BuildService extends Service {
     }
 
     /** "30 minutes", "3 hours", or a test time's seconds */
-    static String minutes(long ms) { return ms >= 2 * 3_600_000 ? ms / 3_600_000 + " hours" : ms >= 120_000 ? ms / 60_000 + " minutes" : ms / 1000 + " seconds"; }
+    static String minutes(long ms) { return ms >= 2 * 3_600_000 ? ms / 3_600_000 + " 小时后" : ms >= 120_000 ? ms / 60_000 + " 分钟后" : ms / 1000 + " 秒后"; }
 
     /** One line in logcat and in the game's build log */
     private void log(String s) {
@@ -611,7 +611,7 @@ public final class BuildService extends Service {
      * the run-time shaders the capture start did not reach too (notCaptured)
      */
     private String shadersLeftOut(BuildRequest r, File dump) {
-        return shadersNotMade(r, dump) + (notCaptured > 0 ? String.format(Locale.ROOT, " %,d of the shaders it makes while it runs were not made in the build, so some effects may not show.", notCaptured) : "");
+        return shadersNotMade(r, dump) + (notCaptured > 0 ? String.format(Locale.ROOT, " 它的 %,d 个运行期着色器未在构建中生成，部分效果可能无法显示。", notCaptured) : "");
     }
 
     private String shadersNotMade(BuildRequest r, File dump) {
@@ -620,7 +620,7 @@ public final class BuildService extends Service {
             long[] f = RuntimeShaders.failed(Upstream.jobFileOf(work));
             if (f[0] <= 0) return "";
             Log.w(TAG, "shaders: " + f[0] + " of " + f[1] + " of " + name + "'s shaders are not in its library");
-            return String.format(java.util.Locale.ROOT, " %,d of its %,d shaders could not be made, so some effects may not show. Its build log lists them.", f[0], f[1]);
+            return String.format(java.util.Locale.ROOT, " 它的 %,d 个着色器（共 %,d 个）无法制作，部分效果可能无法显示。构建日志中列出了它们。", f[0], f[1]);
         } catch (ReflectiveOperationException e) {
             return "";
         }
@@ -692,7 +692,7 @@ public final class BuildService extends Service {
         BuildPipeline.percent(percent);   // Builds › Now: each step's own percent
         try {
             if (r.buildDestination != null && !new File(r.buildDestination).isDirectory())
-                throw new IOException("The game's build folder cannot be reached. Connect its storage again, or pick another Build destination, then tap Retry.\n" + r.buildDestination);
+                throw new IOException("无法访问游戏的构建目录。请重新连接该存储，或另选一个构建目标位置，然后点重试。\n" + r.buildDestination);
             stepKit(r);
             File dump = stepImport(r);
             log("game file: " + fileLine(dump));
@@ -701,15 +701,15 @@ public final class BuildService extends Service {
                 BuildLogShare.remember(this, r.titleId, work);
                 log("work folder: " + work);
             } catch (ReflectiveOperationException | RuntimeException e) { log("work folder: unknown (" + e + ")"); }
-            if (cancelled) throw new BuildListener.Failure("Build cancelled.", BuildListener.CANCELLED);
+            if (cancelled) throw new BuildListener.Failure("构建已取消。", BuildListener.CANCELLED);
             // The storage check before Prepare: no pack is made in less than MIN_PACK_FREE, and a build that ran out of space part way would leave its files
             // for the next game of the queue to run out on as well
             File packHome = destination(r) != null ? destination(r) : getExternalFilesDir(null);   // a build folder's <title ID>/, else the app's own storage (AppStorage)
             long packFree = SpaceEstimate.freeBytes(packHome);
             if (packFree < MIN_PACK_FREE) {
                 log("space: " + BuildLogBundle.size(packFree) + " free for the pack in " + packHome + ", below " + BuildLogBundle.size(MIN_PACK_FREE) + ": Prepare not started");
-                throw new BuildListener.Failure("Not enough free space to build " + name + ": it needs more than " + SpaceEstimate.words(MIN_PACK_FREE) + ", and "
-                        + SpaceEstimate.words(packFree) + " is free. Nothing was written. Free up some space, then tap Retry.\n" + packHome, BuildListener.OUT_OF_SPACE);
+                throw new BuildListener.Failure("可用空间不足以构建 " + name + "：至少需要 " + SpaceEstimate.words(MIN_PACK_FREE) + "，当前只剩 "
+                        + SpaceEstimate.words(packFree) + "。没有写入任何内容。请先腾出一些空间，然后点重试。\n" + packHome, BuildListener.OUT_OF_SPACE);
             }
             File pack = null;
             IOException prepareFailed = null;
@@ -719,27 +719,27 @@ public final class BuildService extends Service {
             } catch (IOException e) {
                 prepareFailed = e;   // the companion is still installed (it goes beside the dump's work folder, which Prepare made): the next Build has only the pack left to do
             }
-            if (cancelled) throw new BuildListener.Failure("Build cancelled.", BuildListener.CANCELLED);
+            if (cancelled) throw new BuildListener.Failure("构建已取消。", BuildListener.CANCELLED);
             GameEnv.ensureDefaults(this, r.titleId);
             GameEnv.ensureBuildId(this, r.titleId, dump);
             afterFailedPrepare = prepareFailed != null;
             try {
                 if (prepareFailed == null || r.companionPackage != null && !r.companionPackage.isEmpty()) stepCompanion(r, pack);   // a failed Prepare with no companion chosen is not recorded as stopped at the companion (#1442)
             } catch (IOException e) {
-                if (prepareFailed != null) throw new BuildListener.Failure(prepareFailed.getMessage() + "\n\nCompanion: " + e.getMessage(), category(prepareFailed));
+                if (prepareFailed != null) throw new BuildListener.Failure(prepareFailed.getMessage() + "\n\n双屏伴侣：" + e.getMessage(), category(prepareFailed));
                 if (e instanceof BuildListener.Failure || cancelled) throw e;
                 // the game is built: only its companion is not there. The installer's own words (a URL, a file, an exception) go to Details
-                throw new IOException("Installing the dual-screen companion stopped. " + name + " is ready to play without it. Tap Retry to try the companion again.\n" + e.getMessage(), e);
+                throw new IOException("双屏伴侣的安装中断了。" + name + " 不装它也能玩。点重试可以再装一次。\n" + e.getMessage(), e);
             } finally {
                 afterFailedPrepare = false;
             }
             if (prepareFailed != null) throw prepareFailed;
             if (!Kits.remote()) GenericProfile.forget(pack);
             try { Kits.keep(this, r.titleId, pack); } catch (IOException e) { log("build kit: its play files were not kept in the pack (" + e.getMessage() + ")"); }   // play takes them from the APK then
-            String nupNote = nupForPrograms == null ? "" : " It plays from one .nup" + (nupForProgramsBytes > 0 ? " of about " + Reimport.size(nupForProgramsBytes) : "")
-                    + " because it holds other games too, which playing its NSP directly leaves out.";   // #2603: why it is not played directly
+            String nupNote = nupForPrograms == null ? "" : " 它从一个 .nup 运行" + (nupForProgramsBytes > 0 ? "（约 " + Reimport.size(nupForProgramsBytes) : "")
+                    + "）：这个 .nup 里还有合集内的其它游戏，直接运行它的 NSP 会漏掉它们。";   // #2603: why it is not played directly
             ok = true;
-            message = name + " is ready to play." + reused(r, dump) + shadersLeftOut(r, dump) + r.leftOutNote() + Kits.builtWith(this, r.titleId) + nupNote;
+            message = name + " 已可游玩。" + reused(r, dump) + shadersLeftOut(r, dump) + r.leftOutNote() + Kits.builtWith(this, r.titleId) + nupNote;
             progress("done", 100, message);
             dev.peanuts.ui.CrackedCount.never(() -> cracked(r, dump, startedAt), e -> Log.w(TAG, "peanuts cracked: the build is not counted: " + e));   // after done; a failure in it is logged, never the build's
             startCheck(r, dump);
@@ -753,7 +753,7 @@ public final class BuildService extends Service {
             code = category(e);
             Log.w(TAG, "build " + name + ": " + message);
         } catch (RuntimeException | Error e) {   // an Error too (OutOfMemoryError, a missing native method): uncaught it ended the app's process, and the queue went on only after Android started the service again
-            message = "The build stopped because of a problem in the app. " + Prepare.RETRY_SHARE;
+            message = "构建因应用内部的问题而停止。" + Prepare.RETRY_SHARE;
             try {   // an OutOfMemoryError's stack trace as text needs memory too: its name only, and nothing in the log throws again
                 boolean oom = e instanceof OutOfMemoryError;
                 Log.e(TAG, "build " + name + (oom ? ": " + e : ""), oom ? null : e);
@@ -797,13 +797,13 @@ public final class BuildService extends Service {
 
     /** (a) the .nup or direct NSP/XCI ExeFS folder from an NSP/XCI, or the base as it is */
     private File stepImport(BuildRequest r) throws IOException {
-        if (r.base == null || !r.base.exists()) throw new BuildListener.Failure("The game's base file is missing." + (r.base == null ? "" : "\n" + r.base), BuildListener.FILE_MISSING);
+        if (r.base == null || !r.base.exists()) throw new BuildListener.Failure("游戏的本体文件不见了。" + (r.base == null ? "" : "\n" + r.base), BuildListener.FILE_MISSING);
         if (r.plainNsp && (r.update != null || !r.dlcs.isEmpty()))
-            throw new BuildListener.Failure("This plaintext NSP uses its own game version. Open the game's page and start a new build.", BuildListener.INVALID_DUMP);
-        if (r.update != null && !r.update.exists()) throw new BuildListener.Failure("The game's update file is missing.\n" + r.update, BuildListener.FILE_MISSING);
+            throw new BuildListener.Failure("这个明文 NSP 使用它自己的游戏版本。请打开游戏页面并重新构建。", BuildListener.INVALID_DUMP);
+        if (r.update != null && !r.update.exists()) throw new BuildListener.Failure("游戏的更新档文件不见了。\n" + r.update, BuildListener.FILE_MISSING);
         if (NspDirect.isDirect(r.base)) {
             NspDirect.Manifest cur = NspDirect.read(r.base);
-            if (!cur.base.isFile()) throw new BuildListener.Failure("The game's base NSP/XCI file is missing.\n" + cur.base, BuildListener.FILE_MISSING);
+            if (!cur.base.isFile()) throw new BuildListener.Failure("游戏的 NSP/XCI 本体文件不见了。\n" + cur.base, BuildListener.FILE_MISSING);
             List<File> desired = new java.util.ArrayList<>();
             desired.add(cur.base);
             if (r.update != null) desired.add(r.update);
@@ -816,7 +816,7 @@ public final class BuildService extends Service {
             boolean takeOk = directTakes(r, desired);   // a choice that direct does not give (an older update, DLC left out): a .nup that honours it
             if (takeOk && NspDirect.upToDate(r.base, desired)) {
                 log("import: direct NSP/XCI up to date: " + r.base);
-                progress("import", percent.skip(BuildPercent.IMPORT, SystemClock.elapsedRealtime()), "Game files ready");
+                progress("import", percent.skip(BuildPercent.IMPORT, SystemClock.elapsedRealtime()), "游戏文件已就绪");
                 return r.base;
             }
             if (takeOk && NspDirect.canDirect(desired)) {
@@ -831,7 +831,7 @@ public final class BuildService extends Service {
             // Convert existing direct build + new (compressed) update/DLC inputs into a .nup and remove direct/ once complete.
             File buildGameDir = destination(r);
             File dir = buildGameDir != null ? buildGameDir : r.base.getParentFile();
-            if (dir == null) throw new IOException("The app cannot tell where to save the imported game. " + Prepare.RETRY_SHARE);
+            if (dir == null) throw new IOException("应用无法确定导入的游戏该存到哪里。" + Prepare.RETRY_SHARE);
             File out = new File(dir, nupName(r) + ".nup");
             File packVolume = buildGameDir != null ? new File(buildGameDir, "pack") : getExternalFilesDir(null);
             File nup = runNupImport(r, desired, dir, out, false, dir, packVolume);
@@ -839,13 +839,13 @@ public final class BuildService extends Service {
             log("import: the direct NSP/XCI folder stays until the build of the .nup is ready: " + r.base);
             return nup;
         }
-        if (!r.needsImport()) { log("import: not needed, the base is a .nup, a dump or a plaintext NSP, used in place"); for (File f : r.leftOut()) log("import: left out, a dump folder takes in only what it holds: " + f); progress("import", percent.skip(BuildPercent.IMPORT, SystemClock.elapsedRealtime()), "Game files ready"); return r.base; }
+        if (!r.needsImport()) { log("import: not needed, the base is a .nup, a dump or a plaintext NSP, used in place"); for (File f : r.leftOut()) log("import: left out, a dump folder takes in only what it holds: " + f); progress("import", percent.skip(BuildPercent.IMPORT, SystemClock.elapsedRealtime()), "游戏文件已就绪"); return r.base; }
         // a build folder (Settings - Library - Build folder), when set, is where this title's .nup and pack both go (<build folder>/<title ID>/),
         // instead of beside the game and in the app's own storage; PeanutsPrefs.buildGameDir validates the title ID and returns null without one set
         File buildGameDir = destination(r);
         File replace = r.replaceNup;   // Import again: the .nup to make anew, where it is
         boolean again = replace != null;
-        if (!again && buildGameDir == null && r.gameDir == null) throw new IOException("The app has no game folder to save the imported game in. Add a game folder in Settings › Library, then tap Retry.");
+        if (!again && buildGameDir == null && r.gameDir == null) throw new IOException("应用还没有可存放导入游戏的游戏文件夹。请在 设置 › 游戏库 里添加一个游戏文件夹，然后点重试。");
         String dlcError = r.dlcInputError();
         if (dlcError != null) throw new IOException(dlcError);
         List<File> inputs = r.inputs();
@@ -853,14 +853,14 @@ public final class BuildService extends Service {
         File importDest = again ? replace.getAbsoluteFile().getParentFile() : buildGameDir != null ? buildGameDir : r.gameDir;
         File packVolume = buildGameDir != null ? new File(buildGameDir, "pack") : getExternalFilesDir(null);
         File dir = again ? importDest : buildGameDir != null ? buildGameDir : new File(r.gameDir, nupName(r)), out = again ? replace : new File(dir, nupName(r) + ".nup");
-        if (dir == null) throw new IOException("The app cannot tell where to save the imported game. " + Prepare.RETRY_SHARE + "\n" + out);
+        if (dir == null) throw new IOException("应用无法确定导入的游戏该存到哪里。" + Prepare.RETRY_SHARE + "\n" + out);
         // Direct NSP/XCI mode (zero RomFS copy): extracts only ExeFS + control + nsp-direct.tsv into <dir>/direct/. Not for a collection's game: its
         // program's job reads program/<n>/ of a .nup (DumpCheck.checkProgram)
         if (!again && importId(r).equals(r.titleId) && dev.peanuts.PeanutsPrefs.directNsp(this) && NspDirect.canDirect(inputs) && directTakes(r, inputs)) {
             File directDir = new File(dir, "direct");
             if (NspDirect.upToDate(directDir, inputs)) {
                 log("import: direct NSP/XCI already up to date: " + directDir);
-                progress("import", percent.skip(BuildPercent.IMPORT, SystemClock.elapsedRealtime()), "Game files ready (direct)");
+                progress("import", percent.skip(BuildPercent.IMPORT, SystemClock.elapsedRealtime()), "游戏文件已就绪（直读）");
                 return directDir;
             }
             try {
@@ -876,13 +876,13 @@ public final class BuildService extends Service {
     private File runNupImport(BuildRequest r, List<File> inputs, File dir, File out, boolean again, File importDest, File packVolume) throws IOException {
         long newest = 0;
         for (File f : inputs) newest = Math.max(newest, f.lastModified());
-        if (!again && out.isFile() && out.length() > 0 && out.lastModified() >= newest && holds(out, r, inputs)) { log("import: imported already, the .nup is newer than every input: " + out); progress("import", percent.skip(BuildPercent.IMPORT, SystemClock.elapsedRealtime()), "Game files imported earlier"); return out; }
-        if (!Importer.available()) throw new IOException("This app version cannot import NSP, NSZ, XCI or XCZ files. Build from a .nup or a dump folder instead.");
+        if (!again && out.isFile() && out.length() > 0 && out.lastModified() >= newest && holds(out, r, inputs)) { log("import: imported already, the .nup is newer than every input: " + out); progress("import", percent.skip(BuildPercent.IMPORT, SystemClock.elapsedRealtime()), "游戏文件此前已导入"); return out; }
+        if (!Importer.available()) throw new IOException("此应用版本无法导入 NSP、NSZ、XCI 或 XCZ 文件。请改用 .nup 或转储文件夹来构建。");
         File keys = new File(new File(getFilesDir(), "keys"), "prod.keys");
-        if (!keys.isFile()) throw new IOException("Add your keys first in Settings › Console, then build.");
+        if (!keys.isFile()) throw new IOException("请先在“设置 › 主机”中添加密钥，然后再构建。");
         // The sizes come from the probe (the keys first): the .nup's from the titles' own records, which a compressed file's length is not, and what
         // unpacking a solid .nsz needs beside it while it imports (issue #149); a file the probe cannot size counts with its length, as before
-        progress("import", percent.hold(SystemClock.elapsedRealtime()), "Loading keys");
+        progress("import", percent.hold(SystemClock.elapsedRealtime()), "正在加载密钥");
         // the watchdog (BuildWatch.ImportWatch), from the keys on: an import whose progress stands still for the hang time is asked to stop, and one that does
         // not return after that is given up (giveUpImport), so the queue's next game is not held behind it. The native calls run on a thread of the import's
         // name, which a native crash's tombstone names (BuildWatch.stopsAtOnce)
@@ -935,11 +935,11 @@ public final class BuildService extends Service {
 
     /** Direct NSP/XCI ExeFS-only extraction under the import watchdog (zero RomFS bytes copied). */
     private File runDirectExtract(BuildRequest r, List<File> inputs, File directDir) throws IOException {
-        if (!Importer.available()) throw new IOException("This app version cannot read NSP or XCI files directly. Build from a .nup or a dump folder instead.");
+        if (!Importer.available()) throw new IOException("这个版本的应用无法直接读取 NSP 或 XCI 文件。请改用 .nup 或导出文件夹来构建。");
         File keys = new File(new File(getFilesDir(), "keys"), "prod.keys");
-        if (!keys.isFile()) throw new IOException("Add your keys first in Settings › Console, then build.");
+        if (!keys.isFile()) throw new IOException("请先在“设置 › 主机”中添加密钥，然后再构建。");
         NspDirect.setKeysPath(keys.getPath());
-        progress("import", percent.hold(SystemClock.elapsedRealtime()), "Loading keys");
+        progress("import", percent.hold(SystemClock.elapsedRealtime()), "正在加载密钥");
         Importer.cancel(false);
         final long hangMs = hangMs(this);
         final BuildWatch.ImportWatch iw = new BuildWatch.ImportWatch(SystemClock::uptimeMillis, hangMs, Math.min(BuildWatch.GIVE_UP_MS, hangMs), () -> Importer.cancel(true),
@@ -951,13 +951,13 @@ public final class BuildService extends Service {
         String selfName = self.getName();
         self.setName(BuildWatch.IMPORT_THREAD);
         try {
-            if (Importer.keys(keys) != 0) throw new IOException("The app could not read your keys. Add them again in Settings › Console, then tap Retry.\n" + Importer.lastError());
+            if (Importer.keys(keys) != 0) throw new IOException("应用读不到你的密钥。请在 设置 › 主机 里重新添加，然后点重试。\n" + Importer.lastError());
             iw.heard();
             boolean existed = NspDirect.isDirect(directDir);
-            if (!directDir.isDirectory() && !directDir.mkdirs()) throw new IOException("The app cannot make a folder for the game's code. Check that the folder can be written to, then tap Retry.\n" + directDir);
+            if (!directDir.isDirectory() && !directDir.mkdirs()) throw new IOException("应用无法为游戏代码创建文件夹。请确认该文件夹可写，然后点重试。\n" + directDir);
             long t0 = System.currentTimeMillis();
             log("import: direct NSP/XCI (" + inputs.size() + " input" + (inputs.size() == 1 ? "" : "s") + ") into " + directDir + " (ExeFS only, zero RomFS copy)");
-            if (cancelled) throw new BuildListener.Failure("Build cancelled.", BuildListener.CANCELLED);
+            if (cancelled) throw new BuildListener.Failure("构建已取消。", BuildListener.CANCELLED);
             final long[] last = {0};
             int rc = Importer.extractExefs(directDir, inputs, r.titleId, (step, done, total) -> {
                 iw.heard();
@@ -965,12 +965,12 @@ public final class BuildService extends Service {
                 if (now - last[0] < 200 && done < total) return;
                 last[0] = now;
                 double frac = total > 0 ? Math.min(1.0, (double) done / total) : 0.0;
-                progress("import", percent.at(BuildPercent.IMPORT, frac, SystemClock.elapsedRealtime()), "Extracting game code (" + step + ")");
+                progress("import", percent.at(BuildPercent.IMPORT, frac, SystemClock.elapsedRealtime()), "正在提取游戏代码（" + step + "）");
             });
-            if (cancelled) throw new BuildListener.Failure("Build cancelled.", BuildListener.CANCELLED);
+            if (cancelled) throw new BuildListener.Failure("构建已取消。", BuildListener.CANCELLED);
             if (iw.hung() && rc != 0) {
                 log("import: direct extract made no progress for " + minutes(hangMs) + ": " + Importer.lastError());
-                throw new BuildListener.Failure("Extracting " + name + "'s code made no progress for " + minutes(hangMs) + ". " + Prepare.RETRY_SHARE, BuildListener.OTHER);
+                throw new BuildListener.Failure("提取 " + name + " 的游戏代码超过 " + minutes(hangMs) + " 无进展。" + Prepare.RETRY_SHARE, BuildListener.OTHER);
             }
             if (rc != 0) {
                 String why = Importer.lastError();
@@ -979,12 +979,12 @@ public final class BuildService extends Service {
                     if (!existed && directDir.isDirectory()) { String[] kids = directDir.list(); if (kids == null || kids.length == 0) directDir.delete(); }
                     throw new CompressedDumpFallback(why);
                 }
-                if (BuildWatch.full(why)) throw new BuildListener.Failure("Not enough free space to extract " + name + "'s code. Free up some space, then tap Retry.\n" + why, BuildListener.OUT_OF_SPACE);
+                if (BuildWatch.full(why)) throw new BuildListener.Failure("可用空间不足以解出 " + name + " 的代码。请先腾出一些空间，然后点重试。\n" + why, BuildListener.OUT_OF_SPACE);
                 // the file or the keys are what stopped it: the .nup import's cards (a stopped extract leaves what was there before)
                 String unread = Compressed.failure(why, name, true), needsKey = unread == null ? Compressed.keys(why, name, true) : null;
                 if (unread != null) throw new BuildListener.Failure(unread, BuildListener.FILE_DAMAGED);
                 if (needsKey != null) throw new BuildListener.Failure(needsKey, BuildListener.OTHER);
-                throw new IOException("Direct NSP/XCI setup failed: " + why);
+                throw new IOException("NSP/XCI 直读准备失败：" + why);
             }
             if (r.update != null) {
                 try {
@@ -995,10 +995,10 @@ public final class BuildService extends Service {
             if (existed) markPacksStale(r, directDir);
             long took = Math.max(1, System.currentTimeMillis() - t0);
             log("import: direct NSP/XCI ready in " + String.format(Locale.ROOT, "%.2f", took / 1000.0) + " s (zero RomFS copied)");
-            progress("import", percent.finish(BuildPercent.IMPORT, SystemClock.elapsedRealtime()), "Game code extracted (direct)");
+            progress("import", percent.finish(BuildPercent.IMPORT, SystemClock.elapsedRealtime()), "游戏代码已提取（直读）");
             return directDir;
         } catch (ReflectiveOperationException e) {
-            throw new IOException("Direct NSP/XCI setup could not start because of a problem in the app. " + Prepare.RETRY_SHARE + "\n" + e.getMessage());
+            throw new IOException("直读 NSP/XCI 的准备因应用内部问题而无法开始。" + Prepare.RETRY_SHARE + "\n" + e.getMessage());
         } finally {
             self.setName(selfName);
             iw.done();
@@ -1012,7 +1012,7 @@ public final class BuildService extends Service {
      * app's process ends: Android starts the service again (sticky), and the queue goes on with the next game
      */
     private void giveUpImport(BuildRequest r, long hangMs) {
-        String msg = "The import of " + name + " made no progress for " + minutes(hangMs) + " and did not stop, so the app ended it and the queue went on. " + Prepare.RETRY_SHARE;
+        String msg = "导入 " + name + " 已超过 " + minutes(hangMs) + " 无进展且未响应停止，应用已终止该任务并继续队列。" + Prepare.RETRY_SHARE;
         log("import: no progress for " + minutes(hangMs) + ", and no return " + minutes(Math.min(BuildWatch.GIVE_UP_MS, hangMs)) + " after it was asked to stop: " + name
                 + " is marked as stopped and the app's process ends, so the queue goes on when Android starts it again");
         File part = importPart(r);
@@ -1028,19 +1028,19 @@ public final class BuildService extends Service {
             throws IOException {
         long[] sized;
         try {
-            if (Importer.keys(keys) != 0) throw new IOException("The app could not read your keys. Add them again in Settings › Console, then tap Retry.\n" + Importer.lastError());
+            if (Importer.keys(keys) != 0) throw new IOException("应用读不到你的密钥。请在 设置 › 主机 里重新添加，然后点重试。\n" + Importer.lastError());
             log("import: keys loaded");
             iw.heard();
             sized = Importer.sizes(inputs, importId(r), r.take);
             iw.heard();
         } catch (ReflectiveOperationException e) {
-            throw new IOException("The import could not start because of a problem in the app. " + Prepare.RETRY_SHARE + "\n" + e.getMessage());
+            throw new IOException("导入因应用内部问题而无法开始。" + Prepare.RETRY_SHARE + "\n" + e.getMessage());
         }
         final long nupBytes = sized[0], unpackBytes = sized[1], checkBytes = sized[2];
         percent.importSize(nupBytes + unpackBytes + checkBytes);   // what the importer reads and writes: the import's planned time (BuildPercent)
         long importNeed = nupBytes + unpackBytes;   // on the .nup's volume while it imports
         if (nupForPrograms != null) nupForProgramsBytes = nupBytes;
-        final String forAll = nupForPrograms == null ? "" : "One .nup for all of its games, about " + Reimport.size(nupBytes) + ". ";   // #2603: why it is not played directly
+        final String forAll = nupForPrograms == null ? "" : "将先为合集内全部游戏生成一个 .nup（约 " + Reimport.size(nupBytes) + "）。 ";   // #2603: why it is not played directly
         // SpaceEstimate's pre-flight (P4): warn-only (found in review — the multiplier is uncalibrated, so it never blocks Build; a real
         // ENOSPC further down still fails with OUT_OF_SPACE through category()). getExternalFilesDir(null), not getFilesDir(): AppStorage puts the pack there
         // (found in review). Importing: the pack's basis is the merged .nup's own size, the game-folder check's need that and the unpacking
@@ -1052,8 +1052,8 @@ public final class BuildService extends Service {
         // work). Unlike the first import's estimate above this one stops the build: the player chose between freeing space and deleting the old file first
         boolean oldThere = again && out.isFile();
         if (oldThere && !r.deleteOldFirst && SpaceEstimate.freeBytes(dir) < importNeed)
-            throw new BuildListener.Failure("Not enough free space to import " + name + " again: the new game file needs about " + Reimport.size(importNeed) + " beside the old "
-                    + "one" + (unpackBytes > 0 ? " while the compressed files are unpacked" : "") + ", and " + Reimport.size(SpaceEstimate.freeBytes(dir)) + " is free. Nothing was changed.\n" + dir, BuildListener.OUT_OF_SPACE);
+            throw new BuildListener.Failure("重新导入 " + name + " 的空间不足：新的游戏文件需要在旧文件旁约 " + Reimport.size(importNeed)
+                    + (unpackBytes > 0 ? "（解包压缩文件期间）" : "") + "，而当前可用 " + Reimport.size(SpaceEstimate.freeBytes(dir)) + "。没有做任何改动。请先腾出一些空间，再点按「重试」。\n" + dir, BuildListener.OUT_OF_SPACE);
         // The first import (the queue's storage check, issue #348): the .nup's size is the probe's, from the titles' own records, not the uncalibrated pack
         // estimate above, so a .nup that cannot fit stops here, before anything is written, and the queue goes on with the next game instead of filling the
         // folder. What a killed import left (the .part, deleted below) counts as free
@@ -1062,16 +1062,16 @@ public final class BuildService extends Service {
             long free = SpaceEstimate.freeBytes(dir), left = part.isFile() ? part.length() : 0;
             if (free != Long.MAX_VALUE && free + left < importNeed) {
                 log("space: " + BuildLogBundle.size(free + left) + " free in " + dir + ", the import needs " + BuildLogBundle.size(importNeed) + ": not started");
-                throw new BuildListener.Failure("Not enough free space to import " + name + ": its game file needs about " + Reimport.size(importNeed)
-                        + (unpackBytes > 0 ? " while the compressed files are unpacked" : "") + ", and " + Reimport.size(free + left) + " is free"
-                        + ". Nothing was written." + (nupForPrograms == null ? "" : " It needs a .nup because it holds other games too, which playing its NSP directly leaves out.")
-                        + " Free up some space, then tap Retry.\n" + dir, BuildListener.OUT_OF_SPACE);
+                throw new BuildListener.Failure("导入 " + name + " 的空间不足：其游戏文件需要约 " + Reimport.size(importNeed)
+                        + (unpackBytes > 0 ? "（解包压缩文件期间）" : "") + "，而当前可用 " + Reimport.size(free + left) + "。没有写入任何内容。"
+                        + (nupForPrograms == null ? "" : "该文件包含合集内多个游戏，需要生成 .nup 才能包含全部子程序。")
+                        + "请先腾出一些空间，再点按「重试」。\n" + dir, BuildListener.OUT_OF_SPACE);
             }
         }
         long importStart = System.currentTimeMillis();
         log("import: " + inputs.size() + " input" + (inputs.size() == 1 ? "" : "s") + ", " + BuildLogBundle.size(nupBytes) + ", into " + out + " (" + freeLine(dir) + ")");
         try {
-            if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("The app cannot make a folder for the imported game. Check that the game folder can be written to, then tap Retry.\n" + dir);
+            if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("应用无法为导入的游戏创建文件夹。请确认游戏文件夹可写，然后点重试。\n" + dir);
             File tmp = new File(dir, out.getName() + ".part");
             tmp.delete();
             deleteUnpacked(tmp);   // what an import the app did not live to finish left (the importer's own folder for the temporary files)
@@ -1080,15 +1080,15 @@ public final class BuildService extends Service {
             boolean deleted = false;
             if (oldThere && r.deleteOldFirst) {
                 markPacksStale(r, out);
-                if (!out.delete()) throw new IOException("The app cannot delete the old game file. Nothing was changed.\n" + out);
+                if (!out.delete()) throw new IOException("应用无法删除旧的游戏文件，没有做任何改动。\n" + out);
                 deleted = true;
                 log("import again: " + out + " deleted first (the player's choice)");
             }
-            String kept = !again ? "" : deleted ? " The old game file was deleted first, as you chose. Open the game page and tap Build to make it again."
-                    : " Nothing was replaced, the game is as it was.";
+            String kept = !again ? "" : deleted ? " 旧的游戏文件已按你的选择先行删除。请打开游戏页面并点按「构建」重新制作。"
+                    : " 没有替换任何东西，游戏保持原样。";
             final long[] last = {0};
             final String[] lastStep = {""};
-            if (cancelled) throw new BuildListener.Failure("Build cancelled." + kept, BuildListener.CANCELLED);
+            if (cancelled) throw new BuildListener.Failure("构建已取消。" + kept, BuildListener.CANCELLED);
             int rc = Importer.writeNup(tmp, inputs, importId(r), r.take, (step, done, total) -> {
                 iw.heard();
                 long now = System.currentTimeMillis();
@@ -1100,39 +1100,39 @@ public final class BuildService extends Service {
                 progress("import", percent.at(BuildPercent.IMPORT, Compressed.percent(step, done, total, unpackBytes + checkBytes, nupBytes, 1001) / 1000.0, SystemClock.elapsedRealtime()),
                         forAll + Compressed.stepText(step, done, total));
             });
-            if (cancelled) { tmp.delete(); deleteUnpacked(tmp); throw new BuildListener.Failure("Build cancelled." + kept, BuildListener.CANCELLED); }
+            if (cancelled) { tmp.delete(); deleteUnpacked(tmp); throw new BuildListener.Failure("构建已取消。" + kept, BuildListener.CANCELLED); }
             // the watchdog asked it to stop, and it did (an import that finished meanwhile is kept): Retry, since a stopped import starts over and what it
             // wrote is deleted (STALLED's Resume would say it goes on from there)
             if (iw.hung() && rc != 0) {
                 tmp.delete();
                 deleteUnpacked(tmp);
                 log("import: no progress for " + minutes(hangMs) + ": stopped (the importer returned " + rc + ": " + Importer.lastError() + ")");
-                throw new BuildListener.Failure("The import of " + name + " made no progress for " + minutes(hangMs) + ", so it was stopped and the queue went on." + (again ? kept : " What it had written was deleted.")
+                throw new BuildListener.Failure("导入 " + name + " 已 " + minutes(hangMs) + " 没有进展，因此被停止，队列继续处理下一个。" + (again ? kept : " 它已写入的内容已被删除。")
                         + " " + Prepare.RETRY_SHARE, BuildListener.OTHER);
             }
             if (rc != 0) { tmp.delete();
                 deleteUnpacked(tmp);
                 String why = Importer.lastError(), damaged = Compressed.failure(why, name, !deleted);
                 log("import: the importer returned " + rc + ": " + why + " (after " + (System.currentTimeMillis() - importStart) / 1000 + " s)");
-                if (BuildWatch.full(why)) throw new BuildListener.Failure("The storage filled up while " + name + " was imported, so the import was stopped." + (again ? kept : " What it had written was deleted.")
-                        + " Free up some space, then tap Retry.\n" + why, BuildListener.OUT_OF_SPACE);
+                if (BuildWatch.full(why)) throw new BuildListener.Failure("导入 " + name + " 时存储已满，因此导入被停止。" + (again ? kept : " 它已写入的内容已被删除。")
+                        + " 请先腾出一些空间，再点按「重试」。\n" + why, BuildListener.OUT_OF_SPACE);
                 if (damaged != null) throw new BuildListener.Failure(damaged + (deleted ? kept : ""), BuildListener.FILE_DAMAGED);
                 String missingKey = Compressed.keys(why, name, !deleted);
                 if (missingKey != null) throw new BuildListener.Failure(missingKey + (deleted ? kept : ""), BuildListener.OTHER);
                 String otherUpdate = Compressed.notItsUpdate(why, name, !deleted);
                 if (otherUpdate != null) throw new BuildListener.Failure(otherUpdate + (deleted ? kept : ""), BuildListener.OTHER);
-                throw new IOException("The import stopped." + (again ? kept : "") + " " + Prepare.RETRY_SHARE);
+                throw new IOException("导入已停止。" + (again ? kept : "") + " " + Prepare.RETRY_SHARE);
             }
             // A pack made from the file this import replaces (Import again, or inputs newer than the .nup) was made from other game files: marked before the
             // new file takes the old one's place, so no moment has the new file with a pack that counts as up to date (PackNote, Prepare.run0)
             if (out.isFile()) markPacksStale(r, out);
-            if (!place(tmp, out)) { tmp.delete(); throw new IOException("The app could not save the imported game." + (again ? kept : "") + " " + Prepare.RETRY_SHARE + "\n" + out); }
+            if (!place(tmp, out)) { tmp.delete(); throw new IOException("应用无法保存导入的游戏。" + (again ? kept : "") + " " + Prepare.RETRY_SHARE + "\n" + out); }
         } catch (ReflectiveOperationException e) {
-            throw new IOException("The import could not start because of a problem in the app. " + Prepare.RETRY_SHARE + "\n" + e.getMessage());
+            throw new IOException("导入因应用内部问题而无法开始。" + Prepare.RETRY_SHARE + "\n" + e.getMessage());
         }
         long took = Math.max(1, System.currentTimeMillis() - importStart);
         log("import: done in " + took / 1000 + " s, " + BuildLogBundle.size(out.length()) + " (" + BuildLogBundle.size(out.length() * 1000 / took) + "/s)");
-        progress("import", percent.finish(BuildPercent.IMPORT, SystemClock.elapsedRealtime()), "Game files imported");
+        progress("import", percent.finish(BuildPercent.IMPORT, SystemClock.elapsedRealtime()), "游戏文件已导入");
         return out;
     }
 
@@ -1212,14 +1212,14 @@ public final class BuildService extends Service {
         log("runtime shaders: " + need + " missing from the pack of " + name + ": capturing");
         int before = RuntimeShaders.captured(RuntimeShaders.captureDir(work));   // captures an earlier build already made
         boolean enough = new RuntimeShaders(this).capture(r.titleId, work, dump, pack, need, (pct, detail) -> progress("prepare", percent.at(BuildPercent.CAPTURE, pct / 100.0, SystemClock.elapsedRealtime()), detail), () -> cancelled);
-        if (cancelled) throw new IOException("Build cancelled.");
+        if (cancelled) throw new IOException("构建已取消。");
         if (!enough) {
             int have = RuntimeShaders.captured(RuntimeShaders.captureDir(work));
-            if (have == 0) throw new IOException(String.format(Locale.ROOT, "Finishing graphics setup stopped before it got any of the %,d shaders it needs. ", need) + Prepare.RETRY_SHARE);
+            if (have == 0) throw new IOException(String.format(Locale.ROOT, "图形设置还没拿到所需的 %,d 个着色器就中断了。", need) + Prepare.RETRY_SHARE);
             log("runtime shaders: only " + have + " of " + need + " captured; re-running the job with those");
         }
         RuntimeShaders.rerun(work, jobFile);
-        progress("prepare", percent.finish(BuildPercent.CAPTURE, SystemClock.elapsedRealtime()), "Finishing graphics setup");
+        progress("prepare", percent.finish(BuildPercent.CAPTURE, SystemClock.elapsedRealtime()), "正在完成图形设置");
         File rebuilt = stepPrepare(r, dump);
         int left = RuntimeShaders.missing(jobFile);
         int runtimeLeft = RuntimeShaders.missingInPack(this, r.titleId, rebuilt);
@@ -1227,7 +1227,7 @@ public final class BuildService extends Service {
         // build, no Build again could get further: the pack is kept, with a log line. Only a capture that changed nothing on its first try is an error.
         // run-time shaders too, when a Retry would start no new capture (RuntimeShaderMap.stillMissing, issue #1764): a start of 150 s can miss some
         int stop = RuntimeShaderMap.stillMissing(need, before, RuntimeShaders.captured(RuntimeShaders.captureDir(work)), left, runtimeLeft);
-        if (stop > 0) throw new IOException(String.format(Locale.ROOT, "Finishing graphics setup stopped with %,d shaders still missing, so some text or graphics may not show. ", stop) + Prepare.RETRY_SHARE);
+        if (stop > 0) throw new IOException(String.format(Locale.ROOT, "图形设置中断，还缺 %,d 个着色器，部分文字或画面可能显示不出来。", stop) + Prepare.RETRY_SHARE);
         notCaptured = runtimeLeft;
         if (runtimeLeft > 0) log("runtime shaders: " + runtimeLeft + " of " + name + "'s run-time shaders were not compiled in the capture start; the host skips their draws where the game uses them. The pack is kept");
         else if (left > 0) log("runtime shaders: " + left + " of " + name + "'s shaders are still missing after the capture; they are not made at run time, the pack is kept");
@@ -1246,15 +1246,15 @@ public final class BuildService extends Service {
         if (ids.size() < 2) return;   // one game: its own build gets its kit
         long[] s = Kits.status(this, ids);
         if (s[0] == s[1]) return;
-        if (worker != null && !timedOut) nm.notify(NOTE, note(0, "Getting " + (s[1] - s[0]) + " build kits, " + BuildLogBundle.size(s[3] - s[2])));
+        if (worker != null && !timedOut) nm.notify(NOTE, note(0, "正在下载 " + (s[1] - s[0]) + " 个构建套件，" + BuildLogBundle.size(s[3] - s[2])));
         Kits.ahead(this, ids, line -> Log.i(TAG, line));
     }
 
     /** A remote APK carries no shader tables: the game's build kit comes first (Kits), so a missing one stops the build in seconds, before anything is imported */
     private void stepKit(BuildRequest r) throws IOException {
         if (!Kits.remote()) return;
-        progress("import", percent.hold(SystemClock.elapsedRealtime()), "Getting the build kit");
-        Kits.Progress shown = (done, total) -> progress("import", percent.hold(SystemClock.elapsedRealtime()), "Getting the build kit, " + BuildLogBundle.size(done) + " of " + BuildLogBundle.size(total));
+        progress("import", percent.hold(SystemClock.elapsedRealtime()), "正在获取构建套件");
+        Kits.Progress shown = (done, total) -> progress("import", percent.hold(SystemClock.elapsedRealtime()), "正在获取构建套件，" + BuildLogBundle.size(done) + " / 共 " + BuildLogBundle.size(total));
         if (!signedKit(r.titleId, shown)) Kits.fetch(this, r.titleId, name, shown, this::log);
         // the kits of the game's other programs (Kits.programs), now, while downloads are allowed: program n's build runs after this one in the packer's
         // process, which asks no one. One that cannot be had now is logged; that program's build gets it then, or says why it cannot
@@ -1282,10 +1282,10 @@ public final class BuildService extends Service {
     }
 
     private void stepCompanion(BuildRequest r, File pack) throws IOException {
-        if (r.companionPackage == null || r.companionPackage.isEmpty()) { progress("companion", percent.skip(BuildPercent.COMPANION, SystemClock.elapsedRealtime()), "No dual-screen companion chosen"); return; }
+        if (r.companionPackage == null || r.companionPackage.isEmpty()) { progress("companion", percent.skip(BuildPercent.COMPANION, SystemClock.elapsedRealtime()), "未选择双屏伴侣"); return; }
         File root = companionRoot(pack, dumpWork(r, pack));
         log("companion " + r.companionPackage + " for " + r.titleId + " into " + root);
-        progress("companion", percent.at(BuildPercent.COMPANION, 0, SystemClock.elapsedRealtime()), "Looking up the dual-screen companion");
+        progress("companion", percent.at(BuildPercent.COMPANION, 0, SystemClock.elapsedRealtime()), "正在查找双屏伴侣");
         List<Companions.Item> catalog;
         try { catalog = Companions.fetch(); }
         catch (IOException e) {
@@ -1293,24 +1293,24 @@ public final class BuildService extends Service {
             // #2812: no list (no internet, GitHub busy), but the companion is installed: the build is whole, only a newer version was not looked for
             String there = Companions.installedOr(root, r.companionPackage, e);
             log("companion: " + Companions.label(r.companionPackage, there) + " installed already; not checked for a newer version: " + String.valueOf(e.getMessage()).replace('\n', ' '));
-            progress("companion", percent.finish(BuildPercent.COMPANION, SystemClock.elapsedRealtime()), name + "'s dual-screen companion is installed already, version " + there + " (not checked for a newer one)");
+            progress("companion", percent.finish(BuildPercent.COMPANION, SystemClock.elapsedRealtime()), name + " 的双屏伴侣已安装，版本 " + there + "（未检查是否有更新的版本）");
             return;
         }
         Companions.Item item = Companions.find(catalog, r.titleId);
-        if (item == null) throw new BuildListener.Failure("No dual-screen companion is available for " + name + " now. The game is ready to play without one.", BuildListener.OTHER);
+        if (item == null) throw new BuildListener.Failure("目前没有可用的双屏伴侣：" + name + " 现在没有可用的双屏伴侣，不装也能玩。", BuildListener.OTHER);
         String have = Companions.installedVersion(root, item.packageName);
-        if (have != null && Companions.compareVersions(have, item.version) >= 0) { log("companion: " + Companions.label(item.packageName, have) + " installed already"); progress("companion", percent.finish(BuildPercent.COMPANION, SystemClock.elapsedRealtime()), name + "'s dual-screen companion is installed already, version " + have); return; }
+        if (have != null && Companions.compareVersions(have, item.version) >= 0) { log("companion: " + Companions.label(item.packageName, have) + " installed already"); progress("companion", percent.finish(BuildPercent.COMPANION, SystemClock.elapsedRealtime()), name + " 的双屏伴侣已安装，版本 " + have); return; }
         Companions.install(item, root, getCacheDir(), (what, done, total) -> progress("companion", percent.at(BuildPercent.COMPANION, BuildPercent.companionFraction(what, done, total), SystemClock.elapsedRealtime()), companionStep(what)));
         log("companion: " + Companions.label(item.packageName, item.version) + " installed");
-        progress("companion", percent.finish(BuildPercent.COMPANION, SystemClock.elapsedRealtime()), name + "'s dual-screen companion is installed, version " + item.version);
+        progress("companion", percent.finish(BuildPercent.COMPANION, SystemClock.elapsedRealtime()), name + " 的双屏伴侣已安装，版本 " + item.version);
     }
 
     /** The installer's step (Installer.Progress: download, verify, extract) in the card's words */
     private static String companionStep(String what) {
         switch (String.valueOf(what)) {
-            case "download": return "Downloading the dual-screen companion";
-            case "verify": return "Checking the dual-screen companion";
-            default: return "Installing the dual-screen companion";
+            case "download": return "正在下载双屏伴侣";
+            case "verify": return "正在检查双屏伴侣";
+            default: return "正在安装双屏伴侣";
         }
     }
 
@@ -1351,7 +1351,7 @@ public final class BuildService extends Service {
     }
 
     private volatile int lastPercent;
-    private volatile String lastDetail = "Starting";
+    private volatile String lastDetail = "正在启动";
 
     /** The notification the service shows now: the wait, or the game that builds */
     private Notification current() {
@@ -1364,24 +1364,24 @@ public final class BuildService extends Service {
     }
 
     private Notification note(int percent, String detail) {
-        return builder("Building " + name, detail, "").setProgress(100, Math.max(0, Math.min(100, percent)), false).addAction(action("Cancel", ACTION_CANCEL, 1)).build();
+        return builder("正在构建 " + name, detail, "").setProgress(100, Math.max(0, Math.min(100, percent)), false).addAction(action("取消", ACTION_CANCEL, 1)).build();
     }
 
     /** The game that builds: its name, the step, its place in the queue ("2 of 5"); Cancel stops it, Cancel all the queue (while others wait) */
     private Notification note(BuildQueue.Item it, int percent, String detail) {
         BuildQueue q = BuildPipeline.queue(this);
-        Notification.Builder b = builder("Building " + it.name(), detail, q.placeText(it)).setProgress(100, Math.max(0, Math.min(100, percent)), false)
-                .addAction(action("Cancel", ACTION_CANCEL, 1));
-        if (!q.waiting().isEmpty()) b.addAction(action("Cancel all", ACTION_CANCEL_ALL, 2));
+        Notification.Builder b = builder("正在构建 " + it.name(), detail, q.placeText(it)).setProgress(100, Math.max(0, Math.min(100, percent)), false)
+                .addAction(action("取消", ACTION_CANCEL, 1));
+        if (!q.waiting().isEmpty()) b.addAction(action("全部取消", ACTION_CANCEL_ALL, 2));
         return b.build();
     }
 
     /** The wait before a game: why, and that it goes on by itself; Go on anyway for a heat wait it can lift */
     private Notification waitNote(BuildQueue.Item next, String reason) {
         BuildQueue q = BuildPipeline.queue(this);
-        Notification.Builder b = builder("Waiting to build " + next.name(), BuildQueue.waitText(reason), q.placeText(next));
-        if (BuildQueue.WAIT_HEAT.equals(reason) && canGoOn()) b.addAction(action("Go on anyway", ACTION_GO_ON, 3));
-        b.addAction(action("Cancel all", ACTION_CANCEL_ALL, 2));
+        Notification.Builder b = builder("等待构建 " + next.name(), BuildQueue.waitText(reason), q.placeText(next));
+        if (BuildQueue.WAIT_HEAT.equals(reason) && canGoOn()) b.addAction(action("仍然继续", ACTION_GO_ON, 3));
+        b.addAction(action("全部取消", ACTION_CANCEL_ALL, 2));
         return b.build();
     }
 
@@ -1402,8 +1402,8 @@ public final class BuildService extends Service {
     private Notification pausedNote(BuildQueue q) {
         BuildQueue.Item next = q.next();
         int n = q.waiting().size();
-        String text = (next == null ? "" : next.name() + (n > 1 ? " and " + (n - 1) + " more " + (n == 2 ? "game wait." : "games wait.") : " waits.")) + " Open the app and tap Resume to go on.";
-        Notification.Builder b = new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("The build queue is paused")
+        String text = (next == null ? "没有待处理的游戏。" : next.name() + (n > 1 ? " 以及另外 " + (n - 1) + " 个游戏在等待。" : " 在等待。")) + " 请打开应用并点按「继续」。";
+        Notification.Builder b = new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("构建队列已暂停")
                 .setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true);
         b.setContentIntent(openBuilds("now"));
         return b.build();
@@ -1412,7 +1412,7 @@ public final class BuildService extends Service {
     /** One game's end (a queue of one, as before the queue) */
     private Notification done(boolean ok, String message, boolean stoppedByUser, String titleId) {
         Notification.Builder b = new Notification.Builder(this, BuildPipeline.endChannel(nm, CHANNEL, stoppedByUser)).setSmallIcon(ok ? android.R.drawable.stat_sys_download_done : android.R.drawable.stat_notify_error)
-                .setContentTitle(ok ? name + " is ready to play" : "Building " + name + " stopped").setContentText(firstLine(message)).setStyle(new Notification.BigTextStyle().bigText(firstLine(message))).setAutoCancel(true);
+                .setContentTitle(ok ? name + " 已可游玩" : name + " 构建已停止").setContentText(firstLine(message)).setStyle(new Notification.BigTextStyle().bigText(firstLine(message))).setAutoCancel(true);
         b.setContentIntent(openBuilds("history"));
         // peanuts-native.dev (BuildConfig.NX_SITE_LINK): a failed build of a linked user offers Send report, which opens the Send sheet in the app
         if (!ok && !stoppedByUser && dev.peanuts.app.SiteSend.can(this, dev.peanuts.app.SiteSend.uidFor(this, titleId))) {
@@ -1444,7 +1444,7 @@ public final class BuildService extends Service {
     private Notification queueDone(boolean allReady, String summary, boolean stoppedByUser) {
         Notification.Builder b = new Notification.Builder(this, BuildPipeline.endChannel(nm, CHANNEL, stoppedByUser))
                 .setSmallIcon(allReady ? android.R.drawable.stat_sys_download_done : android.R.drawable.stat_notify_error)
-                .setContentTitle(allReady ? "Your games are ready to play" : stoppedByUser ? "The build queue was stopped" : "The build queue has finished")
+                .setContentTitle(allReady ? "你的游戏都已就绪" : stoppedByUser ? "构建队列已停止" : "构建队列已完成")
                 .setContentText(summary).setStyle(new Notification.BigTextStyle().bigText(summary)).setAutoCancel(true);
         b.setContentIntent(openBuilds("history"));
         return b.build();

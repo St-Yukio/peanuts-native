@@ -28,8 +28,7 @@ public final class PrepareText {   // Home and Prepare use the same failure summ
     static final String XLATE_MISMATCH = "translator does not match the lock file: ";
 
     /** The card's text for an APK whose translator does not match its tools (XLATE_MISMATCH) */
-    static final String XLATE_MISMATCH_TEXT = "This app version's shader maker does not match the rest of the app, so Retry will not help. Install the latest release "   // build text in the player's words (0.1.8)
-            + "of the app, or share the build log with a bug report.";
+    static final String XLATE_MISMATCH_TEXT = "此应用版本的着色器生成器与应用其余部分不匹配，重试也无济于事。请安装最新版应用，或在提交 bug 报告时附上构建日志。";
 
     /**
      * The stable ids of the build's errors (the build side of the error catalogue, packer/errors.tsv, whose rows are the game's ends): job.json keeps the id
@@ -68,9 +67,9 @@ public final class PrepareText {   // Home and Prepare use the same failure summ
     }
 
     /** What a failure the app cannot name asks of the player: the card keeps the tool's own words for Details and the build log */
-    static final String RETRY_SHARE = "Tap Retry. If it stops again, share the build log with a bug report.";
+    static final String RETRY_SHARE = "点按“重试”。若再次停止，请附上构建日志并反馈问题。";
 
-    private static final String STORAGE_FULL = " The storage is full. Free some space, then tap Retry.";
+    private static final String STORAGE_FULL = "存储空间已满。请先释放一些空间，然后点按重试。";
 
     /** A failure: text for the card (short, plain), detail for Details (may be long), fix: FIX_* */
     static final class Failure {
@@ -105,8 +104,7 @@ public final class PrepareText {   // Home and Prepare use the same failure summ
     static final String DAMAGED = ": the game file is damaged: ";
 
     /** The warning Try anyway shows before it relaxes a check: what may go wrong, plainly */
-    static final String ANYWAY_WARNING = "This goes on without the check that stopped it. The game may not start, may crash, or may draw parts wrongly or not at all. "
-            + "It has not been tested this way. Your game files and saves are not changed.";
+    static final String ANYWAY_WARNING = "将在跳过拦下它的检查后继续。游戏可能无法启动、可能崩溃，或部分画面显示错误甚至完全不显示。这种方式未经测试。你的游戏文件和存档不会被改动。";
 
     static String lower(String s) { return s.isEmpty() ? s : s.substring(0, 1).toLowerCase(Locale.ROOT) + s.substring(1); }
 
@@ -118,50 +116,50 @@ public final class PrepareText {   // Home and Prepare use the same failure summ
      */
     static Failure toolStopped(String step, int code, String lastRed, String log) {
         String red = lastRed == null ? "" : lastRed.replaceFirst("^\\[RED\\]\\s*", "").trim();
-        String detail = step + " ended with code " + code + "." + (red.isEmpty() ? "" : "\nLast error: " + red) + (log == null ? "" : "\nLog: " + log);   // build text in the player's words (0.1.8)
-        String what = step + " stopped.";
+        String detail = step + " 以退出码 " + code + "." + (red.isEmpty() ? "" : "\n最后错误：" + red) + (log == null ? "" : "\n日志：" + log);   // build text in the player's words (0.1.8)
+        String what = step + " 已停止。";
         if (red.startsWith(XLATE_MISMATCH))
             return coded(ID_XLATE, step, code, red, new Failure(what + " " + XLATE_MISMATCH_TEXT, detail, FIX_UPDATE));
         // a damaged game file stops the step the same way at every try: no Retry (FIX_NONE), and the build offers the game's sheet (CAUSE_DAMAGED)
         if (red.contains(DAMAGED))
-            return coded(ID_DAMAGED, step, code, red, new Failure(what + " A game file is damaged: " + shown(red.substring(0, red.indexOf(DAMAGED)))
-                    + ". Copy or dump the game again, then import it again.", detail, FIX_NONE, CAUSE_DAMAGED, 0, 0));
+            return coded(ID_DAMAGED, step, code, red, new Failure(what + " 有游戏文件已损坏：" + shown(red.substring(0, red.indexOf(DAMAGED)))
+                    + "。请重新复制或转储游戏，然后重新导入。", detail, FIX_NONE, CAUSE_DAMAGED, 0, 0));
 
         // a guest Vulkan game's other version (#2184) stops the same way at every try: no Retry (FIX_NONE), the card names the version it plays from,
         // and the build offers the game's sheet, where that update is added (CAUSE_GUEST_VULKAN)
         int only = red.indexOf(GUEST_VULKAN_ONLY);
         if (only >= 0) {
             String rest = red.substring(only + GUEST_VULKAN_ONLY.length()).trim(), version = rest.contains(";") ? rest.substring(0, rest.indexOf(';')).trim() : "";
-            return coded(ID_GUEST_VULKAN, step, code, red, new Failure(what + " This game plays only from " + (version.isEmpty() ? "" : version + ", ")
-                    + "the version its own Vulkan shaders were checked with. Add that update to the game, then build again.", detail, FIX_NONE, CAUSE_GUEST_VULKAN, 0, 0));
+            return coded(ID_GUEST_VULKAN, step, code, red, new Failure(what + " 此游戏仅支持从 " + (version.isEmpty() ? "" : version + " ")
+                    + "（已验证自有 Vulkan 着色器的版本）游玩。请先为该游戏添加此版本更新，然后重新构建。", detail, FIX_NONE, CAUSE_GUEST_VULKAN, 0, 0));
         }
 
         if (red.contains("MemoryError") || red.contains("out of memory") || code == 137)
-            return coded(ID_MEMORY, step, code, red, new Failure(what + " The phone ran out of memory. Close other apps, then tap Retry.", detail, FIX_RETRY));
+            return coded(ID_MEMORY, step, code, red, new Failure(what + " 手机内存不足。请关闭其他应用，然后点按重试。", detail, FIX_RETRY));
         if (red.contains("No space left") || red.contains("ENOSPC"))
-            return coded(ID_SPACE, step, code, red, new Failure(what + STORAGE_FULL, detail, FIX_RETRY));
+            return coded(ID_SPACE, step, code, red, new Failure(what + " 存储空间已满。请先释放一些空间，然后点按重试。", detail, FIX_RETRY));
         if (red.contains("did not build: no library written"))
-            return coded(ID_SHADERS_FAILED, step, code, red, new Failure(what + " Some shaders could not be made. Try anyway builds the game without them, so some effects may not show.", detail, FIX_ANYWAY));   // build text in the player's words (0.1.8)
+            return coded(ID_SHADERS_FAILED, step, code, red, new Failure(what + " 部分着色器无法生成。仍然尝试会在没有它们的情况下构建游戏，部分效果可能无法显示。", detail, FIX_ANYWAY));   // build text in the player's words (0.1.8)
         if (red.contains("are not in the package"))
-            return coded(ID_SHADERS_ABSENT, step, code, red, new Failure(what + " The game files do not have the shaders this app expects for this game version. If you dumped the game again, tap Retry.", detail, FIX_RETRY));
+            return coded(ID_SHADERS_ABSENT, step, code, red, new Failure(what + " 游戏文件中没有本应用预期的此游戏版本所需的着色器。如果你重新转储了游戏，请点按重试。", detail, FIX_RETRY));
         if (red.contains("Killed") || red.contains("ended with exit code -9") || code == -9)
-            return coded(ID_KILLED, step, code, red, new Failure(what + " Android closed it. Close other apps, then tap Retry.", detail, FIX_RETRY));
+            return coded(ID_KILLED, step, code, red, new Failure(what + " Android 关闭了它。请关闭其他应用，然后点按重试。", detail, FIX_RETRY));
         // An uncaught Python exception: a profile without a key and the tool's own logic stop the same way at every Retry (the Hades build of 0.1.10 was tried
         // nine times), so they offer none (FIX_UPDATE: another app version may mend it); a file that could not be read may read at the next try
         Matcher key = PROFILE_KEY.matcher(red);
         if (key.find())
-            return coded(ID_PROFILE_KEY, step, code, red, new Failure(step + " stopped: this app version's setup for this game lacks its '" + key.group(1) + "' entry, so Retry "
-                    + "will stop the same way. Check Settings › Updates for a newer version, or share the build log with a bug report.", detail, FIX_UPDATE));
+            return coded(ID_PROFILE_KEY, step, code, red, new Failure(step + " 已停止：当前应用版本的该游戏配置缺少 '" + key.group(1) + "' 字段，重试也会遇到同样问题。"
+                    + "请前往「设置 › 更新」检查新版本，或在反馈问题时附上构建日志。", detail, FIX_UPDATE));
         String why = REWRITER.matcher(red).replaceFirst("");
         Matcher bug = BUG_EXCEPTION.matcher(why);
         if (bug.find())
-            return coded(ID_TOOL_BUG, step, code, red, new Failure(step + " stopped on a bug in the app's tools (" + bug.group(1) + "), so Retry will stop the same way. "
-                    + "Check Settings › Updates for a newer version, or share the build log with a bug report.", detail, FIX_UPDATE));
+            return coded(ID_TOOL_BUG, step, code, red, new Failure(step + " 因应用工具内部错误（" + bug.group(1) + "）已停止，重试也会遇到同样问题。"
+                    + "请前往「设置 › 更新」检查新版本，或在反馈问题时附上构建日志。", detail, FIX_UPDATE));
         Matcher io = READ_EXCEPTION.matcher(why);
         if (io.find())
-            return coded(ID_READ, step, code, red, new Failure(step + " stopped: a file could not be read or written (" + io.group(1) + "). " + RETRY_SHARE, detail, FIX_RETRY));
+            return coded(ID_READ, step, code, red, new Failure(step + " 已停止：无法读取或写入文件（" + io.group(1) + "）。" + RETRY_SHARE, detail, FIX_RETRY));
         if (StopReason.EXCEPTION.matcher(why).matches() || red.contains("Traceback") || red.contains(".py:"))
-            return coded(ID_EXCEPTION, step, code, red, new Failure(step + " stopped on an unexpected error. " + RETRY_SHARE, detail, FIX_RETRY));
+            return coded(ID_EXCEPTION, step, code, red, new Failure(step + " 因意外错误而停止。 " + RETRY_SHARE, detail, FIX_RETRY));
         return coded(ID_STOPPED, step, code, red, new Failure(what + " " + RETRY_SHARE, detail, FIX_RETRY));
     }
 
@@ -191,8 +189,8 @@ public final class PrepareText {   // Home and Prepare use the same failure summ
     static Failure blocksEmpty(String step, String file, int n, String detail) {
         int in = file.indexOf('#');   // a container's member: the container is what the player can find
         String f = in < 0 ? file : file.substring(0, in);
-        return coded(ID_DAMAGED, step, 0, f, new Failure(step + " stopped. A game file is damaged: " + shown(f) + " (" + count(n) + (n == 1 ? " of its parts has" : " of its parts have")
-                + " no data). Copy or dump the game again, then import it again.", detail, FIX_NONE, CAUSE_DAMAGED, 0, 0));
+        return coded(ID_DAMAGED, step, 0, f, new Failure(step + " 已停止。有游戏文件已损坏：" + shown(f) + "（" + count(n) + " 个压缩分块没有数据）。"
+                + "请重新复制或转储游戏，然后重新导入。", detail, FIX_NONE, CAUSE_DAMAGED, 0, 0));
     }
 
     /**
@@ -202,24 +200,23 @@ public final class PrepareText {   // Home and Prepare use the same failure summ
     static Failure crashed(String step, String exception) {
         boolean full = exception.contains("No space left") || exception.contains("ENOSPC");
         String id = full ? ID_SPACE : ID_APP;
-        Failure f = new Failure(step + (full ? " stopped." + STORAGE_FULL : " stopped because of a problem in the app. " + RETRY_SHARE), id + ": " + step + ", " + exception, FIX_RETRY);
+        Failure f = new Failure(step + (full ? " 已停止。存储空间已满。请先释放一些空间，然后点按重试。" : " 因应用自身出现问题而停止。 " + RETRY_SHARE), id + ": " + step + ", " + exception, FIX_RETRY);
         f.id = id;
         return f;
     }
 
     /** repeated service restarts can follow a crash, memory pressure, or an unreported exit. */
     static Failure killed(String step, int times) {
-        Failure f = new Failure("Android closed the build " + times + " times while " + lower(step) + ". Close other apps, then tap Retry.",
+        Failure f = new Failure("Android 已中断构建 " + times + " 次（当时正在 " + lower(step) + "）。请关闭其他应用，然后点按重试。",
                 ID_KILLED_AGAIN + ": " + step + ", ended by Android " + times + " times\n"
-                + "If Android reported low memory, close other apps before retrying. If it stops again, share the build log with a bug report.", FIX_RETRY);
+                + "如果 Android 报告内存不足，请在重试前先关闭其他应用。如果再次停止，请在错误报告中附上构建日志。", FIX_RETRY);
         f.id = ID_KILLED_AGAIN;
         return f;
     }
 
     /** The split's shaders differ from the profile's list: a dump of another version, modified or incomplete; Try anyway builds what the profile's list finds in it */
     static Failure shadersDiffer(String name, String version, String detail) {
-        return new Failure("The shaders in your game files are not the ones this app knows for " + forGame(name, version) + ", so the game files may be incomplete or "
-                + "changed. Dump the game again and tap Retry, or tap Try anyway.", detail, FIX_ANYWAY);
+        return new Failure("游戏文件中的着色器与本应用为 " + forGame(name, version) + " 所记录的不一致，游戏文件可能不完整或已被更改。请重新转储游戏并点按重试，或点按仍然尝试。", detail, FIX_ANYWAY);
     }
 
     // a split that lacks some of the profile's shaders says how many and names one, and tells add-on content (DLC) that was not imported from a dump
@@ -243,29 +240,27 @@ public final class PrepareText {   // Home and Prepare use the same failure summ
      * the other failures
      */
     static Failure addonNotImported(String name, long absent, long total, String file, boolean nup, String detail) {
-        return new Failure(count(absent) + " of the " + count(total) + " shaders this app knows for " + name + " are missing, all of them from files that are not in your "
-                + "game files, for example " + shown(file) + ". One possible reason is DLC that was not part of the " + (nup ? "import" : "dump") + ": if you have DLC for "
-                + "this game, " + (nup ? "set the DLC folder in Settings under Library, then tap Import again on the game page"
-                : "dump the game again with its DLC and tap Retry") + ". Try anyway builds without them, so what those files hold may be drawn without "
-                + "its materials.", detail, FIX_ANYWAY, CAUSE_ADDON, absent, total);
+        return new Failure(name + " 共有 " + count(absent) + " / " + count(total) + " 个着色器缺失，且它们所在的文件均不在你的游戏文件中，例如 " + shown(file)
+                + "。一个可能的原因是 DLC 并未包含在这次的" + (nup ? "导入" : "转储") + "中：如果你拥有这款游戏 "
+                + (nup ? "请在「设置 › 游戏库」里设置 DLC 文件夹，然后在游戏页面点「重新导入」" : "请连同其 DLC 重新转储游戏，然后点按重试")
+                + "。仍然尝试会在缺少它们的情况下构建，因此这些文件包含的内容绘制时可能缺少其材质。", detail, FIX_ANYWAY, CAUSE_ADDON, absent, total);
     }
 
     /** shadersDiffer with what is missing: missing of the profile's total shaders, example: a RomFS path of one, or its key */
     static Failure shadersDiffer(String name, String version, long missing, long total, String example, String detail) {
-        return new Failure(count(missing) + " of the " + count(total) + " shaders this app knows for " + forGame(name, version) + (version == null || version.isEmpty() ? "" : ",") + " are not in your game files"
-                + (example.startsWith("/") ? ", for example one from " + shown(example) : "") + ". The game files may be incomplete or changed. Dump the game again and "
-                + "tap Retry, or tap Try anyway.", detail, FIX_ANYWAY);
+        return new Failure(forGame(name, version) + " 共有 " + count(missing) + " / " + count(total) + " 个着色器不在你的游戏文件中"
+                + (example.startsWith("/") ? "，例如其中一个来自 " + shown(example) : "") + "。游戏文件可能不完整或已被更改。请重新转储游戏并点按重试，或点按仍然尝试。", detail, FIX_ANYWAY);
     }
 
     /** shadersDiffer when the dump could not be asked what it lacks: the same words, and the add-on content named as a possible reason */
     static Failure shadersDifferUnread(String name, String version, String detail) {
-        return new Failure(shadersDiffer(name, version, detail).text + " If you have DLC for this game, it may be missing from the game files.", detail, FIX_ANYWAY);
+        return new Failure(shadersDiffer(name, version, detail).text + " 如果你拥有此游戏的 DLC，它可能未包含在游戏文件中。", detail, FIX_ANYWAY);
     }
 
     /** The split read no shader at all, of a game whose profile does not say it has none (ShaderLibs.noNvnShaders): no pack is made, since it could not draw */
     static Failure noShadersRead(String name, String detail) {
-        return new Failure("The app found no shaders in the game files of " + name + ", so the game could not draw and was not built. Dump the game again, then tap "
-                + "Retry. If it stops again, share the build log with a bug report.", detail, FIX_RETRY);
+        return new Failure("本应用在 " + name + " 的游戏文件中没有找到任何着色器，因此游戏无法绘制、也未能构建。请重新转储游戏，然后点按重试。"
+                + "如果再次停止，请在错误报告中附上构建日志。", detail, FIX_RETRY);
     }
 
 
@@ -278,14 +273,14 @@ public final class PrepareText {   // Home and Prepare use the same failure summ
      */
     static String failedText(String step, String error, boolean structured) {
         if (structured && !error.isEmpty()) return error;
-        return "The build stopped while " + lower(step) + ". Tap Retry. Details says why.";
+        return "构建在 " + lower(step) + " 期间停止。点按重试，详情中说明了原因。";
     }
 
     // the failed card's main line (both build cards): what stopped and what to do, in the player's words. The tool's own last line (an exception,
     // an exit code, a file name) stays in Details and the build log, where a bug report takes it from: on the card it read as the app's words (2026-11-24)
     public static String failureSummary(String step, String error, String detail) {
         String summary = error.split("\n", 2)[0].trim();
-        return summary.isEmpty() ? step + " stopped. " + RETRY_SHARE : summary;
+        return summary.isEmpty() ? step + " 已停止。 " + RETRY_SHARE : summary;
     }
 
 
@@ -298,14 +293,14 @@ public final class PrepareText {   // Home and Prepare use the same failure summ
     static String progressLine(long percent, boolean during, long done, long total, String eta, long kept) {
         StringBuilder s = new StringBuilder(String.format(Locale.getDefault(), "%d %%", percent));
         if (total > 0) {
-            if (during) s.append(String.format(Locale.getDefault(), ", %,d shaders left", Math.max(0, total - done)));   // build text in the player's words (0.1.8)
-            else if (done > 0) s.append(String.format(Locale.getDefault(), ", %,d of %,d shaders", done, total));
-            else s.append(String.format(Locale.getDefault(), ", %,d shaders to make", total));
+            if (during) s.append(String.format(Locale.getDefault(), "，还剩 %,d 个着色器", Math.max(0, total - done)));   // build text in the player's words (0.1.8)
+            else if (done > 0) s.append(String.format(Locale.getDefault(), "，已完成 %,d / %,d 个着色器", done, total));
+            else s.append(String.format(Locale.getDefault(), "，待生成 %,d 个着色器", total));
         } else if (kept > 0) {
-            s.append(", shaders are up to date");
+            s.append("，着色器已是最新");
         }
         if (during && eta != null && !eta.isEmpty()) s.append(", ").append(eta);
-        if (kept > 0 && total > 0) s.append(String.format(Locale.getDefault(), ", %,d kept from before", kept));
+        if (kept > 0 && total > 0) s.append(String.format(Locale.getDefault(), "，其中 %,d 个沿用此前结果", kept));
         return s.toString();
     }
 
@@ -324,8 +319,8 @@ public final class PrepareText {   // Home and Prepare use the same failure summ
     static String quietText(long seconds) {
         if (seconds < 60) return "";
         long m = seconds / 60;
-        return m < 60 ? ", still working (no news for " + m + " min)"   // build text in the player's words (0.1.8)
-                : String.format(Locale.getDefault(), ", still working (no news for %d h %02d min)", m / 60, m % 60);
+        return m < 60 ? "，仍在运行（已 " + m + " 分钟）"   // fork-i18n-ok: placeholders unchanged (number joined directly)
+                : String.format(Locale.getDefault(), "，仍在运行（已 %d 小时 %02d 分钟）", m / 60, m % 60);
     }
 
     /**
@@ -333,7 +328,7 @@ public final class PrepareText {   // Home and Prepare use the same failure summ
      * others): "Keeping the shaders already translated: 12,000 of 42,800"
      */
     static String keepText(long done, long total) {
-        return "Keeping the shaders made before" + (total > 0 ? String.format(Locale.getDefault(), ": %,d of %,d", Math.min(done, total), total) : "");   // build text in the player's words (0.1.8)
+        return "保留先前生成的着色器" + (total > 0 ? String.format(Locale.getDefault(), "：%,d / 共 %,d", Math.min(done, total), total) : "");   // build text in the player's words (0.1.8)
     }
 
     /**
@@ -343,15 +338,15 @@ public final class PrepareText {   // Home and Prepare use the same failure summ
      */
     /** A step's count alone, for after its stage text (withNote): "203 of 1,442 files", "40 % of a large file"; "" while it has none */
     static String countText(boolean files, long done, long total, String part) {
-        String c = total > 0 ? String.format(Locale.getDefault(), files ? "%,d of %,d " + (total == 1 ? "file" : "files") : "%,d of %,d", done, total) : "";   // build text in the player's words (0.1.8)
-        String p = part != null && part.matches("\\d+%") ? part.replace("%", " %") + " of a large file" : "";
-        return c.isEmpty() ? p : p.isEmpty() ? c : c + ", " + p;
+        String c = total > 0 ? String.format(Locale.getDefault(), files ? "%,d / 共 %,d 个文件" : "%,d / 共 %,d", done, total) : "";   // fork-i18n-ok: placeholders unchanged
+        String p = part != null && part.matches("\\d+%") ? part.replace("%", " %") + "（大文件进度）" : "";
+        return c.isEmpty() ? p : p.isEmpty() ? c : c + "，" + p;
     }
 
     static String stepCountText(String step, boolean files, long done, long total, String part) {
-        String count = files ? (total > 0 ? String.format(Locale.getDefault(), ": %,d of %,d %s", done, total, total == 1 ? "file" : "files") : "")
-                : total > 1 ? String.format(Locale.getDefault(), ": %,d of %,d", done, total) : total == 1 || done == 0 ? "" : String.format(Locale.getDefault(), ": %,d", done);   // build text in the player's words (0.1.8)
-        return step + count + (part != null && part.matches("\\d+%") ? (count.isEmpty() ? ": " : ", ") + part.replace("%", " %") + " of a large file" : "");
+        String count = files ? (total > 0 ? String.format(Locale.getDefault(), "：%,d / 共 %,d 个文件", done, total) : "")   // fork-i18n-ok: placeholders unchanged
+                : total > 1 ? String.format(Locale.getDefault(), "：%,d / 共 %,d", done, total) : total == 1 || done == 0 ? "" : String.format(Locale.getDefault(), "：%,d", done);   // fork-i18n-ok: placeholders unchanged
+        return step + count + (part != null && part.matches("\\d+%") ? (count.isEmpty() ? "：" : "，") + part.replace("%", " %") + "（大文件进度）" : "");   // fork-i18n-ok: placeholders unchanged
     }
 
     /**
@@ -359,10 +354,10 @@ public final class PrepareText {   // Home and Prepare use the same failure summ
      * was left unfinished, or a Prepare that stopped part way (a job beside the dump that is not done)
      */
     static String needsPreparing(boolean packThere, boolean unfinished, boolean jobStopped) {
-        if (jobStopped) return "The build was not finished. Tap Continue preparing to go on from where it stopped.";   // build text in the player's words (0.1.8)
-        if (unfinished) return "The game's build was left unfinished. Tap Prepare to finish it. It takes a few minutes, and the shaders are kept.";
-        if (packThere) return "The game's build cannot be read. Tap Prepare to build it again.";
-        return "Not built yet. Tap Prepare to build it from your game files.";
+        if (jobStopped) return "构建尚未完成。点按继续准备，从中断处继续。";   // build text in the player's words (0.1.8)
+        if (unfinished) return "游戏的构建上次未完成。点按准备以完成构建。需要几分钟，且着色器会保留。";
+        if (packThere) return "无法读取游戏的构建。点按准备以重新构建。";
+        return "尚未构建。点按准备，用你的游戏文件来构建。";
     }
 
     /** vk_android_build.py open_packs under Try anyway (DMSH_VK_REQUIRE_ALL=0): "[RED] <n> of the <m> shaders to build are not in the package …" */
@@ -376,6 +371,6 @@ public final class PrepareText {   // Home and Prepare use the same failure summ
 
     /** One sentence for the player after a Try anyway whose game version lacks some of the profile's shaders; supported: Profile.supportedShort */
     static String missingShadersText(long n, long of, String supported) {
-        return String.format(Locale.US, "%,d of its %,d shaders are not in this game version, so some things may not draw. All of them are in %s.", n, of, supported);
+        return String.format(Locale.US, "该游戏有 %,d / %,d 个着色器不在此游戏版本中，部分内容可能无法绘制。它们全部都在 %s 中。", n, of, supported);
     }
 }

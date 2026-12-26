@@ -56,3 +56,4 @@ commit 短 hash 列表
 | [0012](0012-stage-c-ui-const.md) | 阶段 C 批 3d：依赖常量与小组件（UpdateFound/LibrarySort/HomeViews/DeviceScreens/Kits/PnkStore） | active | P1-C |
 | [0013](0013-stage-c-ui-text.md) | 阶段 C 批 3e：NextendoText 与 LocalText 常量文案类（按字段名批量映射） | active | P1-C |
 | [0014](0014-stage-c-build-prepare-compressed.md) | 阶段 C 批 3f：Prepare 与 Compressed 构建消息中文化，切换 Library 失败卡判断串 | active | P1-C |
+| [0015](0015-stage-c-build-preparetext-buildservice.md) | 阶段 C 批 3g：PrepareText 与 BuildService 构建消息中文化，Library 失败卡判断串全部切中文 | active | P1-C |

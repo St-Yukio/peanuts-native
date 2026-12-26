@@ -80,12 +80,12 @@ class Wiring(unittest.TestCase):
         self.assertLess(first, choice, 'other programs are asked first: even a choice direct gives goes to a .nup')
         self.assertIn('nupForPrograms = others;\n            return false;', takes[first:choice])
         imp = svc[svc.index('private File importNup('):]
-        self.assertIn('"One .nup for all of its games, about " + Reimport.size(nupBytes) + ". "', imp, 'the import card says why and how big')
+        self.assertIn('"将先为合集内全部游戏生成一个 .nup（约 " + Reimport.size(nupBytes) + "）。 "', imp, 'the import card says why and how big')
         self.assertIn('forAll + Compressed.stepText(step, done, total)', imp)
         space = imp[imp.index('if (!again) {'):imp.index('long importStart')]
-        self.assertIn('". Nothing was written."', space, 'the first import stops before anything is written when it does not fit')
-        self.assertIn('It needs a .nup because it holds other games too', space, 'and the space failure says why a .nup is made')
-        self.assertIn('" It plays from one .nup"', svc, 'the ready card says it too')
+        self.assertIn('没有写入任何内容。', space, 'the first import stops before anything is written when it does not fit')
+        self.assertIn('该文件包含合集内多个游戏，需要生成 .nup 才能包含全部子程序。', space, 'and the space failure says why a .nup is made')
+        self.assertIn('" 它从一个 .nup 运行"', svc, 'the ready card says it too')
         pipe = self.read(BUILD / 'BuildPipeline.java')
         self.assertIn('public static String otherPrograms(String titleId) { return Upstream.otherPrograms(titleId); }', pipe)
         up = self.read(BUILD / 'Upstream.java')

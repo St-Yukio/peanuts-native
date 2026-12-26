@@ -3913,9 +3913,9 @@ public final class Library {
                     : BuildListener.WRONG_VERSION.equals(b.code) ? (first.contains("仍然构建") ? "" : " 要强行尝试，请打开游戏页面并点「仍然构建」，或者在它的更新卡片上选择它推荐的版本。")   // fork-i18n-ok: checks Prepare's translated message
                     : BuildListener.INVALID_DUMP.equals(b.code) ? (bt != null && bt.base != null && dev.peanuts.build.VersionFolder.is(bt.base.file) ? ""   // its message says where the files go (GitHub issue #370)
                             : " 「详情」里写了原因。打开游戏页面检查文件，或者重新提取游戏。")
-                    : BuildListener.OUT_OF_SPACE.equals(b.code) ? (first.contains("Free up") || first.contains("Free some") ? "" : " 腾出一些空间，然后点「重试」。")   // the packer's own sentence says "Free some space" (PrepareText)
+                    : BuildListener.OUT_OF_SPACE.equals(b.code) ? (first.contains("腾出") || first.contains("释放") ? "" : " 腾出一些空间，然后点「重试」。")   // fork-i18n-ok: checks BuildService/PrepareText translated space messages
                     : BuildListener.STALLED.equals(b.code) || BuildListener.CANCELLED.equals(b.code) ? (first.contains("继续") ? "" : " 点按“继续”可从中断处接着进行。")   // fork-i18n-ok: checks Prepare's translated message
-                    : BuildListener.TOOL_STOPPED.equals(b.code) || first.contains("点按") || first.contains("Tap ") || first.contains(" tap ") ? "" : " 点按“重试”可重新构建。";   // fork-i18n-ok: Compressed/Prepare translated words; English fallback until PrepareText/BuildService
+                    : BuildListener.TOOL_STOPPED.equals(b.code) || first.contains("点按") ? "" : " 点按“重试”可重新构建。";   // fork-i18n-ok: checks BuildService/PrepareText/Compressed translated words
             buildBody.setText((first.isEmpty() ? "构建已停止。" : first) + action);
             buildBar.setVisibility(View.GONE);
             buildPct.setVisibility(View.GONE);
