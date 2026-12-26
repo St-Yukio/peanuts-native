@@ -1,0 +1,33 @@
+# ADR 0031: Fork 上游同步、分支与推送约定（长期自行维护）
+
+## 状态
+active（2026-12-26）
+
+## 批次与模块
+流程/文档（长期维护约定）
+
+## 上游基线
+v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）；当前 `main` 已同步上游 `075173975`（v0.2.3-2），尚未合入 `mod/p1-zh`
+
+## 背景与动机
+- 后续由用户自行维护 fork，需要定期拉取官方主线；确认保留 ADR、`scan_literals`、编译测试与 `Fork-ADR:` trailer，但简化小改动分支成本，并关闭误推官方仓库风险。
+
+## 改动
+- `git remote set-url --push upstream DISABLED`：`upstream` 只读 fetch，`git remote -v` 显示 `upstream DISABLED (push)`。
+- `fork/PLAN.md` §1/§6：明确 `main` 只做上游镜像、`mod/p1-zh` 为集成/发布主线；允许长期分支按块提交；补充上游同步步骤（fetch → main 快进 → 合并进 `mod/p1-zh`，禁止 rebase/force-push）、分支清理、fork 自有 tag、`rerere` 建议，并记录 main(v0.2.3-2) 尚未合入的待办。
+- Skill `references/branch-release.md`：分支/提交/推送/发布约定同步上述规则；`references/upstream-sync.md`：同步步骤改为以 `main` + `mod/p1-zh` 为准并保留只读 upstream。
+- 新增本 ADR 并在 `fork/adr/README.md` 建立索引。
+
+## 冲突风险与同步预案
+- 冲突风险：**low**（仅文档与 git remote 配置，不改代码）。
+- 同步预案：上游同步时以 `fork/PLAN.md` §6 与 Skill `upstream-sync.md` 为流程；若以后启用 GitHub 默认分支或 fork 发布 tag，再补 ADR。
+
+## 验证
+- `git remote -v`：`upstream` fetch 正常、push 为 `DISABLED`。
+- `python fork/tools/check_adr.py --staged` 与 `scan_literals.py --staged` 通过（仅文档改动，无需编译）。
+
+## 回滚
+- `git revert` 本提交；需要恢复 upstream push URL 时执行 `git remote set-url --push upstream https://github.com/igawa6/peanuts-native.git`。
+
+## 相关提交
+- 本提交：`docs: upstream sync and branch policy (ADR 0031)`

@@ -12,7 +12,7 @@
 | 对照改版 | 花生汉化版 0.2.3c443（`443.apk`，共存版 `dev.nxnative.android.peanuts.co`；更新日志副本见 `fork/analysis/443-changelog.txt`） |
 | 本 fork | `St-Yukio/peanuts-native`（远端 `origin`） |
 | 包名/显示名 | 共存包名 `dev.yukio.peanuts`；应用名 `Peanuts Native`；图标背景红 `#FFD32F2F`；签名自建 key |
-| 主线分支 | `main` 同步上游；`mod/c443` 复刻起点（= v0.2.3-1）；**`mod/p1-zh` 当前集成主线**（含 ADR 0001–0008）；各批次用 `mod/c2-*` 等 topic 分支，验收后快进合入 `mod/p1-zh` |
+| 主线分支 | `main` **只做上游镜像**（只快进到 `upstream/main`，不直接提交；已同步到 `075173975` / v0.2.3-2）；`mod/c443` 复刻起点（= v0.2.3-1）；**`mod/p1-zh` 当前集成/发布主线**；大改动用 `mod/c2-*` topic 分支或长期分支（如 `mod/c2-ui-sweep`）从 `mod/p1-zh` 切出，验收后合入并清理；上游 push URL 已设为 `DISABLED` |
 
 ## 2. 术语表
 
@@ -181,3 +181,7 @@
 1. 每完成/推进一个批次：更新 §3 进度表与覆盖率、在 `fork/adr/README.md` 加索引行、在 `upstream-map.tsv` 登记改动文件；新 ADR 的「批次与模块」用本文件术语。
 2. 出现新术语/新批次（如 P2 的 amiibo 子项）先更新本文件 §2，再在新 ADR 里引用。
 3. 本文件与上游无关（只在 `fork/`），不得写入本地绝对路径、个人邮箱等隐私数据（`scripts/check-publish.sh` 会扫）。
+4. **上游同步**（详见 Skill `references/upstream-sync.md`）：`git fetch upstream --tags` → `main` `git merge --ff-only upstream/main` 并 `push origin main` → 从 `mod/p1-zh` 切 `sync/up-<tag>`（或直接）`git merge --no-ff main` 合并上游；解决冲突后跑 `scan_literals`、`run_gradle_compile.sh` 与相关测试，写同步 ADR，更新 `fork/baseline.txt` 与 `upstream-map.tsv`，再 `push origin mod/p1-zh`。禁止 rebase / force-push `main` 或 `mod/p1-zh`。
+5. **分支策略**：大改动或需隔离回滚的批次用 topic 分支；连续小改动允许长期分支按块提交（ADR 持续更新、保留 `Fork-ADR:` trailer、每块跑验证）；合并后用 `git branch --merged mod/p1-zh` 清理旧分支，只留 `main`、`mod/c443`、`mod/p1-zh` 与在研分支。
+6. **远端**：`origin` 为 fork，`upstream` 只读（`git remote -v` 显示 `upstream DISABLED (push)`）；fork 发布使用自己的 tag（如 `zh-v0.2.3-2.1`），不覆盖上游 tag；建议开启 `git config rerere.enabled true`。
+7. **当前同步待办**：`main`（v0.2.3-2 / `075173975`）尚未合入 `mod/p1-zh`（基线仍为 v0.2.3-1 / `cd676cc`）；`mod/c2-ui-sweep` 清扫完成后，优先做一次上游同步合并并跑全量相关回归。
