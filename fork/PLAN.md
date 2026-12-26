@@ -63,7 +63,8 @@
 | 批 3e（常量文案类） | `NextendoText`（84 字段）与 `LocalText`（66 字段）按字段名批量映射 + 方法/枚举/数组手工对齐 | 0013 | 完成 |
 | 批 3f（构建消息：Prepare/Compressed） | `Prepare` 进度/暂停/失败文案、`Compressed` 导入进度与文件错误文案中文化；切换 `Library.updateBuildCard` 的 `仍然构建/继续/点按` 判断串（`Free*` 暂留，待 BuildService/PrepareText）；同步 `LogChoice`/`Job`/`PackPolicy` 步骤与热暂停文案 | 0014 | 完成 |
 | 批 3g（构建消息：PrepareText/BuildService） | `PrepareText` 全部失败/进度/计数文案、`BuildService` 通知/导入/空间/套件/伴侣/watchdog 文案中文化（日志保持英文）；`Library.updateBuildCard` 的 `腾出/释放` 判断替换 `Free up/Free some` 并删除 `Tap` 英文兜底 | 0015 | 完成 |
-| 批 4+ | `MainActivity`、`GameSettings`、`TouchPage`、`SidePanel`、`ControllersActivity`、`CheatsPage`、`ModsSection`、`GameHelp`、`GameActivity`、`Ondevice`、`BuildsPage`、`SaveUi`、`TouchControls`、`SetupPage`、`BuildQueue`（`waitText`/`nightHours`）、`BuildSteps` 等 | 待建 | 待做 |
+| 批 3h（构建与准备界面） | `BuildQueue` 等待/摘要/退出提示、`BuildTime` 时间文案、`BuildSteps` 步骤/原因、`BuildsPage` 全部页面文案、`Ondevice` 准备卡与全部对话框中文化 | 0016 | 完成 |
+| 批 4+ | `MainActivity`、`GameSettings`、`TouchPage`、`SidePanel`、`ControllersActivity`、`CheatsPage`、`ModsSection`、`GameHelp`、`GameActivity`、`SaveUi`、`TouchControls`、`SetupPage` 等其余 UI 文案 | 待建 | 待做 |
 
 ## 3. 进度总表（截至 2026-12-26）
 
@@ -82,6 +83,7 @@
 | P1-C 批 3e（NextendoText/LocalText 常量文案类） | 完成 | `mod/c2-ui-text`（已并入 `mod/p1-zh`） | 见 `git log` | 0013 |
 | P1-C 批 3f（Prepare/Compressed 构建消息） | 完成 | `mod/c2-msg-prep`（已并入 `mod/p1-zh`） | 见 `git log` | 0014 |
 | P1-C 批 3g（PrepareText/BuildService 构建消息） | 完成 | `mod/c2-msg-build2`（已并入 `mod/p1-zh`） | 见 `git log` | 0015 |
+| P1-C 批 3h（构建与准备界面：BuildQueue/BuildTime/BuildSteps/BuildsPage/Ondevice） | 完成 | `mod/c2-ui-pages`（已并入 `mod/p1-zh`） | 见 `git log` | 0016 |
 | 文档：计划/术语/进度入库（本文件） | 完成 | `fork/plan-docs`（并入） | 见 `git log` | 0008 |
 | P1-C 批 4+（其余 UI 文案） | 待做 | — | — | — |
 | P2 / P4 / P5 / P6 / P7 | 待做 | — | — | — |
@@ -91,8 +93,8 @@
 | 指标 | 数值 |
 |---|---|
 | 官方 0.2.3 既有文件的汉化需求 | 385 文件 / 9,496 条不同中文字符串 |
-| 当前仓库已命中 | **2,212 条（23.3%）**（批 3g 后按当前脚本重算；批 3g：PrepareText 0→61/72、BuildService 0→100/118；Library 保持 176/197。此前表中 1,984/20.9% 为旧映射脚本口径，当前脚本复算 HEAD 基线为 2,051/21.6%） |
-| 基本完成（≥90%）/ 部分（2–90%）/ 几乎未动（≤2%） | 30 / 21 / 334 文件 |
+| 当前仓库已命中 | **2,457 条（25.9%）**（批 3h 后按当前脚本重算；批 3h：BuildTime 11/11、BuildQueue 18/21、BuildSteps 25/27、BuildsPage 95/101、Ondevice 96/101；此前表中 1,984/20.9% 为旧映射脚本口径，当前脚本复算基线见 ADR） |
+| 基本完成（≥90%）/ 部分（2–90%）/ 几乎未动（≤2%） | 31 / 25 / 329 文件 |
 
 > 该统计把多行拼接长句按 dex 合并后的整串比对，命中会略偏低；每次批次后由 `fork/tools/` 与工作区脚本重算并更新本表。
 
@@ -115,6 +117,7 @@
 | 0013 | P1-C 批 3e：NextendoText 与 LocalText 常量文案类汉化（按字段名批量映射 + 方法/枚举/数组，JVM 与文档标签测试适配） |
 | 0014 | P1-C 批 3f：Prepare 与 Compressed 构建消息中文化；Library.updateBuildCard 的 Build anyway/Resume/Tap 判断串切中文；LogChoice/Job/PackPolicy 同步 |
 | 0015 | P1-C 批 3g：PrepareText 与 BuildService 构建消息中文化；Library.updateBuildCard 的 Free up/Free some 判断切中文并删除 Tap 英文兜底 |
+| 0016 | P1-C 批 3h：BuildQueue/BuildTime/BuildSteps/BuildsPage/Ondevice 构建与准备界面中文化 |
 
 ## 5. 文档地图
 

@@ -104,8 +104,8 @@ class Wiring(unittest.TestCase):
         self.assertRegex(lib, r'case BuildListener\.VERSION_UNPLAYABLE:[^\n]*\n\s*left = PUi\.button\(a, "打开游戏页面"[^\n]*\n\s*right = null;', 'Home: the game page, no Retry')
         self.assertIn('BuildListener.VERSION_UNPLAYABLE.equals(b.code) ? ""', lib, "Home: no \"Tap Retry\" after the card's own words")
         self.assertRegex((ui / 'ui/BuildsPage.java').read_text(encoding='utf-8'),
-                         r'case BuildListener\.VERSION_UNPLAYABLE:[^\n]*\n\s*if \(!inArea\) main\.add\(PUi\.button\(a, "Open the game page"[^\n]*\n\s*break;', 'Builds: the game page, no Retry')
-        self.assertRegex((ui / 'ui/BuildSteps.java').read_text(encoding='utf-8'), r'case BuildListener\.VERSION_UNPLAYABLE: return "Stopped: ', 'its short cause')
+                         r'case BuildListener\.VERSION_UNPLAYABLE:[^\n]*\n\s*if \(!inArea\) main\.add\(PUi\.button\(a, "打开游戏页"[^\n]*\n\s*break;', 'Builds: the game page, no Retry')
+        self.assertRegex((ui / 'ui/BuildSteps.java').read_text(encoding='utf-8'), r'case BuildListener\.VERSION_UNPLAYABLE: return "已停止：需要其他游戏版本"', 'its short cause')
 
     def test_broken_app_card(self):   # FIX_UPDATE: no Retry while the install it failed under is there; Check for updates where the app has an updater
         card = (ONDEVICE / 'Ondevice.java').read_text(encoding='utf-8')

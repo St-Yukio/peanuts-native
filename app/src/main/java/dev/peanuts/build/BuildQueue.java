@@ -177,11 +177,11 @@ public final class BuildQueue {
         }
         if (total == 0) return "";
         StringBuilder s = new StringBuilder();
-        if (stopped.isEmpty()) s.append(total == 1 ? "The game is ready to play." : total == 2 ? "Both games are ready to play." : "All " + total + " games are ready to play.");
-        else s.append(ready == 0 ? (total == 1 ? "The game is not ready." : "None of the " + total + " games is ready.") : ready + " of " + total + " games are ready to play.");
+        if (stopped.isEmpty()) s.append(total == 1 ? "该游戏已可游玩。" : "全部 " + total + " 款游戏均已可游玩。");
+        else s.append(ready == 0 ? (total == 1 ? "该游戏尚未就绪。" : "全部 " + total + " 款游戏均未就绪。") : ready + " / 共 " + total + " 款游戏已可游玩。");
         for (Item i : stopped) {
             String why = firstLine(i.message);
-            s.append(' ').append(i.name()).append(BuildListener.CANCELLED.equals(i.code) ? " was stopped." : " stopped" + (why.isEmpty() ? "." : ": " + withStop(why)));
+            s.append(' ').append(i.name()).append(BuildListener.CANCELLED.equals(i.code) ? " 已被停止。" : " 已停止" + (why.isEmpty() ? "。" : "：" + withStop(why)));
         }
         return s.toString();
     }
@@ -368,7 +368,7 @@ public final class BuildQueue {
             if (i.tries >= MAX_TRIES) {
                 i.state = STOPPED;
                 i.code = BuildListener.OTHER;
-                i.message = "The app ended " + i.tries + " times while building " + i.name() + ", so the queue went on without it. Its build log says how far it got. Tap Retry to build it again.";
+                i.message = "构建 " + i.name() + " 期间应用意外退出了 " + i.tries + " 次，队列已跳过并继续。构建日志记录了当时的进度，点按「重试」可再次构建。";
                 items.add(firstOpen(), i);
             } else {
                 i.state = WAITING;
@@ -513,18 +513,18 @@ public final class BuildQueue {
 
     /** The wait in words, for the notification and the Up next card: why, and that it goes on by itself */
     public static String waitText(String reason) {
-        if (WAIT_HEAT.equals(reason)) return "The phone is hot. The next build starts when it has cooled down.";
-        if (WAIT_BATTERY.equals(reason)) return "The battery is low. The next build starts when the phone charges.";
-        if (WAIT_GAME.equals(reason)) return "A game is running. The next build starts when you close it.";
-        if (WAIT_MODS.equals(reason)) return "A build with mods is running. The next build starts when it has finished.";
-        if (WAIT_PACK.equals(reason)) return "Import pack is working on the next game. Its build starts when the import has finished.";
-        if (WAIT_CHARGER.equals(reason)) return "Only while charging is on. The next build starts when the phone charges.";
-        if (WAIT_NIGHT.equals(reason)) return "Overnight is on. The next build starts at " + NIGHT_FROM + ":00.";
+        if (WAIT_HEAT.equals(reason)) return "设备温度偏高，降温后将自动继续下一个构建。";
+        if (WAIT_BATTERY.equals(reason)) return "电量偏低，连接充电器后将自动继续下一个构建。";
+        if (WAIT_GAME.equals(reason)) return "有游戏正在运行，关闭游戏后将自动继续下一个构建。";
+        if (WAIT_MODS.equals(reason)) return "正在进行含 Mod 构建，完成后将自动继续下一个构建。";
+        if (WAIT_PACK.equals(reason)) return "正在为下一款游戏导入游戏包，完成后将自动开始构建。";
+        if (WAIT_CHARGER.equals(reason)) return "已开启「仅在充电时构建」，连接充电器后将自动继续。";
+        if (WAIT_NIGHT.equals(reason)) return "已开启「夜间构建」，将在 " + NIGHT_FROM + ":00 自动开始。";
         return "";
     }
 
     /** "23:00 to 7:00": Overnight's hours */
-    public static String nightHours() { return NIGHT_FROM + ":00 to " + NIGHT_TO + ":00"; }
+    public static String nightHours() { return NIGHT_FROM + ":00 至 " + NIGHT_TO + ":00"; }
 
     /** Whether Overnight lets a new build start at this hour of the day (0 to 23) */
     public static boolean night(int hour) { return hour >= NIGHT_FROM || hour < NIGHT_TO; }

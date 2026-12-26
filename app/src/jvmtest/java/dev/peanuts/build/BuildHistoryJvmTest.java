@@ -175,7 +175,7 @@ public final class BuildHistoryJvmTest {
         p.companion = true;
         BuildTime.Estimate guess = BuildTime.of(new ArrayList<>(), p);
         same(0, guess.from, "no build here yet");
-        check(guess.sentence().endsWith(", a first guess"), "said so: " + guess.sentence());
+        check(guess.sentence().endsWith("（首次估算）"), "said so: " + guess.sentence());
         same(Math.round(BuildTime.SHADER_MS * 10_000), guess.ms[BuildHistory.SHADERS], "the shader step's first guess");
         same(Math.round(7.0 * (1L << 30) / 1e9 * BuildPercent.FALLBACK[BuildPercent.IMPORT] * 1000), guess.ms[BuildHistory.IMPORT], "the import's first guess a GB");
         // one table of first guesses: before this device's first build the page's time is the bar's (BuildPercent's plan of the same build)
@@ -214,7 +214,7 @@ public final class BuildHistoryJvmTest {
         h.add(m);
         BuildTime.Estimate e = BuildTime.of(h, p);
         same(2, e.from, "two builds of this device");
-        same("About " + (e.total + 30_000) / 60_000 + " minutes, from 2 builds on this device", e.sentence(), "the sentence");
+        same("约 " + (e.total + 30_000) / 60_000 + " 分钟（按本机 2 次构建估算）", e.sentence(), "the sentence");
         same(250_000L, e.ms[BuildHistory.SHADERS], "the median time a shader (25 ms) times 10,000");
         same(150_000L, e.ms[BuildHistory.CODE], "the median of the code step");
         same(40_000L, e.ms[BuildHistory.FIND], "a step one build timed");
@@ -248,13 +248,13 @@ public final class BuildHistoryJvmTest {
         same(125_000L + e2.ms[BuildHistory.FINISH], BuildTime.left(e2, BuildHistory.SHADERS, 0.5), "half of the shaders, then the last step");
         same(-1L, BuildTime.left(e2, -1, 0), "not known");
 
-        same("About a minute", BuildTime.about(70_000), "a minute");
-        same("About 32 minutes", BuildTime.about(32 * 60_000), "minutes");
-        same("About an hour", BuildTime.about(61 * 60_000), "an hour");
-        same("About 1 hour 20 minutes", BuildTime.about(81 * 60_000), "an hour and a bit");
-        same("About 2 hours", BuildTime.about(119 * 60_000), "rounded to five minutes");
-        same("Less than a minute left", BuildTime.leftWords(20_000), "the end");
-        same("About 12 minutes left", BuildTime.leftWords(12 * 60_000), "time left");
+        same("约 1 分钟", BuildTime.about(70_000), "a minute");
+        same("约 32 分钟", BuildTime.about(32 * 60_000), "minutes");
+        same("约 1 小时", BuildTime.about(61 * 60_000), "an hour");
+        same("约 1 小时 20 分钟", BuildTime.about(81 * 60_000), "an hour and a bit");
+        same("约 2 小时", BuildTime.about(119 * 60_000), "rounded to five minutes");
+        same("不到一分钟", BuildTime.leftWords(20_000), "the end");
+        same("还剩约 12 分钟", BuildTime.leftWords(12 * 60_000), "time left");
         same("", BuildTime.leftWords(-1), "not known");
     }
 }

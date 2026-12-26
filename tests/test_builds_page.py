@@ -109,7 +109,7 @@ class Wiring(unittest.TestCase):
 
     def test_a_stop_at_the_companion_is_ready(self):
         page = read(UI / 'BuildsPage.java')
-        self.assertIn('r.companionOnly() ? "Ready, without its companion"', page, 'the game plays: no red Stopped for its companion')
+        self.assertIn('r.companionOnly() ? "就绪（未装伴侣）"', page, 'the game plays: no red Stopped for its companion')
         self.assertIn('if (x.ready() || x.companionOnly()) ready++;', page)
         self.assertIn('public boolean companionOnly() { return stopped() && stage == COMPANION; }', read(BUILD / 'BuildHistory.java'))
         # a failed Prepare with no companion chosen skips the companion step, so its stage stays Prepare's: not "Ready, without its companion" (#1442)
@@ -123,21 +123,21 @@ class Wiring(unittest.TestCase):
 
     def test_builds_page(self):
         page = read(UI / 'BuildsPage.java')
-        for words in ('"Now", "History"', '"Up next"', '"Build next"', '"Move up"', '"Move down"', '"Remove from queue"', '"Build all…"', '"Stop all"',
-                      '"Share build log"', '"Dismiss"', '"Resume"', '"Free up space"', '"Retry"', '"Import again with DLC"', '"Try anyway"', '"Go on anyway"'):
+        for words in ('"当前", "历史"', '"接下来"', '"下一个构建"', '"上移"', '"下移"', '"从队列中移除"', '"全部构建…"', '"全部停止"',
+                      '"分享构建日志"', '"忽略"', '"继续"', '"释放空间"', '"重试"', '"带 DLC 重新导入"', '"仍然尝试"', '"仍然继续"'):
             self.assertIn(words, page, words)
         self.assertIn('android.R.attr.progressBarStyleSmall', page, 'the step that runs turns (no hourglass)')
         self.assertIn('else if (s == n.stage) t.setText(n.stagePercent >= 0 ? n.stagePercent + " %" : "");', page, 'its own percent beside it')
         self.assertIn('GamePagePort.showSettings(a, "Folders")', page, 'the build folder stays in Settings › Library: one place')
         self.assertIn('long wait = BuildQueue.startsIn(BuildPipeline.waitReason(), java.util.Calendar.getInstance());', page, "Up next's time counts the night's wait")
-        self.assertIn('if (wait >= 0) head.addView(PUi.small(a, "All done at about "', page, 'no time while the queue waits for the charger')
+        self.assertIn('if (wait >= 0) head.addView(PUi.small(a, "预计全部完成于 "', page, 'no time while the queue waits for the charger')
 
     def test_pause_says_what_it_does(self):
         # Pause stops the running step at once (BuildService's ACTION_PAUSE: Prepare.cancel, the packer's job paused) and holds the queue; the toast said
         # "The build pauses after its step", and on the Thor the step stopped within a second. Two lines at most: Android cuts a toast after them
         page = read(UI / 'BuildsPage.java')
         self.assertNotIn('pauses after its step', page)
-        self.assertIn('"The build stops now. Resume goes on where it stopped."', page)
+        self.assertIn('"构建现在停止。点「继续」会从停下的地方接着做。"', page)
 
     def test_only_while_charging_and_overnight(self):
         """Settings › Library › Builds: two waits of the queue the player sets; a new build waits for them, the one that builds goes on"""
@@ -177,8 +177,8 @@ class Wiring(unittest.TestCase):
         self.assertIn('new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + a.getPackageName()))', lib)
         self.assertIn('new Group("构建", r("仅充电时", "battery"), r("夜间构建", "sleep")),', read(UI / 'SettingsSections.java'))
         page = read(UI / 'BuildsPage.java')
-        self.assertIn('"Waiting for the charger"', page)
-        self.assertIn('"Waiting for the night"', page)
+        self.assertIn('"等待中：等接充电器"', page)
+        self.assertIn('"等待中：等夜间时段"', page)
         self.assertIn('GamePagePort.showSettings(a, "Builds")', page, 'the wait card opens where to turn it off')
 
 

@@ -36,12 +36,12 @@ public final class BuildTime {
         public long total;
         public int from;
 
-        /** "About 32 minutes" */
+        /** "约 32 分钟" */
         public String words() { return about(total); }
 
-        /** "About 32 minutes, from 4 builds on this device" / "About 32 minutes, a first guess" */
+        /** "约 32 分钟（按本机 4 次构建估算）" / "约 32 分钟（首次估算）" */
         public String sentence() {
-            return words() + (from == 0 ? ", a first guess" : from == 1 ? ", from 1 build on this device" : ", from " + from + " builds on this device");
+            return words() + (from == 0 ? "（首次估算）" : "（按本机 " + from + " 次构建估算）");
         }
     }
 
@@ -78,22 +78,22 @@ public final class BuildTime {
         return t;
     }
 
-    /** "About 12 minutes left", "Less than a minute left" */
+    /** "还剩约 12 分钟", "不到一分钟" */
     public static String leftWords(long ms) {
         if (ms < 0) return "";
-        if (ms < 60_000) return "Less than a minute left";
-        return about(ms) + " left";
+        if (ms < 60_000) return "不到一分钟";
+        return "还剩约 " + about(ms).replace("约 ", "");
     }
 
-    /** "About a minute", "About 32 minutes", "About an hour", "About 1 hour 20 minutes" */
+    /** "约 1 分钟", "约 32 分钟", "约 1 小时", "约 1 小时 20 分钟" */
     public static String about(long ms) {
         long min = Math.max(1, Math.round(ms / 60_000.0));
-        if (min < 2) return "About a minute";
-        if (min < 60) return "About " + min + " minutes";
+        if (min < 2) return "约 1 分钟";
+        if (min < 60) return "约 " + min + " 分钟";
         long h = min / 60, m = Math.round((min % 60) / 5.0) * 5;
         if (m == 60) { h++; m = 0; }
-        if (m == 0) return h == 1 ? "About an hour" : "About " + h + " hours";
-        return String.format(Locale.ROOT, "About %d %s %d minutes", h, h == 1 ? "hour" : "hours", m);
+        if (m == 0) return h == 1 ? "约 1 小时" : "约 " + h + " 小时";   // fork-i18n-ok: placeholders rewritten with Chinese units
+        return "约 " + h + " 小时 " + m + " 分钟";   // fork-i18n-ok: placeholders rewritten with Chinese units
     }
 
     /**

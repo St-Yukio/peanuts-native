@@ -149,7 +149,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('"已排队，" + p', lib)
         self.assertIn('"全部构建", "构建所有需要的游戏", v -> act(a, Library::buildAllAsk)', lib, "Build all in Home's bar (the dock on a phone)")
         self.assertIn('"关闭"', lib)
-        self.assertIn('"Up next"', read(APP / 'main/java/dev/peanuts/ui/BuildsPage.java'), "Up next is the Builds page's")
+        self.assertIn('"接下来"', read(APP / 'main/java/dev/peanuts/ui/BuildsPage.java'), "Up next is the Builds page's")
         sheet = read(APP / 'main/java/dev/peanuts/ui/GameSheet.java')
         self.assertIn('"加入队列"', sheet)
         self.assertIn('"从队列中移除"', sheet)

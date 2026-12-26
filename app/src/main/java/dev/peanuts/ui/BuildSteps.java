@@ -21,8 +21,8 @@ final class BuildSteps {
     private BuildSteps() {}
 
     /** The steps in the order a build runs them (BuildHistory's constants) */
-    static final String[] NAMES = {"Importing the game", "Converting the game's code", "Finding the shaders", "Making shaders for this phone", "Finishing up",
-            "Installing the companion"};
+    static final String[] NAMES = {"正在导入游戏", "正在转换游戏代码", "正在查找着色器", "正在为本机生成着色器", "收尾中",
+            "正在安装双屏伴侣"};
 
     /** What runs now */
     static final class Now {
@@ -90,8 +90,8 @@ final class BuildSteps {
     /** "3 min", "Less than a minute" for a step's time; "" when it was not timed */
     static String took(long ms) {
         if (ms < 0) return "";
-        if (ms < 60_000) return "Less than a minute";
-        return Math.round(ms / 60_000.0) + " min";
+        if (ms < 60_000) return "不足 1 分钟";
+        return Math.round(ms / 60_000.0) + " 分钟";
     }
 
     /** Whether the build runs this step (an import only for a game file that needs one, the companion only when one is installed after it) */
@@ -106,12 +106,12 @@ final class BuildSteps {
         String first = message == null ? "" : message.split("\n")[0].trim();
         if (code == null) code = "";
         switch (code) {
-            case BuildListener.CANCELLED: return first.startsWith("Paused") ? first : "Stopped by you. What it made so far is kept.";
-            case BuildListener.OUT_OF_SPACE: return first.isEmpty() ? "Not enough space. What it made so far is kept." : first;
-            case BuildListener.ADDON_MISSING: return first.isEmpty() ? "Its shaders need DLC that was not imported." : first;
-            case BuildListener.FILE_MISSING: return first.isEmpty() ? "A game file is no longer where it was found." : first;
-            case BuildListener.WRONG_VERSION: return first.isEmpty() ? "This game version is untested." : first;
-            default: return first.isEmpty() ? "The build stopped." : first;
+            case BuildListener.CANCELLED: return first.startsWith("已暂停") ? first : "你手动停止的。已经做出来的部分会保留。";   // fork-i18n-ok: checks Prepare's translated pause text
+            case BuildListener.OUT_OF_SPACE: return first.isEmpty() ? "空间不足。已经做出来的部分会保留。" : first;
+            case BuildListener.ADDON_MISSING: return first.isEmpty() ? "它的着色器需要尚未导入的 DLC。" : first;
+            case BuildListener.FILE_MISSING: return first.isEmpty() ? "有游戏文件已不在原先找到它的位置。" : first;
+            case BuildListener.WRONG_VERSION: return first.isEmpty() ? "此游戏版本未经测试。" : first;
+            default: return first.isEmpty() ? "构建已停止。" : first;
         }
     }
 
@@ -119,16 +119,16 @@ final class BuildSteps {
     static String shortCause(String code) {
         if (code == null) code = "";
         switch (code) {
-            case BuildListener.CANCELLED: return "Stopped by you";
-            case BuildListener.OUT_OF_SPACE: return "Stopped: not enough space";
-            case BuildListener.ADDON_MISSING: return "Stopped: its shaders need the DLC";
-            case BuildListener.FILE_MISSING: return "Stopped: a game file is gone";
-            case BuildListener.FILE_DAMAGED: return "Stopped: a game file cannot be read";
-            case BuildListener.WRONG_VERSION: return "Stopped: untested game version";
-            case BuildListener.INVALID_DUMP: return "Stopped: the game files cannot be used";
-            case BuildListener.VERSION_UNPLAYABLE: return "Stopped: it needs another game version";   // a guest Vulkan game's other version (#2184)
-            case BuildListener.STALLED: return "Stopped: it made no progress";
-            default: return "Stopped";
+            case BuildListener.CANCELLED: return "已被你停止";
+            case BuildListener.OUT_OF_SPACE: return "已停止：空间不足";
+            case BuildListener.ADDON_MISSING: return "已停止：着色器需要 DLC";
+            case BuildListener.FILE_MISSING: return "已停止：游戏文件丢失";
+            case BuildListener.FILE_DAMAGED: return "已停止：游戏文件无法读取";
+            case BuildListener.WRONG_VERSION: return "已停止：游戏版本未经测试";
+            case BuildListener.INVALID_DUMP: return "已停止：游戏文件无法使用";
+            case BuildListener.VERSION_UNPLAYABLE: return "已停止：需要其他游戏版本";   // a guest Vulkan game's other version (#2184)
+            case BuildListener.STALLED: return "已停止：没有任何进展";
+            default: return "已停止";
         }
     }
 }

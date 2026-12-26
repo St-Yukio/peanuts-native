@@ -61,10 +61,10 @@ final class Ondevice {
     static String shadersText(File packDir, String titleId) {
         int n = deltaShaders(packDir, titleId);
         Profile p = Profile.of(titleId);
-        if (n == 0) return "The shaders are up to date: nothing to make.";   // build text in the player's words (0.1.8)
-        if (n > 0 && p != null) return String.format(Locale.getDefault(), "Making %,d new shaders for this phone, %s, in the background. The other %,d are kept from before.",
+        if (n == 0) return "着色器已是最新：无需制作。";   // fork-i18n-ok: formatter kept above; build text in the player's words (0.1.8)
+        if (n > 0 && p != null) return String.format(Locale.getDefault(), "正在为这台手机在后台制作 %,d 个新着色器，%s。其余 %,d 个沿用之前的。",
                 n, ShaderLibs.minutesText(n), p.shaderTotal - n);
-        return "Making the game's shaders for this phone, " + (p != null ? ShaderLibs.minutesText(p.shaderTotal) : "about 20 to 35 minutes") + ", in the background.";
+        return "正在为这台手机在后台制作该游戏的着色器，" + (p != null ? ShaderLibs.minutesText(p.shaderTotal) : "约需 20 到 35 分钟") + "。";
     }
 
     private static final java.util.Set<String> autoTried = new java.util.HashSet<>();
@@ -154,7 +154,7 @@ final class Ondevice {
         if (request != PICK_DUMP) return false;
         if (result != MainActivity.RESULT_OK || data == null || data.getData() == null || panel == null || panel.a != a) return true;
         String path = PathUtil.treeToPath(data.getData());
-        if (path == null) a.error("That folder is not on this phone's storage (" + data.getData() + ").");
+        if (path == null) a.error("该文件夹不在本手机的存储上（" + data.getData() + ").");
         else panel.picked(new File(path), false, null);
         return true;
     }
@@ -219,7 +219,7 @@ final class Ondevice {
             tc.addView(title);
             top.addView(tc, Ui.weight());
             // ⋯: a listed game's own Manage (Game settings, saves, packs ... and Preparing, which leads here: manageJob); a game not listed yet: the job's
-            more = Ui.more(a, "Manage", v -> { Game g = job != null ? listedGame(job) : null; if (g != null) a.manageGame(g); else manage(); });
+            more = Ui.more(a, "管理", v -> { Game g = job != null ? listedGame(job) : null; if (g != null) a.manageGame(g); else manage(); });
             LinearLayout.LayoutParams mp = (LinearLayout.LayoutParams) more.getLayoutParams();
             mp.leftMargin = dp(8);
             top.addView(more, mp);
@@ -238,18 +238,18 @@ final class Ondevice {
             go.setPadding(dp(12), 0, dp(12), 0);   // "Prepare again" fits half a narrow card
             go.setMinHeight(dp(56));
             go.setMinimumHeight(dp(56));
-            play = Ui.action(a, R.drawable.ic_play, "Play", Ui.Kind.PRIMARY, v -> play());
+            play = Ui.action(a, R.drawable.ic_play, "游玩", Ui.Kind.PRIMARY, v -> play());
             Ui.add(card, Ui.pair(a, go, play), 16);
             // a heat pause (PackPolicy): the phone may report heat it does not have (a thermal HAL that says SEVERE on a cool handheld, GitHub #38)
-            goOn = Ui.button(a, "Go on anyway", Ui.Kind.SOFT, v -> goOnAnyway("launcher"));
+            goOn = Ui.button(a, "仍然继续", Ui.Kind.SOFT, v -> goOnAnyway("launcher"));
             goOn.setVisibility(View.GONE);
             Ui.add(card, goOn, 8);
             // a failed job whose check can be relaxed (PrepareText.FIX_ANYWAY): asked first, with what may go wrong
-            anyway = Ui.button(a, "Try anyway…", Ui.Kind.SOFT, v -> tryAnyway());
+            anyway = Ui.button(a, "仍然尝试…", Ui.Kind.SOFT, v -> tryAnyway());
             anyway.setVisibility(View.GONE);
             Ui.add(card, anyway, 8);
             // a failed job that this app build cannot finish (PrepareText.FIX_UPDATE): the release app's updater, where it has one
-            update = Ui.button(a, "Check for updates", Ui.Kind.SOFT, v -> Updater.checkNow(a));
+            update = Ui.button(a, "检查更新", Ui.Kind.SOFT, v -> Updater.checkNow(a));
             update.setVisibility(View.GONE);
             Ui.add(card, update, 8);
             dev.peanuts.ui.BuildLogUi.card(a, card, () -> job == null ? null : new String[] {job.titleId(), job.name(), job.state()});   // Share log (the build, or the game's newest run) while the job has failed or is paused
@@ -384,7 +384,7 @@ final class Ondevice {
                 });
             }
             String st = job.state();
-            String sim = "fake".equals(BuildConfig.NX_PACK_ENGINE) ? ", simulated build" : "";   // build text in the player's words (0.1.8)
+            String sim = "fake".equals(BuildConfig.NX_PACK_ENGINE) ? "，模拟构建" : "";   // build text in the player's words (0.1.8)
             head.setText(job.name());
             String n = job.name().trim();
             tile.setText(n.isEmpty() ? "?" : n.substring(0, n.offsetByCodePoints(0, 1)).toUpperCase(Locale.ROOT));
@@ -392,12 +392,12 @@ final class Ondevice {
             String notIncluded = Profile.missing(job.titleId(), job.name());
             boolean failed = "failed".equals(st);
             String unsupported = a.getString(R.string.not_supported_yet);   // match the Home filter
-            title.setText((metaLine != null ? metaLine + ", " : "") + (notIncluded != null ? unsupported : "done".equals(st) ? "Built" : "pending".equals(st) ? "Not built yet" : failed ? "Build stopped"
-                    : "paused".equals(st) ? "Paused" : "Building") + (job.tryAnyway() ? ", built with Try anyway" : "") + sim);
+            title.setText((metaLine != null ? metaLine + ", " : "") + (notIncluded != null ? unsupported : "done".equals(st) ? "已构建" : "pending".equals(st) ? "尚未构建" : failed ? "构建已停止"
+                    : "paused".equals(st) ? "已暂停" : "构建中") + (job.tryAnyway() ? "，以「仍然尝试」方式构建" : "") + sim);
             status.setText(notIncluded != null ? notIncluded : failed ? job.failureSummary() : job.statusText(alive));   // show the tool error beside Share build log
             int pct = (int) Math.round(job.overall() * 1000);
             bar.setProgress(pct);
-            bar.setStateDescription((pct / 10) + " percent");
+            bar.setStateDescription((pct / 10) + " %");
             detail.setText(job.detailText());
             bar.setVisibility(notIncluded != null ? View.GONE : View.VISIBLE);
             detail.setVisibility(notIncluded != null ? View.GONE : View.VISIBLE);
@@ -405,7 +405,7 @@ final class Ondevice {
             boolean running = alive && ("running".equals(st) || "paused".equals(st) && !"user".equals(job.reason()) && !"timeout".equals(job.reason()));
             boolean noFix = notIncluded != null || failed && PrepareText.FIX_NONE.equals(job.fix());   // nothing in this app can make it work: no Retry that cannot succeed
             boolean broken = failed && !alive && job.brokenApk(Job.installed(a));   // this app build cannot do it: no Retry until another install; an older pack may still play
-            go.setText(running ? "Pause" : "done".equals(st) && !job.apkChanged() ? "Prepare again" : failed ? "Retry" : "pending".equals(st) ? "Start" : "Resume");
+            go.setText(running ? "暂停" : "done".equals(st) && !job.apkChanged() ? "重新准备" : failed ? "重试" : "pending".equals(st) ? "开始" : "继续");
             go.setEnabled(!"done".equals(st) || job.apkChanged());
             go.setVisibility(noFix || broken ? View.GONE : View.VISIBLE);
             update.setVisibility(broken && Updater.available(a) ? View.VISIBLE : View.GONE);
@@ -420,20 +420,20 @@ final class Ondevice {
         void tryAnyway() {
             Job j = job;
             if (j == null || alive()) return;
-            new dev.peanuts.ui.Sheet(a).setTitle("Try anyway?").setMessage(PrepareText.ANYWAY_WARNING)
-                    .setPositiveButton("Try anyway", (d, w) -> {
+            new dev.peanuts.ui.Sheet(a).setTitle("仍然尝试？").setMessage(PrepareText.ANYWAY_WARNING)
+                    .setPositiveButton("仍然尝试", (d, w) -> {
                         if (a.needAccess(j.dump())) return;
                         try {
                             j.tryAnyway(true);
                             j.save();
                         } catch (IOException e) {
-                            a.error("The app could not save this build's progress: " + e.getMessage());   // build text in the player's words (0.1.8)
+                            a.error("应用无法保存此构建的进度：" + e.getMessage());   // build text in the player's words (0.1.8)
                             return;
                         }
                         show();
                         startService(j);
                     })
-                    .setNegativeButton("Cancel", null).show();
+                    .setNegativeButton("取消", null).show();
         }
 
         // A listed game whose shaders are being updated plays with its older library of the same ABI meanwhile (Pack.playableLibrary), as its own card did: the list
@@ -511,7 +511,7 @@ final class Ondevice {
             a.refresh();
             long[] miss = j.shadersMissing();   // Try anyway on a game version the profile was not made from: say briefly what it lacks and which version has it all
             Profile prof = Profile.of(j.titleId());
-            android.widget.Toast.makeText(a, g.name + " is ready to play." + (miss[0] > 0 && prof != null ? " " + PrepareText.missingShadersText(miss[0], miss[1], prof.supportedShort()) : ""),
+            android.widget.Toast.makeText(a, g.name + " 已可游玩。" + (miss[0] > 0 && prof != null ? " " + PrepareText.missingShadersText(miss[0], miss[1], prof.supportedShort()) : ""),
                     android.widget.Toast.LENGTH_LONG).show();
         }
 
@@ -551,7 +551,7 @@ final class Ondevice {
          */
         void picked(File dump, String titleId, boolean start, File packOverride, boolean again, boolean card, boolean anyBuild) {
             if (a.needAccess(dump)) return;
-            android.widget.Toast.makeText(a, "Checking the game files…", android.widget.Toast.LENGTH_SHORT).show();   // build text in the player's words (0.1.8)
+            android.widget.Toast.makeText(a, "正在检查游戏文件…", android.widget.Toast.LENGTH_SHORT).show();   // build text in the player's words (0.1.8)
             new Thread(() -> {
                 Found f = new Found();
                 boolean any = anyBuild;
@@ -589,7 +589,7 @@ final class Ondevice {
             if (!r.ok()) {
                 if (card) return;
                 if (r.otherBuild) untested(r, start, packOverride, again);   // a build this app does not list: say so, and offer Try anyway
-                else Ui.explain(a, "Cannot build this game", r.error, r.detail).setPositiveButton("OK", null).show();   // build text in the player's words (0.1.8)
+                else Ui.explain(a, "无法构建此游戏", r.error, r.detail).setPositiveButton("确定", null).show();   // build text in the player's words (0.1.8)
                 show();
                 return;
             }
@@ -604,14 +604,13 @@ final class Ondevice {
                         job = j;
                         show();
                         if (start) startService(j);
-                        else confirm("Resume the build?", j.statusText(false) + "\n\nTap Resume to go on from where it stopped.", "Resume", () -> startService(j));   // build text in the player's words (0.1.8)
+                        else confirm("继续构建？", j.statusText(false) + "\n\n点按「继续」可从这里接着进行。", "继续", () -> startService(j));   // build text in the player's words (0.1.8)
                         return;
                     }
                     if (!s.equals("done") && !s.isEmpty()) {   // unfinished, for another pack folder: never written over (its job.json is this dump's)
                         if (card) return;   // an automatic update leaves it to the user
-                        Ui.explain(a, "The build is not finished", "These game files are already being built into another folder. Tap Resume on its card, or delete "   // build text in the player's words (0.1.8)
-                                + "its working files first: tap ⋯, then Delete working files.", j.statusText(false) + "\n\n" + j.errorDetail())
-                                .setPositiveButton("OK", null).show();
+                        Ui.explain(a, "构建尚未完成", "这些游戏文件已在另一个文件夹中构建。请在其卡片上点按「继续」，或先删除它的工作文件：点按 ⋯，再选择「删除工作文件」。", j.statusText(false) + "\n\n" + j.errorDetail())
+                                .setPositiveButton("确定", null).show();
                         Job.remember(a, f.existing);
                         job = j;
                         show();
@@ -623,7 +622,7 @@ final class Ondevice {
             }
             // One job at a time: the service runs only the job it has, so a new one is not written or remembered while it runs
             if (alive() && job != null && !"done".equals(job.state())) {
-                a.error(job.name() + " is being built now. Tap Pause on its card first, then try again.");   // build text in the player's words (0.1.8)
+                a.error(job.name() + " 正在构建中。请先在其卡片上点按「暂停」，然后再试。");   // build text in the player's words (0.1.8)
                 return;
             }
             if (card && (f.pack == null || f.build != null)) return;   // an automatic update only updates the shaders of the card's own pack, when its code fits
@@ -637,26 +636,26 @@ final class Ondevice {
                 Runnable redo = () -> adopt(r, pd, code, shaders);
                 if (start) { redo.run(); return; }
                 int delta = shaders ? deltaShaders(pd, r.titleId) : -1;
-                String what = code && shaders ? (delta >= 0 ? "Converting the game's code takes a few minutes. " + shadersText(pd, r.titleId)   // build text in the player's words (0.1.8)
-                                : "Converting the game's code takes a few minutes. Then the app makes its shaders for this phone, " + ShaderLibs.jobMinutesText(Profile.of(r.titleId).shaderTotal) + ", in the background.")
-                        : code ? "Converting the game's code takes a few minutes, in the background. The shaders are up to date."
+                String what = code && shaders ? (delta >= 0 ? "转换游戏代码需要几分钟。" + shadersText(pd, r.titleId)   // build text in the player's words (0.1.8)
+                                : "转换游戏代码需要几分钟，之后应用会在后台为这台手机制作着色器，" + ShaderLibs.jobMinutesText(Profile.of(r.titleId).shaderTotal) + "。")
+                        : code ? "转换游戏代码需要几分钟，在后台进行。着色器已是最新。"
                         : shadersText(pd, r.titleId);
                 String why = (f.build != null ? f.build + "\n\n" : kitChanged ? dev.peanuts.build.PnkStore.KIT_CHANGED + "\n\n"
-                        : again && code ? "The build's game code was made by other tools than this app's.\n\n" : "") + (lp != null ? lp + "\n\n" : "");
-                Ui.explain(a, code ? "Update the build?" : "Make the shaders?", what, why + "Build: " + pd)
-                        .setPositiveButton(code ? "Prepare again" : "Prepare", (d, w) -> redo.run())
-                        .setNeutralButton("Pick another pack folder", (d, w) -> Folders.pickPack(a))
-                        .setNegativeButton("Cancel", null).show();
+                        : again && code ? "此构建的游戏代码是由本应用之外的其他工具制作的。\n\n" : "") + (lp != null ? lp + "\n\n" : "");
+                Ui.explain(a, code ? "更新构建？" : "制作着色器？", what, why + "构建：" + pd)
+                        .setPositiveButton(code ? "重新准备" : "准备", (d, w) -> redo.run())
+                        .setNeutralButton("选择其他游戏包文件夹", (d, w) -> Folders.pickPack(a))
+                        .setNegativeButton("取消", null).show();
                 return;
             }
             Profile prof = Profile.of(r.titleId);   // DumpCheck refused a dump without one
             // what it makes, how long, and the space it needs, plainly; where the files go is in Details
             String shown = Profile.shownVersion(r.titleId, r.version);   // build text in the player's words (0.1.8)
-            String text = String.format(Locale.getDefault(), "%s, %d DLC.\n\nThe app builds the game from your game files. Converting the game's code takes a few minutes, then it makes %s for this phone, %s in the background, best on the charger. You can tap Pause at any time.\n\nNeeds about 1.5 GB of free space, %.1f GB free now.",
-                    (!shown.isEmpty() ? PrepareText.capital(shown) : r.version == 0 ? "Base game" : "With an update") + (r.untested ? ", an untested game version" : ""), r.dlc, ShaderLibs.countText(Locale.getDefault(), prof.shaderTotal),
+            String text = String.format(Locale.getDefault(), "%s，%d 个 DLC。\n\n应用会从你的游戏文件构建游戏。转换游戏代码需要几分钟，之后会在后台为这台手机制作 %s，%s，最好接上充电器。你可以随时点按「暂停」。\n\n需要约 1.5 GB 可用空间，当前可用 %.1f GB。",
+                    (!shown.isEmpty() ? PrepareText.capital(shown) : r.version == 0 ? "本体游戏" : "含更新档") + (r.untested ? "，未经测试的游戏版本" : ""), r.dlc, ShaderLibs.countText(Locale.getDefault(), prof.shaderTotal),   // fork-i18n-ok: format string above keeps its placeholders
                     ShaderLibs.jobMinutesText(prof.shaderTotal), r.free / 1073741824.0);
-            String where = "Game files: " + r.dump + "\nVersion: " + Profile.versionName(r.version) + "\nWorking files: " + r.work + "\nBuild: " + AppStorage.pack(a, r.titleId)
-                    + (r.build >= 0 && r.build != r.version ? "\nIts code is " + prof.buildName(r.build) : "") + (r.buildIds.isEmpty() ? "" : "\nBuild IDs: " + r.buildIds);
+            String where = "游戏文件：" + r.dump + "\n版本：" + Profile.versionName(r.version) + "\n工作文件：" + r.work + "\n构建目录：" + AppStorage.pack(a, r.titleId)
+                    + (r.build >= 0 && r.build != r.version ? "\n其代码为 " + prof.buildName(r.build) : "") + (r.buildIds.isEmpty() ? "" : "\n构建 ID：" + r.buildIds);
             Runnable go = () -> {
                 try {
                     Job j = Job.create(r, AppStorage.pack(a, r.titleId));
@@ -667,7 +666,7 @@ final class Ondevice {
                     show();
                     startService(j);
                 } catch (Exception e) {
-                    a.error("The build could not start: " + e.getMessage());   // build text in the player's words (0.1.8)
+                    a.error("构建无法开始：" + e.getMessage());   // build text in the player's words (0.1.8)
                 }
             };
             if (start) go.run();
@@ -683,11 +682,11 @@ final class Ondevice {
             dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
             box.text(text);
             box.add(Ui.details(a, where), dev.peanuts.ui.Sheet.LABEL);
-            box.group(Ui.small(a, "Have a pack made elsewhere (on a computer, or exported from another phone)?"));
+            box.group(Ui.small(a, "已经有在别处做好的游戏包（在电脑上做的，或从另一台手机导出的）？"));
             AlertDialog[] d = new AlertDialog[1];
-            box.under(Ui.button(a, "Use an existing pack…", Ui.Kind.SOFT, v -> { d[0].dismiss(); a.pickPackFor(r.dump, r.titleId); }));
-            box.under(Ui.button(a, "Import pack…", Ui.Kind.SOFT, v -> { d[0].dismiss(); PackUi.importPick(a, a.cardFor(r.dump, r.titleId)); }));
-            d[0] = Ui.sheet(a, "Prepare " + prof.name + "?", box).setPositiveButton("Prepare", (x, w) -> go.run()).setNegativeButton("Cancel", null).show();
+            box.under(Ui.button(a, "使用现有游戏包…", Ui.Kind.SOFT, v -> { d[0].dismiss(); a.pickPackFor(r.dump, r.titleId); }));
+            box.under(Ui.button(a, "导入游戏包…", Ui.Kind.SOFT, v -> { d[0].dismiss(); PackUi.importPick(a, a.cardFor(r.dump, r.titleId)); }));
+            d[0] = Ui.sheet(a, "准备 " + prof.name + "？", box).setPositiveButton("准备", (x, w) -> go.run()).setNegativeButton("取消", null).show();
         }
 
         /** A pack that is already there (PackCheck): ready (a done job pointing at it, the game added to the list), or a job that redoes its code, its shaders or both */
@@ -713,9 +712,9 @@ final class Ondevice {
                     return;
                 }
                 show();
-                new dev.peanuts.ui.Sheet(a).setTitle("Ready to play").setMessage("Its build fits these game files: nothing needs building.\n\nBuild: " + packDir).setPositiveButton("OK", null).show();   // build text in the player's words (0.1.8)
+                new dev.peanuts.ui.Sheet(a).setTitle("已可游玩").setMessage("它的构建与这些游戏文件相符：无需构建。\n\n构建目录：" + packDir).setPositiveButton("确定", null).show();   // build text in the player's words (0.1.8)
             } catch (Exception e) {
-                a.error("The app could not use this build: " + e.getMessage() + "\n\nBuild: " + packDir);
+                a.error("应用无法使用此构建：" + e.getMessage() + "\n\n构建目录：" + packDir);
             }
         }
 
@@ -725,14 +724,14 @@ final class Ondevice {
          */
         void untested(DumpCheck.Result r, boolean start, File packOverride, boolean again) {
             Profile p = Profile.of(r.titleId);
-            Ui.explain(a, "Untested game version" + (p != null ? " of " + p.name : ""), r.error + "\n\n" + PrepareText.ANYWAY_WARNING, r.detail)   // build text in the player's words (0.1.8)
-                    .setPositiveButton("Try anyway", (d, w) -> picked(r.dump, r.titleId, start, packOverride, again, false, true))
-                    .setNeutralButton("Use a pack…", (d, w) -> a.pickPackFor(r.dump, r.titleId))
-                    .setNegativeButton("Cancel", null).show();
+            Ui.explain(a, "未测试的游戏版本" + (p != null ? " · " + p.name : ""), r.error + "\n\n" + PrepareText.ANYWAY_WARNING, r.detail)   // build text in the player's words (0.1.8)
+                    .setPositiveButton("仍然尝试", (d, w) -> picked(r.dump, r.titleId, start, packOverride, again, false, true))
+                    .setNeutralButton("使用游戏包…", (d, w) -> a.pickPackFor(r.dump, r.titleId))
+                    .setNegativeButton("取消", null).show();
         }
 
         void confirm(String t, String msg, String yes, Runnable r) {
-            new dev.peanuts.ui.Sheet(a).setTitle(t).setMessage(msg).setPositiveButton(yes, (d, w) -> r.run()).setNegativeButton("Cancel", null).show();
+            new dev.peanuts.ui.Sheet(a).setTitle(t).setMessage(msg).setPositiveButton(yes, (d, w) -> r.run()).setNegativeButton("取消", null).show();
         }
 
         void startService(Job j) {
@@ -756,7 +755,7 @@ final class Ondevice {
 
         void goOrPause() {
             if (job == null) return;
-            if (go.getText().toString().equals("Pause")) { pauseJob("launcher"); return; }
+            if (go.getText().toString().equals("暂停")) { pauseJob("launcher"); return; }   // fork-i18n-ok: checks this class's button label
             // a finished job of an earlier app version (its shaders or code are another version's: the card comes back with "Resume" after an update). Its
             // game is built again from this fork's build sheet, which keeps the pack's note, its companion and its builds with mods in step (dev.peanuts.build.Prepare);
             // upstream's own job from here made the shaders again and nothing else
@@ -773,7 +772,7 @@ final class Ondevice {
             Pack p;
             try { p = Pack.read(job.pack()); } catch (IOException e) { a.error(e.getMessage()); return; }
             if (p.simulated) {
-                a.error("This build was made by the simulated engine, so it is only a placeholder and the game does not start. Play is on because the build and its shaders are complete.");   // build text in the player's words (0.1.8)
+                a.error("此构建由模拟引擎制作，只是个占位，游戏无法启动。「游玩」之所以可用，是因为构建及其着色器已完成。");   // build text in the player's words (0.1.8)
                 return;
             }
             Game g = new Game(job.titleId(), p.name.isEmpty() ? job.name() : p.name, job.dump().getPath(), job.pack().getPath());
@@ -791,7 +790,7 @@ final class Ondevice {
             Job j = job;
             boolean running = alive() && ("running".equals(j.state()) || "paused".equals(j.state()) && !"user".equals(j.reason()) && !"timeout".equals(j.reason()));
             dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
-            TextView info = Ui.small(a, j.statusText(alive()) + "\n\nDump: " + j.dump() + "\nWorking files: " + j.dir() + "\nPack: " + j.pack() + "\nLogs: " + new File(j.dir(), "logs"));
+            TextView info = Ui.small(a, j.statusText(alive()) + "\n\n转储：" + j.dump() + "\n工作文件：" + j.dir() + "\n游戏包：" + j.pack() + "\n日志：" + new File(j.dir(), "logs"));
             info.setTextIsSelectable(true);
             box.group(info);
             android.app.AlertDialog[] d = new android.app.AlertDialog[1];
@@ -799,32 +798,32 @@ final class Ondevice {
             line.setBackgroundColor(Ui.col(a, R.color.pn_card_stroke));
             line.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)));
             box.group(line);
-            Button share = Ui.button(a, "Share log", Ui.Kind.QUIET, v -> { d[0].dismiss(); dev.peanuts.ui.BuildLogUi.shareLog(a, j.titleId(), j.name(), null, null); });   // Share log, the build or the game's newest run
+            Button share = Ui.button(a, "分享日志", Ui.Kind.QUIET, v -> { d[0].dismiss(); dev.peanuts.ui.BuildLogUi.shareLog(a, j.titleId(), j.name(), null, null); });   // Share log, the build or the game's newest run
             share.setLayoutParams(Ui.wrap());
             box.group(share);
-            if (running) box.note("Pause first to forget or delete.");
-            Button f = Ui.button(a, "Forget this job…", Ui.Kind.QUIET, v -> { d[0].dismiss(); forget(); });
+            if (running) box.note("请先暂停，才能「忘记」或「删除」。");
+            Button f = Ui.button(a, "忘记此任务…", Ui.Kind.QUIET, v -> { d[0].dismiss(); forget(); });
             f.setEnabled(!running);
             f.setLayoutParams(Ui.wrap());
             box.group(f);
-            Button w = Ui.button(a, "Delete working files…", Ui.Kind.DANGER, v -> { d[0].dismiss(); deleteWork(j, false); });
+            Button w = Ui.button(a, "删除工作文件…", Ui.Kind.DANGER, v -> { d[0].dismiss(); deleteWork(j, false); });
             w.setEnabled(!running);
             w.setLayoutParams(Ui.wrap());
             box.under(w);
             if (ownPack(j) != null) {
-                Button pk = Ui.button(a, "Delete the prepared pack too…", Ui.Kind.DANGER, v -> { d[0].dismiss(); deleteWork(j, true); });
+                Button pk = Ui.button(a, "同时删除已准备的游戏包…", Ui.Kind.DANGER, v -> { d[0].dismiss(); deleteWork(j, true); });
                 pk.setEnabled(!running);
                 pk.setLayoutParams(Ui.wrap());
                 box.under(pk);
             }
-            d[0] = Ui.sheet(a, "Preparing " + j.name(), box).setPositiveButton("Done", null).show();
+            d[0] = Ui.sheet(a, "正在准备 " + j.name(), box).setPositiveButton("完成", null).show();
         }
 
         void forget() {
             if (job == null) return;
-            Ui.confirmDanger(a, "Forget this job?", "Deleted: nothing. The screen stops showing the job.\n\nKept: its files in " + job.dir()
-                    + ", the pack, your dump and your saves. Picking the same dump again finds the job.\n\nThe split's kept progress (a copy in the app's own storage) "
-                    + "is deleted when a job of another game starts; until then an unfinished split resumes from it.", "Forget", () -> {
+            Ui.confirmDanger(a, "忘记此任务？", "不会删除任何内容，界面只是不再显示该任务。\n\n将保留：它在 " + job.dir()
+                    + " 中的文件、游戏包、你的转储与存档。再次选择同一个转储即可找回该任务。\n\n拆分保留的进度（应用自身存储中的副本） "
+                    + "会在另一个游戏的任务开始时被删除；在那之前，未完成的拆分可据此接着进行。", "忘记", () -> {
                 Job.remember(a, null);
                 job = null;
                 show();
@@ -853,18 +852,18 @@ final class Ondevice {
             if (pk != null && !inside(pk, dir)) gone.add(pk);
             for (File g : gone) {
                 if (inside(g, j.dump()) || save != null && inside(g, save)) {
-                    a.error("Not deleted: " + g + " holds or is inside " + (inside(g, j.dump()) ? "your dump" : "your save folder") + ".");
+                    a.error("未删除：" + g + " 包含或位于" + (inside(g, j.dump()) ? "你的转储" : "你的存档文件夹") + "之内。");
                     return;
                 }
             }
-            StringBuilder m = new StringBuilder("Deleted:\n· the working files in " + dir + " (rewritten code, split and translated shaders, the job's progress)"
-                    + "\n· the split's kept progress and the translated shaders kept in the app's own storage");
-            if (pk != null) m.append(inside(pk, dir) ? " with the pack inside it" : "\n· the prepared pack and its shader library in " + pk);
-            m.append("\n\nKept: your dump (" + j.dump() + ") and your saves").append(save != null ? " (" + save + ")" : "")
-                    .append(pk == null ? ", and the pack (" + j.pack() + ")" : "").append(". Saves are never deleted here.");
-            m.append(pk != null ? "\n\nThe game will not start until it is prepared again (about 30-45 minutes)." : "\n\nA new Prepare starts from the beginning.");
-            Ui.confirmDanger(a, pk != null ? "Delete the prepared pack?" : "Delete working files?", m, "Delete", () -> {
-                android.app.AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage("Deleting…").setCancelable(false).show();
+            StringBuilder m = new StringBuilder("将删除：\n· " + dir + " 中的工作文件（重写后的代码、拆分与转换后的着色器、任务进度）"
+                    + "\n· 拆分保留的进度，以及应用自身存储中保留的已转换着色器");
+            if (pk != null) m.append(inside(pk, dir) ? "（其中含游戏包）" : "\n· " + pk + " 中已准备的游戏包及其着色器库");
+            m.append("\n\n将保留：你的转储（" + j.dump() + "）与你的存档").append(save != null ? "（" + save + "）" : "")
+                    .append(pk == null ? "，以及游戏包（" + j.pack() + "）" : "").append("。此处永远不会删除存档。");
+            m.append(pk != null ? "\n\n在重新准备之前，游戏无法启动（约需 30–45 分钟）。" : "\n\n再次准备会从头开始。");
+            Ui.confirmDanger(a, pk != null ? "删除已准备的游戏包？" : "删除工作文件？", m, "删除", () -> {
+                android.app.AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage("正在删除…").setCancelable(false).show();
                 new Thread(() -> {
                     for (File g : gone) Job.deleteTree(g);
                     Job.deleteTree(j.splitScan(a));   // the split's kept scan results, in the app's own storage
@@ -875,7 +874,7 @@ final class Ondevice {
                         job = null;
                         show();
                         a.refresh();
-                        android.widget.Toast.makeText(a, "Deleted. Your game files and saves are untouched.", android.widget.Toast.LENGTH_LONG).show();   // build text in the player's words (0.1.8)
+                        android.widget.Toast.makeText(a, "已删除。你的游戏文件和存档未受影响。", android.widget.Toast.LENGTH_LONG).show();   // build text in the player's words (0.1.8)
                     });
                 }, "nxpack-delete").start();
             });

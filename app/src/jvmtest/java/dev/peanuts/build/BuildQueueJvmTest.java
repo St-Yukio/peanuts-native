@@ -85,13 +85,13 @@ public final class BuildQueueJvmTest {
         c.set(java.util.Calendar.HOUR_OF_DAY, 7);
         c.set(java.util.Calendar.MINUTE, 0);
         same(16L * 3_600_000, BuildQueue.untilNight(c), "at 7:00 the next night is sixteen hours away");
-        same("23:00 to 7:00", BuildQueue.nightHours(), "the setting's words");
+        same("23:00 至 7:00", BuildQueue.nightHours(), "the setting's words");
         c.set(java.util.Calendar.HOUR_OF_DAY, 22);
         c.set(java.util.Calendar.MINUTE, 54);
         same(6L * 60_000, BuildQueue.startsIn(BuildQueue.WAIT_NIGHT, c), "Up next's time: a queue waiting for the night starts at 23:00");
         same(-1L, BuildQueue.startsIn(BuildQueue.WAIT_CHARGER, c), "waiting for the charger: no time");
         same(0L, BuildQueue.startsIn(null, c), "no wait: now");
-        check(BuildQueue.waitText(BuildQueue.WAIT_NIGHT).endsWith("starts at 23:00.") && !BuildQueue.waitText(BuildQueue.WAIT_CHARGER).isEmpty(), "both waits in words");
+        check(BuildQueue.waitText(BuildQueue.WAIT_NIGHT).endsWith("将在 23:00 自动开始。") && !BuildQueue.waitText(BuildQueue.WAIT_CHARGER).isEmpty(), "both waits in words");
     }
 
 
@@ -115,7 +115,7 @@ public final class BuildQueueJvmTest {
         q.start(c.id, now++);
         q.finish(c.id, true, "", "ok", now++);
         check(!q.active(), "all built: nothing to do");
-        same("All 3 games are ready to play.", q.summary(), "the summary");
+        same("全部 3 款游戏均已可游玩。", q.summary(), "the summary");
         same(3, q.readyCount(), "three ready");
         BuildQueue again = new BuildQueue(f);
         check(!again.active() && !again.damaged(), "read back: nothing to do, nothing damaged");
@@ -192,7 +192,7 @@ public final class BuildQueueJvmTest {
         BuildQueue.Item s = last.get(a.id);
         check(s.stopped(), "stopped after " + BuildQueue.MAX_TRIES + " starts");
         same(BuildListener.OTHER, s.code, "its code");
-        check(s.message.contains("ended " + BuildQueue.MAX_TRIES + " times"), "it says why: " + s.message);
+        check(s.message.contains("意外退出了 " + BuildQueue.MAX_TRIES + " 次"), "it says why: " + s.message);
         same(b.id, last.next().id, "the queue goes on with the next");
         same("1 of 2", last.placeText(s), "it keeps its place in the batch");
         check(!new BuildQueue(f).get(b.id).cut, "the mark is not in the file: a queue read again marks only what still ran");   // #348
@@ -216,7 +216,7 @@ public final class BuildQueueJvmTest {
         same(Arrays.asList(A, B), ids(r.stopped()), "both stopped ones kept, in order");
         same("prepare", r.get(a.id).step, "the step it stopped in");
         same(BuildListener.TOOL_STOPPED, r.get(a.id).code, "its code");
-        same("1 of 3 games are ready to play. Mario Kart stopped: Translating shaders stopped. Animal Crossing was stopped.", r.summary(), "the summary");
+        same("1 / 共 3 款游戏已可游玩。 Mario Kart 已停止：Translating shaders stopped. Animal Crossing 已被停止。", r.summary(), "the summary");
         same(A, r.of(A).titleId(), "a stopped game has its item");
         // built again, and ready: its stopped item goes
         BuildQueue.Item again = r.add(req(A, "Mario Kart", root), false, now++);
@@ -228,7 +228,7 @@ public final class BuildQueueJvmTest {
         BuildQueue.Item only = one.add(req(D, "Link's Awakening", root), false, now++);
         one.start(only.id, now++);
         one.finish(only.id, false, BuildListener.OUT_OF_SPACE, "Not enough free space to import Link's Awakening", now++);
-        same("The game is not ready. Link's Awakening stopped: Not enough free space to import Link's Awakening.", one.summary(), "a batch of one");
+        same("该游戏尚未就绪。 Link's Awakening 已停止：Not enough free space to import Link's Awakening.", one.summary(), "a batch of one");
     }
 
     /** Stop interrupts the worker, which then writes the stopped game's end: the file is written all the same. It threw ClosedByInterruptException, the game
