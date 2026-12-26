@@ -47,47 +47,47 @@ public final class LibrarySettings {
     public static void add(Activity a, LinearLayout content) {
         rowsOf = a;
         BottomScreen.page(a);   // bottom screen: logo
-        PUi.add(content, PUi.section(a, "Library"), 16);
+        PUi.add(content, PUi.section(a, "游戏库"), 16);
         LinearLayout card = PUi.add(content, PUi.listCard(a), 8);
         // a row that opens a picker or another screen ticks; Rescan, which acts at once, clicks (Haptics)
         LibraryFolders.rows(a, card);   // each folder a row, then Add folder (issue #546)
-        keysRow = new PUi.Setting(a, "🔑", "Keys", Haptics.on(Haptics.Word.TICK, v -> pickKeys(a))).chevron(a);
+        keysRow = new PUi.Setting(a, "🔑", "密钥", Haptics.on(Haptics.Word.TICK, v -> pickKeys(a))).chevron(a);
         card.addView(keysRow.view);
-        fontsRow = new PUi.Setting(a, "🔤", "Firmware", Haptics.on(Haptics.Word.TICK, v -> pickFirmwareSource(a))).chevron(a);
+        fontsRow = new PUi.Setting(a, "🔤", "固件", Haptics.on(Haptics.Word.TICK, v -> pickFirmwareSource(a))).chevron(a);
         card.addView(fontsRow.view);
         PUi.add(card, PUi.body(a, KEYS_FIRMWARE_GUIDANCE), 12);
-        rescanRow = new PUi.Setting(a, "🔄", "Rescan", Haptics.on(Haptics.Word.CLICK, v -> { rescanAsked = true; Library.rescan(a); scanned(); })).value(rescanValue(a)).chevron(a);
+        rescanRow = new PUi.Setting(a, "🔄", "重新扫描", Haptics.on(Haptics.Word.CLICK, v -> { rescanAsked = true; Library.rescan(a); scanned(); })).value(rescanValue(a)).chevron(a);
         card.addView(rescanRow.view);
         // Builds (SettingsSections): when a new build of the queue may start (BuildService.waitFor); the game that builds goes on either way
-        PUi.Setting charge = new PUi.Setting(a, "🔌", "Only while charging", null).value("A new build starts only while the phone charges")
+        PUi.Setting charge = new PUi.Setting(a, "🔌", "仅充电时", null).value("A new build starts only while the phone charges")
                 .toggle(a, PeanutsPrefs.buildOnlyCharging(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.buildOnlyCharging(a, on); dev.peanuts.build.BuildPipeline.lookAgain(a); });
         charge.view.setOnClickListener(v -> charge.toggle.toggle());
         card.addView(charge.view);
-        PUi.Setting night = new PUi.Setting(a, "🌙", "Overnight", null).value("Builds start from " + dev.peanuts.build.BuildQueue.nightHours())
+        PUi.Setting night = new PUi.Setting(a, "🌙", "夜间构建", null).value("Builds start from " + dev.peanuts.build.BuildQueue.nightHours())
                 .toggle(a, PeanutsPrefs.buildOvernight(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.buildOvernight(a, on); dev.peanuts.build.BuildPipeline.lookAgain(a); if (on) askAlarms(a); });
         night.view.setOnClickListener(v -> night.toggle.toggle());
         card.addView(night.view);
-        directNspRow = new PUi.Setting(a, "", "Load NSP / XCI directly", null)
+        directNspRow = new PUi.Setting(a, "", "直接加载 NSP / XCI", null)
                 .toggle(a, PeanutsPrefs.directNsp(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.directNsp(a, on); refreshRows(); });
         directNspRow.view.setOnClickListener(v -> directNspRow.toggle.toggle());
         card.addView(directNspRow.view);
         // PC: the builder on a computer may show what it does and what it can bring (PcBar); Ignore PCs leaves its file unread until it is off again
-        PUi.Setting pcRow = new PUi.Setting(a, "", "Ignore PCs", null).value(PcBar.lastLine(a))
+        PUi.Setting pcRow = new PUi.Setting(a, "", "忽略电脑", null).value(PcBar.lastLine(a))
                 .toggle(a, dev.peanuts.ctl.PcWatch.ignore(a), (b, on) -> { Feel.toggled(b, on); dev.peanuts.ctl.PcWatch.ignore(a, on); });
         pcRow.view.setOnClickListener(v -> pcRow.toggle.toggle());
         card.addView(pcRow.view);
-        card.addView(new PUi.Setting(a, "🧹", "Free up space", Haptics.on(Haptics.Word.TICK, v -> freeUpSpace(a)))
+        card.addView(new PUi.Setting(a, "🧹", "释放空间", Haptics.on(Haptics.Word.TICK, v -> freeUpSpace(a)))
                 .value("Delete original dumps of games already built").chevron(a).view);
         String played = dev.peanuts.launch.PlayTime.totalLine(a);   // the total play time of every game (dev.peanuts.launch.PlayTime), once one was played
-        if (played != null) { PUi.Setting pr = new PUi.Setting(a, "⏱️", "Played", null).value(played); pr.view.setClickable(false); pr.view.setFocusable(false); card.addView(pr.view); }
+        if (played != null) { PUi.Setting pr = new PUi.Setting(a, "⏱️", "游玩时长", null).value(played); pr.view.setClickable(false); pr.view.setFocusable(false); card.addView(pr.view); }
         // Home view (Settings › App › Look): how Home shows the games; the five at once, as the View button held on Home (Library.chooseView)
-        homeViewRow = new PUi.Setting(a, "", "Home view", Haptics.on(Haptics.Word.TICK, v -> Library.chooseView(a, LibrarySettings::refreshRows))).chevron(a);   // no emoji: its tile is the "library" icon (SettingsSections)
+        homeViewRow = new PUi.Setting(a, "", "主界面布局", Haptics.on(Haptics.Word.TICK, v -> Library.chooseView(a, LibrarySettings::refreshRows))).chevron(a);   // no emoji: its tile is the "library" icon (SettingsSections)
         card.addView(homeViewRow.view);
         // Theme: the Theme page (dev.peanuts.ui.ThemePage), the chosen theme's name as the value
-        themeRow = new PUi.Setting(a, "🎨", "Theme", Haptics.on(Haptics.Word.TICK, v -> ThemePage.open(a))).chevron(a);
+        themeRow = new PUi.Setting(a, "🎨", "主题", Haptics.on(Haptics.Word.TICK, v -> ThemePage.open(a))).chevron(a);
         card.addView(themeRow.view);
         // Haptics and Motion: each row is its own switch between two values, System (the default: what Android's settings say) and the quieter one
-        hapticsRow = new PUi.Setting(a, "📳", "Haptics", v -> {
+        hapticsRow = new PUi.Setting(a, "📳", "触感反馈", v -> {
             boolean off = !PeanutsPrefs.hapticsOff(a);
             PeanutsPrefs.hapticsOff(a, off);
             Haptics.refresh(a);
@@ -95,7 +95,7 @@ public final class LibrarySettings {
             refreshRows();
         });
         card.addView(hapticsRow.view);
-        motionRow = new PUi.Setting(a, "🎞️", "Motion", v -> {
+        motionRow = new PUi.Setting(a, "🎞️", "动效", v -> {
             PeanutsPrefs.motionReduced(a, !PeanutsPrefs.motionReduced(a));
             Motion.refresh(a);
             Haptics.play(v, Haptics.Word.CLICK);
@@ -103,7 +103,7 @@ public final class LibrarySettings {
         });
         card.addView(motionRow.view);
         // Sounds: the app's feedback sounds (Sounds), the same switch as the in-game menu's Menu sounds
-        soundsRow = new PUi.Setting(a, "", "Sounds", v -> {   // no emoji: its tile is Peanuts' "sound" icon (SettingsSections)
+        soundsRow = new PUi.Setting(a, "", "音效", v -> {   // no emoji: its tile is Peanuts' "sound" icon (SettingsSections)
             Sounds.on(a, !Sounds.on(a));
             Haptics.refresh(a);
             Haptics.play(v, Haptics.Word.CLICK);   // heard when it turns on, nothing when it turns off
@@ -114,7 +114,7 @@ public final class LibrarySettings {
         // Swap screens: only where there is a second display to swap with (dev.peanuts.screens.Screens)
         swapRow = null;
         if (dev.peanuts.companion.Companion.hasSecondDisplay(a)) {
-            swapRow = new PUi.Setting(a, "🔃", "Swap screens", v -> {
+            swapRow = new PUi.Setting(a, "🔃", "互换屏幕", v -> {
                 PeanutsPrefs.swapScreens(a, !PeanutsPrefs.swapScreens(a));
                 Haptics.play(v, Haptics.Word.CLICK);
                 refreshRows();
@@ -122,7 +122,7 @@ public final class LibrarySettings {
             card.addView(swapRow.view);
         }
         // TV and monitors: the system decides what a TV shows (the default), or a game plays on it (dev.peanuts.screens.Screens, #358)
-        tvRow = new PUi.Setting(a, "", "TV and monitors", v -> {   // no emoji: its tile is Peanuts' "tv" icon (SettingsSections, SettingsPage.rowIcon)
+        tvRow = new PUi.Setting(a, "", "电视与显示器", v -> {   // no emoji: its tile is Peanuts' "tv" icon (SettingsSections, SettingsPage.rowIcon)
             PeanutsPrefs.tvPlay(a, !PeanutsPrefs.tvPlay(a));
             Haptics.play(v, Haptics.Word.CLICK);
             refreshRows();
@@ -132,14 +132,14 @@ public final class LibrarySettings {
         // use the device's own second screen only, dev.peanuts.screens.Screens.deviceScreen); Settings › Screens names them in a line on any other device (ScreensCard)
         bottomRow = gamesRow = null;
         if (dev.peanuts.companion.Companion.hasSecondDisplay(a)) {
-            bottomRow = new PUi.Setting(a, "📱", "Bottom screen", v -> {
+            bottomRow = new PUi.Setting(a, "📱", "下屏", v -> {
                 PeanutsPrefs.bottomScreen(a, !PeanutsPrefs.bottomScreen(a));
                 BottomScreen.settingChanged();
                 Haptics.play(v, Haptics.Word.CLICK);
                 refreshRows();
             });
             card.addView(bottomRow.view);
-            gamesRow = new PUi.Setting(a, "🎮", "Games without a companion", v -> {
+            gamesRow = new PUi.Setting(a, "🎮", "无伴侣的游戏", v -> {
                 if (!PeanutsPrefs.bottomScreen(a)) { Haptics.play(v, Haptics.Word.REJECT); return; }
                 // Android, then Stats, then Cover, then Android again
                 boolean in = PeanutsPrefs.bottomScreenInGames(a);
@@ -153,21 +153,21 @@ public final class LibrarySettings {
             card.addView(gamesRow.view);
             // Match main screen brightness (#1666): off by default, so the second screen keeps its own brightness; on, the companion follows the main
             // screen's slider (dev.peanuts.companion.CompanionPage). From the next game start
-            PUi.Setting bright = new PUi.Setting(a, "", "Match main screen brightness", null).value("The companion's screen follows the main screen's brightness")
+            PUi.Setting bright = new PUi.Setting(a, "", "跟随主屏亮度", null).value("The companion's screen follows the main screen's brightness")
                     .toggle(a, PeanutsPrefs.companionBrightness(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.companionBrightness(a, on); });
             bright.view.setOnClickListener(v -> bright.toggle.toggle());
             card.addView(bright.view);
         }
         // Companion on a TV (#1087): while a game plays on this device, a connected TV or monitor shows its companion (dev.peanuts.companion.Companion.companionDisplay).
         // No emoji: its tile is Peanuts' "tv-companion" icon, "tv" while it is off (SettingsSections)
-        tvCompanionRow = new PUi.Setting(a, "", "Companion on a TV", null).toggle(a, PeanutsPrefs.tvCompanion(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.tvCompanion(a, on); refreshRows(); });
+        tvCompanionRow = new PUi.Setting(a, "", "电视上的双屏伴侣", null).toggle(a, PeanutsPrefs.tvCompanion(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.tvCompanion(a, on); refreshRows(); });
         tvCompanionRow.view.setOnClickListener(v -> { if (tvCompanionRow.toggle.isEnabled()) tvCompanionRow.toggle.toggle(); });
         card.addView(tvCompanionRow.view);
         // Companion beside the game (dev.peanuts.companion.CompanionBeside): only on a device without a second screen, where it shares the one screen with the game.
         // No emoji: its tile is Peanuts' "beside" icon, "screen-landscape" while it is off (SettingsSections)
         besideRow = null;
         if (!dev.peanuts.companion.Companion.hasSecondDisplay(a)) {
-            besideRow = new PUi.Setting(a, "", "Companion beside the game", null).toggle(a, PeanutsPrefs.beside(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.beside(a, on); refreshRows(); });
+            besideRow = new PUi.Setting(a, "", "游戏旁的双屏伴侣", null).toggle(a, PeanutsPrefs.beside(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.beside(a, on); refreshRows(); });
             besideRow.view.setOnClickListener(v -> besideRow.toggle.toggle());
             card.addView(besideRow.view);
         }
@@ -189,23 +189,23 @@ public final class LibrarySettings {
             return true;
         });
         // The in-game panel's Mods tab for every game (dev.peanuts.mods.ModsTab; SettingsSections puts the row under App › In-game panel)
-        PUi.Setting modsTab = new PUi.Setting(a, "", "Mods tab", null).value("Cheats and mods in the quick menu")
+        PUi.Setting modsTab = new PUi.Setting(a, "", "Mod 标签页", null).value("Cheats and mods in the quick menu")
                 .toggle(a, PeanutsPrefs.modsTabAll(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.modsTabAll(a, on); });
         modsTab.view.setOnClickListener(v -> modsTab.toggle.toggle());
         card.addView(modsTab.view);
         // The player's own button for the in-game quick menu (QuickButton; SettingsSections puts the row under Controls › Controller)
-        PUi.Setting quick = new PUi.Setting(a, "", "Quick menu button", null).chevron(a).value(QuickButton.label(a));
+        PUi.Setting quick = new PUi.Setting(a, "", "快捷菜单按钮", null).chevron(a).value(QuickButton.label(a));
         quick.view.setOnClickListener(v -> QuickButton.row(a, () -> quick.value(QuickButton.label(a))));
         card.addView(quick.view);
         // The app's own update (dev.peanuts.update.Updates; SettingsSections puts the rows under App › Updates): a newer version that is known, and what this one brought
         if (dev.peanuts.update.Updates.offer() != null) {
-            PUi.Setting up = new PUi.Setting(a, "", "App update", Haptics.on(Haptics.Word.TICK, v -> UpdatePage.open(a))).chevron(a);
+            PUi.Setting up = new PUi.Setting(a, "", "应用更新", Haptics.on(Haptics.Word.TICK, v -> UpdatePage.open(a))).chevron(a);
             UpdateHint.follow(up.view, () -> up.value(UpdateHint.line()));
             card.addView(up.view);
         }
-        card.addView(new PUi.Setting(a, "", "Changelog", Haptics.on(Haptics.Word.TICK, v -> UpdatePage.openNotes(a))).chevron(a)
+        card.addView(new PUi.Setting(a, "", "更新日志", Haptics.on(Haptics.Word.TICK, v -> UpdatePage.openNotes(a))).chevron(a)
                 .value("What is new in " + dev.peanuts.update.Shown.version(dev.peanuts.app.BuildConfig.VERSION_NAME)).view);
-        PUi.Setting beta = new PUi.Setting(a, "", "Beta updates", null).value("Also offer a new version on its first day, before it is a full release")
+        PUi.Setting beta = new PUi.Setting(a, "", "测试版更新", null).value("Also offer a new version on its first day, before it is a full release")
                 .toggle(a, PeanutsPrefs.betaUpdates(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.betaUpdates(a, on); UpdatePage.betaChanged(a, on); });
         beta.view.setOnClickListener(v -> beta.toggle.toggle());
         card.addView(beta.view);
@@ -216,7 +216,7 @@ public final class LibrarySettings {
         // Smooth Experience (dev.peanuts.smooth; SettingsSections puts the row under App › Extras): its switch (on by default), and right under it, while it is on, one switch
         // per thing it takes away (SmoothItems, all on by default), in a tinted block set in under the switch's title, so they read as its parts. The block
         // is not a row of its own: SettingsPage carries it with the row it follows
-        smoothRow = new PUi.Setting(a, "", "Smooth Experience", null)
+        smoothRow = new PUi.Setting(a, "", "顺畅体验", null)
                 .toggle(a, dev.peanuts.smooth.Smooth.on(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.smooth(a, on); refreshRows(); });
         smoothRow.view.setOnClickListener(v -> smoothRow.toggle.toggle());
         card.addView(smoothRow.view);
@@ -226,12 +226,12 @@ public final class LibrarySettings {
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         bp.leftMargin = PUi.dp(a, 52); bp.rightMargin = PUi.dp(a, 6); bp.bottomMargin = PUi.dp(a, 6);   // under the switch's title, not its tile
         card.addView(smoothBox, bp);
-        smoothPart(a, smoothBox, new PUi.Setting(a, "", "Start screen", null), dev.peanuts.smooth.SmoothItems.START_LOG);
-        smoothPart(a, smoothBox, new PUi.Setting(a, "", "Preparing graphics notice", null), dev.peanuts.smooth.SmoothItems.WARM);
-        smoothPart(a, smoothBox, new PUi.Setting(a, "", "Graphics driver notice", null), dev.peanuts.smooth.SmoothItems.SKIP);
+        smoothPart(a, smoothBox, new PUi.Setting(a, "", "启动画面", null), dev.peanuts.smooth.SmoothItems.START_LOG);
+        smoothPart(a, smoothBox, new PUi.Setting(a, "", "图形准备提示", null), dev.peanuts.smooth.SmoothItems.WARM);
+        smoothPart(a, smoothBox, new PUi.Setting(a, "", "图形驱动提示", null), dev.peanuts.smooth.SmoothItems.SKIP);
         // Play with other apps' sound (#819; SettingsSections puts the row under App › Extras): off, a game asks for the audio focus as before; on, it plays beside
         // a video in picture-in-picture or music, and only a phone call interrupts its sound (GameActivity.hostSetup, AudioFocus). From the next game start
-        mixAudioRow = new PUi.Setting(a, "", "Play with other apps' sound", null)
+        mixAudioRow = new PUi.Setting(a, "", "与其他应用声音同播", null)
                 .toggle(a, PeanutsPrefs.mixAudio(a), (b, on) -> {
                     Feel.toggled(b, on);
                     PeanutsPrefs.mixAudio(a, on);
@@ -240,7 +240,7 @@ public final class LibrarySettings {
         mixAudioRow.view.setOnClickListener(v -> mixAudioRow.toggle.toggle());
         card.addView(mixAudioRow.view);
         // Developer view (dev.peanuts.smooth.DevView; under Developer › Testing): the testers' toasts and the in-game menu's tool words, or neither
-        devRow = new PUi.Setting(a, "", "Developer view", null)
+        devRow = new PUi.Setting(a, "", "开发者视图", null)
                 .toggle(a, dev.peanuts.smooth.DevView.on(a), (b, on) -> { Feel.toggled(b, on); dev.peanuts.smooth.DevView.on(a, on); refreshRows(); });
         devRow.view.setOnClickListener(v -> devRow.toggle.toggle());
         card.addView(devRow.view);
@@ -252,7 +252,7 @@ public final class LibrarySettings {
         card.addView(amiibo.view);
         // amiibo pictures (dev.peanuts.amiibo.AmiiboPictures, under Users › amiibo with amiibo): off by default, says where the pictures are downloaded
         // from, nothing downloaded until on (and while amiibo is off everywhere: AmiiboSwitch.picturesOn)
-        PUi.Setting pics = new PUi.Setting(a, "", "amiibo pictures", null)
+        PUi.Setting pics = new PUi.Setting(a, "", "amiibo 图片", null)
                 .value("Turning this on downloads each amiibo's picture from AmiiboAPI on GitHub (raw.githubusercontent.com) when a page shows it. Off: Peanuts' own card, nothing downloaded.")
                 .toggle(a, dev.peanuts.amiibo.AmiiboSwitch.pictures(a), (b, on) -> { Feel.toggled(b, on); dev.peanuts.amiibo.AmiiboSwitch.pictures(a, on); });
         pics.view.setOnClickListener(v -> pics.toggle.toggle());
@@ -423,7 +423,7 @@ public final class LibrarySettings {
         box.text(KEYS_FIRMWARE_GUIDANCE);
         box.row(new PUi.Setting(a, "📁", "Folder", v -> { d[0].dismiss(); pickFolder(a, REQ_FIRMWARE, "Pick your firmware folder"); }).chevron(a).view);
         box.row(new PUi.Setting(a, "🗜️", "Zip file", v -> { d[0].dismiss(); pickFile(a, REQ_FIRMWARE_ZIP, "Pick your firmware zip", "application/zip"); }).chevron(a).view);
-        d[0] = PUi.sheet(a, "Firmware", box).setPositiveButton("Cancel", null).show();
+        d[0] = PUi.sheet(a, "固件", box).setPositiveButton("Cancel", null).show();
     }
 
     /** As upstream's MainActivity.pickFolder: the system folder picker opened at the shared storage's root */
@@ -752,7 +752,7 @@ public final class LibrarySettings {
                 box.row(row[0].view);
             }
         }
-        d[0] = PUi.sheet(a, "Free up space", box).setPositiveButton("Done", null).show();
+        d[0] = PUi.sheet(a, "释放空间", box).setPositiveButton("Done", null).show();
     }
 
     static void error(Activity a, String msg) { if (a.isFinishing() || a.isDestroyed()) return; Haptics.play(a.getWindow().getDecorView(), Haptics.Word.REJECT); new Sheet(a).setTitle("Library").setMessage(msg).setPositiveButton("OK", null).show(); }

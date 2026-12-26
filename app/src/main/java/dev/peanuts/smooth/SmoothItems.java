@@ -15,7 +15,7 @@ public final class SmoothItems {
     private SmoothItems() {}
 
     /** The setting's name, the one place the Smooth classes take it from (SettingsSections, SettingsHelp and LibrarySettings spell it too; the test holds them to it) */
-    public static final String NAME = "Smooth Experience";
+    public static final String NAME = "顺畅体验";
 
     /** The defaults with nothing stored (PeanutsPrefs "smooth", "smooth_<key>"): the switch on and each part on, so a new player starts without log
      *  lines and notices; a choice the player made is stored and wins */

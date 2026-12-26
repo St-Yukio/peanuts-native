@@ -44,18 +44,18 @@ public final class SettingsSearchJvmTest {
         eq("[]", find(""));
         eq("[]", find("  "));
         // the title first: a title that starts with the words, then one that has them, then a row whose text has them
-        eq("[Upscaler, Tester settings]", find("upscaler"));
-        eq("[Frame rate cap, Dynamic resolution, Frame generation options, Overlay]", find("frame rate"));   // the options' target frame rate
-        eq("[Keys]", find("prod.keys"));   // what it does
-        eq("[Console language, Console mode, Keys, Firmware, Time of day, Users, Miis]", find("console"));   // a title first, then the section Console, then what the rows do
-        eq("[Console language]", find("language"));
-        eq("[GPU driver, Graphics driver notice, Readiness check, Graphics self-test, ADB control (debug)]", find("driver"));   // Smooth Experience's part (a title)
-        eq("[Free up space, Load NSP / XCI directly, Storage]", find("space"));
-        eq("[Miis, amiibo, amiibo pictures, Firmware]", find("mii"));   // the firmware brings the Mii parts; amiibo has the letters too
-        eq("[Upscaler]", find("sgsr"));   // its default
-        eq("[]", find("nothing like this"));
-        eq("[Controllers]", find("RUMBLE controller"));   // rumble lives on the Controllers page
-        eq("[Controllers]", find("button mapping"));
+        eq("[超分辨率]", find("超分辨率"));
+        eq("[帧率上限, 动态分辨率, 帧生成选项, 性能监视器]", find("帧率"));   // the options' target frame rate
+        eq("[密钥]", find("prod.keys"));   // what it does
+        eq("[主机语言, 主机模式, 密钥, 固件, 游戏内时间, 用户, Miis]", find("主机"));   // a title first, then the section Console, then what the rows do
+        eq("[主机语言, 开发者视图]", find("语言"));
+        eq("[GPU 驱动, 图形驱动提示, 就绪检查, 图形自检, ADB 控制（调试）]", find("驱动"));   // Smooth Experience's part (a title)
+        eq("[释放空间, 直接加载 NSP / XCI, 存储]", find("空间"));
+        eq("[Miis, amiibo, amiibo 图片, 固件]", find("mii"));   // the firmware brings the Mii parts; amiibo has the letters too
+        eq("[超分辨率]", find("sgsr"));   // its default
+        eq("[]", find("没有这种东西"));
+        eq("[手柄]", find("手柄 震动"));   // rumble lives on the Controllers page
+        eq("[手柄, 快捷菜单按钮]", find("按键"));
 
         System.out.println("ok " + n);
     }

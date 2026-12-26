@@ -53,7 +53,7 @@ final class LibraryFolders {
         rowsOf = a;
         folderRows.clear();
         for (View r : folderRows(a)) { card.addView(r); folderRows.add(r); }
-        addRow = new PUi.Setting(a, "", "Add folder", Haptics.on(Haptics.Word.TICK, v -> addSheet(a))).value(addLine(a)).view;
+        addRow = new PUi.Setting(a, "", "添加文件夹", Haptics.on(Haptics.Word.TICK, v -> addSheet(a))).value(addLine(a)).view;
         card.addView(addRow);
         for (FolderKind k : FolderKinds.ALL) k.hooks.rows(a, () -> refresh(a));
     }

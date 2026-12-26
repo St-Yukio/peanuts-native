@@ -85,7 +85,7 @@ class Mapping(unittest.TestCase):
 
     def test_icons_are_in_the_resources(self):
         sections, rows = table()
-        self.assertEqual([s[1] for s in sections], ['Library', 'Console', 'Graphics', 'Controls', 'Screens', 'Users', 'App', 'Help', 'Developer', 'About'])
+        self.assertEqual([s[1] for s in sections], ['游戏库', '主机', '画面', '控制', '屏幕', '用户', '应用', '帮助', '开发者', '关于'])
         icons = {s[2] for s in sections} | {i for _, i in rows} | {'menu', 'close'}
         icons |= set(re.findall(r'\("[^"]+", "([\w-]+)", "\w+"\)', (UI / 'DeviceScreens.java').read_text(encoding='utf-8')))   # Screens on each kind of device
         icons |= {i for r in by_value() for i in r[2::2]}
@@ -224,7 +224,7 @@ class Wiring(unittest.TestCase):
             self.assertIn('glances.add(g);', body, 'what it says is written again when the sections show')
         self.assertIn('for (Runnable g : glances) g.run();', between(page, 'private static void showHub(boolean animate) {', '\n    }\n'))
         self.assertIn('facts = SettingsSections.glance(s, SettingsPage::valueNow);', page)
-        self.assertIn('facts.add(new String[] {"Games", String.valueOf(lib.gamesShown())});', page, "Library's card counts as Home's All and Rescan do")
+        self.assertIn('facts.add(new String[] {"游戏", String.valueOf(lib.gamesShown())});', page, "Library's card counts as Home's All and Rescan do")
         self.assertIn('if (!wide) h.addView(PUi.back(a, v -> { if (direct && !tablet) back(a); else toHub(); }));', between(page, 'private static View top(', '\n    }\n'))
         self.assertIn('if (wide || atHub || (direct && !tablet) || a != owner', between(page, 'public static boolean onBack(Activity a) {', '\n    }\n'))
         self.assertIn('h.addView(PUi.back(a, v -> back(a)));', hub, "the cards' Back: Home")

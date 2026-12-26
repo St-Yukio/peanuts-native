@@ -232,11 +232,11 @@ public final class SettingsPage {
         LinearLayout h = PUi.row(a);
         h.setMinimumHeight(PUi.dp(a, 56));
         h.addView(PUi.back(a, v -> back(a)));
-        TextView title = PUi.title(a, "Settings");
+        TextView title = PUi.title(a, "设置");
         title.setAccessibilityHeading(true);
         title.setPadding(PUi.dp(a, 14), 0, PUi.dp(a, 8), 0);
         h.addView(title, PUi.weight());
-        h.addView(iconButton(a, "search", R.drawable.ic_search, "Search settings", v -> openSearch(a)));
+        h.addView(iconButton(a, "search", R.drawable.ic_search, "搜索设置", v -> openSearch(a)));
         col.addView(h);
         if (!tablet) { overview(a, col); return col; }
         int avail = Math.min(a.getResources().getConfiguration().screenWidthDp, PAGE_DP) - 40;
@@ -334,7 +334,7 @@ public final class SettingsPage {
         c.addView(chevron(a));
         Runnable g = () -> {
             long n = Cracked.total(a);
-            line.setText(n > 0 ? AboutPage.number(n) + (n == 1 ? " peanut cracked" : " peanuts cracked") : SettingsSections.brief(s));
+            line.setText(n > 0 ? AboutPage.number(n) + " 颗花生已敲碎" : SettingsSections.brief(s));
             c.setContentDescription(s.label + ", Peanuts Native. " + line.getText());
         };
         g.run();
@@ -435,20 +435,20 @@ public final class SettingsPage {
         List<String[]> facts = new ArrayList<>();
         if (s.key.equals("library")) {
             Library lib = Library.of(a);
-            if (lib != null && !lib.scanningNow()) facts.add(new String[] {"Games", String.valueOf(lib.gamesShown())});
+            if (lib != null && !lib.scanningNow()) facts.add(new String[] {"游戏", String.valueOf(lib.gamesShown())});
             List<String[]> played = SettingsSections.glance(s, SettingsPage::valueNow);
             if (!played.isEmpty()) facts.addAll(played);
-            else facts.add(new String[] {"Folders", String.valueOf(dev.peanuts.PeanutsPrefs.roots(a).size())});
+            else facts.add(new String[] {"文件夹", String.valueOf(dev.peanuts.PeanutsPrefs.roots(a).size())});
         } else if (s.key.equals("console")) {   // a third word: missing, shown in the accent colour
-            facts.add(dev.peanuts.PeanutsPrefs.hasKeys(a) ? new String[] {"Keys", "Added"} : new String[] {"Keys", "Missing", "missing"});
-            facts.add(dev.peanuts.PeanutsPrefs.hasFonts(a) ? new String[] {"Firmware", "Added"} : new String[] {"Firmware", "Missing", "missing"});
+            facts.add(dev.peanuts.PeanutsPrefs.hasKeys(a) ? new String[] {"密钥", "已添加"} : new String[] {"密钥", "缺失", "missing"});
+            facts.add(dev.peanuts.PeanutsPrefs.hasFonts(a) ? new String[] {"固件", "已添加"} : new String[] {"固件", "缺失", "missing"});
         } else if (s.key.equals("users")) {
             List<dev.peanuts.users.UsersPort.User> users = dev.peanuts.users.UsersPort.list(a);
             dev.peanuts.users.UsersPort.User now = player(a, users);
-            if (now != null) facts.add(new String[] {"Playing", now.name});
-            if (users.size() > 1) facts.add(new String[] {"Users", String.valueOf(users.size())});
+            if (now != null) facts.add(new String[] {"正在游玩", now.name});
+            if (users.size() > 1) facts.add(new String[] {"用户", String.valueOf(users.size())});
         } else if (s.key.equals("controls")) {   // the Controllers row names each controller, longer than a card shows: here only how many
-            facts.add(new String[] {"Controllers", dev.peanuts.controllers.ControllersActivity.connectedShort(dev.peanuts.controllers.ControllersActivity.connected(a))});
+            facts.add(new String[] {"手柄", dev.peanuts.controllers.ControllersActivity.connectedShort(dev.peanuts.controllers.ControllersActivity.connected(a))});
         } else facts = SettingsSections.glance(s, SettingsPage::valueNow);
         if (facts.isEmpty()) return SettingsSections.brief(s);
         android.text.SpannableStringBuilder b = new android.text.SpannableStringBuilder();
@@ -626,7 +626,7 @@ public final class SettingsPage {
         col.setOrientation(LinearLayout.VERTICAL);
         col.addView(top(a, s));
         if (!wide) PUi.add(col, line(a, s.line, 13), 4);
-        if (s.key.equals("about")) { AboutPage.fill(a, col, wide || tablet, buildTag, () -> press("Check for updates"), () -> press("Questions and answers")); return col; }   // a tablet: About in two columns, as on a wide screen
+        if (s.key.equals("about")) { AboutPage.fill(a, col, wide || tablet, buildTag, () -> press("检查更新"), () -> press("常见问答")); return col; }   // a tablet: About in two columns, as on a wide screen
         if (s.key.equals("users")) {   // the users as cards, Who's playing? and the Miis (dev.peanuts.users); a tablet: four a row
             LinearLayout more = new LinearLayout(a);   // then the section's other groups (amiibo): UsersPage puts them back at its end each time it draws anew
             more.setOrientation(LinearLayout.VERTICAL);
@@ -644,7 +644,7 @@ public final class SettingsPage {
     }
 
     /** The groups of Settings › Users that the users' part draws itself (its Users cards, Who's playing? and the Miis) */
-    private static final java.util.List<String> USERS_OWN = java.util.Arrays.asList("Users", "Miis");
+    private static final java.util.List<String> USERS_OWN = java.util.Arrays.asList("用户", "Miis");
 
     /** The section's groups in the table's order, each a heading over a card of its rows, into into, but those in skip; first: nothing above yet. Still first */
     private static boolean cards(Activity a, SettingsSections.Section s, Map<String, List<Item>> groups, LinearLayout into, boolean first, java.util.Collection<String> skip) {
@@ -674,9 +674,9 @@ public final class SettingsPage {
         TextView title = wide ? PUi.heading(a, s.label) : PUi.text(a, s.label, 22, R.color.pn_text, 800);
         title.setAccessibilityHeading(true);
         t.addView(title);
-        t.addView(wide ? line(a, s.line, 13) : line(a, "Settings", 12));
+        t.addView(wide ? line(a, s.line, 13) : line(a, "设置", 12));
         h.addView(t, PUi.weight());
-        h.addView(iconButton(a, "search", R.drawable.ic_search, "Search settings", v -> openSearch(a)));
+        h.addView(iconButton(a, "search", R.drawable.ic_search, "搜索设置", v -> openSearch(a)));
         return h;
     }
 
@@ -820,7 +820,7 @@ public final class SettingsPage {
         LinearLayout h = PUi.row(a);
         h.setMinimumHeight(PUi.dp(a, 48));
         h.addView(PUi.back(a, v -> back(a)));
-        TextView title = PUi.title(a, "Settings");
+        TextView title = PUi.title(a, "设置");
         title.setAccessibilityHeading(true);
         title.setPadding(PUi.dp(a, 12), 0, 0, 0);
         h.addView(title, PUi.weight());
@@ -1119,7 +1119,7 @@ public final class SettingsPage {
         e.icon = icon(s);
         e.title = s.label;
         if (s.key.equals("about")) e.cracked = Cracked.total(a);   // About: Peanuts cracked, big
-        e.place = "Settings";
+        e.place = "设置";
         e.text = s.line;
         e.rows = new ArrayList<>();
         LinearLayout page = pages.get(key);
@@ -1160,7 +1160,7 @@ public final class SettingsPage {
         if (search != null && search.isShowing()) return;
         Sheet.Body box = new Sheet.Body(a);
         android.widget.EditText q = new android.widget.EditText(a);
-        q.setHint("Search every setting");
+        q.setHint("搜索所有设置");
         q.setTextSize(15);
         q.setSingleLine(true);
         q.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -1174,7 +1174,7 @@ public final class SettingsPage {
         });
         box.group(q);
         Sheet.Body results = box.group(new Sheet.Body(a));
-        android.app.AlertDialog d = PUi.sheet(a, "Search settings", box).setNegativeButton("Close", null).create();
+        android.app.AlertDialog d = PUi.sheet(a, "搜索设置", box).setNegativeButton("Close", null).create();
         q.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence x, int st, int c, int af) {}
             @Override public void onTextChanged(CharSequence x, int st, int b, int c) {}
@@ -1202,7 +1202,7 @@ public final class SettingsPage {
     private static void results(Activity a, android.app.AlertDialog d, Sheet.Body out, String query) {
         out.removeAllViews();
         if (SettingsSearch.words(query).length == 0) {
-            out.note("A row's name, a word of what it does or its value. Advanced's switches are found too.");
+            out.note("行的名称、描述功能的词或其取值。“高级”中的开关也能搜到。");
             return;
         }
         List<View> rows = new ArrayList<>();
@@ -1222,7 +1222,7 @@ public final class SettingsPage {
         }
         List<Integer> hits = SettingsSearch.find(titles, texts, query);
         if (!hits.isEmpty()) {
-            out.group(PUi.section(a, "Settings"));
+            out.group(PUi.section(a, "设置"));
             LinearLayout card = out.under(PUi.listCard(a));
             for (int i : hits) {
                 View row = rows.get(i);
@@ -1236,25 +1236,25 @@ public final class SettingsPage {
         }
         List<AdvancedPort.Hit> adv = AdvancedPort.find(a, query);
         if (!adv.isEmpty()) {
-            out.group(PUi.section(a, "Advanced"));
+            out.group(PUi.section(a, "高级"));
             LinearLayout card = out.under(PUi.listCard(a));
             int shown = Math.min(adv.size(), 5);
             for (int i = 0; i < shown; i++) {
                 AdvancedPort.Hit h = adv.get(i);
                 PUi.Setting r = new PUi.Setting(a, "", h.title, v -> { d.dismiss(); AdvancedPort.open(a, query); })
-                        .value(h.tryIf.isEmpty() ? null : "Try this if " + h.tryIf + ".").chevron(a);
+                        .value(h.tryIf.isEmpty() ? null : "适用情况：" + h.tryIf + ".").chevron(a);
                 likeUpstream(r.view);
                 tileIcon(r.view, "settings");
                 card.addView(r.view);
             }
             if (adv.size() > shown) {
-                PUi.Setting more = new PUi.Setting(a, "", "All " + adv.size() + " in Advanced", v -> { d.dismiss(); AdvancedPort.open(a, query); }).chevron(a);
+                PUi.Setting more = new PUi.Setting(a, "", "全部 " + adv.size() + " 项（在「高级」中）", v -> { d.dismiss(); AdvancedPort.open(a, query); }).chevron(a);
                 likeUpstream(more.view);
                 tileIcon(more.view, "search");
                 card.addView(more.view);
             }
         }
-        if (hits.isEmpty() && adv.isEmpty()) out.note("Nothing matches. Try another word, or a word of what the setting does.");
+        if (hits.isEmpty() && adv.isEmpty()) out.note("没有匹配项。请换一个词，或改用描述该设置功能的词。");
     }
 
     /** A row found by the search: its section shows, scrolled to the row, the focus on it (a controller) or a calm highlight (touch), and it is explained */

@@ -51,7 +51,7 @@ final class ResScale {
     /** The game's row in Picture */
     static Ui.Setting row(MainActivity a, Game g, Runnable done) {
         String id = g.titleId;
-        Ui.Setting s = new Ui.Setting(a, "🔍", "Resolution scale", v -> {
+        Ui.Setting s = new Ui.Setting(a, "🔍", "分辨率缩放", v -> {
             String[] labels = new String[NAMES.length + 1];
             labels[0] = "Default (Settings: " + SHORT[index(global(a))] + ")";
             System.arraycopy(NAMES, 0, labels, 1, NAMES.length);
@@ -67,7 +67,7 @@ final class ResScale {
     /** Settings › Performance and picture */
     static Ui.Setting defaultRow(MainActivity a) {
         Ui.Setting[] s = new Ui.Setting[1];
-        s[0] = new Ui.Setting(a, "🔍", "Resolution scale", v -> new dev.peanuts.ui.Sheet(a).setTitle("Resolution scale")
+        s[0] = new Ui.Setting(a, "🔍", "分辨率缩放", v -> new dev.peanuts.ui.Sheet(a).setTitle("分辨率缩放")
                 .setSingleChoiceItems(NAMES, index(global(a)), (d, w) -> {
                     global(a, QUARTERS[w]);
                     s[0].value(NAMES[index(global(a))]);

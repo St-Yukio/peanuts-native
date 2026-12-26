@@ -140,12 +140,12 @@ public final class Popups {
 
     /** The rows of Settings › App › Pop-ups, added to the card Settings builds its rows in (SettingsSections puts them in their group) */
     public static void rows(Activity a, LinearLayout card) {
-        toggle(a, card, "Pop-ups", "popups_on", "Short messages over the game and in the app, like when the second screen hides or comes back.");
-        choice(a, card, "Place in games", "popups_place", PLACES, 0);
-        choice(a, card, "Pop-up time", "popups_time", TIMES, 1);
-        choice(a, card, "Pop-up size", "popups_size", SIZES, 1);
-        choice(a, card, "Pop-ups at once", "popups_at_once", AT_ONCE, 0);
-        toggle(a, card, "Pop-up sound", "popups_sound", "The menus' soft open sound when a pop-up comes, while Sounds is on.");
+        toggle(a, card, "弹窗", "popups_on", "Short messages over the game and in the app, like when the second screen hides or comes back.");
+        choice(a, card, "在游戏中的位置", "popups_place", PLACES, 0);
+        choice(a, card, "弹窗时长", "popups_time", TIMES, 1);
+        choice(a, card, "弹窗大小", "popups_size", SIZES, 1);
+        choice(a, card, "同时弹窗数", "popups_at_once", AT_ONCE, 0);
+        toggle(a, card, "弹窗音效", "popups_sound", "The menus' soft open sound when a pop-up comes, while Sounds is on.");
     }
 
     private static void toggle(Activity a, LinearLayout card, String title, String key, String line) {

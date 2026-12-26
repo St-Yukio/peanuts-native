@@ -88,8 +88,8 @@ final class ScreenMode {
     static Ui.Setting row(MainActivity a, Game g, Runnable done) {
         String id = g.titleId, fx = fixed(id);
         if (fx != null && fx.isEmpty()) return null;
-        if (fx != null) return new Ui.Setting(a, "📺", "Console mode", null).value(fx);
-        Ui.Setting s = new Ui.Setting(a, "📺", "Console mode", v -> {
+        if (fx != null) return new Ui.Setting(a, "📺", "主机模式", null).value(fx);
+        Ui.Setting s = new Ui.Setting(a, "📺", "主机模式", v -> {
             String[] labels = {"Default (" + (global(a) < 0 ? "this game: " + SHORT[ownMode(a, id)] /* ownMode */ : "Settings: " + SHORT[global(a)]) + ")", NAMES[0], NAMES[1]};
             new dev.peanuts.ui.Sheet(a).setTitle("Console mode \u00b7 " + g.name).setSingleChoiceItems(labels, own(a, id) ? mode(a, id) + 1 : 0, (x, w) -> {
                 set(a, id, w == 0 ? null : w - 1);
@@ -104,7 +104,7 @@ final class ScreenMode {
     /** Settings › Performance and picture */
     static Ui.Setting defaultRow(MainActivity a) {
         Ui.Setting[] s = new Ui.Setting[1];
-        s[0] = new Ui.Setting(a, "📺", "Console mode", v -> new dev.peanuts.ui.Sheet(a).setTitle("Console mode")
+        s[0] = new Ui.Setting(a, "📺", "主机模式", v -> new dev.peanuts.ui.Sheet(a).setTitle("主机模式")
                 .setSingleChoiceItems(new String[] {"Each game's own", NAMES[0], NAMES[1]}, global(a) + 1, (d, w) -> {
                     global(a, w - 1);
                     s[0].value(globalLabel(a));

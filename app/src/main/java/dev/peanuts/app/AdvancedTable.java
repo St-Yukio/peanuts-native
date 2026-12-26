@@ -12,6 +12,21 @@ import java.util.Locale;
 final class AdvancedTable {
     private AdvancedTable() {}
 
+    /** The Chinese name of an area header (ZhNames.areaLabel); an area without one keeps its English name */
+    static String areaLabel(String area) {
+        switch (area) {
+            case "Graphics": return "画面";
+            case "Performance": return "性能";
+            case "Memory": return "内存";
+            case "Input": return "输入";
+            case "Audio": return "音频";
+            case "Packing": return "打包";
+            case "Game": return "游戏";
+            case "Diagnostics": return "诊断";
+            default: return area;
+        }
+    }
+
     static final String ASSET = "advanced/advanced_settings.tsv", MEANINGS_ASSET = "advanced/env_switches.tsv";
     static final int SEARCH_MAX = 50;
     static final String[] AREAS = {"Graphics", "Performance", "Memory", "Input", "Audio", "Packing", "Game", "Diagnostics"};
@@ -25,7 +40,7 @@ final class AdvancedTable {
         boolean owned() { return !owner.isEmpty(); }
         /** Whether the page lets the player set it: a launcher control owns the others */
         boolean editable() { return shown() && !owned(); }
-        String title() { return label.isEmpty() ? name : label; }
+        String title() { String zh = ZhNames.label(name); return !zh.isEmpty() ? zh : label.isEmpty() ? name : label; }
 
         /** toggle and choice: {label, value} pairs, Auto not included */
         List<String[]> options() {
@@ -33,7 +48,10 @@ final class AdvancedTable {
             if (!type.equals("toggle") && !type.equals("choice")) return out;
             for (String c : choices.split(";")) {
                 int i = c.indexOf('=');
-                if (i > 0) out.add(new String[] {c.substring(0, i).trim(), c.substring(i + 1).trim()});
+                if (i > 0) {
+                    String value = c.substring(i + 1).trim(), zh = ZhNames.option(name, value);
+                    out.add(new String[] {zh.isEmpty() ? c.substring(0, i).trim() : zh, value});
+                }
             }
             return out;
         }
@@ -81,6 +99,18 @@ final class AdvancedTable {
             for (String[] o : options()) if (o[1].equals(v)) return o[0];
             return type.equals("number") && !unit().isEmpty() ? v + " " + unit() : v;
         }
+
+        /** The try-this-if line in Chinese (ZhNames), else the table's English one */
+        String tryIfText() { String zh = ZhNames.tryIf(name); return !zh.isEmpty() ? zh : tryIf; }
+
+        /** The default in Chinese (ZhNames), else the table's English one */
+        String defaultText() { String zh = ZhNames.deflt(name); return !zh.isEmpty() ? zh : deflt; }
+
+        /** The warning in Chinese (ZhNames), else the table's English one */
+        String warnText() { String zh = ZhNames.warn(name); return !zh.isEmpty() ? zh : warn; }
+
+        /** The launcher control that owns the row, in Chinese (ZhNames), else the table's English one */
+        String ownerText() { String zh = ZhNames.owner(owner); return !zh.isEmpty() ? zh : owner; }
 
         /** Shown for this game: a row with no games names applies to all, and a game-only row is not in the global list */
         boolean forGame(String titleId) {
@@ -142,7 +172,7 @@ final class AdvancedTable {
             boolean exact = q.equals(r.name.toLowerCase(Locale.ROOT));
             if (r.developer() && !dev && !exact) continue;
             if (r.owned() && !dev) continue;   // a launcher control already sets it: listed only for developers
-            String hay = (r.name + " " + r.label + " " + r.tryIf + " " + r.fixes.replace(';', ' ') + " " + r.area).toLowerCase(Locale.ROOT);
+            String hay = (r.name + " " + r.label + " " + r.tryIf + " " + r.fixes.replace(';', ' ') + " " + r.area + " " + ZhNames.searchable(r.name)).toLowerCase(Locale.ROOT);
             boolean all = true;
             for (String w : words) if (!hay.contains(w)) { all = false; break; }
             if (!all) continue;

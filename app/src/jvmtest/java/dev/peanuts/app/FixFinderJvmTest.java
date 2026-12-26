@@ -69,15 +69,15 @@ public final class FixFinderJvmTest {
 
         AdvancedTable.Row r = AdvancedTable.find(table, "DM_VK_TEX_SOFT");
         FixFinder.Fix f0 = fx.get(0);
-        check(FixFinder.button(r).equals("Try: Soft textures"), "button: " + FixFinder.button(r));
-        check(FixFinder.offerText(r, f0).equals("A setting may help: Soft textures On. First."), "offer: " + FixFinder.offerText(r, f0));
-        check(FixFinder.doneText(r, f0, "Test Game").equals("Soft textures is On for Test Game. Applies at the next start."), "done: " + FixFinder.doneText(r, f0, "Test Game"));
+        check(FixFinder.button(r).equals("Try: 柔化贴图"), "button: " + FixFinder.button(r));
+        check(FixFinder.offerText(r, f0).equals("A setting may help: 柔化贴图 开. First."), "offer: " + FixFinder.offerText(r, f0));
+        check(FixFinder.doneText(r, f0, "Test Game").equals("柔化贴图 is 开 for Test Game. Applies at the next start."), "done: " + FixFinder.doneText(r, f0, "Test Game"));
         check(FixFinder.doneText(r, f0, null).endsWith("for this game. Applies at the next start."), "done without a name");
-        check(FixFinder.doneText(AdvancedTable.find(table, "DM_VK_IMG_LIMIT_MB"), g, "x").equals("Texture cache limit is 1024 MiB for every game. Applies at the next start."), "done, global");
+        check(FixFinder.doneText(AdvancedTable.find(table, "DM_VK_IMG_LIMIT_MB"), g, "x").equals("贴图缓存上限 is 1024 MiB for every game. Applies at the next start."), "done, global");
         for (FixFinder.Fix x : real) {
             AdvancedTable.Row xr = AdvancedTable.find(table, x.name);
             String all = FixFinder.button(xr) + FixFinder.offerText(xr, x) + FixFinder.doneText(xr, x, "Game");
-            check(all.chars().allMatch(c -> c < 128), x.name + ": ASCII texts");
+            check(all.chars().allMatch(c -> c < 128 || (c >= 0x4E00 && c <= 0x9FFF) || (c >= 0x3000 && c <= 0x303F) || (c >= 0xFF00 && c <= 0xFFEF)), x.name + ": printable texts");
         }
         System.out.println(bad == 0 ? "ok" : bad + " failed");
     }

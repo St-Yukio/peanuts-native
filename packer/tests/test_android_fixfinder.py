@@ -34,7 +34,7 @@ class Wiring(unittest.TestCase):
 class Finder(unittest.TestCase):
     def test_finder_on_the_jvm(self):
         with tempfile.TemporaryDirectory(prefix='fixfinder_') as t:
-            subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', t, str(JAVA / 'AdvancedTable.java'), str(JAVA / 'FixFinder.java'), str(TEST)],
+            subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', t, str(JAVA / 'AdvancedTable.java'), str(JAVA / 'ZhNames.java'), str(JAVA / 'FixFinder.java'), str(TEST)],
                            check=True, capture_output=True, text=True)
             r = subprocess.run(['java', '-cp', t, 'dev.peanuts.app.FixFinderJvmTest', str(REPO / 'peanuts-docs/reference/advanced_settings.tsv'), str(REPO / 'packer/advanced_fix.tsv')],
                                capture_output=True, text=True)
