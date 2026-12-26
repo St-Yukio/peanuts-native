@@ -39,25 +39,25 @@ public final class ControlsDocJvmTest {
         check(ControlsDoc.read(text.replace("\"name\":", "\"later\": {\"x\": [1, 2]}, \"name\":")).screens.size() == 2, "an unknown field is ignored");
 
         // ---- the format's limits
-        check(refused("not json").equals("This file is not an on-screen controller layout."), "not JSON: the player's words");
-        check(refused("{\"format\": \"something else\", \"version\": 1}").equals("This file is not an on-screen controller layout."), "another format");
-        check(refused("[1, 2]").startsWith("This file is not"), "not an object");
-        check(refused("{\"format\": \"peanuts-controls\", \"version\": 2}").contains("newer version"), "a newer version is refused, saying so");
-        check(refused(doc("{\"id\": \"a\", \"x\": 1.2, \"y\": 0.5}")).contains("outside the screen"), "x past the screen");
-        check(refused(doc("{\"id\": \"a\", \"x\": 0.5}")).contains("outside the screen"), "no y");
-        check(refused(doc("{\"id\": \"a\", \"x\": 0.5, \"y\": 0.5, \"size\": 4.5}")).contains("0.5 to 4.0"), "size above 4.0");
-        check(refused(doc("{\"id\": \"a\", \"x\": 0.5, \"y\": 0.5, \"size\": 0.4}")).contains("0.5 to 4.0"), "size below 0.5");
+        check(refused("not json").equals("这个文件不是屏幕控制器布局。"), "not JSON: the player's words");
+        check(refused("{\"format\": \"something else\", \"version\": 1}").equals("这个文件不是屏幕控制器布局。"), "another format");
+        check(refused("[1, 2]").startsWith("这个文件不是"), "not an object");
+        check(refused("{\"format\": \"peanuts-controls\", \"version\": 2}").contains("更新版本"), "a newer version is refused, saying so");
+        check(refused(doc("{\"id\": \"a\", \"x\": 1.2, \"y\": 0.5}")).contains("屏幕之外"), "x past the screen");
+        check(refused(doc("{\"id\": \"a\", \"x\": 0.5}")).contains("屏幕之外"), "no y");
+        check(refused(doc("{\"id\": \"a\", \"x\": 0.5, \"y\": 0.5, \"size\": 4.5}")).contains("0.5 到 4.0"), "size above 4.0");
+        check(refused(doc("{\"id\": \"a\", \"x\": 0.5, \"y\": 0.5, \"size\": 0.4}")).contains("0.5 到 4.0"), "size below 0.5");
         check(ControlsDoc.read(doc("{\"id\": \"a\", \"x\": 0.5, \"y\": 0.5, \"size\": 4.0}")).screens.get("20x9").get(0).size == 4f, "4.0 is in");
-        check(refused(doc("{\"id\": \"zz\", \"x\": 0.5, \"y\": 0.5}")).contains("(zz)"), "an unknown id is named");
-        check(refused(doc("{\"id\": \"a\", \"x\": 0.5, \"y\": 0.5}, {\"id\": \"a\", \"x\": 0.2, \"y\": 0.5}")).contains("twice"), "an id twice");
-        check(refused(doc("{\"id\": \"a\", \"kind\": \"stick\", \"x\": 0.5, \"y\": 0.5}")).contains("wrong kind"), "a kind that does not fit the id");
-        check(refused(doc("{\"id\": \"a\", \"x\": 0.5, \"y\": 0.5, \"presses\": [\"home\"]}")).contains("(home)"), "presses a button the host has no bit for");
-        check(refused(doc("{\"id\": \"a\", \"x\": 0.5, \"y\": 0.5, \"presses\": []}")).contains("presses nothing"), "presses nothing");
-        check(refused(doc("{\"id\": \"extra1\", \"x\": 0.5, \"y\": 0.5}")).contains("presses nothing"), "an added button needs its presses");
+        check(refused(doc("{\"id\": \"zz\", \"x\": 0.5, \"y\": 0.5}")).contains("（zz）"), "an unknown id is named");
+        check(refused(doc("{\"id\": \"a\", \"x\": 0.5, \"y\": 0.5}, {\"id\": \"a\", \"x\": 0.2, \"y\": 0.5}")).contains("两次"), "an id twice");
+        check(refused(doc("{\"id\": \"a\", \"kind\": \"stick\", \"x\": 0.5, \"y\": 0.5}")).contains("类型不对"), "a kind that does not fit the id");
+        check(refused(doc("{\"id\": \"a\", \"x\": 0.5, \"y\": 0.5, \"presses\": [\"home\"]}")).contains("（home）"), "presses a button the host has no bit for");
+        check(refused(doc("{\"id\": \"a\", \"x\": 0.5, \"y\": 0.5, \"presses\": []}")).contains("没有绑定任何键"), "presses nothing");
+        check(refused(doc("{\"id\": \"extra1\", \"x\": 0.5, \"y\": 0.5}")).contains("没有绑定任何键"), "an added button needs its presses");
         check(ControlsDoc.read(doc("{\"id\": \"extra1\", \"x\": 0.5, \"y\": 0.5, \"presses\": [\"a\", \"b\"]}")).screens.get("20x9").get(0).bits() == 3, "an added button pressing A and B");
-        check(refused(doc("{\"id\": \"stick_l\", \"x\": 0.5, \"y\": 0.5, \"mode\": \"swipe\"}")).contains("mode"), "swipe is the right stick's only");
+        check(refused(doc("{\"id\": \"stick_l\", \"x\": 0.5, \"y\": 0.5, \"mode\": \"swipe\"}")).contains("模式"), "swipe is the right stick's only");
         check(ControlsDoc.read(doc("{\"id\": \"stick_r\", \"x\": 0.5, \"y\": 0.5, \"mode\": \"swipe\"}")).screens.get("20x9").get(0).mode.equals("swipe"), "the right stick swipes");
-        check(refused(doc("{\"id\": \"a\", \"x\": 0.5, \"y\": 0.5, \"shown\": \"yes\"}")).contains("shown"), "shown is true or false");
+        check(refused(doc("{\"id\": \"a\", \"x\": 0.5, \"y\": 0.5, \"shown\": \"yes\"}")).contains("既不是显示"), "shown is true or false");
         // the D-pad's style: round unless the file says cross; only a cross is written, so a round D-pad's text is as before; a style this version does not know is round
         ControlsDoc.Control dr = ControlsDoc.read(doc("{\"id\": \"dpad\", \"x\": 0.2, \"y\": 0.7}")).screens.get("20x9").get(0);
         check(ControlsDoc.ROUND.equals(dr.style), "no style: round");
@@ -75,8 +75,8 @@ public final class ControlsDocJvmTest {
         ControlsDoc.Control shaped = shapedDoc.screens.get("20x9").get(0);
         check(shaped.arm == 0.6f && shaped.wide == 1.4f && shaped.tall == 0.8f && shaped.centre, "the shape is read");
         check(ControlsDoc.read(shapedDoc.write()).screens.get("20x9").get(0).equals(shaped) && shaped.copy().equals(shaped) && !shaped.equals(asBefore), "the shape is written, copied and counts in equals");
-        check(refused(doc("{\"id\": \"dpad\", \"x\": 0.2, \"y\": 0.7, \"wide\": 1.6}")).contains("50 to 150 %"), "a reach past 150 % is refused");
-        check(refused(doc("{\"id\": \"dpad\", \"x\": 0.2, \"y\": 0.7, \"centre\": \"yes\"}")).contains("centre"), "centre is true or false");
+        check(refused(doc("{\"id\": \"dpad\", \"x\": 0.2, \"y\": 0.7, \"wide\": 1.6}")).contains("50% 到 150%"), "a reach past 150 % is refused");
+        check(refused(doc("{\"id\": \"dpad\", \"x\": 0.2, \"y\": 0.7, \"centre\": \"yes\"}")).contains("中心键"), "centre is true or false");
         check(!ControlsDoc.read(doc("{\"id\": \"a\", \"x\": 0.5, \"y\": 0.5, \"wide\": 1.4}")).write().contains("wide"), "a button has no shape");
         // a control's own look: color and opacity, written only when set, read back; a bad one refused with the player's words
         ControlsDoc.Control own = ControlsDoc.read(doc("{\"id\": \"a\", \"x\": 0.5, \"y\": 0.5, \"color\": \"#2EB88A\", \"opacity\": 0.35}")).screens.get("20x9").get(0);
@@ -86,15 +86,15 @@ public final class ControlsDocJvmTest {
         ControlsDoc.Control plain = ControlsDoc.read(doc("{\"id\": \"a\", \"x\": 0.5, \"y\": 0.5}")).screens.get("20x9").get(0);
         check(plain.color == null && Float.isNaN(plain.opacity) && !plain.equals(own), "none: as the others");
         check(!ControlsDoc.read(doc("{\"id\": \"a\", \"x\": 0.5, \"y\": 0.5}")).write().contains("\"color\"") && !ControlsDoc.read(doc("{\"id\": \"a\", \"x\": 0.5, \"y\": 0.5}")).write().contains("\"opacity\""), "not written when not set");
-        check(refused(doc("{\"id\": \"a\", \"x\": 0.5, \"y\": 0.5, \"color\": \"green\"}")).contains("colour"), "a control's colour is #RRGGBB");
-        check(refused(doc("{\"id\": \"a\", \"x\": 0.5, \"y\": 0.5, \"opacity\": 0.05}")).contains("10 to 100 %"), "a control's opacity is 10 to 100 %");
-        check(refused(doc("{\"id\": \"a\", \"x\": 0.5, \"y\": 0.5, \"opacity\": \"half\"}")).contains("10 to 100 %"), "an opacity is a number");
-        check(refused("{\"format\": \"peanuts-controls\", \"version\": 1, \"screens\": {\"wide\": {\"controls\": []}}}").contains("no size"), "a screen key is a shape");
-        check(refused("{\"format\": \"peanuts-controls\", \"version\": 1, \"look\": {\"base\": \"red\"}}").contains("colour"), "a colour is #RRGGBB");
-        check(refused("{\"format\": \"peanuts-controls\", \"version\": 1, \"look\": {\"opacity\": 3}}").contains("opacity"), "the opacity's range");
+        check(refused(doc("{\"id\": \"a\", \"x\": 0.5, \"y\": 0.5, \"color\": \"green\"}")).contains("颜色"), "a control's colour is #RRGGBB");
+        check(refused(doc("{\"id\": \"a\", \"x\": 0.5, \"y\": 0.5, \"opacity\": 0.05}")).contains("10% 到 100%"), "a control's opacity is 10 to 100 %");
+        check(refused(doc("{\"id\": \"a\", \"x\": 0.5, \"y\": 0.5, \"opacity\": \"half\"}")).contains("10% 到 100%"), "an opacity is a number");
+        check(refused("{\"format\": \"peanuts-controls\", \"version\": 1, \"screens\": {\"wide\": {\"controls\": []}}}").contains("没写尺寸"), "a screen key is a shape");
+        check(refused("{\"format\": \"peanuts-controls\", \"version\": 1, \"look\": {\"base\": \"red\"}}").contains("颜色"), "a colour is #RRGGBB");
+        check(refused("{\"format\": \"peanuts-controls\", \"version\": 1, \"look\": {\"opacity\": 3}}").contains("透明度"), "the opacity's range");
         StringBuilder many = new StringBuilder();
         for (int i = 1; i <= 25; i++) many.append(i > 1 ? ", " : "").append("{\"id\": \"extra").append(i).append("\", \"x\": 0.5, \"y\": 0.5, \"presses\": [\"a\"]}");
-        check(refused(doc(many.toString())).contains("more than 24"), "at most 24 controls go to the host");
+        check(refused(doc(many.toString())).contains("超过了 24"), "at most 24 controls go to the host");
         check(ControlsDoc.read(doc(many.toString().substring(0, many.lastIndexOf(", {")) + ", {\"id\": \"home\", \"x\": 0.5, \"y\": 0.5}")).screens.get("20x9").size() == 25,
                 "24 to the host and Home beside them");
 
@@ -167,10 +167,10 @@ public final class ControlsDocJvmTest {
         // a document nested far deeper than any layout is refused as an IllegalArgumentException, not a StackOverflowError
         StringBuilder deep = new StringBuilder();
         for (int i = 0; i < 100000; i++) deep.append('[');
-        check(refused(deep.toString()).startsWith("This file is not"), "deep nesting refused");
+        check(refused(deep.toString()).startsWith("这个文件不是"), "deep nesting refused");
         deep.setLength(0);
         for (int i = 0; i < 100000; i++) deep.append("{\"a\":");
-        check(refused(deep.toString()).startsWith("This file is not"), "deep objects refused");
+        check(refused(deep.toString()).startsWith("这个文件不是"), "deep objects refused");
         // a placed control is never pushed: only the defaults are
         List<ControlsDoc.Control> two = List.of(ControlsDoc.control("a", 0.5f, 0.5f), ControlsDoc.control("b", 0.5f, 0.5f));
         check(ControlsDoc.place(two, 1000, 1000, 3, false)[0][1] == 500f, "placed: left where it is");
@@ -197,7 +197,7 @@ public final class ControlsDocJvmTest {
         check(!ControlsDoc.read(String.format(timed, "\"shown\":true")).write().contains("turbo"), "a button without them is written as before");
         for (String bad : new String[] {"\"turbo\":31", "\"toggle\":1", "\"turbo\":61,\"turboSeconds\":2", "\"turbo\":1,\"turboSeconds\":0", "\"turbo\":1,\"turboSeconds\":61", "\"turbo\":-1", "\"turbo\":2.5", "\"turbo\":\"x\"", "\"macro\":[]", "\"macro\":{}", "\"macro\":[1]", "\"macro\":[{\"presses\":[]}]",
                 "\"macro\":[{\"presses\":[\"q\"]}]", "\"macro\":[{\"presses\":[\"a\"],\"hold\":0}]", "\"macro\":[{\"presses\":[\"a\"],\"pause\":10001}]"})
-            check(refused(String.format(timed, bad)).startsWith("This layout cannot be used"), "refused: " + bad);
+            check(refused(String.format(timed, bad)).startsWith("这个布局用不了"), "refused: " + bad);
         System.out.println("ok");
     }
 }

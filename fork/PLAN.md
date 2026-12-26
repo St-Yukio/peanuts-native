@@ -75,7 +75,8 @@
 | 批 3q（核心 1：游戏内面板 / Mii） | `ModsTab`、`PeanutsTab`、`InGamePanel`、`MiiEditor`、`MiiActivity`、`MiiStore` 界面文案中文化 | 0025 | 完成 |
 | 批 3r（核心 2：控制 / 统计 / 驱动 / 游戏页 / 更新页） | `Ctl`、`GameLive`、`StatsView`、`DriverActivity`、`GamePage`、`UpdatePage` 界面文案中文化 | 0026 | 完成 |
 | 批 3s（核心 3：amiibo / 更新问题 / 文件夹 / 存档 / 转储布局） | `AmiiboPage`、`AmiiboSwitch`、`Problem`、`Folders`、`UserSaves`、`DefaultSaves`、`DumpLayout` 界面文案中文化 | 0027 | 完成 |
-| 次级 1（组件与设置页剩余） | `SettingsHelp`、`CheatsPage`、`LibrarySettings`、`FolderKinds`、`ModCatalogUi`、`ModImportUi`、`CheatFile`、`SetupSteps`、`PlayersList`、`UsersPage`、`AmiiboTab`、`PadMapUi` 等 | 待建 | 待做 |
+| 批 3t（次级 1：文件夹设置 / 帮助 / 控制器设置 / 金手指与 Mod 组件） | `FolderKinds`、`SettingsHelp`、`SetupSteps`、`PlayerWords`、`ControlsDoc`、`CheatFile`、`ModImportUi` 界面文案中文化 | 0028 | 完成 |
+| 次级 2（构建/存储/站点/游戏内组件） | `CheatsPage`、`LibrarySettings`、`ModCatalogUi`、`PlayersList`、`UsersPage`、`AmiiboTab`、`PadMapUi`、`Pack`、`PackService`、`PackUi`、`PackImportUi`、`PackZip`、`Nsp`、`Nup`、`Zstd`、`StorageScan`、`StorageUi`、`Site*`、`Updater`、`LogChoice`、`BuildLogUi` 等 | 待建 | 待做 |
 
 ## 3. 进度总表（截至 2026-12-26）
 
@@ -106,6 +107,7 @@
 | P1-C 批 3q（核心 1：ModsTab/PeanutsTab/InGamePanel/Mii 系列） | 完成 | `mod/c2-ui-core1`（已并入 `mod/p1-zh`） | 见 `git log` | 0025 |
 | P1-C 批 3r（核心 2：Ctl/GameLive/StatsView/DriverActivity/GamePage/UpdatePage） | 完成 | `mod/c2-ui-core-b2`（已并入 `mod/p1-zh`） | 见 `git log` | 0026 |
 | P1-C 批 3s（核心 3：AmiiboPage/AmiiboSwitch/Problem/Folders/UserSaves/DefaultSaves/DumpLayout） | 完成 | `mod/c2-ui-core-b3`（已并入 `mod/p1-zh`） | 见 `git log` | 0027 |
+| P1-C 批 3t（次级 1：FolderKinds/SettingsHelp/SetupSteps/PlayerWords/ControlsDoc/CheatFile/ModImportUi） | 完成 | `mod/c2-ui-sec1`（已并入 `mod/p1-zh`） | 见 `git log` | 0028 |
 | 文档：计划/术语/进度入库（本文件） | 完成 | `fork/plan-docs`（并入） | 见 `git log` | 0008 |
 | P1-C 批 4+（其余 UI 文案） | 待做 | — | — | — |
 | P2 / P4 / P5 / P6 / P7 | 待做 | — | — | — |
@@ -115,8 +117,8 @@
 | 指标 | 数值 |
 |---|---|
 | 官方 0.2.3 既有文件的汉化需求 | 385 文件 / 9,496 条不同中文字符串 |
-| 当前仓库已命中 | **5,436 条（57.2%）**（批 3s 后按同文件口径重算；批 3s：AmiiboPage 56/63、AmiiboSwitch 2/2、Problem 66/67、Folders 54/64、UserSaves 49/62、DefaultSaves 34/48、DumpLayout 49/55） |
-| 基本完成（≥90%）/ 部分（2–90%）/ 几乎未动（≤2%） | 51 / 43 / 291 文件 |
+| 当前仓库已命中 | **5,637 条（59.4%）**（批 3t 后按同文件口径重算；批 3t：FolderKinds 55/56、SettingsHelp 194/214、SetupSteps 37/37、PlayerWords 18/42、ControlsDoc 32/38、CheatFile 35/37、ModImportUi 24/35） |
+| 基本完成（≥90%）/ 部分（2–90%）/ 几乎未动（≤2%） | 54 / 45 / 286 文件 |
 
 > 该统计把多行拼接长句按 dex 合并后的整串比对，命中会略偏低；每次批次后由 `fork/tools/` 与工作区脚本重算并更新本表。
 
@@ -151,6 +153,7 @@
 | 0025 | P1-C 批 3q（核心 1）：ModsTab / PeanutsTab / InGamePanel / Mii 系列界面中文化 |
 | 0026 | P1-C 批 3r（核心 2）：Ctl / GameLive / StatsView / DriverActivity / GamePage / UpdatePage 界面中文化 |
 | 0027 | P1-C 批 3s（核心 3）：AmiiboPage / Problem / Folders / UserSaves / DefaultSaves / DumpLayout 界面中文化 |
+| 0028 | P1-C 批 3t（次级 1）：FolderKinds / SettingsHelp / SetupSteps / PlayerWords / ControlsDoc / CheatFile / ModImportUi 界面中文化 |
 
 ## 5. 文档地图
 

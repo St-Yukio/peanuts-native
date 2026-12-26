@@ -34,11 +34,11 @@ public final class SettingsHelpJvmTest {
         // defaults as a fresh install shows them; none for a row that only opens or does something
         eq("SGSR 1", SettingsHelp.of("超分辨率").deflt);
         eq("60 fps", SettingsHelp.of("帧率上限").deflt);
-        eq("System", SettingsHelp.of("GPU 驱动").deflt);
-        eq("On", SettingsHelp.of("下屏").deflt);
-        eq("Off", SettingsHelp.of("互换屏幕").deflt);
-        eq("Off", SettingsHelp.of("跟随主屏亮度").deflt);   // #1666: the second screen keeps its own brightness unless asked
-        eq("Stats", SettingsHelp.of("无伴侣的游戏").deflt);   // PeanutsPrefs.bottomScreenInGames: on, with the stats page, by default
+        eq("系统", SettingsHelp.of("GPU 驱动").deflt);
+        eq("开", SettingsHelp.of("下屏").deflt);
+        eq("关", SettingsHelp.of("互换屏幕").deflt);
+        eq("关", SettingsHelp.of("跟随主屏亮度").deflt);   // #1666: the second screen keeps its own brightness unless asked
+        eq("性能状态", SettingsHelp.of("无伴侣的游戏").deflt);   // PeanutsPrefs.bottomScreenInGames: on, with the stats page, by default
         eq("null", SettingsHelp.of("重新扫描").deflt);
         eq("null", SettingsHelp.of("分享日志").deflt);
         eq("null", SettingsHelp.of("A row nobody wrote"));

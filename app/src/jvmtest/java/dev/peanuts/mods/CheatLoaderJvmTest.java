@@ -149,7 +149,7 @@ public final class CheatLoaderJvmTest {
         check(CheatStatus.chip(CheatStatus.look(c1, false, true, true), c1).equals("Running"), "on: Running");
         check(CheatStatus.chip(CheatStatus.look(c1, false, true, false), c1).equals(c1.kind.label), "off: its kind");
         String hold = CheatStatus.chip(CheatStatus.look(fast, false, true, true), fast);
-        check(hold.equals("Hold ZL"), "a hold cheat shows its buttons: " + hold);
+        check(hold.equals("按住 ZL"), "a hold cheat shows its buttons: " + hold);
         check(CheatStatus.look(c1, false, false, true) == CheatStatus.Look.NEXT_START, "not in this run's host: Next start");
         check(CheatStatus.look(fast, true, true, true) == CheatStatus.Look.NOT_POSSIBLE, "refused before anything else");
         check(CheatStatus.line(c1, true, true, cost.reason).startsWith("Peanuts rewrote"), "rewritten, in the player's words");
@@ -245,10 +245,10 @@ public final class CheatLoaderJvmTest {
         check(coins.kind == CheatFile.Kind.CODE && coins.codePlaces == 1 && coins.hold.isEmpty(), "a write into main's code: " + coins);
         check(cost.kind == CheatFile.Kind.CODE && cost.codePlaces == 2, "two code places: " + cost);
         check(num.kind == CheatFile.Kind.VALUE && num.value() == 99999 && num.valueWidth == 4 && num.pointers, "one number through pointers is a Value: " + num + " " + num.value());
-        check(run.kind == CheatFile.Kind.CODE && run.hold.equals(List.of("ZL")) && "Hold ZL".equals(run.holdLabel()), "opcode 8 ZL: " + run);
+        check(run.kind == CheatFile.Kind.CODE && run.hold.equals(List.of("ZL")) && "按住 ZL".equals(run.holdLabel()), "opcode 8 ZL: " + run);
         check(jump.kind == CheatFile.Kind.DATA && jump.hold.equals(List.of("B")) && jump.pointers, "arithmetic and a register store are Data, held on B: " + jump);
         check(pause.kind == CheatFile.Kind.UNSUPPORTED && "opcode FF0".equals(pause.why) && !pause.switchable(), "FF0 is not supported: " + pause.why);
-        check(two.kind == CheatFile.Kind.CODE && two.hold.equals(List.of("R stick + Up")), "C4's 64-bit mask: " + two.hold);
+        check(two.kind == CheatFile.Kind.CODE && two.hold.equals(List.of("右摇杆 + 十字键上")), "C4's 64-bit mask: " + two.hold);
         check(data.kind == CheatFile.Kind.VALUE && data.value() == 0x63, "a plain number into main's data, past its code: " + data);
         // the gap after the last instruction, on the code's last page, is code (a cheat site's code cave); the next page is data
         check(CheatFile.parse("[A]\n080A0000 03163FF8 1763D8B3 F9000102\n", 0x3163f70).cheats.get(0).kind == CheatFile.Kind.CODE, "a write after TEXT_END on its page is Code");
@@ -262,14 +262,14 @@ public final class CheatLoaderJvmTest {
         check(CheatFile.parse("[A]\n08100000 00500000 00000001 00000002\n", -1).cheats.get(0).value() == 0x100000002L, "an 8-byte value, high word first");
         check(CheatFile.parse("[A]\n04100000 00500000 00000001\n04100000 00500004 00000002\n", 0).cheats.get(0).kind == CheatFile.Kind.DATA, "two numbers: Data, no number field");
         check(CheatFile.parse("[A]\n04000000 00500000\n", 0).cheats.get(0).kind == CheatFile.Kind.UNSUPPORTED, "a store cut short is truncated");
-        check(CheatFile.parse("[A]\n80000003\n80000100\n04100000 00000000 00000001\n20000000\n20000000\n", 0).cheats.get(0).holdLabel().equals("Hold A + B or ZL"), "two conditions");
-        check(CheatFile.buttons(0x2000 | 0x400 | 0x800).equals("Plus + Minus + Up"), "names in the button order");
+        check(CheatFile.parse("[A]\n80000003\n80000100\n04100000 00000000 00000001\n20000000\n20000000\n", 0).cheats.get(0).holdLabel().equals("按住 A + B 或 ZL"), "two conditions");
+        check(CheatFile.buttons(0x2000 | 0x400 | 0x800).equals("＋ + － + 十字键上"), "names in the button order");
         // the words the bottom screen says
-        check(CheatFile.describe(coins).equals("Changes 1 place in the game's code. Off puts the original code back."), CheatFile.describe(coins));
-        check(CheatFile.describe(run).startsWith("While you hold ZL, it changes 1 place in the game's code."), CheatFile.describe(run));
-        check(CheatFile.describe(num).contains("99999") && CheatFile.describe(num).contains("No code is changed"), CheatFile.describe(num));
-        check(CheatFile.describe(jump).startsWith("While you hold B, it changes the game's data through a chain of pointers."), CheatFile.describe(jump));
-        check(CheatFile.describe(pause).contains("stays off"), CheatFile.describe(pause));
+        check(CheatFile.describe(coins).equals("修改游戏代码中 1 处位置，关闭后恢复原代码。"), CheatFile.describe(coins));
+        check(CheatFile.describe(run).startsWith("按住 ZL 时会修改游戏代码中 1 处位置"), CheatFile.describe(run));
+        check(CheatFile.describe(num).contains("99999") && CheatFile.describe(num).contains("不会改动任何代码"), CheatFile.describe(num));
+        check(CheatFile.describe(jump).startsWith("按住 B，会改动游戏数据（通过指针链）"), CheatFile.describe(jump));
+        check(CheatFile.describe(pause).contains("保持关闭"), CheatFile.describe(pause));
         for (CheatFile.Cheat c : p.cheats) { String d = CheatFile.describe(c); check(!d.contains("—") && !d.contains("–") && !d.contains("opcode 8"), "UI rules: " + d); }
     }
 
@@ -555,7 +555,7 @@ public final class CheatLoaderJvmTest {
         check(fast.reason == null && fast.holdLabel() != null && m.text.contains("04000000 00003100 1E241000"), "a hold cheat moves with its buttons: " + fast.lines);
         check("1. Lots of coins".equals(m.key("site", "1. Lots of coins")), "the key its file gives it: the player's on or off stays");
         check(inData.reason != null && !inData.switchable() && !m.text.contains("00500000"), "a write at a fixed offset of the old build does not move: " + inData.reason);
-        check(CheatFile.describe(inData).endsWith(" It stays off.") && CheatStatus.why("", inData).equals(MncfWords.reason(inData.reason)), CheatFile.describe(inData));
+        check(CheatFile.describe(inData).endsWith(" 该项将保持关闭。") && CheatStatus.why("", inData).equals(MncfWords.reason(inData.reason)), CheatFile.describe(inData));
         check(CheatSources.merge(CheatSources.blocks(folder, null, true, NEW, 0x8100)).text.equals(m.text), "a start reads what the page made, without the pack");
         for (CheatFile.Cheat c : moved.parsed.cheats) check(!CheatFile.restore(c.name), "Restore Code is no switch after an update either: " + c.name);
         check(!m.text.contains("Restore Code") && !m.text.contains("B9004008"), "nor in the host's file");
@@ -568,7 +568,7 @@ public final class CheatLoaderJvmTest {
         Files.write(new File(pk3, "main.patched.bin").toPath(), img);
         check(CheatSources.prepare(folder, TID, NEWER, pk3), "made ready for the newer build");
         CheatFile.Cheat gone = cheat(mergedFor(folder, NEWER, 0x8100).blocks.get(0).parsed, "1. Lots of coins");
-        check("pattern-not-found".equals(gone.reason) && CheatFile.describe(gone).equals("Its place was not found in this version of the game. It stays off."), gone.reason + " " + CheatFile.describe(gone));
+        check("pattern-not-found".equals(gone.reason) && CheatFile.describe(gone).equals("Its place was not found in this version of the game. 该项将保持关闭。"), gone.reason + " " + CheatFile.describe(gone));
 
         // a place Peanuts' rewriter changed in the new build: never written
         File pk4 = pack(new File(root, "pack-4"), REWRITTEN, 0x100);
@@ -587,7 +587,7 @@ public final class CheatLoaderJvmTest {
         CheatFile.Cheat kept = cheat(mo.blocks.get(0).parsed, "1. Lots of coins");
         check(MncfWords.OWN_ONLY.equals(kept.reason) && !kept.switchable() && !mo.text.contains("[1. Lots of coins]") && mo.text.contains("[4. Fast run (Hold ZL)]"), "kept to its version: off on the new one, the others go on");
         check(mergedFor(folder, B, 0x8000).text.equals(before), "on its own version it runs as before");
-        check(CheatFile.describe(kept).equals("You keep it to the version it was made for. It stays off."), CheatFile.describe(kept));
+        check(CheatFile.describe(kept).equals("You keep it to the version it was made for. 该项将保持关闭。"), CheatFile.describe(kept));
         CheatSources.ownOnly(folder, s.id, "1. Lots of coins", false);
         check(mergedFor(folder, NEW, 0x8100).text.equals(m.text), "used on the new version again");
 

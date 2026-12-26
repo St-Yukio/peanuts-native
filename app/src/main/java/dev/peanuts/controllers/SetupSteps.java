@@ -50,29 +50,29 @@ public final class SetupSteps {
 
     /** The words for the current step, in the controller's labels once the layout is known */
     public String prompt() {
-        if (done()) return "All set. Try it.";
+        if (done()) return "全部设置好了，试试看。";
         String[] lab = thor && layout() == PadSetup.NINTENDO ? new String[] {"L1", "R1", "L2", "R2"} : layout() == PadSetup.NINTENDO ? new String[] {"L", "R", "ZL", "ZR"} : layout() == PadSetup.PLAYSTATION ? new String[] {"L1", "R1", "L2", "R2"}
                 : layout() == PadSetup.XBOX ? new String[] {"LB", "RB", "LT", "RT"} : new String[] {"L", "R", "ZL", "ZR"};
         switch (at) {
-            case 0: return "Press the bottom button";
-            case 1: return "Press the right button";
-            case 2: return "Press the left button";
-            case 3: return "Press the top button";
-            case 4: return "Press the button with the letter A";
-            case 5: return "Press " + lab[0] + ", the left shoulder button";
-            case 6: return "Press " + lab[1] + ", the right shoulder button";
-            case 7: return "Press " + lab[2] + ", the left trigger";
-            case 8: return "Press " + lab[3] + ", the right trigger";
-            case 9: return "Push the left stick to the right";
-            case 10: return "Push the left stick down";
-            case 11: return "Push the right stick to the right";
-            case 12: return "Push the right stick down";
-            case 13: return "Press the left stick in";
-            case 14: return "Press the right stick in";
-            case 15: return "Press up on the D-pad";
-            case 16: return "Press right on the D-pad";
-            case 17: return "Press the right menu button (+ or Start)";
-            default: return "Press the left menu button (− or Select)";
+            case 0: return "按下面的那个键";
+            case 1: return "按右边的那个键";
+            case 2: return "按左边的那个键";
+            case 3: return "按上面的那个键";
+            case 4: return "按标着字母 A 的那个键";
+            case 5: return "按 " + lab[0] + "，左肩键";
+            case 6: return "按 " + lab[1] + "，右肩键";
+            case 7: return "按 " + lab[2] + "，左扳机";
+            case 8: return "按 " + lab[3] + "，右扳机";
+            case 9: return "把左摇杆向右推";
+            case 10: return "把左摇杆向下推";
+            case 11: return "把右摇杆向右推";
+            case 12: return "把右摇杆向下推";
+            case 13: return "按下左摇杆";
+            case 14: return "按下右摇杆";
+            case 15: return "按十字键的上";
+            case 16: return "按十字键的右";
+            case 17: return "按右侧菜单键（+ 或 Start）";
+            default: return "按左侧菜单键（− 或 Select）";
         }
     }
 
@@ -81,25 +81,25 @@ public final class SetupSteps {
         if (done() || src == null) return "";
         Step st = step();
         boolean axis = src.startsWith("AXIS_");
-        if (st.stick != axis) return st.stick ? "Move the stick, not a button." : "Press a button, not a stick.";
+        if (st.stick != axis) return st.stick ? "请拨动摇杆，不是按键。" : "请按键，不是摇杆。";
         if (axis) {   // the left stick is X / Y; the right one Z / RZ (Android's key layouts) or RX / RY (generic HID pads)
             boolean left = st.part.startsWith("ls"), right = st.part.endsWith("right"), x = src.startsWith("AXIS_X"), y = src.startsWith("AXIS_Y");
             boolean other = !x && !y;
-            if (left == other) return left ? "That is the right stick. Move the left one." : "That is the left stick. Move the right one.";
+            if (left == other) return left ? "那是右摇杆，请拨左摇杆。" : "那是左摇杆，请拨右摇杆。";
             boolean across = left ? x : src.startsWith("AXIS_Z") || src.startsWith("AXIS_RX");
-            if (across != right) return right ? "Push it to the right." : "Push it down.";
+            if (across != right) return right ? "把它向右推。" : "把它向下推。";
         }
         if (at == LAYOUT_STEP) {
             int pos = -1;
             for (int p = 0; p < 4; p++) if (src.equals(got[faceStep(p)])) pos = p;
-            if (pos < 0) return "Press one of the four buttons on the right.";
+            if (pos < 0) return "按右侧四个键中的一个。";
             layout = PadSetup.layoutFromA(pos);
-            if (layout == PadSetup.UNKNOWN) return "A is at the bottom or on the right. Press the one that says A.";
+            if (layout == PadSetup.UNKNOWN) return "A 键在下边或右边。请按标着 A 的那个。";
             got[at++] = src;
             return null;
         }
-        if (!axis && !mappable(src)) return "Peanuts cannot use this button yet. Skip it.";
-        for (int i = 0; i < at; i++) if (i != LAYOUT_STEP && src.equals(got[i])) return "That one is already set. Press another, or Skip.";
+        if (!axis && !mappable(src)) return "Peanuts 暂时用不了这个键，跳过它吧。";
+        for (int i = 0; i < at; i++) if (i != LAYOUT_STEP && src.equals(got[i])) return "这个键已经设置过了。换一个，或点跳过。";
         got[at++] = src;
         return null;
     }
@@ -153,14 +153,14 @@ public final class SetupSteps {
 
     public String groupName(int g) {
         switch (g) {
-            case 0: return "Face buttons";
-            case 1: return "Layout";
+            case 0: return "面键";
+            case 1: return "布局";
             case 2: return layout() == PadSetup.XBOX ? "LB, RB, LT, RT" : layout() == PadSetup.PLAYSTATION || thor && layout() == PadSetup.NINTENDO ? "L1, R1, L2, R2" : "L, R, ZL, ZR";
-            case 3: return "Left stick";
-            case 4: return "Right stick";
-            case 5: return "Stick presses";
-            case 6: return "D-pad";
-            default: return "+ and −";
+            case 3: return "左摇杆";
+            case 4: return "右摇杆";
+            case 5: return "摇杆按下";
+            case 6: return "十字键";
+            default: return "+ 和 −";
         }
     }
 

@@ -46,31 +46,31 @@ public final class SmoothJvmTest {
         yes(!PlayerWords.forTesters(null), "no note");
 
         // ---- The in-game menu ----
-        eq("Applies at the next start.", PlayerWords.panel("Applies at the next start (this run takes no live changes: DM_CTL is off)."));
-        eq("This version of the app has no frame rate cap.", PlayerWords.panel("This build has no frame rate cap."));
-        eq("Not in this version of the app.", PlayerWords.panel("Not in this build (built with -PnxLsfg=false)."));
-        eq("Mode: performance.", PlayerWords.panel("Mode: performance (the only shader set Eden's LSFG uses)"));
+        eq("下次启动时生效。", PlayerWords.panel("Applies at the next start (this run takes no live changes: DM_CTL is off)."));
+        eq("此构建没有帧率上限。", PlayerWords.panel("This build has no frame rate cap."));
+        eq("此版本的应用不含该功能。", PlayerWords.panel("Not in this build (built with -PnxLsfg=false)."));
+        eq("模式：性能。", PlayerWords.panel("Mode: performance (the only shader set Eden's LSFG uses)"));
         eq("Now 60 fps, capped at 60.", PlayerWords.panel("Now 60 fps, capped at 60."));   // a line it has no words for stays as it is
         eq(null, PlayerWords.panel(null));
 
         // frame generation's state (Native.frameGenStatus: "<state> <reason>", vka_framegen.c)
-        eq("Now: adding frames.", PlayerWords.frameGen("1 generating"));
-        eq("Now: waiting for a steady frame rate.", PlayerWords.frameGen("2 on, waiting for a steady frame rate"));
-        eq("Now: paused. At 60 Hz the screen has no room for extra frames.", PlayerWords.frameGen("2 on, the display runs at 60 Hz: no refresh left for a generated frame"));
-        eq("Now: off.", PlayerWords.frameGen("0 off"));
-        eq("Now: not running yet.", PlayerWords.frameGen("0 "));
-        eq("Now: needs your Lossless.dll. Pick it in Settings › Graphics › Frame generation.",
+        eq("当前：正在补帧。", PlayerWords.frameGen("1 generating"));
+        eq("当前：正在等待稳定的帧率。", PlayerWords.frameGen("2 on, waiting for a steady frame rate"));
+        eq("当前：已暂停。60 Hz 下屏幕没有空间容纳更多帧。", PlayerWords.frameGen("2 on, the display runs at 60 Hz: no refresh left for a generated frame"));
+        eq("当前：已关闭。", PlayerWords.frameGen("0 off"));
+        eq("当前：尚未运行。", PlayerWords.frameGen("0 "));
+        eq("当前：需要你的 Lossless.dll。请在设置 › 画面 › 帧生成中选取。",
                 PlayerWords.frameGen("-1 no Lossless.dll (the launcher looks in Documents/Emulation/bios, Switch2 and the app's files; or pick it in the launcher)"));
-        eq("Now: this phone's GPU cannot run it.", PlayerWords.frameGen("-1 the GPU lacks shaderFloat16"));
-        eq("Now: your Lossless.dll could not be read. Pick it again in Settings.", PlayerWords.frameGen("-1 /storage/emulated/0/Lossless.dll: bad header"));
-        eq("Now: could not start. Share log has the details.", PlayerWords.frameGen("-1 the frame generation chain could not be made (see the [RED] lines)"));
-        eq("Now: not in this version of the app.", PlayerWords.frameGen("-1 not in this build (built without NX_LSFG)"));
-        eq("Now: not in this version of the app.", PlayerWords.frameGen("-2 not in this host"));
+        eq("当前：此手机的 GPU 无法运行。", PlayerWords.frameGen("-1 the GPU lacks shaderFloat16"));
+        eq("当前：无法读取你的 Lossless.dll。请在设置中重新选取。", PlayerWords.frameGen("-1 /storage/emulated/0/Lossless.dll: bad header"));
+        eq("当前：无法启动。详情见分享日志。", PlayerWords.frameGen("-1 the frame generation chain could not be made (see the [RED] lines)"));
+        eq("当前：此版本的应用不含该功能。", PlayerWords.frameGen("-1 not in this build (built without NX_LSFG)"));
+        eq("当前：此版本的应用不含该功能。", PlayerWords.frameGen("-2 not in this host"));
         // two generators (vka_framegen.c load): ZeroFG's reasons, a generator chosen that the build lacks, and auto with neither able to run (ZeroFG's reason counts)
-        eq("Now: this phone's GPU cannot run it.", PlayerWords.frameGen("-1 the GPU lacks synchronization2 (ZeroFG)"));
-        eq("Now: not in this version of the app.", PlayerWords.frameGen("-1 DM_FG_BACKEND=zerofg: not in this build"));
-        eq("Now: this phone's GPU cannot run it.", PlayerWords.frameGen("-1 lsfg: no Lossless.dll (the launcher looks in Documents/Emulation/bios, Switch2 and the app's files; or pick it in the launcher); zerofg: the GPU lacks Vulkan 1.3 (ZeroFG)"));
-        eq("Now: could not start. Share log has the details.", PlayerWords.frameGen("-1 lsfg: /storage/emulated/0/Lossless.dll: bad header; zerofg: something new"));
+        eq("当前：此手机的 GPU 无法运行。", PlayerWords.frameGen("-1 the GPU lacks synchronization2 (ZeroFG)"));
+        eq("当前：此版本的应用不含该功能。", PlayerWords.frameGen("-1 DM_FG_BACKEND=zerofg: not in this build"));
+        eq("当前：此手机的 GPU 无法运行。", PlayerWords.frameGen("-1 lsfg: no Lossless.dll (the launcher looks in Documents/Emulation/bios, Switch2 and the app's files; or pick it in the launcher); zerofg: the GPU lacks Vulkan 1.3 (ZeroFG)"));
+        eq("当前：无法启动。详情见分享日志。", PlayerWords.frameGen("-1 lsfg: /storage/emulated/0/Lossless.dll: bad header; zerofg: something new"));
         eq(null, PlayerWords.frameGen("3 something new"));   // a state it does not know: the menu keeps its own line
         eq(null, PlayerWords.frameGen(null));
 

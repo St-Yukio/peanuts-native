@@ -24,10 +24,13 @@ public final class PlayerWords {
 
     private static final Map<String, String> PANEL = new HashMap<>();
     static {
-        PANEL.put("Applies at the next start (this run takes no live changes: DM_CTL is off).", "Applies at the next start.");   // SidePanel
-        PANEL.put("This build has no frame rate cap.", "This version of the app has no frame rate cap.");                         // SidePanel.refresh
-        PANEL.put("Not in this build (built with -PnxLsfg=false).", "Not in this version of the app.");                           // Lsfg.rows
-        PANEL.put("Mode: performance (the only shader set Eden's LSFG uses)", "Mode: performance.");                              // Lsfg.rows
+        PANEL.put("Applies at the next start (this run takes no live changes: DM_CTL is off).", "下次启动时生效。");   // SidePanel
+        PANEL.put("This build has no frame rate cap.", "此构建没有帧率上限。");                                         // SidePanel.refresh
+        PANEL.put("Not in this build (built with -PnxLsfg=false).", "此版本的应用不含该功能。");                       // Lsfg.rows
+        PANEL.put("Mode: performance (the only shader set Eden's LSFG uses)", "模式：性能。");                         // Lsfg.rows
+        PANEL.put("此构建不含该功能（构建时使用了 -PnxLsfg=false）。", "此版本的应用不含该功能。");                      // Lsfg.rows (中文界面)
+        PANEL.put("模式：性能（Eden 的 LSFG 只使用这一套着色器）", "模式：性能。");                                      // Lsfg.rows (中文界面)
+        PANEL.put("下次启动时生效（本次运行不支持实时更改：DM_CTL 已关闭）。", "下次启动时生效。");                          // SidePanel (中文界面)
     }
 
     /** A line of the in-game menu in player words; the line itself when there is none for it */
@@ -46,21 +49,21 @@ public final class PlayerWords {
         if (status == null) return null;
         int sp = status.indexOf(' ');
         String code = sp > 0 ? status.substring(0, sp) : status, why = sp > 0 ? status.substring(sp + 1).trim() : "";
-        if (why.equals("generating")) return "Now: adding frames.";
-        if (why.equals("on, waiting for a steady frame rate")) return "Now: waiting for a steady frame rate.";
+        if (why.equals("generating")) return "当前：正在补帧。";
+        if (why.equals("on, waiting for a steady frame rate")) return "当前：正在等待稳定的帧率。";
         Matcher hz = HZ.matcher(why);
-        if (hz.find()) return "Now: paused. At " + hz.group(1) + " Hz the screen has no room for extra frames.";
-        if (why.equals("off")) return "Now: off.";
+        if (hz.find()) return "当前：已暂停。" + hz.group(1) + " Hz 下屏幕没有空间容纳更多帧。";
+        if (why.equals("off")) return "当前：已关闭。";
         // DM_FG_BACKEND=auto (an env.txt line) with neither generator able to run: "lsfg: <why>; zerofg: <why>". ZeroFG was the last one tried: its reason is the one to say
         int zf = why.startsWith("lsfg: ") ? why.indexOf("; zerofg: ") : -1;
-        if (zf > 0) { String z = frameGen("-1 " + why.substring(zf + "; zerofg: ".length())); return z != null ? z : "Now: could not start. Share log has the details."; }
-        if (why.startsWith("DM_FG_BACKEND=") && why.endsWith("not in this build")) return "Now: not in this version of the app.";   // the generator chosen is not in this build
-        if (why.startsWith("no Lossless.dll")) return "Now: needs your Lossless.dll. Pick it in Settings › Graphics › Frame generation.";
-        if (why.startsWith("the GPU lacks")) return "Now: this phone's GPU cannot run it.";
-        if (why.startsWith("the frame generation chain could not be made")) return "Now: could not start. Share log has the details.";
-        if (code.equals("-2") || why.startsWith("not in this build") || why.startsWith("not in this host")) return "Now: not in this version of the app.";
-        if (code.equals("-1") && why.contains("Lossless.dll")) return "Now: your Lossless.dll could not be read. Pick it again in Settings.";
-        if (code.equals("0") && why.isEmpty()) return "Now: not running yet.";
+        if (zf > 0) { String z = frameGen("-1 " + why.substring(zf + "; zerofg: ".length())); return z != null ? z : "当前：无法启动。详情见分享日志。"; }
+        if (why.startsWith("DM_FG_BACKEND=") && why.endsWith("not in this build")) return "当前：此版本的应用不含该功能。";   // the generator chosen is not in this build
+        if (why.startsWith("no Lossless.dll")) return "当前：需要你的 Lossless.dll。请在设置 › 画面 › 帧生成中选取。";
+        if (why.startsWith("the GPU lacks")) return "当前：此手机的 GPU 无法运行。";
+        if (why.startsWith("the frame generation chain could not be made")) return "当前：无法启动。详情见分享日志。";
+        if (code.equals("-2") || why.startsWith("not in this build") || why.startsWith("not in this host")) return "当前：此版本的应用不含该功能。";
+        if (code.equals("-1") && why.contains("Lossless.dll")) return "当前：无法读取你的 Lossless.dll。请在设置中重新选取。";
+        if (code.equals("0") && why.isEmpty()) return "当前：尚未运行。";
         return null;
     }
 }

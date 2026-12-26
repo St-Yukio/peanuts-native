@@ -65,16 +65,16 @@ public final class ControllerPageJvmTest {
         eq(t.group(), 1, "then the layout"); eq(t.doneIn(0), 4, "four behind");
         eq(t.take("BUTTON_A"), null, "A on the right"); eq(t.layout(), PadSetup.NINTENDO, "Nintendo");
         eq(t.groupName(2), "L, R, ZL, ZR", "Nintendo's words");
-        t.thor = true; eq(t.prompt(), "Press L1, the left shoulder button", "the Thor's own words"); eq(t.groupName(2), "L1, R1, L2, R2", "in the list too"); t.thor = false;
+        t.thor = true; eq(t.prompt(), "按 L1，左肩键", "the Thor's own words"); eq(t.groupName(2), "L1, R1, L2, R2", "in the list too"); t.thor = false;
         eq(t.map(true), "BUTTON_X=X,BUTTON_A=A,BUTTON_B=B,BUTTON_Y=Y", "the face buttons as they are labelled");
         eq(t.parts(), "BUTTON_B=south,BUTTON_A=east,BUTTON_Y=west,BUTTON_X=north", "where each sits");
         for (String k : new String[] {"BUTTON_L1", "BUTTON_R1", "BUTTON_L2", "BUTTON_R2"}) t.take(k);
         eq(t.step().part, "ls-right", "the drawing lights the arrow");
-        eq(t.take("AXIS_Z+"), "That is the right stick. Move the left one.", "the other stick");
-        eq(t.take("AXIS_Y+"), "Push it to the right.", "down, not right");
+        eq(t.take("AXIS_Z+"), "那是右摇杆，请拨左摇杆。", "the other stick");
+        eq(t.take("AXIS_Y+"), "把它向右推。", "down, not right");
         eq(t.take("AXIS_X+"), null, "right"); eq(t.step().part, "ls-down", "then down");
         eq(t.take("AXIS_Y-"), null, "either way along the axis"); eq(t.step().part, "rs-right", "the right stick");
-        eq(t.take("AXIS_X+"), "That is the left stick. Move the right one.", "the other stick again");
+        eq(t.take("AXIS_X+"), "那是左摇杆，请拨右摇杆。", "the other stick again");
         eq(t.take("AXIS_RX+"), null, "a generic pad's right stick"); eq(t.take("AXIS_RZ+"), null, "down on Z / RZ");
         eq(t.group(), 5, "stick presses");
         t.skip(); t.skip();
@@ -114,7 +114,7 @@ public final class ControllerPageJvmTest {
         for (String k : new String[] {"BUTTON_A", "BUTTON_B", "BUTTON_X", "BUTTON_Y"}) x.take(k);
         x.take("BUTTON_A");
         eq(x.groupName(2), "LB, RB, LT, RT", "Xbox's words");
-        x.thor = true; eq(x.prompt(), "Press LB, the left shoulder button", "the Thor's names only on its own Nintendo layout"); x.thor = false;
+        x.thor = true; eq(x.prompt(), "按 LB，左肩键", "the Thor's names only on its own Nintendo layout"); x.thor = false;
         eq(x.map(true).startsWith("BUTTON_Y=Y,BUTTON_B=B,BUTTON_A=A,BUTTON_X=X"), true, "by label");
         System.out.println("ok");
     }

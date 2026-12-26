@@ -26,7 +26,7 @@ public final class FolderKinds {
                 if (why != null) {
                     FolderKind k = of(key);
                     if (k != null) k.save(a, FolderList.remove(k.list(a), path));
-                    PUi.explain(a, "Overlaps with saves folder", why, path).setPositiveButton("OK", null).setOnDismissListener(x -> done.run()).show();
+                    PUi.explain(a, "与存档文件夹重叠", why, path).setPositiveButton("确定", null).setOnDismissListener(x -> done.run()).show();
                     return;
                 }
                 done.run();
@@ -34,28 +34,28 @@ public final class FolderKinds {
         };
     }
 
-    public static final FolderKind GAMES = new FolderKind("games", "游戏文件夹", "Games", "folder-games",
-            "NSP, NSZ, XCI, XCZ, .nup files and dump folders",
-            "The app shows every game inside on Home.",
-            "Pick a folder with your games", 61, 0, false,
+    public static final FolderKind GAMES = new FolderKind("games", "游戏文件夹", "游戏", "folder-games",
+            "NSP、NSZ、XCI、XCZ、.nup 文件以及转储文件夹",
+            "里面的每个游戏都会显示在主屏。",
+            "选择放游戏的文件夹", 61, 0, false,
             new FolderKind.Store() {
                 @Override public List<String> read(android.content.Context c) { return PeanutsPrefs.gameDirs(c); }
                 @Override public void write(android.content.Context c, List<String> dirs) { PeanutsPrefs.gameDirs(c, dirs); }
             }, libraryHooks("games", "games"));
 
-    public static final FolderKind ADDONS = new FolderKind("addons", "更新与 DLC 文件夹", "Updates and DLC", "addons",
-            "Matched to their games by title ID",
-            "Updates and DLC inside are matched to their games by title ID.",
-            "Pick a folder with updates or DLC", 62, 0, false,
+    public static final FolderKind ADDONS = new FolderKind("addons", "更新与 DLC 文件夹", "更新与 DLC", "addons",
+            "按标题 ID 对应到各游戏",
+            "里面的更新和 DLC 会按标题 ID 对应到各游戏。",
+            "选择放更新或 DLC 的文件夹", 62, 0, false,
             new FolderKind.Store() {
                 @Override public List<String> read(android.content.Context c) { return PeanutsPrefs.addonDirs(c); }
                 @Override public void write(android.content.Context c, List<String> dirs) { PeanutsPrefs.addonDirs(c, dirs); }
             }, libraryHooks("addons", "add-ons"));
 
-    public static final FolderKind BUILDS = new FolderKind("builds", "构建文件夹", "Builds", "folder-build",
-            "Where new builds go, one folder for each game",
-            "New builds go to the default folder. A game page can pick another one.",
-            "Pick a build folder", 68, 0, true,
+    public static final FolderKind BUILDS = new FolderKind("builds", "构建文件夹", "构建", "folder-build",
+            "新构建的存放位置，每个游戏一个文件夹",
+            "新构建会放进默认文件夹，游戏页面也可以另选一个。",
+            "选择构建文件夹", 68, 0, true,
             new FolderKind.Store() {
                 @Override public List<String> read(android.content.Context c) { return PeanutsPrefs.buildDirs(c); }
                 @Override public void write(android.content.Context c, List<String> dirs) { PeanutsPrefs.buildDirs(c, dirs); }
@@ -70,10 +70,10 @@ public final class FolderKinds {
      * deleting, and never over a save unasked: two different saves are asked about); a game that runs, a copy that fails, or the old folder out of reach leaves
      * the setting as it was. A game with a save folder of its own (Folders) keeps that one.
      */
-    public static final FolderKind SAVES = new FolderKind("saves", "存档文件夹", "Saves", "folder-saves",
-            "Where every game's save goes, for a sync app such as Syncthing",
-            "Each game's save is in a folder named after its title ID here, its device save and other users' saves beside it. A game with its own save folder keeps that one.",
-            "Pick the folder for your saves", 76, 1, false,
+    public static final FolderKind SAVES = new FolderKind("saves", "存档文件夹", "存档", "folder-saves",
+            "统一存放所有游戏存档，方便 Syncthing 等同步工具使用",
+            "每个游戏的存档会放在以标题 ID 命名的目录中，设备存档与其他用户存档并列存放。单独设置了存档文件夹的游戏仍沿用自己的。",
+            "选择存档文件夹", 76, 1, false,
             new FolderKind.Store() {
                 @Override public List<String> read(Context c) {
                     List<String> dirs = new ArrayList<>();
@@ -92,7 +92,7 @@ public final class FolderKinds {
                     String why = dev.peanuts.app.DefaultSaves.refuse(a, path);
                     if (why != null) {
                         PeanutsPrefs.saveDir(a, before);
-                        PUi.explain(a, "Not a saves folder", why, path).setPositiveButton("OK", null).setOnDismissListener(x -> done.run()).show();
+                        PUi.explain(a, "不是存档总目录", why, path).setPositiveButton("确定", null).setOnDismissListener(x -> done.run()).show();
                         return;
                     }
                     // LibraryFolders.picked stored the new folder before this hook: the old one is put back until the last answer, so a game started meanwhile
@@ -107,35 +107,33 @@ public final class FolderKinds {
                     String gone = dev.peanuts.app.DefaultSaves.outOfReach(a, path);
                     if (gone != null) {
                         boolean folder = dev.peanuts.app.DefaultSaves.unreachable(a, path) != null;
-                        android.app.AlertDialog.Builder b = PUi.explain(a, folder ? "Saves folder out of reach" : "A game's save folder is gone",
-                                gone + (folder ? "" : " Its card on Home has \"Fix the saves folder\", which puts its save back first.") + " " + dev.peanuts.app.DefaultSaves.NOT_CHANGED, path)
-                                .setPositiveButton("OK", null);
-                        if (folder) b.setNeutralButton("Turn off anyway", (d, w) -> PUi.confirmDanger(a, "Turn off without copying?",
-                                        "The saves in " + path + " cannot be read now, so none is copied back. Each game then plays its copy in the app's storage, which may be "
-                                        + "older, or a new empty save. Nothing is deleted: once the folder is back, set it again, and each game with two different saves is asked about.",
-                                        "Turn off anyway", () -> { dev.peanuts.app.DefaultSaves.forget(a, path); remove.run(); }));
+                        android.app.AlertDialog.Builder b = PUi.explain(a, folder ? "无法访问存档文件夹" : "某个游戏的存档目录不见了",
+                                gone + (folder ? "" : " 请先在首页该游戏卡片上点「修复存档文件夹」恢复其存档。") + " " + dev.peanuts.app.DefaultSaves.NOT_CHANGED, path)
+                                .setPositiveButton("确定", null);
+                        if (folder) b.setNeutralButton("仍然关闭", (d, w) -> PUi.confirmDanger(a, "不复制直接关闭？",
+                                        "当前无法读取 " + path + " 中的存档，因此不会复制回应用存储。此后各游戏将使用应用存储中的旧副本或新建空存档。原目录里的文件不会被删除，文件夹恢复后重新指定即可比对合并。",
+                                        "仍然关闭", () -> { dev.peanuts.app.DefaultSaves.forget(a, path); remove.run(); }));
                         b.show();
                         return;
                     }
-                    PUi.confirmDanger(a, "Turn off the saves folder?", "Each game's save is copied back into the app's storage and plays from there. A game with a different "
-                            + "save in each place asks which one to keep. The saves in " + path + " stay as they are: nothing is deleted.", "Turn off",
+                    PUi.confirmDanger(a, "关闭存档文件夹？", "每个游戏的存档将复制回应用存储并从那里运行。若两边存档不同会询问保留哪份。" + path + " 中的存档会原样保留，绝不删除。", "关闭",
                             () -> dev.peanuts.app.DefaultSaves.changed(a, path, null, ok -> { if (ok) remove.run(); }));
                 }
                 @Override public CharSequence state(Context c, String path) {
                     int n = dev.peanuts.app.DefaultSaves.count(path);
-                    return n == 0 ? "No saves in it yet" : n == 1 ? "Saves of 1 game" : "Saves of " + n + " games";
+                    return n == 0 ? "暂无存档" : n + " 款游戏的存档";
                 }
-                @Override public String removeLabel() { return "Turn off"; }
-                @Override public CharSequence removeNote() { return "Turn off copies each game's save back into the app's storage, and asks about a game with two different saves. The saves in this folder stay."; }
+                @Override public String removeLabel() { return "关闭"; }
+                @Override public CharSequence removeNote() { return "关闭后会将各游戏存档复制回应用存储，若两边不同会逐个询问。原文件夹里的存档会保留。"; }
                 @Override public CharSequence sheetLine(Context c, String path) { return SAVES.about; }
-                @Override public CharSequence accessNeed(String path) { return "The app needs All files access to keep the saves in " + path + ". Allow it, then pick the folder again."; }
+                @Override public CharSequence accessNeed(String path) { return "需要「所有文件访问」权限才能在 " + path + " 中保存存档。请先授予权限，然后重新选择该文件夹。"; }
             });
 
     /** A frontend's pictures (ES-DE, Cocoon: FrontendMedia): each game's cover and banner come from here, Game options › Pictures can still choose others */
     public static final FolderKind MEDIA = new FolderKind("media", "前端图片", "前端图片", "picture",
-            "Covers and banners from ES-DE, Cocoon and the like",
-            "Each game takes its cover and banner from the pictures your frontend scraped into this folder. The app copies them and changes nothing here.",
-            "Pick your frontend's downloaded_media folder", 75, 0, false,
+            "来自 ES-DE、Cocoon 等前端的封面和横幅",
+            "每个游戏会从你前端抓取到这个文件夹的图片里取封面和横幅。应用只复制它们，不会改动这里的任何东西。",
+            "选择前端存放 downloaded_media 的文件夹", 75, 0, false,
             new FolderKind.Store() {
                 @Override public List<String> read(android.content.Context c) { return PeanutsPrefs.mediaDirs(c); }
                 @Override public void write(android.content.Context c, List<String> dirs) { PeanutsPrefs.mediaDirs(c, dirs); }
@@ -144,7 +142,7 @@ public final class FolderKinds {
                 @Override public CharSequence state(android.content.Context c, String path) {
                     String l = FrontendMedia.layout(FrontendMedia.systemDir(new java.io.File(path)));
                     if (l != null) return l;
-                    return android.os.Environment.isExternalStorageManager() ? "No ES-DE or Cocoon pictures for the Switch in it" : "Allow all files access to read it";
+                    return android.os.Environment.isExternalStorageManager() ? "里面没有 Switch 的 ES-DE 或 Cocoon 图片" : "需要「所有文件访问」权限才能读取";
                 }
             });
 
@@ -153,10 +151,10 @@ public final class FolderKinds {
      * such as Cocoon list and start. Its store is FrontendFolder.set, so the entries move with Pick another and leave with Turn off (later, when that cannot
      * be done now); the row's line is what the last run did, and it follows each run.
      */
-    public static final FolderKind FRONTEND = new FolderKind("frontend", "前端文件夹", "Frontend", "external",
-            "Each game ready to play gets a small file here that frontends such as Cocoon list and start.",
-            "Each game ready to play has a small file here, named after the game. Frontends such as Cocoon list these files as games and start them in this app. The app keeps the files current and changes only the ones it wrote.",
-            "Pick a folder your frontend lists games from", 74, 1, false,
+    public static final FolderKind FRONTEND = new FolderKind("frontend", "前端文件夹", "前端", "external",
+            "每个已能游玩的游戏在这里会有一个小文件，Cocoon 等前端会列出并启动它。",
+            "每个已能游玩的游戏在这里有一个以游戏名命名的小文件。Cocoon 等前端会把这些文件当作游戏列出，并在本应用里启动它们。应用会保持这些文件最新，且只改自己写的那几个。",
+            "选择你前端列出游戏所用的文件夹", 74, 1, false,
             new FolderKind.Store() {
                 @Override public List<String> read(Context c) {
                     String d = PeanutsPrefs.frontendDir(c);
@@ -168,16 +166,16 @@ public final class FolderKinds {
             },
             new FolderKind.Hooks() {
                 @Override public void removing(Activity a, String path, Runnable remove) {
-                    PUi.confirmDanger(a, "Turn off the frontend folder?", "The app removes the files it wrote in " + path + ", so frontends no longer list these games after their next rescan. Your games, builds and saves stay.",
-                            "Turn off", remove);
+                    PUi.confirmDanger(a, "关闭前端文件夹？", "应用会删除它在 " + path + " 里写入的文件，前端下次重新扫描后就不再列出这些游戏。你的游戏、构建和存档都会保留。",
+                            "关闭", remove);
                 }
                 @Override public CharSequence state(Context c, String path) { return FrontendFolder.state(c); }
-                @Override public String removeLabel() { return "Turn off"; }
-                @Override public CharSequence removeNote() { return "Turn off takes the files the app wrote out of this folder. Your games, builds and saves stay."; }
+                @Override public String removeLabel() { return "关闭"; }
+                @Override public CharSequence removeNote() { return "关闭会把应用写进这个文件夹的文件移除。你的游戏、构建和存档都会保留。"; }
                 @Override public CharSequence sheetLine(Context c, String path) { return FRONTEND.about; }   // not what the library found in it
                 @Override public void rows(Activity a, Runnable refresh) { FrontendFolder.onRun(refresh); }
                 @Override public void resumed(Activity a) { FrontendFolder.resumed(a); }
-                @Override public CharSequence accessNeed(String path) { return "The app needs All files access to write the games' files into " + path + ". Allow it, then come back."; }
+                @Override public CharSequence accessNeed(String path) { return "应用需要「所有文件访问」权限，才能把游戏文件写进 " + path + "。请允许后返回。"; }
             });
 
     public static final List<FolderKind> ALL = Collections.unmodifiableList(Arrays.asList(GAMES, ADDONS, BUILDS, SAVES, MEDIA, FRONTEND));

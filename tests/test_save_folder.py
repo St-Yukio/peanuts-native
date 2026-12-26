@@ -167,8 +167,8 @@ class ThirdReview(unittest.TestCase):
         k = (PEANUTS / 'folders/FolderKinds.java').read_text(encoding='utf-8')
         removing = between(k, '@Override public void removing(', '@Override public CharSequence state(')
         self.assertIn('boolean folder = dev.peanuts.app.DefaultSaves.unreachable(a, path) != null;', removing)
-        self.assertIn('if (folder) b.setNeutralButton("Turn off anyway"', removing)
-        self.assertIn('Fix the saves folder', removing, "one game's missing folder is fixed from its card")
+        self.assertIn('if (folder) b.setNeutralButton("仍然关闭"', removing)
+        self.assertIn('修复存档文件夹', removing, "one game's missing folder is fixed from its card")
         self.assertIn('public static String unreachable(Context c, String root)', read('DefaultSaves.java'))
 
     def test_lock_check_makes_no_folder(self):
@@ -217,7 +217,7 @@ class Copies(unittest.TestCase):
 class Words(unittest.TestCase):
     def test_saves_folder(self):
         kinds = (PEANUTS / 'folders/FolderKinds.java').read_text(encoding='utf-8')
-        self.assertIn('new FolderKind("saves", "存档文件夹", "Saves", "folder-saves",', kinds, '"存档文件夹", apart from a game\'s own "存档文件夹"')
+        self.assertIn('new FolderKind("saves", "存档文件夹", "存档", "folder-saves",', kinds, '"存档文件夹", apart from a game\'s own "存档文件夹"')
         self.assertIn('DefaultSaves.refuse(a, path)', kinds, 'checks overlap with library folders when picking the saves folder')
         self.assertIn('DefaultSaves.refuseLibraryDir(a, path, label)', kinds, 'checks overlap with saves folder when adding library folders')
         self.assertIn('put(m, "存档文件夹", ', (PEANUTS / 'ui/SettingsHelp.java').read_text(encoding='utf-8'))

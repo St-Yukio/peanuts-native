@@ -199,11 +199,11 @@ public final class PncJvmTest {
             for (String[] bad : new String[][] {
                     {"{\"20x11\": {\"x\": 0.5, \"y\": 1.5}}", "designs", "[]", "outside the screen"},
                     {"{\"wide\": {\"x\": 0.5, \"y\": 0.5}}", "designs", "[]", "is not one"},
-                    {"{}", "designs", "[{\"name\": \"Bad\", \"look\": {\"base\": \"red\"}}]", "colour"},
+                    {"{}", "designs", "[{\"name\": \"Bad\", \"look\": {\"base\": \"red\"}}]", "颜色"},
                     {"{}", "designs", "[{\"look\": {}}]", "no name"}}) {
                 String cj = "{\"format\": \"peanuts-controls\", \"version\": 2, \"pictures\": " + bad[0] + ", \"" + bad[1] + "\": " + bad[2] + "}";
                 try { read("Bad.pnc", zip(Pnc.ENTRY, cj)); throw new AssertionError("read: " + cj); }
-                catch (IllegalArgumentException x) { check(x.getMessage().startsWith("This layout cannot be used") && x.getMessage().contains(bad[3]), "refused: " + x.getMessage()); }
+                catch (IllegalArgumentException x) { check((x.getMessage().startsWith("这个布局用不了") || x.getMessage().startsWith("This layout cannot be used")) && x.getMessage().contains(bad[3]), "refused: " + x.getMessage()); }
             }
 
             // ---- a skin installed under another folder: its settings name that folder
@@ -268,7 +268,7 @@ public final class PncJvmTest {
             // ---- refused
             refused("These files hold more than one layout. Pick one layout, and its skin when it has one.", "a.touch.json", profile, "b.cfg", cfg);
             refused("This layout was made by a newer version of Peanuts. Update the app to use it.", "New.pnc", zip("controls.json", "{\"format\":\"peanuts-controls\",\"version\":3}"));
-            refused("This file is not an on-screen controller layout.", "x.json", "{\"hello\":1}");
+            refused("这个文件不是屏幕控制器布局。", "x.json", "{\"hello\":1}");
             refused("This file is not an on-screen controller layout.", "broken.pnc", new byte[] {'P', 'K', 3, 4, 1, 2});
             refused("It has no pictures for the controls. A skin's pictures are named after the control (a.png, dpad.png, stick_knob.png), "
                     + "as an ARMSX2 skin's are (ic_controller_cross_button.png), or listed in its skin.json.", "Junk.zip", zip("cat.png", PNG));

@@ -151,7 +151,7 @@ public final class ControlsDoc {
         public final Map<String, Object> extra = new LinkedHashMap<>();
     }
 
-    public String name = "My layout";
+    public String name = "我的布局";
     public Look look = new Look();
     /** Per screen shape, its controls; a shape that is missing takes the default for its orientation */
     public final Map<String, List<Control>> screens = new LinkedHashMap<>();
@@ -252,17 +252,17 @@ public final class ControlsDoc {
         Map<?, ?> m = (Map<?, ?>) root;
         Object v = m.get("version");
         if (!(v instanceof Integer) || (Integer) v < 1) throw bad();
-        if ((Integer) v > VERSION) throw new IllegalArgumentException("This layout was made by a newer version of Peanuts. Update the app to use it.");
+        if ((Integer) v > VERSION) throw new IllegalArgumentException("这个布局是更新版本的 Peanuts 做出来的。请更新应用后再用。");
         ControlsDoc d = new ControlsDoc();
         if (m.get("name") instanceof String) d.name = (String) m.get("name");
         if (m.get("look") instanceof Map) d.look = readLook((Map<?, ?>) m.get("look"));
         unknown(m, DOC_FIELDS, d.extra);
         Object s = m.get("screens");
-        if (s != null && !(s instanceof Map)) throw damaged("its screens are not a list of screens");
+        if (s != null && !(s instanceof Map)) throw damaged("它的 screens 不是一组屏幕");
         if (s != null) for (Map.Entry<?, ?> e : ((Map<?, ?>) s).entrySet()) {
             String key = String.valueOf(e.getKey());
-            if (!SHAPE.matcher(key).matches()) throw damaged("a screen has no size (" + key + ")");
-            if (!(e.getValue() instanceof Map) || !(((Map<?, ?>) e.getValue()).get("controls") instanceof List)) throw damaged("screen " + key + " has no controls");
+            if (!SHAPE.matcher(key).matches()) throw damaged("有一块屏幕没写尺寸（" + key + "）");
+            if (!(e.getValue() instanceof Map) || !(((Map<?, ?>) e.getValue()).get("controls") instanceof List)) throw damaged("屏幕 " + key + " 里没有按键");
             d.screens.put(key, controls(key, (List<?>) ((Map<?, ?>) e.getValue()).get("controls")));
             Map<String, Object> se = new LinkedHashMap<>();
             unknown((Map<?, ?>) e.getValue(), SCREEN_FIELDS, se);
@@ -281,8 +281,8 @@ public final class ControlsDoc {
         for (Map.Entry<String, Object> e : extra.entrySet()) to.putIfAbsent(e.getKey(), e.getValue());
     }
 
-    private static IllegalArgumentException bad() { return new IllegalArgumentException("This file is not an on-screen controller layout."); }
-    private static IllegalArgumentException damaged(String what) { return new IllegalArgumentException("This layout cannot be used: " + what + "."); }
+    private static IllegalArgumentException bad() { return new IllegalArgumentException("这个文件不是屏幕控制器布局。"); }
+    private static IllegalArgumentException damaged(String what) { return new IllegalArgumentException("这个布局用不了：" + what + "。"); }
 
     /** A look from its JSON object (a document's or a saved design's); throws as read does */
     public static Look readLook(Map<?, ?> m) {
@@ -290,16 +290,16 @@ public final class ControlsDoc {
         if (m.get("preset") instanceof String) l.preset = (String) m.get("preset");
         if (m.get("base") instanceof String) {
             l.base = (String) m.get("base");
-            if (!COLOR.matcher(l.base).matches()) throw damaged("a colour is not a colour (" + l.base + ")");
+            if (!COLOR.matcher(l.base).matches()) throw damaged("有个颜色值不是颜色（" + l.base + "）");
         }
         if (m.get("colors") instanceof Map) for (Map.Entry<?, ?> e : ((Map<?, ?>) m.get("colors")).entrySet()) {
             String id = String.valueOf(e.getKey()), c = String.valueOf(e.getValue());
-            if (kindOf(id) == null) throw damaged("a colour is for a control it does not have (" + id + ")");
-            if (!COLOR.matcher(c).matches()) throw damaged("a colour is not a colour (" + c + ")");
+            if (kindOf(id) == null) throw damaged("有个颜色指向了不存在的按键（" + id + "）");
+            if (!COLOR.matcher(c).matches()) throw damaged("有个颜色值不是颜色（" + c + "）");
             l.colors.put(id, c);
         }
-        if (m.containsKey("opacity")) l.opacity = range(m.get("opacity"), 0.1f, 1f, "the opacity is outside 10 to 100 %");
-        if (m.containsKey("size")) l.size = range(m.get("size"), 0.6f, 1.5f, "the overall size is outside 60 to 150 %");
+        if (m.containsKey("opacity")) l.opacity = range(m.get("opacity"), 0.1f, 1f, "透明度超出 10% 到 100% 的范围");
+        if (m.containsKey("size")) l.size = range(m.get("size"), 0.6f, 1.5f, "整体尺寸超出 60% 到 150% 的范围");
         unknown(m, LOOK_FIELDS, l.extra);
         return l;
     }
@@ -322,22 +322,22 @@ public final class ControlsDoc {
     private static List<String> presses(String id, List<?> list) {
         List<String> p = new ArrayList<>();
         for (Object b : list) {
-            if (!Arrays.asList(PRESS).contains(b)) throw damaged("button " + id + " presses a button the Switch does not have (" + b + ")");
+            if (!Arrays.asList(PRESS).contains(b)) throw damaged("按键 " + id + " 绑定了 Switch 上没有的键（" + b + "）");
             if (!p.contains(b)) p.add((String) b);
         }
         return p;
     }
 
     private static List<Step> macro(String id, Object v) {
-        if (!(v instanceof List) || ((List<?>) v).isEmpty() || ((List<?>) v).size() > STEPS_MAX) throw damaged("button " + id + "'s macro does not have 1 to " + STEPS_MAX + " steps");
+        if (!(v instanceof List) || ((List<?>) v).isEmpty() || ((List<?>) v).size() > STEPS_MAX) throw damaged("按键 " + id + " 的宏必须包含 1 到 " + STEPS_MAX + " 步");
         List<Step> out = new ArrayList<>();
         for (Object o : (List<?>) v) {
             Object p = o instanceof Map ? ((Map<?, ?>) o).get("presses") : null;
-            if (!(p instanceof List) || ((List<?>) p).isEmpty()) throw damaged("button " + id + "'s macro has a step that presses nothing");
+            if (!(p instanceof List) || ((List<?>) p).isEmpty()) throw damaged("按键 " + id + " 的宏里有一步没有绑定任何键");
             Map<?, ?> m = (Map<?, ?>) o;
             Step s = new Step(presses(id, (List<?>) p));
-            if (m.containsKey("hold")) s.hold = whole(m.get("hold"), HOLD_MIN, STEP_MAX_MS, "button " + id + "'s macro holds a step outside " + HOLD_MIN + " to " + STEP_MAX_MS + " ms");
-            if (m.containsKey("pause")) s.pause = whole(m.get("pause"), 0, STEP_MAX_MS, "button " + id + "'s macro has a pause outside 0 to " + STEP_MAX_MS + " ms");
+            if (m.containsKey("hold")) s.hold = whole(m.get("hold"), HOLD_MIN, STEP_MAX_MS, "按键 " + id + " 的宏有一小步的按住时间超出 " + HOLD_MIN + " 到 " + STEP_MAX_MS + " 毫秒");
+            if (m.containsKey("pause")) s.pause = whole(m.get("pause"), 0, STEP_MAX_MS, "按键 " + id + " 的宏有一小步的间隔超出 0 到 " + STEP_MAX_MS + " 毫秒");
             unknown(m, STEP_FIELDS, s.extra);
             out.add(s);
         }
@@ -349,57 +349,57 @@ public final class ControlsDoc {
         Set<String> seen = new HashSet<>();
         int host = 0;
         for (Object o : list) {
-            if (!(o instanceof Map)) throw damaged("screen " + screen + " has something that is not a control");
+            if (!(o instanceof Map)) throw damaged("屏幕 " + screen + " 里有不是控件的东西");
             Map<?, ?> m = (Map<?, ?>) o;
             String id = m.get("id") instanceof String ? (String) m.get("id") : null, kind = kindOf(id);
-            if (kind == null) throw damaged("it has a control this version does not know (" + id + ")");
-            if (!seen.add(id)) throw damaged("control " + id + " is there twice on one screen");
-            if (m.containsKey("kind") && !kind.equals(m.get("kind"))) throw damaged("control " + id + " is of the wrong kind");
+            if (kind == null) throw damaged("里面有个按键是这个版本不认识的（" + id + "）");
+            if (!seen.add(id)) throw damaged("控件 " + id + " 在同一个屏幕上出现了两次");
+            if (m.containsKey("kind") && !kind.equals(m.get("kind"))) throw damaged("控件 " + id + " 的类型不对");
             Control c = control(id, 0, 0);
-            c.x = range(m.get("x"), 0, 1, "control " + id + " is placed outside the screen");
-            c.y = range(m.get("y"), 0, 1, "control " + id + " is placed outside the screen");
-            if (m.containsKey("size")) c.size = range(m.get("size"), SIZE_MIN, SIZE_MAX, "control " + id + " has a size outside 0.5 to 4.0");
+            c.x = range(m.get("x"), 0, 1, "控件 " + id + " 放到了屏幕之外");
+            c.y = range(m.get("y"), 0, 1, "控件 " + id + " 放到了屏幕之外");
+            if (m.containsKey("size")) c.size = range(m.get("size"), SIZE_MIN, SIZE_MAX, "控件 " + id + " 的尺寸超出 0.5 到 4.0 的范围");
             if (m.containsKey("shown")) {
-                if (!(m.get("shown") instanceof Boolean)) throw damaged("control " + id + " is neither shown nor hidden");
+                if (!(m.get("shown") instanceof Boolean)) throw damaged("控件 " + id + " 既不是显示也不是隐藏");
                 c.shown = (Boolean) m.get("shown");
             }
             if (BUTTON.equals(kind) && m.containsKey("presses")) {
-                if (!(m.get("presses") instanceof List) || ((List<?>) m.get("presses")).isEmpty()) throw damaged("button " + id + " presses nothing");
+                if (!(m.get("presses") instanceof List) || ((List<?>) m.get("presses")).isEmpty()) throw damaged("按键 " + id + " 没有绑定任何键");
                 c.presses = presses(id, (List<?>) m.get("presses"));
-            } else if (BUTTON.equals(kind) && !Arrays.asList(PRESS).contains(id)) throw damaged("button " + id + " presses nothing");
+            } else if (BUTTON.equals(kind) && !Arrays.asList(PRESS).contains(id)) throw damaged("按键 " + id + " 没有绑定任何键");
             if (BUTTON.equals(kind) && m.containsKey("turbo")) {
-                int sec = m.containsKey("turboSeconds") ? whole(m.get("turboSeconds"), 1, TURBO_SECONDS_MAX, "button " + id + " counts its turbo over a time outside 1 to " + TURBO_SECONDS_MAX + " seconds") : 1;
-                c.turbo = whole(m.get("turbo"), 0, TURBO_MAX * sec, "button " + id + " has a turbo outside 0 to " + TURBO_MAX + " presses a second");
+                int sec = m.containsKey("turboSeconds") ? whole(m.get("turboSeconds"), 1, TURBO_SECONDS_MAX, "按键 " + id + " 的连发间隔时间不在 1 到 " + TURBO_SECONDS_MAX + " 秒之间") : 1;
+                c.turbo = whole(m.get("turbo"), 0, TURBO_MAX * sec, "按键 " + id + " 的连发次数超出 0 到 " + TURBO_MAX + " 次/秒");
                 if (c.turbo > 0) c.turboSeconds = sec;
             }
             if (BUTTON.equals(kind) && m.containsKey("toggle")) {
-                if (!(m.get("toggle") instanceof Boolean)) throw damaged("button " + id + " neither stays on after a tap nor does not");
+                if (!(m.get("toggle") instanceof Boolean)) throw damaged("按键 " + id + " 的开关状态既不是开也不是关");
                 c.toggle = (Boolean) m.get("toggle");
             }
             if (BUTTON.equals(kind) && m.containsKey("macro")) { c.macro = macro(id, m.get("macro")); c.turbo = 0; c.turboSeconds = 1; c.toggle = false; }
             if (STICK.equals(kind) && m.containsKey("mode")) {
                 Object md = m.get("mode");
-                if (!Arrays.asList(MODES).contains(md) || "swipe".equals(md) && !"stick_r".equals(id)) throw damaged("stick " + id + " has a mode it cannot have (" + md + ")");
+                if (!Arrays.asList(MODES).contains(md) || "swipe".equals(md) && !"stick_r".equals(id)) throw damaged("摇杆 " + id + " 设置了它不支持的模式（" + md + "）");
                 c.mode = (String) md;
             }
             if (DPAD.equals(kind) && CROSS.equals(m.get("style"))) c.style = CROSS;
             if (DPAD.equals(kind)) {
-                String beyond = "D-pad " + id + " has a shape outside 50 to 150 %";
+                String beyond = "十字键 " + id + " 的形状超出 50% 到 150% 的范围";
                 if (m.containsKey("arm")) c.arm = range(m.get("arm"), SHAPE_MIN, SHAPE_MAX, beyond);
                 if (m.containsKey("wide")) c.wide = range(m.get("wide"), SHAPE_MIN, SHAPE_MAX, beyond);
                 if (m.containsKey("tall")) c.tall = range(m.get("tall"), SHAPE_MIN, SHAPE_MAX, beyond);
                 if (m.containsKey("centre")) {
-                    if (!(m.get("centre") instanceof Boolean)) throw damaged("D-pad " + id + " has a centre that is neither on nor off");
+                    if (!(m.get("centre") instanceof Boolean)) throw damaged("十字键 " + id + " 的中心键既不是开也不是关");
                     c.centre = (Boolean) m.get("centre");
                 }
             }
             if (m.containsKey("color")) {
-                if (!(m.get("color") instanceof String) || !isColor((String) m.get("color"))) throw damaged("control " + id + " has a colour that is not a colour (" + m.get("color") + ")");
+                if (!(m.get("color") instanceof String) || !isColor((String) m.get("color"))) throw damaged("控件 " + id + " 的颜色不是一个颜色（" + m.get("color") + "）");
                 c.color = (String) m.get("color");
             }
-            if (m.containsKey("opacity")) c.opacity = range(m.get("opacity"), OPACITY_MIN, 1f, "control " + id + " has an opacity outside 10 to 100 %");
+            if (m.containsKey("opacity")) c.opacity = range(m.get("opacity"), OPACITY_MIN, 1f, "控件 " + id + " 的不透明度超出 10% 到 100% 的范围");
             unknown(m, CONTROL_FIELDS, c.extra);
-            if (c.host() && ++host > HOST_MAX) throw damaged("screen " + screen + " has more than " + HOST_MAX + " controls");
+            if (c.host() && ++host > HOST_MAX) throw damaged("屏幕 " + screen + " 里的控件超过了 " + HOST_MAX + " 个");
             out.add(c);
         }
         return out;

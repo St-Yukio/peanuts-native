@@ -112,20 +112,20 @@ public final class ControllersJvmTest {
         SetupSteps w = new SetupSteps();
         eq(w.count(), 19, "19 steps");
         eq(w.step().part, "south", "first the bottom button");
-        eq(w.take("AXIS_X+"), "Press a button, not a stick.", "a stick on a button step");
+        eq(w.take("AXIS_X+"), "请按键，不是摇杆。", "a stick on a button step");
         eq(w.take("BUTTON_A"), null, "bottom"); eq(w.take("BUTTON_B"), null, "right"); eq(w.take("BUTTON_X"), null, "left");
-        eq(w.take("BUTTON_X"), "That one is already set. Press another, or Skip.", "the same button twice");
+        eq(w.take("BUTTON_X"), "这个键已经设置过了。换一个，或点跳过。", "the same button twice");
         eq(w.take("BUTTON_Y"), null, "top");
-        eq(w.prompt(), "Press the button with the letter A", "layout step");
-        eq(w.take("BUTTON_L1"), "Press one of the four buttons on the right.", "not a face button");
+        eq(w.prompt(), "按标着字母 A 的那个键", "layout step");
+        eq(w.take("BUTTON_L1"), "按右侧四个键中的一个。", "not a face button");
         eq(w.take("BUTTON_A"), null, "A is the bottom one");
         eq(w.layout(), PadSetup.XBOX, "Xbox layout found");
-        eq(w.prompt(), "Press LB, the left shoulder button", "the controller's own words");
+        eq(w.prompt(), "按 LB，左肩键", "the controller's own words");
         for (String k : new String[] {"BUTTON_L1", "BUTTON_R1", "BUTTON_L2", "BUTTON_R2"}) eq(w.take(k), null, k);
-        eq(w.take("BUTTON_THUMBL"), "Move the stick, not a button.", "a button on a stick step");
+        eq(w.take("BUTTON_THUMBL"), "请拨动摇杆，不是按键。", "a button on a stick step");
         for (String k : new String[] {"AXIS_X+", "AXIS_Y+", "AXIS_Z+", "AXIS_RZ+"}) eq(w.take(k), null, k);
         eq(w.take("BUTTON_THUMBL"), null, "LS"); w.skip();
-        eq(w.take("BUTTON_99"), "Peanuts cannot use this button yet. Skip it.", "a key the host cannot map");
+        eq(w.take("BUTTON_99"), "Peanuts 暂时用不了这个键，跳过它吧。", "a key the host cannot map");
         eq(w.take("DPAD_UP"), null, "up"); eq(w.take("DPAD_RIGHT"), null, "right"); eq(w.take("BUTTON_START"), null, "+"); eq(w.take("BUTTON_SELECT"), null, "-");
         eq(w.done(), true, "done");
         eq(w.found(), 18, "one skipped");
@@ -138,7 +138,7 @@ public final class ControllersJvmTest {
         eq(n.take("BUTTON_B"), null, "A is the right one"); eq(n.layout(), PadSetup.NINTENDO, "Nintendo layout");
         n.back(); eq(n.layout(), PadSetup.UNKNOWN, "back undoes it");
         n.symbols(); eq(n.layout(), PadSetup.PLAYSTATION, "symbols");
-        eq(n.prompt(), "Press L1, the left shoulder button", "PlayStation words");
+        eq(n.prompt(), "按 L1，左肩键", "PlayStation words");
         System.out.println("ok");
     }
 }
