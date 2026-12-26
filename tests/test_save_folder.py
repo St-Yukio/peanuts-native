@@ -188,7 +188,7 @@ class ThirdReview(unittest.TestCase):
         self.assertIn('DefaultSaves.unreachable(this, dev.peanuts.PeanutsPrefs.saveDir(this)) != null ? "Saves folder out of reach" : "Game\'s save folder gone"', m)
         g = read('GameActivity.java')
         i = g.index("using the app's private folder")
-        self.assertIn('throw new IOException("The save folder " + dir + " in the saves folder cannot be used', g[i - 900:i])
+        self.assertIn('throw new IOException("存档文件夹 " + dir + " 无法使用（', g[i - 900:i])
 
     def test_readme_names_what_a_sync_app_leaves_out(self):
         r = (REPO / 'README.md').read_text(encoding='utf-8')

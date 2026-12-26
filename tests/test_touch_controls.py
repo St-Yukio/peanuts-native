@@ -109,7 +109,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('preview.onTap = () -> { if (!oldLayoutWaits()) TouchEditor.open(this, titleId); };', page)
         self.assertIn('if (e.getActionMasked() == MotionEvent.ACTION_UP && onTap != null) onTap.run();', t)
         # there, Try (the first button without a game) lights the controls instead of moving them; a game keeps This game / All games there
-        self.assertIn('String label = k != T_SCOPE ? TOOL[k] : !host ? "Try" : forGame ? "This game" : "All games";', t)
+        self.assertIn('String label = k != T_SCOPE ? TOOL[k] : !host ? "试一试" : forGame ? "此游戏" : "所有游戏";', t)
         self.assertIn('if (trying) {   // Try:', t)
         # Try and the preview take the game's own path (play) to the host's touch code (input_map.c in libpntouch.so), not a hit test of their own
         self.assertIn('return play(e);', t.split('if (trying) {   // Try:')[1][:400])
@@ -148,7 +148,7 @@ class Wiring(unittest.TestCase):
         # in a game, This game / All games opens the layouts: for all games, or one of the game's own by name (Presets), Save as..., Remove
         self.assertIn('} else if (k == T_SCOPE) layoutsDialog();', t)
         self.assertIn('usePresets(Presets.use(s, names.get(k - 1)));', t)
-        self.assertIn('.setNeutralButton("Save as…", (d, w) -> saveAsDialog())', t)
+        self.assertIn('.setNeutralButton("另存为…", (d, w) -> saveAsDialog())', t)
         # the one in use stays the game's own layout (every reader unchanged), the others in presets@<title ID>
         self.assertIn('(s.active == null ? e.remove(gameKey) : e.putString(gameKey, s.active.write())).putString(KitLayouts.choiceKey(titleId), KitLayouts.OWN).commit();', t)
         self.assertIn('(others == null ? e.remove(Presets.key(titleId)) : e.putString(Presets.key(titleId), others)).commit();', t)
@@ -204,7 +204,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('case 7: lookDialog(s); break;', t)
         # the Look sheet leaves the game clear (no blur or dim behind it), so the slider's opacity is seen on the control while it moves
         self.assertIn('lp.setBlurBehindRadius(0);', t)
-        self.assertIn('"Buttons", "Colors", "Reset", "Done"', t)
+        self.assertIn('"按钮", "配色", "重置", "完成"', t)
         # a control under the editor's top bar can be dragged out from under it; a tap there stays the bar's button (#3320)
         self.assertIn('else if (toolHeld >= 0 && !moved) { if (up) toolTap(toolHeld); }', t)
         # the picture's place is no part of this view: Arrange screens moves it, from the in-game Picture rows and Settings › Screens, and a layout's Reset leaves it
@@ -240,8 +240,8 @@ class Wiring(unittest.TestCase):
         self.assertNotIn('".json"', page)
         self.assertNotIn('OverlayImport', page)   # read into our format by Pnc, never kept as it came
         # the editor says which layout a change goes to, in Settings and in a game
-        self.assertIn("forGame ? \"Editing this game's own layout\" : \"Editing the layout for all games\"", t)
-        self.assertIn('setTitle("Colors for all games")', t)
+        self.assertIn('forGame ? "正在编辑本游戏独立布局" : "正在编辑所有游戏通用布局"', t)
+        self.assertIn('setTitle("所有游戏的配色")', t)
         self.assertIn('android:name=".TouchColors"', (ROOT / 'app/src/main/AndroidManifest.xml').read_text(encoding='utf-8'))
 
     def test_skins(self):

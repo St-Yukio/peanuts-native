@@ -68,7 +68,8 @@
 | 批 3j（存档界面） | `SaveUi` 备份/恢复/导入/删除全部对话框、错误与提示文案中文化（`UserSaves` 名词参数暂留 `save`/`save data`） | 0018 | 完成 |
 | 批 3k（首次引导 / 屏幕控制器 / 游戏内面板） | `SetupPage`、`TouchPage`、`SidePanel` 三个完整页面中文化（每批 3 文件节奏起点） | 0019 | 完成 |
 | 批 3l（游戏设置 / 手柄设置 / Mod 与金手指） | `GameSettings`、`ControllersActivity`、`CheatsPage` 三页面中文化 | 0020 | 完成 |
-| 批 4+ | `ModsSection`、`GameActivity`、`TouchControls`、`MainActivity` 等其余 UI 文案（每批 3 文件） | 待建 | 待做 |
+| 批 3m（Mods 区 / 游戏运行时 / 屏幕控制器视图） | `ModsSection`、`GameActivity`、`TouchControls` 界面文案中文化 | 0021 | 完成 |
+| 批 4+ | `MainActivity`（271 条）与 `GameAreas`（与 GameHelp 键同批切换）等其余 UI 文案 | 待建 | 待做 |
 
 ## 3. 进度总表（截至 2026-12-26）
 
@@ -92,6 +93,7 @@
 | P1-C 批 3j（SaveUi 存档界面） | 完成 | `mod/c2-ui-save`（已并入 `mod/p1-zh`） | 见 `git log` | 0018 |
 | P1-C 批 3k（SetupPage/TouchPage/SidePanel） | 完成 | `mod/c2-ui-batch3k`（已并入 `mod/p1-zh`） | 见 `git log` | 0019 |
 | P1-C 批 3l（GameSettings/ControllersActivity/CheatsPage） | 完成 | `mod/c2-ui-batch3l`（已并入 `mod/p1-zh`） | 见 `git log` | 0020 |
+| P1-C 批 3m（ModsSection/GameActivity/TouchControls） | 完成 | `mod/c2-ui-batch3m`（已并入 `mod/p1-zh`） | 见 `git log` | 0021 |
 | 文档：计划/术语/进度入库（本文件） | 完成 | `fork/plan-docs`（并入） | 见 `git log` | 0008 |
 | P1-C 批 4+（其余 UI 文案） | 待做 | — | — | — |
 | P2 / P4 / P5 / P6 / P7 | 待做 | — | — | — |
@@ -101,8 +103,8 @@
 | 指标 | 数值 |
 |---|---|
 | 官方 0.2.3 既有文件的汉化需求 | 385 文件 / 9,496 条不同中文字符串 |
-| 当前仓库已命中 | **3,386 条（35.7%）**（批 3l 后按当前脚本重算；批 3l：GameSettings 160/170、ControllersActivity 139/141、CheatsPage 82/128；批 3k：SetupPage 87/98、TouchPage 162/164、SidePanel 141/150） |
-| 基本完成（≥90%）/ 部分（2–90%）/ 几乎未动（≤2%） | 35 / 29 / 321 文件 |
+| 当前仓库已命中 | **3,654 条（38.5%）**（批 3m 后按当前脚本重算；批 3m：ModsSection 110/128、GameActivity 66/102、TouchControls 92/98；此前批 3l：GameSettings 160/170、ControllersActivity 139/141、CheatsPage 82/128） |
+| 基本完成（≥90%）/ 部分（2–90%）/ 几乎未动（≤2%） | 36 / 31 / 318 文件 |
 
 > 该统计把多行拼接长句按 dex 合并后的整串比对，命中会略偏低；每次批次后由 `fork/tools/` 与工作区脚本重算并更新本表。
 
@@ -130,6 +132,7 @@
 | 0018 | P1-C 批 3j：SaveUi 存档备份/恢复/导入/删除界面中文化 |
 | 0019 | P1-C 批 3k：SetupPage / TouchPage / SidePanel 三页面中文化 |
 | 0020 | P1-C 批 3l：GameSettings / ControllersActivity / CheatsPage 三页面中文化 |
+| 0021 | P1-C 批 3m：ModsSection / GameActivity / TouchControls 界面中文化 |
 
 ## 5. 文档地图
 

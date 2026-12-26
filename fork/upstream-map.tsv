@@ -135,9 +135,14 @@ app/src/main/java/dev/peanuts/ui/SetupPage.java	0019	ui-strings	med	3	upstream 3
 app/src/main/java/dev/peanuts/app/TouchPage.java	0019	ui-strings	med	6	upstream 6 commits/30d
 app/src/main/java/dev/peanuts/app/SidePanel.java	0019	ui-strings	high	11	upstream 11 commits/30d
 tests/test_setup_steps.py	0019	tests	med	3	upstream 3 commits/30d
-tests/test_touch_controls.py	0019,0020	tests	high	17	upstream 17 commits/30d
+tests/test_touch_controls.py	0019,0020,0021	tests	high	17	upstream 17 commits/30d
 app/src/main/java/dev/peanuts/app/GameSettings.java	0020	ui-strings	med	5	upstream 5 commits/30d
 app/src/main/java/dev/peanuts/controllers/ControllersActivity.java	0020	ui-strings	med	4	upstream 4 commits/30d
 app/src/main/java/dev/peanuts/mods/CheatsPage.java	0020	ui-strings	low	2	upstream 2 commits/30d
 tests/test_controllers_page.py	0020	tests	med	4	upstream 4 commits/30d
 tests/test_frame_generation_choice.py	0020	tests	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/settings/ModsSection.java	0021	ui-strings	med	5	upstream 5 commits/30d
+app/src/main/java/dev/peanuts/app/GameActivity.java	0021	ui-strings	high	21	upstream 21 commits/30d
+app/src/main/java/dev/peanuts/app/TouchControls.java	0021	ui-strings	high	17	upstream 17 commits/30d
+tests/test_mod_play_gate.py	0021	tests	med	4	upstream 4 commits/30d
+tests/test_save_folder.py	0021	tests	med	6	upstream 6 commits/30d

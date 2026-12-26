@@ -62,3 +62,4 @@ commit 短 hash 列表
 | [0018](0018-stage-c-ui-saveui.md) | 阶段 C 批 3j：SaveUi 存档备份/恢复/导入/删除界面中文化 | active | P1-C |
 | [0019](0019-stage-c-ui-setup-touch-sidepanel.md) | 阶段 C 批 3k：SetupPage / TouchPage / SidePanel 三页面中文化（每批 3 文件） | active | P1-C |
 | [0020](0020-stage-c-ui-gamesettings-controllers-cheats.md) | 阶段 C 批 3l：GameSettings / ControllersActivity / CheatsPage 三页面中文化 | active | P1-C |
+| [0021](0021-stage-c-ui-modssection-gameactivity-touchcontrols.md) | 阶段 C 批 3m：ModsSection / GameActivity / TouchControls 界面中文化 | active | P1-C |
