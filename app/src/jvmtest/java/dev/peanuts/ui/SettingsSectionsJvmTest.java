@@ -50,10 +50,10 @@ public final class SettingsSectionsJvmTest {
         eq("graphics/驱动", SettingsSections.place("GPU 驱动", "系统"));
         eq("graphics/画面", SettingsSections.place("超分辨率", "性能与画面"));
         eq("graphics/速度", SettingsSections.place("性能监视器", "Display"));
-        eq("screens/Second screen", SettingsSections.place("互换屏幕", "游戏库"));
-        eq("screens/Second screen", SettingsSections.place("跟随主屏亮度", "游戏库"));   // #1666
+        eq("screens/副屏", SettingsSections.place("互换屏幕", "游戏库"));
+        eq("screens/副屏", SettingsSections.place("跟随主屏亮度", "游戏库"));   // #1666
         eq("sun", SettingsSections.place("跟随主屏亮度", "游戏库").icon);
-        eq("screens/Display", SettingsSections.place("准备期间保持屏幕常亮", "系统"));
+        eq("screens/显示", SettingsSections.place("准备期间保持屏幕常亮", "系统"));
         // the Xbox button label swap row is removed (owner 2026-11-26)
         eq("users/用户", SettingsSections.place("用户", "系统"));
         eq("users/Miis", SettingsSections.place("Miis", "游戏库"));
@@ -102,7 +102,8 @@ public final class SettingsSectionsJvmTest {
         eq("graphics/null", SettingsSections.find("性能与画面"));
         eq("console/null", SettingsSections.find("系统"));
         eq("app/更新", SettingsSections.find("更新"));   // a group of App now, and the old heading's rows are there
-        eq("screens/Display", SettingsSections.find("Display"));   // the old heading Display is a group of Screens now
+        eq("screens/显示", SettingsSections.find("显示"));
+        eq("screens/null", SettingsSections.find("Display"));   // the old heading Display is a group of Screens now
         eq("null", SettingsSections.find("Nowhere"));
         eq("null", SettingsSections.find(null));
 
@@ -132,12 +133,12 @@ public final class SettingsSectionsJvmTest {
         yes(SettingsSections.followsValue("互换屏幕") && !SettingsSections.followsValue("超分辨率"), "followsValue");
         yes(!SettingsSections.summary(SettingsSections.section("screens"), DeviceScreens.Kind.PHONE).contains("Both"), "one screen: Screens' tile says nothing of two");
         // Screens' groups: the second screen's rows, then where the companion goes, the TV, the display
-        eq("[Second screen, Companion, TV, Display, 更多]", SettingsSections.groupOrder(SettingsSections.section("screens")));
-        eq("screens/Companion", SettingsSections.place("游戏旁的双屏伴侣", null));
-        eq("screens/Companion", SettingsSections.place("电视上的双屏伴侣", null));
+        eq("[副屏, 双屏伴侣, 电视, 显示, 更多]", SettingsSections.groupOrder(SettingsSections.section("screens")));
+        eq("screens/双屏伴侣", SettingsSections.place("游戏旁的双屏伴侣", null));
+        eq("screens/双屏伴侣", SettingsSections.place("电视上的双屏伴侣", null));
         eq("app/游戏专用", SettingsSections.place("Companions", null));
         eq("app/游戏专用", SettingsSections.place("构建套件", null));
-        eq("screens/TV", SettingsSections.place("电视与显示器", null));
+        eq("screens/电视", SettingsSections.place("电视与显示器", null));
         eq("beside", SettingsSections.icon(SettingsSections.place("游戏旁的双屏伴侣", null), "游戏旁的双屏伴侣", "On", true));
         eq("screen-landscape", SettingsSections.icon(SettingsSections.place("游戏旁的双屏伴侣", null), "游戏旁的双屏伴侣", "Off", false));
         eq("tv-companion", SettingsSections.icon(SettingsSections.place("电视上的双屏伴侣", null), "电视上的双屏伴侣", "On", true));

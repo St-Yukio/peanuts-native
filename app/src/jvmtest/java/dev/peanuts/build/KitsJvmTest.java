@@ -139,9 +139,9 @@ public final class KitsJvmTest {
         check(Kits.FIX_PLAY.equals(offer(c, d, pack, kitOf(game, tables, in, Kits.KIT_GAMES + ID + "/smoke.tsv", "route\n"), true)), "a file no step's key covers (smoke.tsv): applied without asking");
         check(Kits.FIX_PLAY.equals(offer(c, d, pack, kitOf(game + "window\t1280x720\n", tables, in), true)), "a game.tsv row neither step's key reads");
         check(Kits.FIX_SHADERS.equals(offer(c, d, pack, kitOf(game, tables, "bbbbbbbbbbbb"), true)), "other shader inputs: the shader step only");
-        check(Kits.fixStep(Kits.fix(c, ID, pack))[0].equals("Update shaders") && Kits.fixStep(Kits.FIX_BUILD)[0].equals("Rebuild now"), "its button, and both steps'");
+        check(Kits.fixStep(Kits.fix(c, ID, pack))[0].equals("更新着色器") && Kits.fixStep(Kits.FIX_BUILD)[0].equals("立即重建"), "its button, and both steps'");
         check(Kits.FIX_CODE.equals(offer(c, d, pack, kitOf(game, tables + "cut\tmain\t100\n", in), true)), "other patch tables: the code step only");
-        check(Arrays.equals(Kits.fixStep(Kits.fix(c, ID, pack)), new String[] {"Rebuild code", "Rebuild code rewrites its code and keeps its shaders."}), "and the cover asks for Rebuild code");
+        check(Arrays.equals(Kits.fixStep(Kits.fix(c, ID, pack)), new String[] {"重建代码", "「重建代码」会重写代码，保留着色器。"}), "and the cover asks for Rebuild code");
         check(Kits.FIX_CODE.equals(offer(c, d, pack, kitOf(game + "build\tv1\t1.1.0\tmain=01\n", tables, in), true)), "a new build row: the code step only");
         check(Kits.FIX_CODE.equals(offer(c, d, pack, kitOf(game + "variant\t60\tmain\t60fps\n", tables, in), true)), "a new variant: the code step only");
         check(Kits.FIX_BUILD.equals(offer(c, d, pack, kitOf(game, tables + "cut\tmain\t200\n", "cccccccccccc"), true)), "both: both steps");

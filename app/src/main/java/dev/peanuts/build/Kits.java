@@ -1516,9 +1516,9 @@ public final class Kits {
 
     /** The fix question's button and its sentence (Library.askKitFix): the step the fix names, Rebuild now for both steps */
     public static String[] fixStep(String fix) {
-        return FIX_SHADERS.equals(fix) ? new String[] {"Update shaders", "Update shaders makes its shaders again and keeps its code."}
-                : FIX_CODE.equals(fix) ? new String[] {"Rebuild code", "Rebuild code rewrites its code and keeps its shaders."}
-                : new String[] {"Rebuild now", "Rebuild now keeps what did not change."};
+        return FIX_SHADERS.equals(fix) ? new String[] {"更新着色器", "「更新着色器」会重做着色器，保留代码。"}
+                : FIX_CODE.equals(fix) ? new String[] {"重建代码", "「重建代码」会重写代码，保留着色器。"}
+                : new String[] {"立即重建", "「立即重建」会保留没有变化的部分。"};
     }
 
     /**

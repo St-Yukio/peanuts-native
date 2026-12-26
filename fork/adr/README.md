@@ -53,3 +53,4 @@ commit 短 hash 列表
 | [0009](0009-analysis-artifacts-in-repo.md) | 复刻分析产物完整入库（fork/analysis/） | active | 流程/文档 |
 | [0010](0010-stage-c-ui-core2-gamesheet.md) | 阶段 C 批 3b：GameSheet 剩余文案补完 | active | P1-C |
 | [0011](0011-stage-c-ui-core3-library.md) | 阶段 C 批 3c：Library 剩余文案补完 | active | P1-C |
+| [0012](0012-stage-c-ui-const.md) | 阶段 C 批 3d：依赖常量与小组件（UpdateFound/LibrarySort/HomeViews/DeviceScreens/Kits/PnkStore） | active | P1-C |

@@ -56,16 +56,13 @@ public final class UpdateFound {
 
     /** The cover's question: "Update 3.0.4 and 2 add-ons found" (updateName: the update's name as the game's page shows it) */
     public static String what(Found f, String updateName) {
-        String d = f.dlcs.isEmpty() ? "" : f.dlcs.size() == 1 ? "1 add-on" : f.dlcs.size() + " add-ons";
-        if (f.update > 0) return "Update " + updateName + (d.isEmpty() ? "" : " and " + d) + " found";
-        return (f.dlcs.size() == 1 ? "An add-on" : d.substring(0, 1).toUpperCase(Locale.ROOT) + d.substring(1)) + " found";
+        String d = f.dlcs.isEmpty() ? "" : f.dlcs.size() + " 个 DLC";
+        if (f.update > 0) return "发现更新 " + updateName + (d.isEmpty() ? "" : " 和 " + d);
+        return "发现 " + d;
     }
 
     /** The dialog's text below the title */
     public static String ask(Found f, String name) {
-        return (f.update > 0 && !f.dlcs.isEmpty() ? "They are" : f.update > 0 || f.dlcs.size() == 1 ? "It is" : "They are") + " beside the game file of " + name
-                + ", which does not hold " + (f.update > 0 && !f.dlcs.isEmpty() || f.dlcs.size() > 1 ? "them" : "it") + " yet. Build takes "
-                + (f.update > 0 && !f.dlcs.isEmpty() || f.dlcs.size() > 1 ? "them" : "it") + " in with Import again. What did not change since the last build is "
-                + "kept from before, so it is much quicker than a first build. Your saves stay.";
+        return "在 " + name + " 的游戏文件旁发现了尚未包含的新内容。「构建」会通过重新导入将其合并进来；与上次构建相比未变动的部分会直接复用，因此比首次构建快得多。你的存档会保留。";
     }
 }

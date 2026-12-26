@@ -3400,7 +3400,7 @@ public final class Library {
      */
     private void askKitFix(Row r) {
         if (kitChanged(r)) {   // the .pnk kit the player installed, updated or removed: the build is of another kit
-            PUi.sheet(a, "重新构建 " + r.name() + "？", wrapText(dev.peanuts.build.PnkStore.KIT_CHANGED + " 你的游戏文件与存档保持原样。"))
+            PUi.sheet(a, "重新构建 " + r.name() + "？", wrapText(dev.peanuts.build.PnkStore.KIT_CHANGED + "你的游戏文件与存档保持原样。"))
                     .setPositiveButton("立即重建", (x, w) -> resumeBuild(r.title))
                     .setNegativeButton("现在游玩", (x, w) -> { if (r.game != null) play(r); else render(); }).show();
             return;

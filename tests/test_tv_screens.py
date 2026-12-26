@@ -147,11 +147,11 @@ class PlayOnTheTv(unittest.TestCase):
         self.assertIn('System:', texts)
         for bad in ('—', '–', '·', '•', '!'):
             self.assertNotIn(bad, texts)
-        self.assertIn('new PUi.Setting(a, "", "TV and monitors"', src)   # no emoji: the tile is an icon of Peanuts' set
+        self.assertIn('new PUi.Setting(a, "", "电视与显示器"', src)   # no emoji: the tile is an icon of Peanuts' set
         self.assertTrue((ROOT / 'app/src/main/res/drawable/pi_tv.xml').is_file())
         sections = read('dev/peanuts/ui/SettingsSections.java')
-        self.assertIn('new Group("TV", r("TV and monitors", "tv"))', sections)   # Settings › Screens
-        self.assertIn('put(m, "TV and monitors",', read('dev/peanuts/ui/SettingsHelp.java'))
+        self.assertIn('new Group("电视", r("电视与显示器", "tv"))', sections)   # Settings › Screens
+        self.assertIn('put(m, "电视与显示器",', read('dev/peanuts/ui/SettingsHelp.java'))
 
 
 class CompanionsWithoutASecondScreen(unittest.TestCase):
@@ -164,10 +164,10 @@ class CompanionsWithoutASecondScreen(unittest.TestCase):
         row = row[:row.index('refreshRows();')]
         self.assertIn('PeanutsPrefs.tvPlay(a, !PeanutsPrefs.tvPlay(a));', row)
         self.assertNotIn('tvCompanion', row)
-        self.assertIn('new PUi.Setting(a, "", "Companion on a TV", null)', src)
+        self.assertIn('new PUi.Setting(a, "", "电视上的双屏伴侣", null)', src)
         self.assertIn('.toggle(a, PeanutsPrefs.tvCompanion(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.tvCompanion(a, on); refreshRows(); });', src)
-        self.assertIn('r("Companion on a TV", "tv-companion")', read('dev/peanuts/ui/SettingsSections.java'))
-        self.assertIn('put(m, "Companion on a TV",', read('dev/peanuts/ui/SettingsHelp.java'))
+        self.assertIn('r("电视上的双屏伴侣", "tv-companion")', read('dev/peanuts/ui/SettingsSections.java'))
+        self.assertIn('put(m, "电视上的双屏伴侣",', read('dev/peanuts/ui/SettingsHelp.java'))
         self.assertIn('getBoolean("tv_companion", false)', read('dev/peanuts/PeanutsPrefs.java'))
 
     def test_companion_goes_to_the_tv_only_while_the_game_is_on_the_device(self):

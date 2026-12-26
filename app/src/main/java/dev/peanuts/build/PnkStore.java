@@ -350,7 +350,7 @@ public final class PnkStore {
     }
 
     /** What the game's page, Home and the update question say of a pack built with another .pnk kit than the game has now (changedSince) */
-    public static final String KIT_CHANGED = "The build kit changed: build the game again.";
+    public static final String KIT_CHANGED = "构建套件已更换：需要重新构建游戏。";
 
     /** What a build records when it starts (recordBuilt): never an identity, so the pack needs a build until the build ends and records the kit it placed */
     public static String pending(String identity) { return "pending " + identity; }

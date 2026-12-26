@@ -1025,7 +1025,7 @@ public final class PnkImporterJvmTest {
         // The sheet's version line: an older file says it replaces the installed kit with the older version
         check(PnkStore.versionLine("1.0.3", "1.0.1").equals("Installed version 1.0.3, replacing it with the older 1.0.1."), PnkStore.versionLine("1.0.3", "1.0.1"));
         check(PnkStore.versionLine("1.0.9", "1.0.10").contains("updating to 1.0.10") && PnkStore.versionLine("1.0.1", "1.0.1").contains("replaces it"), "update and same version");
-        check(PnkStore.KIT_CHANGED.equals("The build kit changed: build the game again."), "the words every place says");
+        check(PnkStore.KIT_CHANGED.equals("构建套件已更换：需要重新构建游戏。"), "the words every place says");
 
         // Retry after the kit changed: a pending record of another kit makes the finished steps run again; the same kit resumes as it was
         PnkStore.recordBuilt(packB, PnkStore.pending("peanuts/b 0.9.0 aaaa"));
