@@ -100,6 +100,13 @@ c450 相对 c443 的改动集中在「双屏伴侣 / 区域版游戏表 / 构建
 
 > 说明：以上均为相对 0.2.3c443 的**新增/修改功能**，不是汉化回退；c443 已做的金手指闪退修复、进度条 99% 修复等已包含在 c443 日志并已纳入既有规划。已用同一 jadx CLI 反编译对比两包（见 `fork/analysis/c450-delta.md`、`fork/analysis/c450-delta-cjk.tsv`）：新增 3 个功能类（`companion/Bundled`、`companion/BundledCatalog`、`ui/ZhStatus`）+ 2 个合成 lambda，改动 62 个文件，新增中文串 77 条 / 19 个文件（当前仓库同文件命中 0 条），新增资产 4 个、移除 3 个；这些新增中文串待实现对应功能时同步中文化。
 
+**同步进度快照（2026-12-26 22:28 核对）**：c444–c450 的功能改动**均未同步**（0/13 项；仅基于 c443 的 P1-C 汉化与两个汉化自测修复已完成，不属于 c450 功能）：
+- 新增功能类 **0/3**：`companion/Bundled.java`、`companion/BundledCatalog.java`、`ui/ZhStatus.java` 均不存在
+- 新增资产 **0/4**：`assets/companions/0100B8A026F14000-FinalFantasyResonance-1.0.12-zh.3.dsmod.zip`、`assets/companions/catalog.json`、`assets/kits/own-versions.tsv`、`assets/zh-status.tsv` 均不存在
+- 新增中文串 **0/77**（同文件口径；全局偶然同名的 `正在完成图形设置`/`从文件安装`/`中文` 等来自官方原有其他功能，非 c450 新逻辑）
+- 改动文件 62 个中：仓库存在 53 个但均未含 c450 新逻辑/文案；9 个不存在（改版新增类 `PadRumbleStatus`/`StickKeyDriver`/`RegionalResolver`/`CompanionVersions`/`ShareLinks`/`ShareTable`，另 `BuildConfig` 生成物、`BottomScreen` 合成 lambda、第三方路径 `mncf/toml/Toml.java`）
+- 分类未同步项：c444–c445 内置伴侣与跨区说明、c446–c447 网盘跨区回退/火影美版并入欧版、c448 套件保护与伴侣导入修复、c449 从文件安装/启动器按键映射/中文状态筛选/网盘统一、c450 第二遍构建「正在完成图形设置」与 Switch Pro 键位修正
+
 ## 3. 进度总表（截至 2026-12-26）
 
 | 阶段/批次 | 状态 | 分支 | 提交 | ADR |
@@ -134,7 +141,7 @@ c450 相对 c443 的改动集中在「双屏伴侣 / 区域版游戏表 / 构建
 | P1-C 批 3v（小文件清扫） | 进行中 | `mod/c2-ui-sweep`（长期分支，待清扫完合并） | 见 `git log` | 0030 |
 | 文档：计划/术语/进度入库（本文件） | 完成 | `fork/plan-docs`（并入） | 见 `git log` | 0008 |
 | P1-C 批 4+（其余 UI 文案） | 待做 | — | — | — |
-| c444–c450 增量同步（对照改版 0.2.3c450，见 §2.4） | 待做 | 待定（建议 `mod/c450-*` topic 或并入对应模块分支） | — | — |
+| c444–c450 增量同步（对照改版 0.2.3c450，见 §2.4） | 待做（0/13 项：新类 0/3、资产 0/4、中文串 0/77） | 待定（建议 `mod/c450-*` topic 或并入对应模块分支） | — | — |
 | P2 / P4 / P5 / P6 / P7 | 待做 | — | — | — |
 
 ### P1-C 覆盖率（按「改版的新中文字符串是否已出现在本仓库源码」估算，偏保守）
