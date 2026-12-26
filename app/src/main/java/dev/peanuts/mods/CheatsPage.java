@@ -600,7 +600,7 @@ public final class CheatsPage {
         if (p != null && p.unsupported() > 0) card.addView(cardLine(a, p.unsupported() + " 条" + (b.movedFrom != null ? " 在此已关闭：列出来了并附原因。" : " 在此不受支持：已列出，并处于关闭状态。")));
         if (p != null && !p.masters.isEmpty() && enabled) {
             List<String> ms = new ArrayList<>();
-            for (CheatFile.Cheat c : p.masters) ms.add(c.name);
+            for (CheatFile.Cheat c : p.masters) ms.add(CheatNames.zh(a, c.name));
             card.addView(cardLine(a, "始终开启：" + String.join(", ", ms)));
         }
         if (p != null && !p.restores.isEmpty()) card.addView(cardLine(a, "还原代码已省略：花生会自己把原始代码放回去。"));
@@ -638,7 +638,7 @@ public final class CheatsPage {
         row.setFocusable(true);
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
-        TextView t = PUi.text(a, c.name, 15, R.color.pn_text, 600);
+        TextView t = PUi.text(a, CheatNames.zh(a, c.name), 15, R.color.pn_text, 600);
         t.setMaxLines(2);
         t.setEllipsize(TextUtils.TruncateAt.END);
         col.addView(t);
@@ -651,7 +651,7 @@ public final class CheatsPage {
         sw.setChecked(can && m.on.contains(key));
         sw.setEnabled(can);
         sw.setFocusable(false);   // the row is the stop: A on it switches
-        sw.setContentDescription(c.name);
+        sw.setContentDescription(CheatNames.zh(a, c.name));
         row.addView(sw);
         if (!can) row.setAlpha(0.6f);
         String fromLine = b.movedFrom == null ? from : from + "，原适用于 " + m.versionOf(b.movedFrom);
@@ -710,7 +710,7 @@ public final class CheatsPage {
             code.setTextIsSelectable(true);
             box.group(code);
         }
-        AlertDialog.Builder db = PUi.sheet(a, c.name, box).setPositiveButton("关闭", null);
+        AlertDialog.Builder db = PUi.sheet(a, CheatNames.zh(a, c.name), box).setPositiveButton("关闭", null);
         if (moved && !c.master && (c.reason == null || own) && !b.id.startsWith("mod:") && !b.id.equals(CheatSources.APP)) {
             db.setNeutralButton(own ? "这里也用" : "仅用于 " + made, (x, w) -> {
                 try {
@@ -895,7 +895,7 @@ public final class CheatsPage {
         LinearLayout box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(PUi.dp(c, 22), PUi.dp(c, 20), PUi.dp(c, 22), PUi.dp(c, 20));
-        TextView name = PUi.text(c, ch.name, 24, R.color.pn_text, 800);
+        TextView name = PUi.text(c, CheatNames.zh(c, ch.name), 24, R.color.pn_text, 800);
         name.setMaxLines(2);
         name.setEllipsize(TextUtils.TruncateAt.END);
         box.addView(name);

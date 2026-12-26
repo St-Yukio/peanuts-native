@@ -248,7 +248,7 @@ public final class ModsTab {
         s.list.setOrientation(LinearLayout.VERTICAL);
         box.addView(s.list);
         for (Group g : groups) {
-            if (!g.heading.isEmpty()) s.list.addView(head(a, g.heading));
+            if (!g.heading.isEmpty()) s.list.addView(head(a, CheatNames.zh(a, g.heading)));
             for (Bind b : g.binds) {
                 b.row = row(s, b, on.contains(b.key));
                 s.list.addView(b.row);
@@ -311,7 +311,7 @@ public final class ModsTab {
         line.setOrientation(LinearLayout.HORIZONTAL);
         line.setGravity(Gravity.CENTER_VERTICAL);
         TextView name = new TextView(c);
-        name.setText(b.cheat.name);
+        name.setText(CheatNames.zh(c, b.cheat.name));
         name.setTextSize(14);
         name.setTextColor(TEXT);
         name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
@@ -334,7 +334,7 @@ public final class ModsTab {
         b.sw = new Switch(c);
         b.sw.setFocusable(false);
         b.sw.setChecked(on);
-        b.sw.setContentDescription(b.cheat.name);
+        b.sw.setContentDescription(CheatNames.zh(c, b.cheat.name));
         b.sw.setThumbTintList(new ColorStateList(new int[][] {{android.R.attr.state_checked}, {}}, new int[] {YELLOW, 0xFFBDC1C6}));
         b.sw.setTrackTintList(new ColorStateList(new int[][] {{android.R.attr.state_checked}, {}}, new int[] {0xAAFFD54F, 0xFF5F6368}));
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -387,7 +387,7 @@ public final class ModsTab {
                 heading = v; any = false;
                 continue;
             }
-            boolean hit = want.isEmpty() || b.cheat.name.toLowerCase(Locale.ROOT).contains(want);
+            boolean hit = want.isEmpty() || b.cheat.name.toLowerCase(Locale.ROOT).contains(want) || CheatNames.zh(s.a, b.cheat.name).toLowerCase(Locale.ROOT).contains(want);
             v.setVisibility(hit ? View.VISIBLE : View.GONE);
             any |= hit;
         }
@@ -577,7 +577,7 @@ public final class ModsTab {
         boolean set = changed(b);
         b.field.setText(Long.toString(b.number));
         b.field.setTextColor(set ? YELLOW : TEXT);
-        b.field.setContentDescription(b.cheat.name + "，编号 " + b.number + (set ? "，文件原值为 " + b.cheat.value() : ""));
+        b.field.setContentDescription(CheatNames.zh(b.field.getContext(), b.cheat.name) + "，编号 " + b.number + (set ? "，文件原值为 " + b.cheat.value() : ""));
         if (b.mark == null) return;
         b.mark.setText("文件原值：" + b.cheat.value());
         b.mark.setVisibility(set ? View.VISIBLE : View.GONE);
@@ -649,7 +649,7 @@ public final class ModsTab {
         e.setFilters(new android.text.InputFilter[] {new android.text.InputFilter.LengthFilter(Long.toString(max).length())});
         e.setText(Long.toString(b.number));
         e.setSelection(0, e.getText().length());   // typing replaces it
-        AlertDialog d = db.setTitle(b.cheat.name).setView(e)
+        AlertDialog d = db.setTitle(CheatNames.zh(c, b.cheat.name)).setView(e)
                 .setPositiveButton("设置", (x, w) -> typed(s, b, e.getText().toString())).setNegativeButton("取消", null).create();
         e.setOnEditorActionListener((v, id, ev) -> {
             boolean enter = ev != null && ev.getKeyCode() == KeyEvent.KEYCODE_ENTER && ev.getAction() == KeyEvent.ACTION_DOWN;
@@ -700,7 +700,7 @@ public final class ModsTab {
         android.widget.ScrollView sv = new android.widget.ScrollView(c);
         sv.setFocusable(false);   // as AlertDialog's own message: the controller's focus goes to the buttons
         sv.addView(box);
-        db.setTitle(b.cheat.name).setView(sv).setNegativeButton("关闭", null);
+        db.setTitle(CheatNames.zh(c, b.cheat.name)).setView(sv).setNegativeButton("关闭", null);
         if (changed(b)) db.setNeutralButton("重置", (x, w) -> setNumber(s, b, b.cheat.value(), true));   // the file's own number again (its kept one is forgotten)
         AlertDialog d = db.create();
         d.setOnKeyListener((di, k, e) -> {   // B closes; A presses the focused button (Close first), or closes when none has the focus

@@ -864,7 +864,7 @@ final class SidePanel extends FrameLayout {
         String sec = null;
         for (Cheats.Entry e : list) {
             if (!e.section.equals(sec)) { boolean first = sec == null; sec = e.section; k.section(sec.isEmpty() ? act.getString(R.string.cheats_title) : sec); if (first) k.note(act.getString(R.string.cheats_caution)); }
-            k.toggle(0, "flask", e.name, "", on.contains(e.key), x -> {
+            k.toggle(0, "flask", dev.peanuts.mods.CheatNames.zh(act, e.name), "", on.contains(e.key), x -> {
                 Prefs.cheatOn(act, game(), e.key, x);
                 int r = Native.cheatSet(e.key, x);
                 if (r != 1) Native.note("[RED] [nxlaunch] cheat \"" + e.key + "\" " + (x ? "on" : "off") + ": the host did not take it (" + r + (r == 0 ? ": no plain cheat, see the cheats lines above" : r == -1 ? ": no such cheat" : ": not in this host") + ")");

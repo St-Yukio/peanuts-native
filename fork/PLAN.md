@@ -21,7 +21,7 @@
 | 代号 | 功能 | 改版新增核心类（数量） | 当前状态 |
 |---|---|---|---|
 | A | 汉化与中文名（含界面文案、游戏名/设置项/更新说明/Mod 名） | `ZhNames`、`GameNames`、`GameNamesAsset`、`NotesZh`、`ModNames`（5） | 基础设施+设置标签+部分 UI 文案已完成，**进行中** |
-| B | 金手指 / Mod（在线获取、中文名、pchtxt 转换、守护） | `CheatFetch`、`CheatNames`、`CheatGuard`、`ModFetch`、`Pchtxt`（5） | 未开始（数据表已入） |
+| B | 金手指 / Mod（在线获取、中文名、pchtxt 转换、守护） | `CheatFetch`、`CheatNames`、`CheatGuard`、`ModFetch`、`Pchtxt`（5） | 进行中：P4-1 金手指名修复（`CheatNames`）完成；在线获取待做（数据表已入 zh-*，索引表待入） |
 | C | WebDAV 云备份 + 双机同步 | `WebDavClient`、`SaveCloud`、`DavAccount`、`CloudConfig`、`CloudSection`、`CheatSync`、`CheatMerge`、`BackupName`、`SyncHub`、`SyncPage`、`SyncApply`、`SyncBusy`、`SyncNote`、`SaveVault`、`CloudCmd`（15） | 未开始 |
 | D | 新版界面设计系统 | `DesignWidgets`、`HomeLayout`、`DesignChrome`、`DesignTokens`、`RingCarouselStripView`、`SwitchRowStripView` 等（12） | 未开始 |
 | E | HD 震动 / 手柄输入 | `HidRumble`、`PadChannel`、`PadHaptics`、`PadNodes`、`PadRumbleStatus`、`RumbleRule`、`StickKeyDriver`、`StickNav`（8） | 未开始（含 `libnxlaunch.so` JNI） |
@@ -143,7 +143,9 @@ c450 相对 c443 的改动集中在「双屏伴侣 / 区域版游戏表 / 构建
 | 文档：计划/术语/进度入库（本文件） | 完成 | `fork/plan-docs`（并入） | 见 `git log` | 0008 |
 | P1-C 批 4+（其余 UI 文案） | 待做 | — | — | — |
 | c444–c450 增量同步（对照改版 0.2.3c450，见 §2.4） | 待做（0/13 项：新类 0/3、资产 0/4、中文串 0/77） | 待定（建议 `mod/c450-*` topic 或并入对应模块分支） | — | — |
-| P2 / P4 / P5 / P6 / P7 | 待做 | — | — | — |
+| P4-1 金手指名修复（`CheatNames` + 显示点接入） | 完成 | `mod/p4-b-i` | 见 `git log` | 0032 |
+| P4-2 在线金手指（`CheatFetch`/`CheatGuard`）/ P4-3 在线 Mod（`ModFetch`/`Pchtxt`）/ P4-4 网盘卡片（`ShareLinks`/`ShareTable`/`ShareRemote`） | 待做 | `mod/p4-b-i` | — | 0032 |
+| P2 / P5 / P6 / P7 | 待做 | — | — | — |
 
 ### P1-C 覆盖率（按「改版的新中文字符串是否已出现在本仓库源码」估算，偏保守）
 
