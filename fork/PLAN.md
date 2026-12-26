@@ -1,7 +1,7 @@
 # fork/PLAN.md — 复刻计划、术语表与进度总表
 
 本文件是**仓库内的单一事实来源**：术语（P0–P7、P1-A/B/C、批 N、模块 A–J）、当前进度、每批对应哪个 ADR/分支/提交，都看这里。
-更细的原始分析（65 个新类职责表、文件级清单、资产明细、原生库改动）也已入库到 `fork/analysis/INVENTORY.md`（另有 `fork/analysis/inventory-files.tsv`、`fork/analysis/inventory-new-classes.tsv`、`fork/analysis/443-changelog.txt`）；Agent Skill 只是引用本文件、ADR 与 `fork/analysis/`。
+更细的原始分析（65 个新类职责表、文件级清单、资产明细、原生库改动）也已入库到 `fork/analysis/INVENTORY.md`（另有 `fork/analysis/inventory-files.tsv`、`fork/analysis/inventory-new-classes.tsv`、`fork/analysis/443-changelog.txt`、`fork/analysis/c450-changelog.txt`）；Agent Skill 只是引用本文件、ADR 与 `fork/analysis/`。
 
 ## 1. 基本事实
 
@@ -9,7 +9,7 @@
 |---|---|
 | 上游仓库 | `igawa6/peanuts-native`（远端 `upstream`，只读） |
 | 复刻基线 | tag `v0.2.3-1`，commit `cd676cc6d68df43675f784ad2942ad8f6ce42a57`（见 `fork/baseline.txt`） |
-| 对照改版 | 花生汉化版 0.2.3c443（`443.apk`，共存版 `dev.nxnative.android.peanuts.co`；更新日志副本见 `fork/analysis/443-changelog.txt`） |
+| 对照改版 | **花生汉化版 0.2.3c450**（`peanuts-native-zh-0.2.3c450-共存版.apk`，versionCode 450；更新日志副本见 `fork/analysis/c450-changelog.txt`，增量 c444–c450 的同步计划见 §2.4）；历史对照 0.2.3c443（`443.apk`，`fork/analysis/443-changelog.txt`，本仓库 P1 汉化批次即基于此包） |
 | 本 fork | `St-Yukio/peanuts-native`（远端 `origin`） |
 | 包名/显示名 | 共存包名 `dev.yukio.peanuts`；应用名 `Peanuts Native`；图标背景红 `#FFD32F2F`；签名自建 key |
 | 主线分支 | `main` **只做上游镜像**（只快进到 `upstream/main`，不直接提交；已同步到 `075173975` / v0.2.3-2）；`mod/c443` 复刻起点（= v0.2.3-1）；**`mod/p1-zh` 当前集成/发布主线**；大改动用 `mod/c2-*` topic 分支或长期分支（如 `mod/c2-ui-sweep`）从 `mod/p1-zh` 切出，验收后合入并清理；上游 push URL 已设为 `DISABLED` |
@@ -80,6 +80,26 @@
 | 批 3v（小文件清扫） | 长期分支 `mod/c2-ui-sweep` 按块清扫剩余 1–10 条文件（块 1 完成 13 文件，块 2 完成 11 文件，块 3 完成 13 文件，块 4 完成 39 文件，块 5 完成 50 文件，块 6 完成 92 文件收尾 1–10 条小文件） | 0030 | 进行中 |
 | 小文件清扫（剩余 1–10 条文件） | 长期分支 `mod/c2-ui-sweep` 持续清扫（块 1–6 完成 218 文件；余 211 个有小剩余的文件（1–10 条小文件已无可改 UI 文案），`CheatsPage`/`LibrarySettings`/`ModCatalogUi`/`PlayersList`/`UsersPage` 等大剩余项逐项复核改版新增跳过） | 0030 | 进行中 |
 
+### 2.4 c444–c450 增量同步计划（对照改版 0.2.3c450，2026-12-26 整理）
+
+c450 相对 c443 的改动集中在「双屏伴侣 / 区域版游戏表 / 构建套件保护 / 构建第二遍进度 / 手柄键位」，均属改版新增功能（本仓库模块 E/F/G/I/J 范围），**不影响已完成的 P1-C 现有功能界面汉化**；其中新增界面文案需在实现对应功能时按同一套规则（只用中文字面量、占位符不变、测试同步）中文化。
+
+| 改版版本 | 新增/变更内容 | 归属模块 | 仓库现状 | 同步动作（待做） |
+|---|---|---|---|---|
+| c444 | 《最终幻想 共鸣》亚洲版（`0100B8A026F14000`）内置汉化伴侣：新增 `assets/companions/0100B8A026F14000-FinalFantasyResonance-1.0.12-zh.3.dsmod.zip` 与 `assets/companions/catalog.json`；伴侣界面中文、随包带思源黑体/Noto Sans SC（SIL OFL 1.1）、游戏文本跟随游戏语言 | G（内置资产）+ 伙伴/双屏功能 | 未开始（仓库无 `assets/companions/`） | 资产入库前先核对许可（GPL-3.0-or-later 伴侣 + OFL 字体）并登记到 `fork/analysis` / `upstream-map.tsv`；实现内置伴侣优先与离线安装逻辑 |
+| c445–c447 | 内置伴侣不依赖联网；跨区服有伴侣时说明「哪个区服有（游戏名 + 标题 ID）、为什么不能直接通用」（修复 c446 标题 ID 重复） | 伙伴/双屏 | 未开始 | 随双屏伴侣模块实现；文案中文、标题 ID 用原值 |
+| c448 | 构建套件保护：应用自带配置的游戏不再显示「还不在本设备上」/多余「获取套件」；改过配置的游戏（巫师3 欧版、异度神剑2 日版）更新/切换官方套件前确认，「全部更新」跳过；官方套件覆盖后游戏页提示可移除；《蝙蝠侠 阿卡姆疯人院》内置配置同步到官方套件 1.0.2；新增 `assets/kits/own-versions.tsv` | F（构建套件） | 未开始（仓库无 `assets/kits/`） | 随模块 F 套件批次实现；「还不在本设备上」「官方套件已覆盖汉化版的修改」等新文案纳入对应批次中文 |
+| c448 | 双屏伴侣「从文件导入」三处修复：版本号相同按文件内容判断是否已安装；构建时保留来自文件的包并标注「来自文件，构建时保持不动」；同一游戏伴侣目录去重 | 伙伴/双屏 | 基础导入逻辑已有（`CompanionImport` 等，但为官方 0.2.3 基线） | 待双屏伴侣模块接入时同步修复逻辑与中文提示 |
+| c448 | 游戏表调整：美版《火影忍者 疾风传 终极风暴 羁绊》`0100D2D0190A4000` 并入欧版卡片（删除 `assets/covers/0100D2D0190A4000.webp`、`assets/profiles/0100D2D0190A4000.profile.bin|.seed`）；欧版 `01005A20190A6000`、亚洲版 `0100D010190A8000` 保留 | F（区域版游戏表） | 未开始（改版游戏表未入） | 随区域版游戏表批次一起导入（含 c443 已列出的 4 个亚洲版内置 / 8 款待验证区域版） |
+| c449 | 游戏页「双屏伴侣」行新增「从文件安装」（选到别的游戏的文件要提示不行） | 伙伴/双屏 + 界面 | 未开始 | 新界面文案按 P1 规则中文化（选到错游戏时的提示等） |
+| c449 | 启动器界面与游戏共用同一份按键映射（修复按字母上报手柄在应用界面 A/B 反）；改映射对界面和游戏同时生效 | E（手柄输入） | 未开始 | 随模块 E 一起做；改版默认 A=A / B=B 按标签 |
+| c449 | 游戏目录中文状态：新增 `assets/zh-status.tsv`，卡片标「无中文」/「汉化」，筛选条新增「中文」，游戏详情页与读卡第二屏写明原因 | A（汉化数据）+ 界面 | 未开始 | 资产与筛选逻辑入库；新文案（「无中文」「汉化」「中文」等）纳入对应批次中文 |
+| c449 | 网盘分享统一：8 款已找到中文版的欧美版游戏统一挂同一份中文版分享（夸克与 115 一致） | I（网盘分享） | 未开始（`quark.json` 未入） | 随模块 I 数据导入时按 c450 新表更新 |
+| c450 | 构建页新增「正在完成图形设置」步骤：两遍构建时第二遍的「正在查找着色器」「正在为本机生成着色器」「收尾中」如实显示，进度/剩余时间同步更新；构建记录新增该步骤用时并计入估算，兼容旧记录 | F（构建）+ 界面 | 未开始（现仓库为官方单遍步骤） | 实现两遍构建步骤时 `BuildSteps`/`BuildTime`/`BuildsPage` 等新增中文步骤名，注意与 P1-C 已改文案保持一致 |
+| c450 | 正版 Switch Pro（Pro Controller）在「测试每个按键」中按位置显示 A/B/X/Y（修 c443 前的反置） | E（手柄输入） | 未开始 | 随模块 E 手柄修正一起做 |
+
+> 说明：以上均为相对 0.2.3c443 的**新增/修改功能**，不是汉化回退；c443 已做的金手指闪退修复、进度条 99% 修复等已包含在 c443 日志并已纳入既有规划。已用同一 jadx CLI 反编译对比两包（见 `fork/analysis/c450-delta.md`、`fork/analysis/c450-delta-cjk.tsv`）：新增 3 个功能类（`companion/Bundled`、`companion/BundledCatalog`、`ui/ZhStatus`）+ 2 个合成 lambda，改动 62 个文件，新增中文串 77 条 / 19 个文件（当前仓库同文件命中 0 条），新增资产 4 个、移除 3 个；这些新增中文串待实现对应功能时同步中文化。
+
 ## 3. 进度总表（截至 2026-12-26）
 
 | 阶段/批次 | 状态 | 分支 | 提交 | ADR |
@@ -114,6 +134,7 @@
 | P1-C 批 3v（小文件清扫） | 进行中 | `mod/c2-ui-sweep`（长期分支，待清扫完合并） | 见 `git log` | 0030 |
 | 文档：计划/术语/进度入库（本文件） | 完成 | `fork/plan-docs`（并入） | 见 `git log` | 0008 |
 | P1-C 批 4+（其余 UI 文案） | 待做 | — | — | — |
+| c444–c450 增量同步（对照改版 0.2.3c450，见 §2.4） | 待做 | 待定（建议 `mod/c450-*` topic 或并入对应模块分支） | — | — |
 | P2 / P4 / P5 / P6 / P7 | 待做 | — | — | — |
 
 ### P1-C 覆盖率（按「改版的新中文字符串是否已出现在本仓库源码」估算，偏保守）
@@ -173,7 +194,7 @@
 | `fork/data/settings-labels-zh.tsv` | 设置页标签英中对照（同步后重放用） |
 | `fork/data/state-words-zh.tsv` | 状态词英中对照及产出/消费方 |
 | `fork/tools/` | `check_adr.py`、`sync_report.py`、`scan_literals.py`、`install-hooks.sh` |
-| `fork/analysis/INVENTORY.md`、`fork/analysis/inventory-files.tsv`、`fork/analysis/inventory-new-classes.tsv`、`fork/analysis/443-changelog.txt` | 复刻分析产物（完整版，已入库）：模块 A–J 细表、65 新类职责、文件级改动清单、改版更新日志；说明见 `fork/analysis/README.md` |
+| `fork/analysis/INVENTORY.md`、`fork/analysis/inventory-files.tsv`、`fork/analysis/inventory-new-classes.tsv`、`fork/analysis/443-changelog.txt`、`fork/analysis/c450-changelog.txt` | 复刻分析产物（完整版，已入库）：模块 A–J 细表、65 新类职责、文件级改动清单、改版更新日志（443 为原始对照，c450 为最新对照）；说明见 `fork/analysis/README.md` |
 | Skill `.workbuddy/skills/peanuts-fork/` | Agent 工作流与 references（引用本文件与 ADR） |
 
 ## 6. 维护约定
@@ -184,4 +205,4 @@
 4. **上游同步**（详见 Skill `references/upstream-sync.md`）：`git fetch upstream --tags` → `main` `git merge --ff-only upstream/main` 并 `push origin main` → 从 `mod/p1-zh` 切 `sync/up-<tag>`（或直接）`git merge --no-ff main` 合并上游；解决冲突后跑 `scan_literals`、`run_gradle_compile.sh` 与相关测试，写同步 ADR，更新 `fork/baseline.txt` 与 `upstream-map.tsv`，再 `push origin mod/p1-zh`。禁止 rebase / force-push `main` 或 `mod/p1-zh`。
 5. **分支策略**：大改动或需隔离回滚的批次用 topic 分支；连续小改动允许长期分支按块提交（ADR 持续更新、保留 `Fork-ADR:` trailer、每块跑验证）；合并后用 `git branch --merged mod/p1-zh` 清理旧分支，只留 `main`、`mod/c443`、`mod/p1-zh` 与在研分支。
 6. **远端**：`origin` 为 fork，`upstream` 只读（`git remote -v` 显示 `upstream DISABLED (push)`）；fork 发布使用自己的 tag（如 `zh-v0.2.3-2.1`），不覆盖上游 tag；建议开启 `git config rerere.enabled true`。
-7. **当前同步待办**：`main`（v0.2.3-2 / `075173975`）尚未合入 `mod/p1-zh`（基线仍为 v0.2.3-1 / `cd676cc`）；`mod/c2-ui-sweep` 清扫完成后，优先做一次上游同步合并并跑全量相关回归。
+7. **当前同步待办**：`main`（v0.2.3-2 / `075173975`）尚未合入 `mod/p1-zh`（基线仍为 v0.2.3-1 / `cd676cc`）；`mod/c2-ui-sweep` 清扫完成后，优先做一次上游同步合并并跑全量相关回归。改版对照已更新到 0.2.3c450（2026-12-26），c444–c450 的新增功能按 §2.4 推进；对照新包时先更新 `fork/analysis/*-changelog.txt` 与本文件 §2.4，再决定是否开新 topic 分支。

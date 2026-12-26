@@ -1,0 +1,78 @@
+file	n_chars	string
+dev/peanuts/app/MainActivity.java	24	本版本对应的源码版本：4855989829ac。
+dev/peanuts/app/Prefs.java	6	汉化c450
+dev/peanuts/build/BuildService.java	14	 的双屏伴侣来自文件，版本 
+dev/peanuts/build/BuildService.java	5	，保持不动
+dev/peanuts/build/Kits.java	16	加入了对 2.1.0 更新的支持
+dev/peanuts/build/Kits.java	15	加入了对 4.05 更新的支持
+dev/peanuts/companion/Bundled.java	24	内置的双屏伴侣读不到：应用没有挂上安装包里的文件
+dev/peanuts/companion/Bundled.java	16	安装包里没有这个内置的双屏伴侣：
+dev/peanuts/companion/BundledCatalog.java	5	 字节还大
+dev/peanuts/companion/BundledCatalog.java	2	 条
+dev/peanuts/companion/BundledCatalog.java	15	catalog.json 比 
+dev/peanuts/companion/BundledCatalog.java	16	catalog.json 的第 
+dev/peanuts/companion/BundledCatalog.java	19	：sha256 不是 64 位十六进制
+dev/peanuts/companion/BundledCatalog.java	11	：size 不是字节数
+dev/peanuts/companion/BundledCatalog.java	22	：title_id 不是 16 位标题 ID
+dev/peanuts/companion/BundledCatalog.java	10	：同一个游戏写了两条
+dev/peanuts/companion/BundledCatalog.java	51	：文件名不是 <标题 ID>-<包名>-<版本>.dsmod.zip，或与条目的标题、包名、版本不一致
+dev/peanuts/companion/BundledCatalog.java	27	：版本号不是安装器认得的写法（它会是版本文件夹的名字）
+dev/peanuts/companion/BundledCatalog.java	25	：缺 file、package 或 version
+dev/peanuts/companion/CompanionImport.java	4	 安装 
+dev/peanuts/companion/CompanionImport.java	13	，替换了版本号相同的原包。
+dev/peanuts/ui/AboutPage.java	2	中文
+dev/peanuts/ui/AboutPage.java	7	中文：民间汉化
+dev/peanuts/ui/AboutPage.java	5	中文：没有
+dev/peanuts/ui/AboutPage.java	3	无中文
+dev/peanuts/ui/AboutPage.java	2	汉化
+dev/peanuts/ui/AboutPage.java	4	，无中文
+dev/peanuts/ui/AboutPage.java	5	，民间汉化
+dev/peanuts/ui/BuildSteps.java	8	正在完成图形设置
+dev/peanuts/ui/CompanionVersions.java	29	。每个区服的程序各不相同，那个伴侣不能直接用在这个区服上。
+dev/peanuts/ui/CompanionVersions.java	25	这个区服还没有双屏伴侣。同一款游戏的另一个区服有：
+dev/peanuts/ui/GameCatalogPage.java	5	中文：没有
+dev/peanuts/ui/GameCatalogPage.java	8	中文：靠民间汉化
+dev/peanuts/ui/GamePage.java	13	官方套件已覆盖汉化版的修改
+dev/peanuts/ui/GamePage.java	20	这个游戏装着官方套件，汉化版内置的修改（
+dev/peanuts/ui/GamePage.java	22	）已被覆盖。点按可到「构建套件」里移除套件。
+dev/peanuts/ui/GameSheet.java	14	 已安装，是应用内置的汉化版
+dev/peanuts/ui/GameSheet.java	15	 已安装；应用内置的汉化版是 
+dev/peanuts/ui/GameSheet.java	20	已安装应用内置的汉化版，构建时保持不动。
+dev/peanuts/ui/GameSheet.java	21	已安装来自文件的双屏伴侣，构建时保持不动。
+dev/peanuts/ui/GameSheet.java	6	（目录里是 
+dev/peanuts/ui/GameSheet.java	10	，可在「版本」里切换
+dev/peanuts/ui/GameSheet.java	13	，来自文件，构建时保持不动
+dev/peanuts/ui/KitAsk.java	28	。官方套件里不一定有这一项，换用后会被套件里的配置覆盖。
+dev/peanuts/ui/KitAsk.java	70	下次构建会改用套件里的配置，这项修改随之失效，对应版本的游戏文件可能无法构建。你可以随时在「设置 › 应用 › 构建套件」里移除套件来恢复。
+dev/peanuts/ui/KitAsk.java	14	不建议给这个游戏换用官方套件
+dev/peanuts/ui/KitAsk.java	4	仍然使用
+dev/peanuts/ui/KitAsk.java	37	你会在这里看到它以后的更新。汉化版会留在此设备上，可以在「版本」里回到它。
+dev/peanuts/ui/KitAsk.java	29	你正在使用应用内置的汉化版双屏伴侣。目录里有了更新的版本 
+dev/peanuts/ui/KitAsk.java	5	保留汉化版
+dev/peanuts/ui/KitAsk.java	6	切换到官方版
+dev/peanuts/ui/KitAsk.java	6	如果仍然使用
+dev/peanuts/ui/KitAsk.java	4	暂不使用
+dev/peanuts/ui/KitAsk.java	16	汉化版给这个游戏改过内置的配置：
+dev/peanuts/ui/KitAsk.java	10	目录里有新的官方版本
+dev/peanuts/ui/KitAsk.java	10	，应用内置的汉化版 
+dev/peanuts/ui/KitAsk.java	16	，那是上游的原版，界面不是中文。
+dev/peanuts/ui/KitRows.java	5	从文件安装
+dev/peanuts/ui/KitRows.java	21	本机上的 .dsmod.zip，不需要联网
+dev/peanuts/ui/KitShelf.java	14	应用内置的汉化版。你选择保留
+dev/peanuts/ui/KitShelf.java	17	应用内置的汉化版。目录里有新版本 
+dev/peanuts/ui/KitShelf.java	15	这个区服还没有。另一个区服有（
+dev/peanuts/ui/KitShelf.java	8	），不能直接通用
+dev/peanuts/ui/KitVersions.java	7	切换到官方版 
+dev/peanuts/ui/KitVersions.java	25	这个区服还没有双屏伴侣。同一款游戏的另一个区服有（
+dev/peanuts/ui/KitVersions.java	30	）。每个区服的程序各不相同，那个伴侣不能直接用在这个区服上。
+dev/peanuts/ui/KitsPage.java	10	 个游戏没有自动更新
+dev/peanuts/ui/KitsPage.java	51	改过内置的配置，更新官方套件会把修改覆盖。要更新的话，请在列表里单独点它的「更新」，应用会先说明情况。
+dev/peanuts/ui/KitsPage.java	2	有 
+dev/peanuts/ui/KitsPage.java	13	有 1 个游戏没有自动更新
+dev/peanuts/ui/KitsPage.java	4	汉化版给
+dev/peanuts/ui/KitsPage.java	2	确定
+dev/peanuts/ui/KitsPage.java	4	这个游戏
+dev/peanuts/ui/KitsPage.java	4	这些游戏
+dev/peanuts/ui/ZhStatus.java	6	 出现了两次
+dev/peanuts/ui/ZhStatus.java	41	: 一行是 <16 位标题 ID>\\\\t<fan 或 none>\\\\t<一句话>：
+dev/peanuts/ui/ZhStatus.java	7	：标题 ID 
