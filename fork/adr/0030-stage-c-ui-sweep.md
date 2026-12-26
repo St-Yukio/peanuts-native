@@ -33,7 +33,21 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 冲突风险：**low**，均为 1 条改版的零散文案；上游变动时按常规逐文件复核。
 - 同步预案：小文件每文件通常仅 1 条，改版新增项不改；异常/日志边界不破。
 
-### 后续清扫规则
+#### 清扫块 2（2026-12-26）
+- `app/GameCapture.java`：图片已保存 / 图片没有保存成功。请再试一次。
+- `app/UserPicker.java`：当前用户标记、选择用户标题与取消。
+- `ingame/LiveCard.java`：当前 fps、充电中。
+- `ui/HomeDock.java`：游戏名称、清除。
+- `ui/CoverMarks.java`：新、暂不支持（NO SUPPORT 标带）。
+- `ui/Upstream.java`：此应用版本不包含…请安装包含该游戏的版本。
+- `users/UserImages.java`：无法创建/无法替换。
+- `app/StepSlider.java`：默认（…）、确定、取消。
+- `ui/WarmNotice.java`：图形准备中：还剩 N 个着色器管线…。
+- `ui/ImporterPort.java`：此构建中没有导入器。
+- `ui/SettingsPage.java`：开关值显示 开/关（其余两处中文已由之前批次覆盖）。
+- 验证：scan 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 50s，EXIT=0；`test_ingame_menus`、`test_settings_sections`、`test_game_page`、`test_first_import`、`test_users_page` 通过，`test_home_views` 为既有失败；覆盖率 5,799→5,818/9,496=61.3%。
+
+## 后续清扫规则
 - 只处理当前版本已有功能的 UI 文案；改版新增功能（SyncHub/在线获取/收藏/删除模式/来源管理等）跳过。
 - 每块完成后：`scan_literals` 0/0 → `run_gradle_compile.sh` → 相关测试 → 更新本 ADR/PLAN/upstream-map/inventory → 在 `mod/c2-ui-sweep` 提交并推送；最后合并入 `mod/p1-zh`。
 - 内部异常/日志类字符串保持英文或按既有边界处理，不把日志入口改中文。

@@ -475,7 +475,7 @@ public final class SettingsPage {
     /** A row's value as it shows: On or Off for a switch, else its value line; null when it shows none */
     private static CharSequence shown(View row) {
         android.widget.Switch sw = toggle(row);
-        if (sw != null) return sw.isChecked() ? "On" : "Off";
+        if (sw != null) return sw.isChecked() ? "开" : "关";
         TextView v = value(row);
         return v != null && v.getVisibility() == View.VISIBLE ? v.getText() : null;
     }

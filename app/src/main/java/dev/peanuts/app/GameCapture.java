@@ -117,6 +117,6 @@ final class GameCapture {
 
     private static void done(Activity a, boolean ok, java.util.function.Consumer<Boolean> told) {
         if (told != null) { told.accept(ok); return; }   // the menu's row says it
-        dev.peanuts.ui.Toasts.makeText(a, ok ? "Picture saved" : "The picture was not saved. Try again.", Toast.LENGTH_SHORT).show();   // the theme's note, as every screen
+        dev.peanuts.ui.Toasts.makeText(a, ok ? "图片已保存" : "图片没有保存成功。请再试一次。", Toast.LENGTH_SHORT).show();   // the theme's note, as every screen
     }
 }

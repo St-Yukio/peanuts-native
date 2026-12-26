@@ -215,3 +215,13 @@ app/src/main/java/dev/peanuts/build/OldKit.java	0030	ui-strings	low	1	upstream 1
 app/src/main/java/dev/peanuts/ui/HomeShelf.java	0030	ui-strings	low	1	upstream 1 commits/30d
 app/src/jvmtest/java/dev/peanuts/ui/GitHubTextJvmTest.java	0030	tests	low	1	upstream 1 commits/30d
 app/src/jvmtest/java/dev/peanuts/touch/PresetsJvmTest.java	0030	tests	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/app/GameCapture.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/app/UserPicker.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/ingame/LiveCard.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/ui/HomeDock.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/ui/CoverMarks.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/ui/Upstream.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/users/UserImages.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/app/StepSlider.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/ui/WarmNotice.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/ui/ImporterPort.java	0030	ui-strings	low	1	upstream 1 commits/30d

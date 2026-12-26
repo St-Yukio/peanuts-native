@@ -18,6 +18,6 @@ public final class WarmNotice {
 
     /** The notice for that many pipelines still waiting */
     public static String text(int waiting) {
-        return "Preparing graphics: " + waiting + (waiting == 1 ? " pipeline" : " pipelines") + " left. Parts of the picture may be missing until they are ready (first run only).";
+        return "图形准备中：还剩 " + waiting + " 个着色器管线。在全部就绪前，画面可能缺少部分内容（仅首次运行）。";
     }
 }
