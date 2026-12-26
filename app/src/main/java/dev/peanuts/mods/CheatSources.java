@@ -208,11 +208,15 @@ public final class CheatSources {
 
     /** A source fetched from the online cheat library: same as {@link #add}, marked as fetched (origin=fetch) */
     static Source addFetched(File folder, String name, String from, Map<String, String> byBuild, long now) throws IOException {
-        return add(folder, name, from, byBuild, now);
+        return add(folder, name, from, byBuild, now, true);
     }
 
     /** A new source with these files (BID → text), on. Returns it */
     public static Source add(File folder, String name, String from, Map<String, String> byBuild, long now) throws IOException {
+        return add(folder, name, from, byBuild, now, false);
+    }
+
+    private static Source add(File folder, String name, String from, Map<String, String> byBuild, long now, boolean fetched) throws IOException {
         String n = uniqueName(list(folder), name), id = idFor(folder, n);
         File dir = new File(root(folder), id);
         if (!dir.mkdirs()) throw new IOException("无法创建 " + dir);
@@ -220,12 +224,35 @@ public final class CheatSources {
             for (Map.Entry<String, String> e : byBuild.entrySet()) write(new File(dir, e.getKey().toUpperCase(Locale.ROOT) + ".txt"), e.getValue().replace("\r\n", "\n"));
             Map<String, String> s = new LinkedHashMap<>();
             s.put("name", n); s.put("from", from); s.put("added", String.valueOf(now)); s.put("enabled", "1");
+            if (fetched) s.put("origin", "fetch");
             writeState(new File(dir, STATE), s);
         } catch (IOException e) {
             deleteTree(dir);
             throw e;
         }
         return find(folder, id);
+    }
+
+    /** Sources fetched from the online cheat library or loaded in one tap (origin=fetch); manual imports are kept */
+    public static List<Source> fetchedSources(File folder) {
+        List<Source> out = new ArrayList<>();
+        try {
+            if (folder != null && Files.exists(folder.toPath()) && Files.isSymbolicLink(folder.toPath())) return out;
+            for (Source s : list(folder)) {
+                if (s.dir != null && Files.isSymbolicLink(s.dir.toPath())) continue;
+                File st = new File(s.dir, STATE);
+                if (st.isFile() && "fetch".equals(readState(st).get("origin"))) out.add(s);
+            }
+        } catch (RuntimeException ignored) { }
+        return out;
+    }
+
+    public static boolean removeFetched(File folder, Source source) {
+        if (folder == null || source == null) return false;
+        for (Source s : fetchedSources(folder)) {
+            if (s.dir != null && s.dir.equals(source.dir) && s.added == source.added && s.from.equals(source.from)) return remove(folder, s.id);
+        }
+        return false;
     }
 
     /** A source switched on or off as a whole */

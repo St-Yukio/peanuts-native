@@ -250,6 +250,8 @@ public final class Library {
             // The end is felt and seen only while one of the app's screens is in front; away from the app the service's notification tells it (BuildPipeline.endChannel)
             if (ok) {
                 Toasts.makeText(a, dev.peanuts.GameNames.of(b.titleId, b.name) + " 已可游玩。", Toast.LENGTH_LONG).show();
+                final String builtId = b.titleId, builtName = b.name;
+                UI.postDelayed(() -> { if (!a.isFinishing() && !a.isDestroyed()) dev.peanuts.ui.GameUninstall.afterBuild(a, builtId, builtName); }, 700);
                 if (inFront) { Haptics.play(anchor(), Haptics.Word.DONE); popReady = b.titleId; popReadyAt = android.os.SystemClock.uptimeMillis(); }
                 TextView tile = tiles.get(b.titleId);
                 CoverMarks.BuildPill pill = coverPill;

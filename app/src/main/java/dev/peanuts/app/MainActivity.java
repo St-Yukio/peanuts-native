@@ -1053,6 +1053,7 @@ public final class MainActivity extends Activity {
         info.text.setTextSize(12);
         Ui.add(content, info, 8);
         Ui.add(content, Ui.divider(this), 12, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
+        Ui.add(content, Ui.button(this, "卸载游戏", Ui.Kind.DANGER, v -> dev.peanuts.ui.GameUninstall.ask(this, g.titleId, g.name, g.gameDir, g.packDir, () -> page(false))), 12, Ui.wrap());
         Ui.add(content, Ui.button(this, "从列表移除", Ui.Kind.DANGER, v -> { page(false); confirmRemove(g); }), 12, Ui.wrap());
     }
 

@@ -1,9 +1,15 @@
 package dev.peanuts.app;
 
-import android.content.Context;   // the page of a game without a build (openBuild)
+import android.content.Context;
+import dev.peanuts.build.BuildPipeline;
+import dev.peanuts.build.BuildQueue;
+import dev.peanuts.build.ModBuildPipeline;
+import dev.peanuts.pack.PackImport;
 import android.widget.LinearLayout;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Peanuts-owned, in upstream's package (as CheatsBridge.java): a game's page in areas (dev.peanuts.ui.GamePage). Upstream's GameSettings and
@@ -209,5 +215,72 @@ public final class GamePagePort {
             f.setAccessible(true);
             f.set(null, t);
         } catch (ReflectiveOperationException ignored) { /* the page builds what it has */ }
+    }
+
+    // ---- Uninstall helpers (P5-1, GameUninstall) ----
+    public static List<String> saveFolders(Context c, String titleId, String gameDir) {
+        java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<>();
+        File save = Folders.save(c, titleId, gameDir);
+        if (save != null) {
+            out.add(save.getPath());
+            try { out.add(SaveStore.device(save).getPath()); } catch (RuntimeException ignored) {}
+            try { for (Users.User u : Users.list(c)) out.add(Users.saveDir(save, u.uid).getPath()); } catch (RuntimeException ignored) {}
+            File d = AppStorage.defaultSaveDir(c, titleId);
+            if (d != null) out.add(d.getPath());
+        }
+        try { out.add(AppStorage.appSave(c, titleId).getPath()); } catch (RuntimeException ignored) {}
+        return new ArrayList<>(out);
+    }
+
+    public static List<String> sharingGames(Context c, String titleId, String gameDir) {
+        List<String> out = new ArrayList<>();
+        if (gameDir == null) return out;
+        for (Game g : Game.load(c)) {
+            if (!g.titleId.equalsIgnoreCase(titleId) && GameList.samePath(g.gameDir, gameDir) && !GameList.otherProgram(g.titleId, titleId, gameDir)) {
+                String name = dev.peanuts.GameNames.of(g.titleId, g.name);
+                if (!out.contains(name)) out.add(name);
+            }
+        }
+        return out;
+    }
+
+    public static String busyWhy(Context c, String titleId) {
+        if (BuildPipeline.running() != 0) {
+            BuildQueue.Item running = BuildPipeline.queue(c).running();
+            return running == null || !running.titleId().equalsIgnoreCase(titleId)
+                    ? "一个构建正在进行：请等待完成或先停止它，再卸载游戏。"
+                    : "此游戏的构建正在进行：请等待完成或先停止它。";
+        }
+        if (BuildPipeline.queued(titleId) != null) return "此游戏在构建队列中：请先在构建页把它移出队列，再卸载。";
+        if (ModBuildPipeline.running() != 0 && titleId != null && titleId.equalsIgnoreCase(ModBuildPipeline.runningTitle())) return "此游戏的 Mod 构建正在进行：请等待完成或先停止它。";
+        if (titleId != null && PackImport.busy(titleId)) return "正在导入这个游戏的游戏包：请等它完成后再卸载。";
+        return null;
+    }
+
+    public static boolean removeListed(Context c, String titleId, String gameDir) {
+        List<Game> list = Game.load(c);
+        boolean had = false;
+        for (Game g : list) if (g.gameDir.equals(gameDir) && !GameList.otherProgram(g.titleId, titleId, gameDir)) had = true;
+        list.removeIf(g -> g.gameDir.equals(gameDir) && !GameList.otherProgram(g.titleId, titleId, gameDir));
+        Game.save(c, list);
+        PickedNup.forget(c, new File(gameDir));
+        return had;
+    }
+
+    public static void forgetTitle(Context c, String titleId) {
+        Prefs.of(c).edit().remove("folder_save_" + titleId).remove("save_migrated@" + titleId).remove("save_migrated@" + titleId.toUpperCase(java.util.Locale.ROOT)).apply();
+        c.getSharedPreferences("peanuts_panel", 0).edit().remove("page_" + titleId).apply();
+        dev.peanuts.PeanutsPrefs.forgetTitle(c, titleId);
+    }
+
+    public static boolean isNup(File f) { return Nup.isNup(f); }
+
+    public static File appSaveFolder(Context c, String titleId) { return AppStorage.appSave(c, titleId); }
+
+    public static List<File> appVariantPacks(Context c, String titleId) {
+        List<File> out = new ArrayList<>();
+        File[] l = AppStorage.packs(c).listFiles(File::isDirectory);
+        if (l != null) for (File f : l) if (dev.peanuts.build.Originals.isVariantIdOf(f.getName(), titleId)) out.add(f);
+        return out;
     }
 }

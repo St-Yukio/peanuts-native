@@ -540,4 +540,21 @@ public final class PeanutsPrefs {
         if (v == null || v.isEmpty()) e.remove(k); else e.putString(k, v);
         e.apply();
     }
+
+    // ---- Uninstall and build-done original files (P5-1, GameUninstall) ----
+    public static boolean uninstallAskSave(Context c) { return of(c).getBoolean("uninstall_ask_save", true); }
+    public static void uninstallAskSave(Context c, boolean on) { of(c).edit().putBoolean("uninstall_ask_save", on).apply(); }
+    public static boolean uninstallSaveDefault(Context c) { return of(c).getBoolean("uninstall_save_default", false); }
+    public static void uninstallSaveDefault(Context c, boolean on) { of(c).edit().putBoolean("uninstall_save_default", on).apply(); }
+    public static boolean buildDoneAskOriginal(Context c) { return of(c).getBoolean("build_done_ask_original", true); }
+    public static void buildDoneAskOriginal(Context c, boolean on) { of(c).edit().putBoolean("build_done_ask_original", on).apply(); }
+    public static boolean buildDoneOriginalDefault(Context c) { return of(c).getBoolean("build_done_original_default", false); }
+    public static void buildDoneOriginalDefault(Context c, boolean on) { of(c).edit().putBoolean("build_done_original_default", on).apply(); }
+    /** Forgets every per-title setting of this title (key prefix "t.<TITLE ID>.") */
+    public static void forgetTitle(Context c, String titleId) {
+        String prefix = "t." + titleId.toUpperCase(Locale.ROOT) + ".";
+        SharedPreferences.Editor e = of(c).edit();
+        for (String k : of(c).getAll().keySet()) if (k.startsWith(prefix)) e.remove(k);
+        e.apply();
+    }
 }

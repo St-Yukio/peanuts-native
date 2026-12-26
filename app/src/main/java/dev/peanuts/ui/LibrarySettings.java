@@ -78,6 +78,22 @@ public final class LibrarySettings {
         card.addView(pcRow.view);
         card.addView(new PUi.Setting(a, "🧹", "释放空间", Haptics.on(Haptics.Word.TICK, v -> freeUpSpace(a)))
                 .value("删除已构建游戏的原始游戏文件").chevron(a).view);
+        PUi.Setting askSave = new PUi.Setting(a, "🗑️", "卸载时询问存档", null).value("卸载时询问是否同时清理游戏存档")
+                .toggle(a, PeanutsPrefs.uninstallAskSave(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.uninstallAskSave(a, on); });
+        askSave.view.setOnClickListener(v -> askSave.toggle.toggle());
+        card.addView(askSave.view);
+        PUi.Setting defSave = new PUi.Setting(a, "", "　└ 不再询问时清理存档", null).value(PeanutsPrefs.uninstallSaveDefault(a) ? "删除存档" : "保留存档")
+                .toggle(a, PeanutsPrefs.uninstallSaveDefault(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.uninstallSaveDefault(a, on); b.setText(on ? "" : ""); });
+        defSave.view.setOnClickListener(v -> defSave.toggle.toggle());
+        card.addView(defSave.view);
+        PUi.Setting askOrig = new PUi.Setting(a, "🧼", "构建后询问删原件", null).value("构建完成后询问是否删除原始游戏文件")
+                .toggle(a, PeanutsPrefs.buildDoneAskOriginal(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.buildDoneAskOriginal(a, on); });
+        askOrig.view.setOnClickListener(v -> askOrig.toggle.toggle());
+        card.addView(askOrig.view);
+        PUi.Setting defOrig = new PUi.Setting(a, "", "　└ 不再询问时删除原件", null).value(PeanutsPrefs.buildDoneOriginalDefault(a) ? "删除原件" : "保留原件")
+                .toggle(a, PeanutsPrefs.buildDoneOriginalDefault(a), (b, on) -> { Feel.toggled(b, on); PeanutsPrefs.buildDoneOriginalDefault(a, on); });
+        defOrig.view.setOnClickListener(v -> defOrig.toggle.toggle());
+        card.addView(defOrig.view);
         String played = dev.peanuts.launch.PlayTime.totalLine(a);   // the total play time of every game (dev.peanuts.launch.PlayTime), once one was played
         if (played != null) { PUi.Setting pr = new PUi.Setting(a, "⏱️", "游玩时长", null).value(played); pr.view.setClickable(false); pr.view.setFocusable(false); card.addView(pr.view); }
         // Home view (Settings › App › Look): how Home shows the games; the five at once, as the View button held on Home (Library.chooseView)
