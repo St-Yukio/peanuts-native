@@ -143,7 +143,7 @@ class Feel(unittest.TestCase):
         for line in ('MenuFeel.move(now)', 'MenuFeel.open(sheet)', 'MenuFeel.tab(box)'):
             self.assertIn(line, b)
         side = (LAUNCHER / 'SidePanel.java').read_text(encoding='utf-8')
-        for line in ('"Vibrate on each step"', '"Menu sounds"', '"Reduced motion"'):
+        for line in ('"每步震动"', '"菜单音效"', '"减弱动态效果"'):
             self.assertIn(line, side)
         gm = (INGAME / 'GameMenu.java').read_text(encoding='utf-8')
         for line in ('MenuFeel.move(this)', 'MenuFeel.select(this)', 'MenuFeel.open(this)', 'MenuFeel.back(this)'):

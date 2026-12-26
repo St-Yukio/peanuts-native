@@ -55,7 +55,7 @@ class Wiring(unittest.TestCase):
         side = (VIEW.parent / 'SidePanel.java').read_text(encoding='utf-8')
         self.assertLess(side.index('t.refreshPrefs();'), side.index('t.opacityPct()'))   # the rows read the page's changes first
         page = (VIEW.parent / 'TouchPage.java').read_text(encoding='utf-8')
-        self.assertIn('"Reset the controls"', page)
+        self.assertIn('"重置控制器"', page)
         self.assertIn('this::resetSettings', page)
 
     def test_view_keeps_a_game_layout_in_its_own_pref(self):
@@ -139,7 +139,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('d.look = Colors.replace(d.look, look);', t)
         self.assertIn('d.look = Colors.replace(d.look, look);', (VIEW.parent / 'TouchColors.java').read_text(encoding='utf-8'))
         # a file of a later revision says what happens to what this version does not use
-        self.assertIn('if (b.revision > Pnc.REVISION) m.append(" Made by a newer Peanuts: what this version does not use is kept and goes out again with Export.");', page)
+        self.assertIn('if (b.revision > Pnc.REVISION) m.append(" 由更新版本创建：本版本暂不支持的字段将原样保留并在导出时写回。");', page)
         # a .pnc's designs replacing one of the player's own are named before anything changes
         self.assertIn('List<String> designs = Pnc.replacedDesigns(b, prefs().getAll());', page)
 
@@ -190,7 +190,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('if (backdrop != null) drawBackdrop(c);   // the grid over it', t)
         self.assertIn('controls.setBackdrop(EditorBackdrop.load(this, titleId));', editor)
         self.assertIn('preview.setBackdrop(EditorBackdrop.load(this, titleId));', page)
-        self.assertIn('row("picture", "Editor background", backdropLabel(), v -> backdrop())', page)
+        self.assertIn('row("picture", "编辑器背景", backdropLabel(), v -> backdrop())', page)
         # a .pnc carries the player's own background picture; one that does not decode on import leaves the last game played
         self.assertIn('Pnc.collect(all, p, Skins.root(this), new File(EditorBackdrop.dir(this), "own.jpg"))', page)
         self.assertIn('if (b.backdrop != null && !EditorBackdrop.own(c, b.backdrop) && EditorBackdrop.OWN.equals(edits.get(EditorBackdrop.PREF)))', page)
@@ -222,9 +222,9 @@ class Wiring(unittest.TestCase):
         page = (VIEW.parent / 'TouchPage.java').read_text(encoding='utf-8')
         self.assertNotIn('EXPORT', colors)
         self.assertNotIn('"Share"', colors)
-        self.assertLess(page.index("if (titleId == null) {   // the editor's grid"), page.index('card(content, "Share")'))
-        self.assertLess(page.index('card(content, "Share")'), page.index('card(content, "Show")'))
-        self.assertIn('"On-screen controller", "For all games", null)', page)
+        self.assertLess(page.index("if (titleId == null) {   // the editor's grid"), page.index('card(content, "分享")'))
+        self.assertLess(page.index('card(content, "分享")'), page.index('card(content, "显示")'))
+        self.assertIn('"屏幕控制器", "适用于所有游戏", null)', page)
         self.assertIn('"Colors", "For all games", null)', colors)
         # an import (Pnc: a .pnc, an ARMSX2 profile or skin, a RetroArch overlay, a skin) is read and its skins checked before the question, the prefs are
         # written only after yes, and the rows read their values again after it
@@ -277,7 +277,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('SkinZip.Skin old = SkinZip.installed(root, s.folder) ? SkinZip.load(root, s.folder) : null;', page)
         self.assertIn('.setPositiveButton("Replace", (d, b) -> keep(s))', page)
         # the row on the page for all games and on a game's page, and the page itself
-        self.assertIn('skinRow = row("picture", "Skin", null, v -> TouchSkins.open(this, titleId, name))', (android / 'TouchPage.java').read_text(encoding='utf-8'))
+        self.assertIn('skinRow = row("picture", "皮肤", null, v -> TouchSkins.open(this, titleId, name))', (android / 'TouchPage.java').read_text(encoding='utf-8'))
         self.assertIn('android:name=".TouchSkins"', (ROOT / 'app/src/main/AndroidManifest.xml').read_text(encoding='utf-8'))
 
     def test_hide_like_the_settings_say(self):
@@ -331,9 +331,9 @@ class Wiring(unittest.TestCase):
         self.assertIn('if (Build.VERSION.SDK_INT >= 33) vibrator.vibrate(e, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH));', hap)
         self.assertIn('view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)', hap)
         # the page: the choice, its strength, your own; a game may have its own, a .pnc carries them
-        self.assertIn('feelRow = row("haptics", "Vibration", feelLabel(), v -> pressFeel()).chevron(this);', page)
-        self.assertIn('slider("haptics", "Vibration strength", PressFeel.STRENGTH, PressFeel.STRENGTH_DEFAULT, 10, 100)', page)
-        self.assertIn('new dev.peanuts.ui.Sheet(this).setTitle("Your own vibration")', page)
+        self.assertIn('feelRow = row("haptics", "震动", feelLabel(), v -> pressFeel()).chevron(this);', page)
+        self.assertIn('slider("haptics", "震动强度", PressFeel.STRENGTH, PressFeel.STRENGTH_DEFAULT, 10, 100)', page)
+        self.assertIn('new dev.peanuts.ui.Sheet(this).setTitle("自定义震动")', page)
         cs = (TOUCH / 'ControllerSettings.java').read_text(encoding='utf-8')
         pnc = (TOUCH / 'Pnc.java').read_text(encoding='utf-8')
         self.assertIn('PressFeel.FEEL, PressFeel.OWN, PressFeel.STRENGTH', cs)

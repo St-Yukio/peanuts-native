@@ -63,7 +63,7 @@ app/src/main/java/dev/peanuts/ui/StatsConfig.java	0005	ui-strings	low	1	upstream
 app/src/main/java/dev/peanuts/ui/ThemePage.java	0005	ui-strings	low	1	upstream 1 commits/30d
 tests/test_dialogs.py	0005	tests	med	6	upstream 6 commits/30d
 tests/test_home_views.py	0005	tests	med	5	upstream 5 commits/30d
-tests/test_ingame_menus.py	0005	tests	high	14	upstream 14 commits/30d
+tests/test_ingame_menus.py	0005,0019	tests	high	14	upstream 14 commits/30d
 tests/test_mod_kits.py	0005	tests	med	5	upstream 5 commits/30d
 tests/test_peanuts_cracked.py	0005	tests	med	7	upstream 7 commits/30d
 tests/test_play_time.py	0005	tests	med	5	upstream 5 commits/30d
@@ -131,3 +131,8 @@ app/src/jvmtest/java/dev/peanuts/ui/GameHelpJvmTest.java	0017	tests	low	0	new-fi
 app/src/main/java/dev/peanuts/app/SaveUi.java	0018	ui-strings	med	3	upstream 3 commits/30d
 tests/test_emulator_save.py	0018	tests	med	4	upstream 4 commits/30d
 packer/tests/test_android_savepick.py	0018	tests	low	2	upstream 2 commits/30d
+app/src/main/java/dev/peanuts/ui/SetupPage.java	0019	ui-strings	med	3	upstream 3 commits/30d
+app/src/main/java/dev/peanuts/app/TouchPage.java	0019	ui-strings	med	6	upstream 6 commits/30d
+app/src/main/java/dev/peanuts/app/SidePanel.java	0019	ui-strings	high	11	upstream 11 commits/30d
+tests/test_setup_steps.py	0019	tests	med	3	upstream 3 commits/30d
+tests/test_touch_controls.py	0019	tests	high	17	upstream 17 commits/30d
