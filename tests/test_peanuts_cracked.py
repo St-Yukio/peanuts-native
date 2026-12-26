@@ -136,7 +136,7 @@ class About(unittest.TestCase):
         self.assertIn('GameCatalog.all(a)', page, 'the Games tab lists the catalog')
         self.assertIn('getIdentifier("peanuts_games", "raw"', (UI / 'GameCatalog.java').read_text(encoding='utf-8'))
         settings = (UI / 'SettingsPage.java').read_text(encoding='utf-8')
-        self.assertIn('AboutPage.fill(a, col, wide || tablet, buildTag, () -> press("Check for updates"), () -> press("Questions and answers"))', settings)
+        self.assertIn('AboutPage.fill(a, col, wide || tablet, buildTag, () -> press("检查更新"), () -> press("常见问答"))', settings)
         self.assertIn('if (sec.equals("about")) { buildTag = firstText(it.view); continue; }', settings, 'upstream\'s About card is left out')
         panel = (UI / 'BottomPanel.java').read_text(encoding='utf-8')
         self.assertIn('page(crackedPage())', panel)

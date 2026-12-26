@@ -88,7 +88,7 @@ class Hooks(unittest.TestCase):
 
     def test_game_page_shows_it(self):
         main = (JAVA / 'dev/peanuts/app/MainActivity.java').read_text(encoding='utf-8')
-        self.assertRegex(main, r'dev\.peanuts\.launch\.PlayTime\.line\(this, g\.titleId\);.*"Played"')
+        self.assertRegex(main, r'dev\.peanuts\.launch\.PlayTime\.line\(this, g\.titleId\);.*"游玩时长"')
 
     def test_bottom_screen_card_shows_it_and_reads_it_again_at_resume(self):
         lib = (JAVA / 'dev/peanuts/ui/Library.java').read_text(encoding='utf-8')

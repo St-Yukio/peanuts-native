@@ -44,3 +44,4 @@ commit 短 hash 列表
 | [0002](0002-zh-names-and-tables.md) | 汉化基础设施：中文资源、中文名表与 GameNames 系列类 | active | P1（A） |
 | [0003](0003-settings-page-labels.md) | 设置页与高级设置标签中文化 | active | P1（B） |
 | [0004](0004-fork-process-and-skill.md) | 采用渐进式披露 Skill + ADR 管理复刻开发 | active | 流程 |
+| [0005](0005-stage-c-ui-sample.md) | 阶段 C 样板：ui 包 11 个文件界面文案汉化 | active | P1-C |

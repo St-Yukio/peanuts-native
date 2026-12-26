@@ -26,7 +26,7 @@ public final class KitReport {
     public static void open(Activity a, String titleId, String name) {
         String[] words = new String[KitTestReport.ANSWERS.length];
         for (int i = 0; i < words.length; i++) words[i] = KitTestReport.ANSWERS[i][0];
-        new Sheet(a).setTitle("How does it run?").setItems(words, (d, k) -> {
+        new Sheet(a).setTitle("运行情况如何？").setItems(words, (d, k) -> {
             Context c = a.getApplicationContext();
             new Thread(() -> {
                 String text = text(c, titleId, name, KitTestReport.ANSWERS[k][1]);
@@ -45,17 +45,17 @@ public final class KitReport {
     }
 
     private static void show(Activity a, String name, String text) {
-        new Sheet(a).icon("share").setTitle("Your test report").setMessage("It is about your last run. If you changed the driver since then, correct it. The form asks for the log too: Share log… saves it."
-                        + (text.contains("status = \"playable\"") ? "" : " Please write under notes what goes wrong.") + "\n\n" + text)
-                .setPositiveButton("Open the form", (d, w) -> {
+        new Sheet(a).icon("share").setTitle("你的测试报告").setMessage("这是关于你最近一次运行的内容。如果之后改过驱动，请更正。表单还需要日志：「分享日志…」可以保存它。"
+                        + (text.contains("status = \"playable\"") ? "" : " 请在 notes 中写明哪里出了问题。") + "\n\n" + text)
+                .setPositiveButton("打开表单", (d, w) -> {
                     copy(a, text);
-                    Uri u = Uri.parse(FORM).buildUpon().appendQueryParameter("title", "Test report: " + name).appendQueryParameter("report", text).build();
+                    Uri u = Uri.parse(FORM).buildUpon().appendQueryParameter("title", "测试报告：" + name).appendQueryParameter("report", text).build();
                     try { a.startActivity(new Intent(Intent.ACTION_VIEW, u)); }
-                    catch (android.content.ActivityNotFoundException e) { Toasts.makeText(a, "No browser here. The report is copied.", Toast.LENGTH_LONG).show(); }
+                    catch (android.content.ActivityNotFoundException e) { Toasts.makeText(a, "这里没有浏览器。报告已复制。", Toast.LENGTH_LONG).show(); }
                 })
-                .setNeutralButton("Copy", (d, w) -> { copy(a, text); Toasts.makeText(a, "Copied", Toast.LENGTH_SHORT).show(); })
+                .setNeutralButton("复制", (d, w) -> { copy(a, text); Toasts.makeText(a, "已复制", Toast.LENGTH_SHORT).show(); })
                 .setNegativeButton("Close", null).show();
     }
 
-    private static void copy(Context c, String text) { c.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Test report", text)); }
+    private static void copy(Context c, String text) { c.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("测试报告", text)); }
 }

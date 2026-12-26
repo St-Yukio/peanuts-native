@@ -168,7 +168,7 @@ public final class PUi {
     }
 
     /**
-     * Details, closed by default: a "Details" text button that opens the technical part of a message (file paths, a tool's last error line, build IDs, the logs'
+     * Details, closed by default: a "详情" text button that opens the technical part of a message (file paths, a tool's last error line, build IDs, the logs'
      * folder) as selectable text with Copy, so the main text stays short and plain and the rest can still be read, copied and sent with a report. set("") hides it all
      */
     public static final class Details extends LinearLayout {
@@ -179,17 +179,17 @@ public final class PUi {
         public Details(Context c) {
             super(c);
             setOrientation(VERTICAL);
-            toggle = button(c, "Details", Kind.QUIET, v -> open(!isOpen()));
+            toggle = button(c, "详情", Kind.QUIET, v -> open(!isOpen()));
             toggle.setPadding(dp(c, 4), 0, dp(c, 4), 0);
             addView(toggle, wrap());
             text = small(c, "");
             text.setTextIsSelectable(true);
             text.setVisibility(GONE);
             addView(text, fill());
-            copy = button(c, "Copy details", Kind.QUIET, v -> {
+            copy = button(c, "复制详情", Kind.QUIET, v -> {
                 android.content.ClipboardManager cm = c.getSystemService(android.content.ClipboardManager.class);
-                if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("Peanuts Native details", text.getText()));   // rebrand
-                android.widget.Toast.makeText(c, "Details copied", android.widget.Toast.LENGTH_SHORT).show();
+                if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("Peanuts Native 详情", text.getText()));   // rebrand
+                android.widget.Toast.makeText(c, "详情已复制", android.widget.Toast.LENGTH_SHORT).show();
             });
             copy.setPadding(dp(c, 4), 0, dp(c, 4), 0);
             copy.setVisibility(GONE);
@@ -202,8 +202,8 @@ public final class PUi {
         public void open(boolean on) {
             text.setVisibility(on ? VISIBLE : GONE);
             copy.setVisibility(on ? VISIBLE : GONE);
-            toggle.setText(on ? "Hide details" : "Details");
-            toggle.setContentDescription(on ? "Hide details" : "Show details");
+            toggle.setText(on ? "收起详情" : "详情");
+            toggle.setContentDescription(on ? "收起详情" : "显示详情");
         }
 
         /** The details to show (the view hides when there are none); an open view stays open */
@@ -234,8 +234,8 @@ public final class PUi {
         t.setPadding(dp(a, 10), dp(a, 5), dp(a, 12), dp(a, 5));
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
-        t.setContentDescription(s + ": tap for details");
-        t.setOnClickListener(v -> new Sheet(a).setTitle(title).setMessage(message).setPositiveButton("OK", null).show());
+        t.setContentDescription(s + "：点按查看详情");
+        t.setOnClickListener(v -> new Sheet(a).setTitle(title).setMessage(message).setPositiveButton("确定", null).show());
         return t;
     }
 
@@ -398,7 +398,7 @@ public final class PUi {
     }
 
     /** The back button of a page's header */
-    public static ImageView back(Context c, View.OnClickListener l) { return iconButton(c, R.drawable.ic_back, "Back", Kind.TONAL, l); }
+    public static ImageView back(Context c, View.OnClickListener l) { return iconButton(c, R.drawable.ic_back, "返回", Kind.TONAL, l); }
 
     // ---- Buttons ----
 

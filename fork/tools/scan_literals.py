@@ -92,7 +92,9 @@ def scan(diff_text, errors_only=False):
                 kind, why = 'ERROR', 'CJK string in a Log call (logs stay English)'
             elif re.search(r'Class\.forName|getDeclaredMethod|getDeclaredField|\.getMethod\(|\.getField\(', body):
                 kind, why = 'ERROR', 'CJK string next to reflection'
-            elif re.search(r'\.(?:equals(?:IgnoreCase)?|startsWith|endsWith|indexOf|contains)\(\s*$', pre) or re.search(r'\bcase\s+$', pre):
+            elif (re.search(r'\.(?:equals(?:IgnoreCase)?|startsWith|endsWith|indexOf|contains)\(\s*$', pre)
+                  or re.match(r'\s*\.(?:equals(?:IgnoreCase)?|startsWith|endsWith|indexOf|contains)\(', body[en:])
+                  or re.search(r'\bcase\s+$', pre)):
                 kind, why = 'WARN', 'CJK string in a comparison (check it is a display label, not a stored or parsed value)'
             elif re.search(r'(?:putExtra|putString|putBoolean|putInt|getStringExtra|getBooleanExtra|setAction|KEY_|ACTION_)\s*\(\s*$', pre):
                 kind, why = 'WARN', 'CJK string in an Intent/prefs/key position'

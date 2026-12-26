@@ -142,7 +142,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('case BuildListener.NO_KIT:', lib)
         self.assertIn('"Use a kit file…"', lib)
         self.assertIn('if (KitImportUi.result(a, request, result, data)) return true;', read(APP / 'src/main/java/dev/peanuts/ui/LibrarySettings.java'))
-        self.assertIn('r("Build kits", "kit")', read(APP / 'src/main/java/dev/peanuts/ui/SettingsSections.java'))
+        self.assertIn('r("构建套件", "kit")', read(APP / 'src/main/java/dev/peanuts/ui/SettingsSections.java'))
         self.assertIn('dev.peanuts.build.KitsAhead', read(APP / 'src/main/AndroidManifest.xml'))
         k = read(BUILD / 'Kits.java')
         self.assertIn('static final String BASE = "https://github.com/igawa6/peanuts-native/releases/download/" + tag(BuildConfig.VERSION_NAME) + "/";', k, "only the app's own releases, its line's")
@@ -155,7 +155,7 @@ class Wiring(unittest.TestCase):
         ui = APP / 'src/main/java/dev/peanuts/ui'
         k = read(ui / 'KitsUi.java')
         imp = read(ui / 'KitImportUi.java')
-        for words in ('"File: "', '"Version: "', '"Source: "', '"Game: "', 'u.titleId', 'Kits.acceptUnsigned(app, u.sha256)', 'Kits.declineUnsigned(app, u.sha256)'):
+        for words in ('"文件："', '"版本："', '"来源："', '"游戏："', 'u.titleId', 'Kits.acceptUnsigned(app, u.sha256)', 'Kits.declineUnsigned(app, u.sha256)'):
             self.assertIn(words, imp)
         lib = read(ui / 'Library.java')
         self.assertIn('Kits.mark(', lib)
@@ -172,7 +172,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('dev.peanuts.build.Kits.runNote(this, id, packDir)', read(APP / 'src/main/java/dev/peanuts/app/GameActivity.java'), 'the run log\'s start lines')
         prof = read(APP / 'src/main/java/dev/peanuts/app/Profile.java')
         self.assertIn('getMethod("index", String.class, boolean.class).invoke(null, table, false)', prof, 'a row of an unsigned kit never costs the signed index')
-        self.assertIn('asks for your word each time', read(ui / 'SettingsHelp.java'))
+        self.assertIn('每个都需要你确认后才会使用', read(ui / 'SettingsHelp.java'))
 
     def test_no_dead_end_after_the_notification(self):
         """The stop's notification opens the Builds page: a missing kit offers the yes there too, not a Retry that stops again (#1377)"""

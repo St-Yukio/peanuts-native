@@ -265,7 +265,7 @@ class Bottom(unittest.TestCase):
         self.assertIn('new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)', q, 'side by side, the cards are one size')
         self.assertIn('Math.round(PICTURE_DP * dp)', q, 'every picture in a box of one height, so the names line up')
         self.assertNotIn('setAdjustViewBounds', q, "no picture sets its card's height")
-        self.assertIn('private static final String[] NAMES = {"Two menus", "One menu at the right", "Bottom screen"};', q, "the question's names fit a line of their card each")
+        self.assertIn('private static final String[] NAMES = {"两个菜单", "右侧单个菜单", "下屏"};', q, "the question's names fit a line of their card each")
         self.assertIn('box.post(() -> LayoutChoice.offer(a));', (APP / 'main/java/dev/peanuts/ui/Library.java').read_text(encoding='utf-8'), "Home's list asks")
         for name in ('two', 'right', 'bottom'):
             x = (RES / f'drawable/pil_layout_{name}.xml').read_text(encoding='utf-8')
@@ -398,14 +398,14 @@ class ReviewFixes(unittest.TestCase):
     def test_help_and_wiki_describe_two_menus(self):
         h = (APP / 'main/java/dev/peanuts/ui/SettingsHelp.java').read_text(encoding='utf-8')
         self.assertNotIn("in-game panel's Mods tab", h)
-        self.assertIn('pressed, the game menu; held, the quick menu', h)
-        self.assertIn("The quick menu's Cheats and Mods tabs", h)
+        self.assertIn('单击仍是游戏菜单，长按是快捷菜单', h)
+        self.assertIn("快捷菜单里的「金手指」和「Mod」标签页", h)
         side = (REPO / 'peanuts-docs/players/Side-Panel-In-Game.md').read_text(encoding='utf-8')
         for s in ('# The in-game menus', '## The game menu', '### Cheats', '### Mods', '## Layout'):
             self.assertIn(s, side)
         self.assertIn('the quick menu has **Cheats** and **Mods** tabs', (REPO / 'peanuts-docs/players/faq/mods-and-cheats.md').read_text(encoding='utf-8'))
         self.assertIn('## Quick menu button', (REPO / 'peanuts-docs/players/Settings-Controls.md').read_text(encoding='utf-8'))
-        self.assertIn('an extra button on the back of the controller', (APP / 'main/java/dev/peanuts/ui/QuickButton.java').read_text(encoding='utf-8'))
+        self.assertIn('手柄背面的额外按键', (APP / 'main/java/dev/peanuts/ui/QuickButton.java').read_text(encoding='utf-8'))
 
 
 class QuickMenuButton(unittest.TestCase):
@@ -420,8 +420,8 @@ class QuickMenuButton(unittest.TestCase):
         self.assertNotIn('QuickButton', (APP / 'main/java/dev/peanuts/ui/Library.java').read_text(encoding='utf-8'), "Home's list asks nothing about it")
         prefs = (APP / 'main/java/dev/peanuts/PeanutsPrefs.java').read_text(encoding='utf-8')
         self.assertIn('getInt("quick_key", 0)', prefs, 'none by default')
-        self.assertIn('r("Quick menu button", "menu")', (APP / 'main/java/dev/peanuts/ui/SettingsSections.java').read_text(encoding='utf-8'))
-        self.assertIn('"Quick menu button"', (APP / 'main/java/dev/peanuts/ui/SettingsHelp.java').read_text(encoding='utf-8'))
+        self.assertIn('r("快捷菜单按钮", "menu")', (APP / 'main/java/dev/peanuts/ui/SettingsSections.java').read_text(encoding='utf-8'))
+        self.assertIn('"快捷菜单按钮"', (APP / 'main/java/dev/peanuts/ui/SettingsHelp.java').read_text(encoding='utf-8'))
 
     def test_it_opens_the_quick_menu(self):
         g = (LAUNCHER / 'GameActivity.java').read_text(encoding='utf-8')

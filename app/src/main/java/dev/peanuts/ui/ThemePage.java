@@ -62,12 +62,12 @@ public final class ThemePage extends Activity {
         String now = Themes.current(this);
         customPage = MODE_CUSTOM.equals(getIntent().getStringExtra(MODE));
         if (customPage) {   // Custom's page: its settings alone, nothing pushed under the cards
-            content.addView(PUi.header(this, PUi.back(this, v -> finish()), "Custom", "Your own background, colours and parts.", files(true)));
+            content.addView(PUi.header(this, PUi.back(this, v -> finish()), "自定义", "你自己的背景、配色与各部件外观。", files(true)));
             customSettings(content);
             watchFocus();
             return;
         }
-        content.addView(PUi.header(this, PUi.back(this, v -> finish()), "Theme", "The background, the colours and the look of every part. Games never change.", files(false)));
+        content.addView(PUi.header(this, PUi.back(this, v -> finish()), "主题", "背景、配色以及每个部件的样子。游戏内不受影响。", files(false)));
         View glassCard = glassRow(now);
         PUi.add(content, glassCard, 12);
         boolean wide = getResources().getConfiguration().screenWidthDp >= 600;
@@ -84,7 +84,7 @@ public final class ThemePage extends Activity {
             if (k.equals(now)) first = card;
         }
         PUi.add(content, grid, 12);
-        TextView hint = PUi.small(this, "A tap uses the theme at once; Custom opens its own page. Classic is the app's own look.");
+        TextView hint = PUi.small(this, "点一下立即套用该主题；「自定义」会打开它的专属页面。「经典」是本应用原本的样子。");
         PUi.add(content, hint, 12);
         View glassRowView = glassCard instanceof ViewGroup && ((ViewGroup) glassCard).getChildCount() > 0 ? ((ViewGroup) glassCard).getChildAt(0) : glassCard;
         if (getIntent().getBooleanExtra("focus_glass", false)) {
@@ -133,7 +133,7 @@ public final class ThemePage extends Activity {
         card.setClipToOutline(true);
         card.setFocusable(true);
         card.setClickable(true);
-        card.setContentDescription(Themes.name(k) + (inUse ? ", in use" : ""));
+        card.setContentDescription(Themes.name(k) + (inUse ? "，正在使用" : ""));
         Preview preview = new Preview(c, k);
         preview.setMinimumHeight(PUi.dp(c, 112));   // across: as tall as the words, at least this
         if (across) {   // the ready mark on the picture's corner, so the words keep their width
@@ -208,7 +208,7 @@ public final class ThemePage extends Activity {
         LinearLayout card = PUi.listCard(c);
         boolean can = Themes.bends(now);
         boolean glassOn = can && (PeanutsPrefs.glassPanels(c) || (Themes.CUSTOM.equals(now) && "glass".equals(CustomTheme.panels(c))));
-        PUi.Setting row = new PUi.Setting(c, "", "Glass", null).toggle(c, glassOn, (b, on) -> {
+        PUi.Setting row = new PUi.Setting(c, "", "玻璃质感", null).toggle(c, glassOn, (b, on) -> {
             PeanutsPrefs.glassPanels(c, on);
             if (Themes.CUSTOM.equals(Themes.current(c))) {
                 if (on) CustomTheme.panels(c, "glass");
@@ -216,8 +216,8 @@ public final class ThemePage extends Activity {
             }
             again(Themes.current(c), false, true);
         });
-        row.value(!can ? Themes.name(now) + " has no background for glass to bend."
-                : "Panels of clear glass that bend your theme's background, a gliding focus ring and soft springs.");
+        row.value(!can ? Themes.name(now) + " 没有可供玻璃折射的背景。"
+                : "通透的玻璃面板折射你的主题背景，焦点框会滑动，切换带柔和回弹。");
         if (!can) {
             row.toggle.setEnabled(false);
             row.view.setAlpha(0.6f);
@@ -250,12 +250,12 @@ public final class ThemePage extends Activity {
         LinearLayout r = PUi.row(this);
         int out = Themes.id(this, "pi_pack_out", "drawable"), in = Themes.id(this, "pi_pack_in", "drawable");
         if (out == 0 || in == 0) return null;
-        if (custom) r.addView(fileButton(out, "pack_out", "Export Custom to a file", v -> {
+        if (custom) r.addView(fileButton(out, "pack_out", "导出自定义主题到文件", v -> {
             Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip")
-                    .putExtra(Intent.EXTRA_TITLE, "Peanuts Custom theme.zip");
+                    .putExtra(Intent.EXTRA_TITLE, "Peanuts 自定义主题.zip");   // fork-i18n-ok (the suggested file name, as mod)
             pick(i, REQ_EXPORT);
         }));
-        r.addView(fileButton(in, "pack_in", "Import a theme from a file", v ->
+        r.addView(fileButton(in, "pack_in", "从文件导入主题", v ->
                 pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
                         .putExtra(Intent.EXTRA_MIME_TYPES, new String[] {"application/zip", "application/octet-stream"}), REQ_IMPORT)));
         return r;
@@ -273,7 +273,7 @@ public final class ThemePage extends Activity {
 
     private void pick(Intent i, int request) {
         try { startActivityForResult(i, request); }
-        catch (android.content.ActivityNotFoundException e) { Toasts.makeText(this, "No app on this device can pick a file.", Toast.LENGTH_LONG).show(); }
+        catch (android.content.ActivityNotFoundException e) { Toasts.makeText(this, "这台设备上没有能选择文件的应用。", Toast.LENGTH_LONG).show(); }
     }
 
     /** Custom's settings under the cards (only while Custom is in use) */
@@ -282,9 +282,9 @@ public final class ThemePage extends Activity {
         boolean picture = CustomTheme.PICTURE.equals(CustomTheme.kind(c));
         LinearLayout card = PUi.add(content, PUi.listCard(c), 12);
         card.setPadding(PUi.dp(c, 14), PUi.dp(c, 12), PUi.dp(c, 14), PUi.dp(c, 14));
-        card.addView(label(c, "Background"));
+        card.addView(label(c, "背景"));
         PUi.Segmented[] kind = new PUi.Segmented[1];
-        kind[0] = PUi.add(card, new PUi.Segmented(c, new String[] {"Picture", "Colour"}, picture ? 0 : 1, i -> {
+        kind[0] = PUi.add(card, new PUi.Segmented(c, new String[] {"图片", "纯色"}, picture ? 0 : 1, i -> {
             if (i == 0 && CustomTheme.picture(c) == null) {   // a picture taken makes it the background (CustomTheme.setPicture); until then Colour stays chosen
                 kind[0].select(1);
                 choosePicture();
@@ -294,18 +294,18 @@ public final class ThemePage extends Activity {
             again(Themes.CUSTOM);
         }), 8);
         if (picture) {
-            String state = CustomTheme.picture(c) != null ? "Your picture. It stays on this device; the original may go."
-                    : CustomTheme.missing(c) ? "The picture is no longer here (the app's data was cleared, or a backup came back without it). Choose it again."
-                    : "No picture yet.";
+            String state = CustomTheme.picture(c) != null ? "你的图片。它只留在这台设备上，原始文件可以删掉。"
+                    : CustomTheme.missing(c) ? "图片已不存在（应用数据已被清除，或恢复的备份中没有它）。请重新选择。"
+                    : "还没有图片。";
             PUi.add(card, PUi.small(c, state), 8);
-            PUi.add(card, PUi.button(c, CustomTheme.picture(c) != null ? "Choose another picture" : "Choose a picture", PUi.Kind.TONAL, v -> choosePicture()), 10, PUi.wrap());
+            PUi.add(card, PUi.button(c, CustomTheme.picture(c) != null ? "换一张图片" : "选择图片", PUi.Kind.TONAL, v -> choosePicture()), 10, PUi.wrap());
             if (CustomTheme.picture(c) != null) {
-                PUi.Setting both = new PUi.Setting(c, "", "Over both screens", null);
+                PUi.Setting both = new PUi.Setting(c, "", "跨两块屏幕", null);
                 both.toggle(c, CustomTheme.both(c), (b, on) -> {
                     CustomTheme.both(c, on);
-                    both.value(on ? "One picture, its top above and the rest below" : "The whole picture on each screen");
+                    both.value(on ? "一张图，上半在上面、其余在下面" : "每块屏幕都显示完整图片");
                 });
-                both.value(CustomTheme.both(c) ? "One picture, its top above and the rest below" : "The whole picture on each screen");
+                both.value(CustomTheme.both(c) ? "一张图，上半在上面、其余在下面" : "每块屏幕都显示完整图片");
                 Icons.tile((TextView) both.view.getChildAt(0), "screens_cover");
                 PUi.add(card, both.view, 8);
             }
@@ -317,10 +317,10 @@ public final class ThemePage extends Activity {
         }
 
         boolean light = CustomTheme.light(c);
-        card.addView(label(c, light ? "Lighten" : "Dim"), topGap(c, 16));
+        card.addView(label(c, light ? "调亮" : "调暗"), topGap(c, 16));
         float least = CustomTheme.least(c);
-        PUi.add(card, PUi.small(c, light ? "At least as light as the quiet text needs. The slider only goes lighter."
-                : "At least as dark as the quiet text needs. The slider only goes darker."), 4);
+        PUi.add(card, PUi.small(c, light ? "至少要比浅色文字所需的亮度更亮。滑块只能调亮。"
+                : "至少要暗到浅色文字看得清的程度。滑块只能往更暗调。"), 4);
         SeekBar dim = new SeekBar(c);
         int from = Math.round(least * 100);
         dim.setMax(Math.max(1, 95 - from));
@@ -330,44 +330,44 @@ public final class ThemePage extends Activity {
             @Override public void onStartTrackingTouch(SeekBar s) {}
             @Override public void onStopTrackingTouch(SeekBar s) {}
         });
-        dim.setContentDescription(light ? "Lighten the background" : "Dim the background");
+        dim.setContentDescription(light ? "调亮背景" : "调暗背景");
         PUi.add(card, dim, 6);
 
-        card.addView(label(c, "Accent"), topGap(c, 16));
+        card.addView(label(c, "强调色"), topGap(c, 16));
         List<String> fromPicture = CustomTheme.suggested(c);
         if (!fromPicture.isEmpty()) {
-            PUi.add(card, PUi.small(c, "From your picture"), 6);
+            PUi.add(card, PUi.small(c, "取自你的图片"), 6);
             int[] cols = new int[fromPicture.size()];
             String[] names = new String[cols.length];
-            for (int i = 0; i < cols.length; i++) { cols[i] = accentColour(fromPicture.get(i)); names[i] = CustomTheme.style(fromPicture.get(i)) + " accent, from your picture"; }
+            for (int i = 0; i < cols.length; i++) { cols[i] = accentColour(fromPicture.get(i)); names[i] = CustomTheme.style(fromPicture.get(i)) + " 主色调，取自你的图片"; }
             PUi.add(card, swatches(c, cols, names, accentColour(CustomTheme.accent(c)), i -> pickAccent(fromPicture.get(i))), 6);
-            PUi.add(card, PUi.small(c, "All"), 10);
+            PUi.add(card, PUi.small(c, "全部"), 10);
         }
         String[] accentNames = new String[CustomTheme.ACCENTS.length];
-        for (int i = 0; i < accentNames.length; i++) accentNames[i] = CustomTheme.style(CustomTheme.ACCENTS[i]) + " accent";
+        for (int i = 0; i < accentNames.length; i++) accentNames[i] = CustomTheme.style(CustomTheme.ACCENTS[i]) + " 强调色";
         PUi.add(card, swatches(c, CustomTheme.ACCENT_COLOURS, accentNames, accentColour(CustomTheme.accent(c)), i -> pickAccent(CustomTheme.ACCENTS[i])), 6);
 
-        card.addView(label(c, "Ground"), topGap(c, 16));
-        String[] names = {"Charcoal", "Midnight", "Forest", "Light"};
+        card.addView(label(c, "底色"), topGap(c, 16));
+        String[] names = {"炭黑", "午夜", "森林", "浅色"};
         int g = java.util.Arrays.asList(CustomTheme.GROUNDS).indexOf(CustomTheme.ground(c));
         PUi.add(card, new PUi.Segmented(c, names, g, i -> { CustomTheme.ground(c, CustomTheme.GROUNDS[i]); again(Themes.CUSTOM); }), 8);
 
         // its parts (ThemeParts): what the panels are made of, their corners, and how the controller's place shows
-        card.addView(label(c, "Panels"), topGap(c, 16));
-        PUi.add(card, PUi.small(c, "Frosted and glass panels also round the buttons and move with a soft spring. Glass shows your background through them; the Theme page's Glass switch gives it to Custom too."), 4);
+        card.addView(label(c, "面板"), topGap(c, 16));
+        PUi.add(card, PUi.small(c, "磨砂与玻璃面板还会把按钮变圆，并带一点柔和回弹。玻璃风格会透出你的背景图；主题页的「玻璃」开关同样对自定义生效。"), 4);
         String effectivePanels = PeanutsPrefs.glassPanels(c) ? "glass" : CustomTheme.panels(c);
-        PUi.add(card, new PUi.Segmented(c, new String[] {"Solid", "Frosted", "Glass"}, java.util.Arrays.asList(CustomTheme.PANELS).indexOf(effectivePanels),
+        PUi.add(card, new PUi.Segmented(c, new String[] {"实心", "磨砂", "玻璃"}, java.util.Arrays.asList(CustomTheme.PANELS).indexOf(effectivePanels),
                 i -> {
                     String panel = CustomTheme.PANELS[i];
                     CustomTheme.panels(c, panel);
                     PeanutsPrefs.glassPanels(c, "glass".equals(panel));
                     again(Themes.CUSTOM);
                 }), 8);
-        card.addView(label(c, "Corners"), topGap(c, 16));
-        PUi.add(card, new PUi.Segmented(c, new String[] {"Standard", "Round", "Square"}, java.util.Arrays.asList(CustomTheme.CORNERS).indexOf(CustomTheme.corners(c)),
+        card.addView(label(c, "圆角"), topGap(c, 16));
+        PUi.add(card, new PUi.Segmented(c, new String[] {"标准", "圆角", "方形"}, java.util.Arrays.asList(CustomTheme.CORNERS).indexOf(CustomTheme.corners(c)),
                 i -> { CustomTheme.corners(c, CustomTheme.CORNERS[i]); again(Themes.CUSTOM); }), 8);
-        card.addView(label(c, "Controller focus"), topGap(c, 16));
-        PUi.add(card, new PUi.Segmented(c, new String[] {"Frame", "Gliding ring"}, java.util.Arrays.asList(CustomTheme.FOCUSES).indexOf(CustomTheme.focus(c)),
+        card.addView(label(c, "手柄焦点框"), topGap(c, 16));
+        PUi.add(card, new PUi.Segmented(c, new String[] {"边框", "流光环"}, java.util.Arrays.asList(CustomTheme.FOCUSES).indexOf(CustomTheme.focus(c)),
                 i -> { CustomTheme.focus(c, CustomTheme.FOCUSES[i]); again(Themes.CUSTOM); }), 8);
     }
 
@@ -406,7 +406,7 @@ public final class ThemePage extends Activity {
             s.setBackground(d);
             s.setFocusable(true);
             s.setClickable(true);
-            s.setContentDescription(names[i] + (on ? ", chosen" : ""));
+            s.setContentDescription(names[i] + (on ? "，已选用" : ""));
             s.setOnClickListener(Haptics.on(Haptics.Word.CLICK, v -> pick.accept(k)));
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
             lp.width = size;
@@ -435,14 +435,14 @@ public final class ThemePage extends Activity {
             try {
                 if (request == REQ_EXPORT) {
                     try (OutputStream out = getContentResolver().openOutputStream(uri, "w")) {
-                        if (out == null) throw new java.io.IOException("no stream");
+                        if (out == null) throw new java.io.IOException("无法读取内容");
                         CustomTheme.export(app, out);
                     }
                     ok = true;
-                    done = "Custom is in the file now.";
+                    done = "自定义主题已写入文件。";
                 } else {
                     try (InputStream in = getContentResolver().openInputStream(uri)) {
-                        if (in == null) throw new java.io.IOException("no stream");
+                        if (in == null) throw new java.io.IOException("无法读取内容");
                         if (request == REQ_PICTURE) ok = CustomTheme.setPicture(app, in);
                         else {   // a file that unlocks a limited theme (ThemeUnlock), else a Custom theme
                             byte[] file = CustomTheme.readCapped(in);
@@ -451,13 +451,13 @@ public final class ThemePage extends Activity {
                             ok = unlocked != null || CustomTheme.importFrom(app, new java.io.ByteArrayInputStream(file));
                         }
                     }
-                    done = unlocked != null ? Themes.name(unlocked) + " is unlocked. Happy holidays!"
-                            : ok ? null : request == REQ_PICTURE ? "That file is not a picture this phone can read." : "That file is not a theme from Peanuts Native.";
+                    done = unlocked != null ? Themes.name(unlocked) + " 已解锁。节日快乐！"
+                            : ok ? null : request == REQ_PICTURE ? "该文件不是这台手机能读取的图片。" : "这个文件不是 Peanuts Native 的主题。";
                 }
             } catch (java.io.IOException | SecurityException e) {
                 Log.w(TAG, "Custom " + request + ": " + e);
                 ok = false;
-                done = request == REQ_EXPORT ? "Custom could not be written there." : "That file could not be read.";
+                done = request == REQ_EXPORT ? "无法把自定义主题写到那里。" : "无法读取这个文件。";
             }
             boolean changed = ok && request != REQ_EXPORT;
             String say = done, now = unlocked != null ? unlocked : Themes.CUSTOM;

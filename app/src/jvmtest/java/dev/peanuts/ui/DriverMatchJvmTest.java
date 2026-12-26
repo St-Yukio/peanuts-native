@@ -84,9 +84,9 @@ public final class DriverMatchJvmTest {
             eq(false, s.contains("Pick System"));
             eq(false, s.contains("·") || s.contains("—") || s.contains("–"));
         }
-        eq(true, MaliDriver.advice("PanVK X", mali).contains("did not load"));
-        eq(false, MaliDriver.advice("PanVK X", java.util.Map.of("gpu.name", "Mali-G77", "driver.custom", "PanVK_X")).contains("did not load"));
-        eq(false, MaliDriver.advice("PanVK X", null).contains("did not load"));   // no facts: nothing said about loading
+        eq(true, MaliDriver.advice("PanVK X", mali).contains("未能加载"));
+        eq(false, MaliDriver.advice("PanVK X", java.util.Map.of("gpu.name", "Mali-G77", "driver.custom", "PanVK_X")).contains("未能加载"));
+        eq(false, MaliDriver.advice("PanVK X", null).contains("未能加载"));   // no facts: nothing said about loading
 
 
         String universal = "Balemuni_Apex_v2_UNIVERSAL.zip";
