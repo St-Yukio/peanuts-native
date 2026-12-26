@@ -55,14 +55,14 @@ class CollectionSaves(unittest.TestCase):
 
     def test_the_other_games_are_named_before_their_save_changes(self):
         ui, users = ((SRC.parent / f'{n}.java').read_text(encoding='utf-8') for n in ('SaveUi', 'UserSaves'))
-        for src, start, end in ((ui, 'private static void confirm(', '"Restore", () -> {'), (ui, 'static void delete(', '"Delete", () -> {'), (users, 'private static void confirmCopy(', '"Copy", body')):
+        for src, start, end in ((ui, 'private static void confirm(', '"恢复", () -> {'), (ui, 'static void delete(', '"删除", () -> {'), (users, 'private static void confirmCopy(', '"Copy", body')):
             i = src.index(start); j = src.find(end, i)
             self.assertIn('Folders.sharedNote(a, g)', src[i:j if j > 0 else i + 2600], start)
 
     def test_an_empty_backup(self):
         ui = (SRC.parent / 'SaveUi.java').read_text(encoding='utf-8')
         self.assertIn('if (SaveStore.hasFiles(p)) return true;', ui[ui.index('private static boolean hasSave('):][:260])
-        self.assertIn('else if (l.get(w).files == 0) a.error("This backup is empty', ui)
+        self.assertIn('else if (l.get(w).files == 0) a.error("这个备份是空的', ui)
 
 
 if __name__ == '__main__':

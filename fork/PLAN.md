@@ -65,6 +65,7 @@
 | 批 3g（构建消息：PrepareText/BuildService） | `PrepareText` 全部失败/进度/计数文案、`BuildService` 通知/导入/空间/套件/伴侣/watchdog 文案中文化（日志保持英文）；`Library.updateBuildCard` 的 `腾出/释放` 判断替换 `Free up/Free some` 并删除 `Tap` 英文兜底 | 0015 | 完成 |
 | 批 3h（构建与准备界面） | `BuildQueue` 等待/摘要/退出提示、`BuildTime` 时间文案、`BuildSteps` 步骤/原因、`BuildsPage` 全部页面文案、`Ondevice` 准备卡与全部对话框中文化 | 0016 | 完成 |
 | 批 3i（游戏页行帮助） | `GameHelp` 全部说明值中文化（键保持官方英文，待 `GameAreas` 批次统一切键）；`GameHelpJvmTest` 句号约束放宽 | 0017 | 完成 |
+| 批 3j（存档界面） | `SaveUi` 备份/恢复/导入/删除全部对话框、错误与提示文案中文化（`UserSaves` 名词参数暂留 `save`/`save data`） | 0018 | 完成 |
 | 批 4+ | `MainActivity`、`GameSettings`、`TouchPage`、`SidePanel`、`ControllersActivity`、`CheatsPage`、`ModsSection`、`GameHelp`、`GameActivity`、`SaveUi`、`TouchControls`、`SetupPage` 等其余 UI 文案 | 待建 | 待做 |
 
 ## 3. 进度总表（截至 2026-12-26）
@@ -86,6 +87,7 @@
 | P1-C 批 3g（PrepareText/BuildService 构建消息） | 完成 | `mod/c2-msg-build2`（已并入 `mod/p1-zh`） | 见 `git log` | 0015 |
 | P1-C 批 3h（构建与准备界面：BuildQueue/BuildTime/BuildSteps/BuildsPage/Ondevice） | 完成 | `mod/c2-ui-pages`（已并入 `mod/p1-zh`） | 见 `git log` | 0016 |
 | P1-C 批 3i（GameHelp 行帮助） | 完成 | `mod/c2-ui-help`（已并入 `mod/p1-zh`） | 见 `git log` | 0017 |
+| P1-C 批 3j（SaveUi 存档界面） | 完成 | `mod/c2-ui-save`（已并入 `mod/p1-zh`） | 见 `git log` | 0018 |
 | 文档：计划/术语/进度入库（本文件） | 完成 | `fork/plan-docs`（并入） | 见 `git log` | 0008 |
 | P1-C 批 4+（其余 UI 文案） | 待做 | — | — | — |
 | P2 / P4 / P5 / P6 / P7 | 待做 | — | — | — |
@@ -95,8 +97,8 @@
 | 指标 | 数值 |
 |---|---|
 | 官方 0.2.3 既有文件的汉化需求 | 385 文件 / 9,496 条不同中文字符串 |
-| 当前仓库已命中 | **2,527 条（26.6%）**（批 3i 后按当前脚本重算；批 3i：GameHelp 70/121，未命中为改版新增行/新功能文案；批 3h：BuildTime 11/11、BuildQueue 18/21、BuildSteps 25/27、BuildsPage 95/101、Ondevice 96/101；此前表中 1,984/20.9% 为旧映射脚本口径，当前脚本复算基线见 ADR） |
-| 基本完成（≥90%）/ 部分（2–90%）/ 几乎未动（≤2%） | 31 / 26 / 328 文件 |
+| 当前仓库已命中 | **2,615 条（27.5%）**（批 3j 后按当前脚本重算；批 3j：SaveUi 88/98；批 3i：GameHelp 70/121；批 3h：BuildTime 11/11、BuildQueue 18/21、BuildSteps 25/27、BuildsPage 95/101、Ondevice 96/101；此前表中 1,984/20.9% 为旧映射脚本口径，当前脚本复算基线见 ADR） |
+| 基本完成（≥90%）/ 部分（2–90%）/ 几乎未动（≤2%） | 31 / 27 / 327 文件 |
 
 > 该统计把多行拼接长句按 dex 合并后的整串比对，命中会略偏低；每次批次后由 `fork/tools/` 与工作区脚本重算并更新本表。
 
@@ -121,6 +123,7 @@
 | 0015 | P1-C 批 3g：PrepareText 与 BuildService 构建消息中文化；Library.updateBuildCard 的 Free up/Free some 判断切中文并删除 Tap 英文兜底 |
 | 0016 | P1-C 批 3h：BuildQueue/BuildTime/BuildSteps/BuildsPage/Ondevice 构建与准备界面中文化 |
 | 0017 | P1-C 批 3i：GameHelp 游戏页行帮助文案中文化（键保持英文，待 GameAreas 批次） |
+| 0018 | P1-C 批 3j：SaveUi 存档备份/恢复/导入/删除界面中文化 |
 
 ## 5. 文档地图
 

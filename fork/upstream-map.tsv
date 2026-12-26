@@ -128,3 +128,6 @@ app/src/jvmtest/java/dev/peanuts/build/BuildHistoryJvmTest.java	0016	tests	low	2
 app/src/jvmtest/java/dev/peanuts/build/BuildQueueJvmTest.java	0016	tests	low	2	upstream 2 commits/30d
 app/src/main/java/dev/peanuts/ui/GameHelp.java	0017	ui-strings	med	6	upstream 6 commits/30d
 app/src/jvmtest/java/dev/peanuts/ui/GameHelpJvmTest.java	0017	tests	low	0	new-file-or-untouched
+app/src/main/java/dev/peanuts/app/SaveUi.java	0018	ui-strings	med	3	upstream 3 commits/30d
+tests/test_emulator_save.py	0018	tests	med	4	upstream 4 commits/30d
+packer/tests/test_android_savepick.py	0018	tests	low	2	upstream 2 commits/30d

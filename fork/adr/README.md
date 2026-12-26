@@ -59,3 +59,4 @@ commit 短 hash 列表
 | [0015](0015-stage-c-build-preparetext-buildservice.md) | 阶段 C 批 3g：PrepareText 与 BuildService 构建消息中文化，Library 失败卡判断串全部切中文 | active | P1-C |
 | [0016](0016-stage-c-builds-page-ondevice.md) | 阶段 C 批 3h：BuildQueue/BuildTime/BuildSteps/BuildsPage/Ondevice 构建与准备界面中文化 | active | P1-C |
 | [0017](0017-stage-c-ui-gamehelp.md) | 阶段 C 批 3i：GameHelp 游戏页行帮助文案中文化（键保持英文，待 GameAreas 批次） | active | P1-C |
+| [0018](0018-stage-c-ui-saveui.md) | 阶段 C 批 3j：SaveUi 存档备份/恢复/导入/删除界面中文化 | active | P1-C |

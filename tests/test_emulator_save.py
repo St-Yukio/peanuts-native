@@ -33,7 +33,7 @@ class ImportGoesThroughIt(unittest.TestCase):
 
     def test_the_staged_import_looks_for_the_games_folder(self):
         stage = self.src[self.src.index('private static void stage('):self.src.index('private static String name(')]
-        self.assertIn('emulator(a, g, (File) r, tree ? "the picked folder" : "the picked zip", () -> SaveStore.deleteTree(st));', stage)
+        self.assertIn('emulator(a, g, (File) r, tree ? "所选文件夹" : "所选 zip", () -> SaveStore.deleteTree(st));', stage)
         self.assertNotIn('confirm(a, g, (File) r', stage)
 
     def test_a_picked_folder_is_listed_before_it_is_copied(self):
