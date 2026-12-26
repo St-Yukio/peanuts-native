@@ -1,0 +1,160 @@
+# P5 更新计划：构建 / 卸载 / 纯净版 / 内置资产（模块 F、G、H、J）
+
+> 本文是 P5 批次的**详细执行计划**，术语与总体进度以 [`../PLAN.md`](../PLAN.md) 为准，改版功能依据见 [`../analysis/c450-changelog.txt`](../analysis/c450-changelog.txt)、[`../analysis/INVENTORY.md`](../analysis/INVENTORY.md) 与 [`../analysis/c450-delta.md`](../analysis/c450-delta.md)。
+> 当前状态：**未开始**（P4 模块 B/I 已完成于 `mod/p4-b-i`，见 [`../adr/0032-p4-b-i-online-cheats-mods-share.md`](../adr/0032-p4-b-i-online-cheats-mods-share.md)）。
+
+## 1. 范围与总目标
+
+把改版 c443–c450 中的四组“构建与系统级”功能移植到本 fork：
+
+| 模块 | 名称 | 新增类（行数） | 关联文件 | churn | 难度 | 主要风险 |
+|---|---|---|---:|---:|---|---|
+| **F** | 构建 / 游戏库合并 / 区域版 | `Originals`(546)、`RegionalResolver`(514)、`Aliases`(296)、`GameListMerge`(106)、`SyncMerge`(277)、`ThreeWay`(45)、`SyncKeys`(27)、`BuildPort`(121)、`ReadinessGate`(53)、`KeyWrap`(77) | 40 | 22,953 | 中高 | 核心构建/游戏识别路径，上游冲突高 |
+| **G** | 内置资产 | `BuiltinAssets`(1009)、`NupCache`(141) | 8 | 5,322 | 低中 | keys/固件/Lossless.dll 不得入库；解包完整性与许可 |
+| **H** | 纯净版 / 无媒体防护 | `PureMode`(11)、`NoMedia`(141)、`NoMediaGuard`(211) | 26 | 21,110 | 中 | 分散的业务 gate；与 E 的 `PadChannel`/`PadHaptics` 耦合 |
+| **J** | 卸载 / 伴随版本 | `GameUninstall`(1205)、`CompanionVersions`(787) | 6 | 11,483 | 中 | 误删源文件/存档的风险；伴侣资产许可与版本逻辑 |
+
+**总体验收**：
+- 每个子批次按 ADR 规则提交（`Fork-ADR:` trailer），更新 `fork/PLAN.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md`、`.workbuddy/memory/`。
+- `python fork/tools/scan_literals.py --working` 0 error / 0 warning；`run_gradle_compile.sh` 通过；相关 Python/JVM 测试通过。
+- 需要真实构建/卸载/资产解包的批次必须用 **native 包**（`-PnxPackEngine=native -PnxPackStage=.../packer-stage`）实机验证，不能只靠 `fake` 引擎。
+- 不提交 `assets/builtin/`（`prod.keys`、`title.keys`、任天堂固件 zip、`Lossless.dll`），不提交从 APK 直接拷贝的反编译产物。
+
+## 2. 子批次拆解
+
+### P5-1 卸载安全 + 原始文件识别（J `GameUninstall` + F `Originals`）
+**目标**：卸载时清楚区分“应用自己的构建产物 / 原始游戏文件 / 存档 / 共用文件 / 在线金手指来源”，避免误删用户源文件、其他游戏存档与合集共用文件。
+
+- **新增类**：`ui/GameUninstall`（1205）、`build/Originals`（546）。
+- **主要改动文件**：`GameSheet`（卸载入口/确认框，c443 起游戏页新增卸载入口）、`Library`、`Folders`、`BuildService`/`Prepare`（构建进行中的卸载保护）、`CheatsBridge`/`CheatSources`（清理在线来源）、`MainActivity`。
+- **功能点（来自改版 c359–c450 日志）**：
+  - 卸载确认框单独列出**原始游戏文件**（本体、升级包、DLC 源文件）的名字、大小、位置；独立勾选、**默认不勾**；不勾只删游戏记录与构建产物，源文件保留；完成后提示保留了哪些文件与占用空间。
+  - 合集游戏只删非共用文件，保留与其他游戏共用的部分；文件夹形式游戏可真正卸载。
+  - 勾选“同时清理游戏存档”时：只删该游戏自己的存档；公共存档文件夹不误删其他游戏存档；存档目录名存在前缀关系时不误删；恢复/换档遗留临时文件一并清理；完成提示写清清理的是“当前存档位置”。
+  - 设置过“构建文件夹”时，Mod 与游戏写入的 SD 卡数据保留，只删构建产物并提示。
+  - 两个游戏共用同一游戏包目录时识别并保留共用目录。
+  - 卸载时默认清理“在线下载/一键载入”的金手指来源（弹窗可取消勾选），手动导入的保留；某个来源清理失败不影响其余来源。
+  - 修复：构建服务后台进程残留导致永远提示“准备正在进行”；“不再询问”设置真正生效（默认保留/删除存档的不同处理）。
+  - `Originals` 提供原件识别与可删判定（本体/升级档/DLC/`.nup`/转储目录），供卸载、清理空间、重新导入复用。
+- **依赖**：与 `Book`/`Game`/`GameList`（官方现有）及 `Library` 扫描结果对接；不依赖 E/F 其它子批。
+- **验收**：构造多游戏/合集/共用 pack/前缀存档名的测试数据（或单元测试 + 实机），逐一验证不误删；相关 Python/JVM 测试；`scan_literals` 0/0。
+
+### P5-2 区域版解析与游戏列表合并（F `RegionalResolver` / `Aliases` / `GameListMerge` / `SyncKeys` / `SyncMerge` / `ThreeWay`）
+**目标**：同一款游戏的多区服 Title ID 归并、跨区回落与列表合并，支撑金手指/Mod/网盘分享/构建套件按同游戏统一。
+
+- **新增类**：`build/RegionalResolver`（514）、`build/Aliases`（296）、`build/GameListMerge`（106）、`build/SyncKeys`（27）、`build/SyncMerge`（277）、`build/ThreeWay`（45）。
+- **主要改动文件**：`GameNames`、`Library`、`LibraryScanner`、`GameSheet`、`GameCatalogPage`、`AboutPage`、`GameList`/`Game`、`Kits`、`CheatSources`、`ShareLinks`（P4 中暂用 `GameNames.siblings` 的 `kinIndex` 可替换为 `RegionalResolver`）。
+- **功能点**：
+  - `familyIndex`/`matchByName`/`hasBuild`：按名称、构建 ID、别名表把区域版归到同一游戏家族。
+  - c443 的 4 个亚洲版内置游戏表（空之轨迹 FC 亚版、空之轨迹 the 2nd 亚版、圣兽之王 亚版、P5R 亚版）与 `assets/profiles/` 差异 profile（`01001E9023920000`、`0100317013770000`、`01004B10157F2000`、`010054B01AD92000`、`01008D7016438000`、`0100CD4012DCA000`、`0100E8B028B54000`、`0100F3400332C000`、`0100FC60185AE000`）随本批入库/对齐。
+  - c446 火影忍者 疾风传 终极风暴 羁绊：美版 `0100D2D0190A4000` 并入欧版卡片、亚版 `0100D010190A8000` 按“同构建已验证”按欧版处理；c450 移除美版 `covers/profiles/seed` 资产。
+  - `GameListMerge` 记录合并/移除关系；`SyncKeys`/`SyncMerge`/`ThreeWay` 支撑同步（与模块 C 共用的数据层，本批先落纯 Java 部分，供后续 C 调用）。
+- **依赖**：P5-1 的 `Originals` 可并行；与模块 C（同步）共用 `SyncMerge/ThreeWay/SyncKeys`，需保持接口通用。
+- **风险**：区域判定规则改版仍迭代（c443→c450 多次修正），需完整带入 c450 版本逻辑与数据；与上游 `GameNames`/`GameList` 冲突高。
+- **验收**：区域版识别/归并/回落测试；游戏列表合并/移除；`GameCatalogPage` 区域版本展示；`ShareLinks.kinIndex` 可切到新 Resolver；`scan_literals`。
+
+### P5-3 构建管线 / 套件保护 / 第二遍进度（F 构建部分）
+**目标**：补齐改版对构建系统的局部修正与 c444–c450 新增构建体验。
+
+- **新增/改动类**：`build/BuildPort`（121）、`launch/ReadinessGate`（53）；改动 `build/BuildHistory`、`BuildPipeline`、`BuildService`、`BuildTime`、`BuildSteps`、`BuildsPage`、`Prepare`、`PackService`、`Kits`/`KitsAhead`/`KitRun`/`KitAsk`/`KitFile`/`KitShelf`/`KitRows`/`KitRow`/`KitsPage`、`PnkFeedClient`、`BuildCheck`、`SetupSteps`、`SetupPage`、`GamePage`、`GameSheet`，以及 `ingame/KeyWrap`（游戏内菜单按键提示自动换行）。
+- **功能点**：
+  - **构建进度修复**（c443）：按本机同游戏历史构建时间/文件扫描实际速度估算剩余时间，避免“正在查找着色器”卡 99%；暂停/继续时从重新扫描的计数开始、进度不回退；步骤百分比有文件计数时按计数显示；“代码”步骤用时不再计入等待时间。
+  - **构建套件保护**（c448）：应用自带配置不再显示“还不在本设备上”/多余“获取套件”；改过内置配置的游戏（巫师3 欧版、异度神剑2 日版）更新/切换官方套件前确认“保留汉化版/切换到官方版”，“全部更新”跳过；官方套件覆盖后游戏页提示可移除；《蝙蝠侠 阿卡姆疯人院》内置配置同步官方 1.0.2；新增 `assets/kits/own-versions.tsv`。
+  - **第二遍构建“正在完成图形设置”**（c450）：着色器需本机生成的游戏构建分两遍，第二遍“正在查找着色器/正在为本机生成着色器/收尾中”如实显示并新增“正在完成图形设置”步骤，进度/剩余时间同步更新；构建记录新增该步骤用时并计入估算，兼容旧记录。
+  - `ReadinessGate` 首帧门与就绪检查；`BuildPort` 构建管线端口/桩（为后续重构提供接口）。
+- **依赖**：`assets/kits/own-versions.tsv` 来自 c450 包；构建必须用 native 包 + 真机验证；与 P4-1 已接入的 `CheatsBridge`/`GameSheet` 文案无冲突（注意 `正在完成图形设置` 官方已有同名字符串用于 ShaderCapture，需区分新步骤逻辑）。
+- **验收**：native 包真机实测：普通游戏构建、两遍构建游戏（如《以撒的结合》类需要本机生成着色器）、套件保护确认流程；相关 JVM/Python 构建测试（`test_builds_page`、`test_kits`、`test_first_import` 等）。
+
+### P5-4 无媒体防护 + 纯净版（H `NoMedia` / `NoMediaGuard` / `PureMode`）
+**目标**：隐私/整洁（防媒体扫描）与纯净版构建模式。
+
+- **新增类**：`PureMode`（11，开关）、`NoMedia`（141）、`NoMediaGuard`（211）。
+- **主要改动文件**：`Library`、`MainActivity`、`BuildService`、`NxApp`、`GameActivity`、`Folders`、`SettingsPage`/`LibrarySettings`、`GamePage`/`GameSheet`、在线/同步/HD 震动入口相关类。
+- **功能点**：
+  - `NoMedia`/`NoMediaGuard`：识别无媒体目录、防止 Android 媒体扫描器把应用存档/工作目录/游戏产物/截图等收入相册/媒体库（放置 `.nomedia`/拦截媒体扫描）。
+  - `PureMode`：纯净版开关。纯净版保留界面与游戏名汉化、游戏构建、本地 Mod/金手指导入、单游戏存档备份恢复、网盘链接、固件与驱动；去掉双版本同步、网盘同步、在线 Mod/金手指目录、HD 震动模块、卸载清理助手等联网/扩展功能。
+  - **与 E 的耦合点（必须同步处理）**：`app/PadChannel` 与 `app/PadHaptics` 中 6 处 `PureMode.on()` 分支——纯净版下 `nodeFor()` 返回 null、`prepareAsync`/`maybeRetry` 跳过、不安装 `peanuts_pad_rumble` 模块、`PadHaptics` 不走 HD 通道回退普通震动；同时决定 `assets/pad/peanuts_pad_rumble-v3.1.zip` 是否随纯净版打进包。
+  - 变体/签名：纯净版有普通/共存/安兔兔包名版三种构建变体，签名与变体校验按变体分别处理（本 fork 可按自有包名/构建参数实现，不照搬签名）。
+- **依赖**：`PureMode` 的开关方式需先定（BuildConfig 字段或构建属性，避免散落硬编码）；`NoMediaGuard` 可独立先做。
+- **验收**：`NoMediaGuard` 实机检查媒体库不出现应用目录文件；纯净版构建关闭在线/同步/HD 震动入口；`scan_literals`、相关测试。
+
+### P5-5 内置资产（G `BuiltinAssets` / `NupCache`）
+**目标**：开箱即用的内置资源（可选，取决于资产策略）与 `.nup` 缓存。
+
+- **新增类**：`app/BuiltinAssets`（1009）、`app/NupCache`（141）。
+- **改动文件**：`NxApp`、`SetupPage`/`SetupSteps`、`GameSheet`/`GameActivity`（Lossless.dll/驱动/固件来源显示与“恢复内置”）、`GameSettings`/`DriverActivity`/`Lsfg`、`Library`。
+- **功能点（c450 包内 `assets/builtin/` 8 个文件 47.1 MB）**：
+  - `prod.keys`、`title.keys`、固件 zip（头像/字体/Mii 模型）、两套 Turnip Vulkan 驱动（Gen8 V39 / Mr.Purple T30）、`Lossless.dll`。
+  - `BuiltinAssets` 解包到应用目录（`copyAssetIfMissing`、CRC 校验、`bundledDllCrc`）；首次启动/升级中断后自动补齐。
+  - 首次引导已内置密钥/固件步骤自动跳过；手动放入的固件/Lossless.dll/驱动与内置版分开归属记录，不被旧版覆盖，可“恢复内置”。
+  - `NupCache`：`.nup` 文件缓存索引，避免重复解包/校验。
+  - c450 的 GPL/OFL 内置伴侣资产（`assets/companions/0100B8A026F14000-*.dsmod.zip` 8.1 MB + `catalog.json`，含思源黑体 OFL）在 P5-6 处理，不与 `assets/builtin/` 混用。
+- **红线**：**不得把 keys / 任天堂固件 / `Lossless.dll` 提交进仓库**。先定策略：
+  - 方案 A（推荐）：不内置，只保留“用户自行提供/导入”的现有流程，`BuiltinAssets` 仅保留对用户放置资产的归属/CRC 管理；
+  - 方案 B：本地打包时由用户自备文件放入构建输入目录（不提交），并在文档中说明来源合法性；
+  - 方案 C：只内置开源可再分发的资源（如开源 Turnip 驱动、OFL 字体），专有资源仍由用户提供。
+- **验收**：解包/中断恢复/CRC 校验/“恢复内置”JVM+实机测试；确认仓库与发布包内容合规（`scripts/check-publish.sh`）。
+
+### P5-6 双屏伴侣版本管理（J `CompanionVersions` + c450 内置伴侣资产）
+**目标**：补齐双屏伴侣目录/版本管理，含 c444–c450 的内置汉化版伴侣优先与跨区说明。
+
+- **新增类**：`ui/CompanionVersions`（787）；配合现有 `companion/Catalog`、`Companion`、`CompanionFile`、`CompanionImport`、`Installer`、`ui/CompanionPort`、`settings/CompanionSection`。
+- **资产**：`assets/companions/0100B8A026F14000-FinalFantasyResonance-1.0.12-zh.3.dsmod.zip`（8.1 MB，GPL-3.0-or-later，含 Noto Sans SC/SIL OFL 1.1）、`assets/companions/catalog.json`（596 B）；需核对 GPL/OFL 许可文件并随发布版保留声明。
+- **功能点**：
+  - 内置伴侣排在目录最前，不被上游新版本顶掉；已装内置版而目录有新版时「切换官方版/保留汉化版」确认；构建/自动更新不会替换内置版。
+  - 游戏页「双屏伴侣 › 从文件安装」；导入文件按内容判断是否同包、构建时保留来自文件的包（「来自文件，构建时保持不动」）、同游戏伴侣文件夹去重。
+  - 跨区服伴侣说明（另一个区服有，显示游戏名+标题 ID，不能直接通用）；离线可用（内置伴侣不依赖 GitHub/目录）。
+  - 版本列表/切换/移除/版本文件夹管理（`CompanionVersions`）。
+- **依赖**：与 P5-2 的区域映射（同游戏跨区）、G 的资产策略、P4 的 UI 组件有关；需 c450 新增的 `Bundled`/`BundledCatalog`（若按 c450 完整实现）。
+- **验收**：内置伴侣离线构建自动安装；从文件安装/版本切换/去重/跨区文案；许可证文件检查；实机双屏或模拟目录测试。
+
+## 3. 数据与资产清单（P5 相关）
+
+| 资产/数据 | 大小/数量 | 归属 | 处理方式 |
+|---|---|---|---|
+| `assets/profiles/` 差异 profile（9 个游戏 × bin+seed） | 18 个 / 80 KB | F（P5-2） | 可入库（无 keys/DLL），或由 profile 生成脚本产出 |
+| `assets/builtin/`（keys、固件、驱动、Lossless.dll） | 8 个 / 47.1 MB | G（P5-5） | **禁止入库**，按第 2 节 P5-5 策略处理 |
+| `assets/kits/own-versions.tsv` | — | F（P5-3） | 来自 c450 包，可入库 |
+| `assets/companions/*.dsmod.zip` + `catalog.json` | 8.1 MB / 2 个 | J（P5-6） | 核对 GPL/OFL 许可后决定是否入库/随包发布 |
+| `assets/pad/peanuts_pad_rumble-v3.1.zip` | 10 KB | E/H 交界 | 纯净版变体决定是否打包；非 P5 必需 |
+| `res/raw/peanuts_games.json` / `assets/covers/` | 改版目录/封面包 | F（P5-2） | 走 `scripts/games_catalog.py`/数据脚本，不手改产物 |
+
+## 4. 建议排期与分支
+
+| 顺序 | 子批 | 建议分支 | 估计规模 | 前置 |
+|---|---|---|---|---|
+| 1 | P5-1 卸载 + `Originals` | `mod/p5-uninstall` | 中 | 无 |
+| 2 | P5-2 区域版 + 列表合并 | `mod/p5-regional` | 中高 | 可与 P5-1 并行，`Originals` 无强依赖 |
+| 3 | P5-3 构建/套件/第二遍进度 | `mod/p5-build` | 中 | 需要 native 包实机；依赖 P4/现有 Kits |
+| 4 | P5-4 `NoMediaGuard` + `PureMode` | `mod/p5-pure` | 中 | 与 E 的 `PadChannel`/`PadHaptics` 同步改 |
+| 5 | P5-5 内置资产（按策略） | `mod/p5-builtin` | 低中 | 先定密钥/固件/驱动来源策略 |
+| 6 | P5-6 伴侣版本 + 内置伴侣资产 | `mod/p5-companions` | 中 | 资产许可核对；依赖 P5-2 区域映射 |
+
+每个子批单独开 ADR（编号从 0033 起），提交带 `Fork-ADR:` trailer，更新 `fork/PLAN.md` §3、`fork/upstream-map.tsv`、本文件状态列（或在本文件末尾追加「执行记录」）。
+
+## 5. 验证命令（每个子批）
+
+```bash
+# 字面量安全扫描
+python fork/tools/scan_literals.py --working
+# 编译
+bash ../run_gradle_compile.sh            # 或工作区根 run_gradle_compile.sh
+# 相关测试（按子批挑选；示例）
+python -m unittest tests.test_library_settings_busy tests.test_game_page tests.test_save_folder ...
+# native APK（构建/卸载/资产/伴侣实机）
+gradle -p app assembleDebug -PnxApp=peanuts -PnxAppId=yukio \
+  -PnxApplicationId=dev.yukio.peanuts -PnxLabel="Peanuts Native" \
+  -PnxPackEngine=native -PnxPackStage=<workspace>/packer-stage
+adb install -r app/build/outputs/apk/debug/nxnative-debug.apk
+```
+
+## 6. 待确认的决策
+
+1. **内置资产策略**：P5-5 选方案 A（不内置，只管理用户自备）/ B（本地打包用用户自备文件）/ C（只内置开源资源）。
+2. **纯净版是否要做**：若不做，可把 `PureMode` 简化为不启用，仅保留 `NoMediaGuard` 与 `PadChannel/PadHaptics` 的可选开关；若要做，确定变体方式（BuildConfig/构建属性/独立 flavor）。
+3. **伴侣内置资产**：是否随本 fork 分发 c450 的 8.1 MB GPL 伴侣 zip 与 OFL 字体（需随包提供许可声明）；或仅支持用户自行从文件安装。
+4. **区域版数据范围**：是否只做 c450 提及的亚洲版/火影合并等，还是完整导入改版 `peanuts_games.json` 与 `assets/profiles/` 差异。
+
+## 7. 进度记录（执行时追加）
+
+- 2026-12-26：P5 计划创建；尚未开始任何子批。

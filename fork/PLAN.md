@@ -44,7 +44,7 @@
 | **P1-C** | **全量 UI 文案**：按批移植改版界面文案 | ADR 0005 起（对话里叫「阶段 C」）；批次见 §3 |
 | **P2** | 独立小功能：amiibo 无限使用、HD 震动、金手指名修复、构建进度条修复等 | 未开始 |
 | P4 | 金手指/Mod 在线获取 + 网盘卡片（模块 B、I） | 进行中：P4-1~4 完成并实机安装（`mod/p4-b-i`）；`CheatGuard`/`Pchtxt` 待评估（c450 中未接线/未被引用） |
-| P5 | 构建/卸载/纯净版/内置资产（模块 F、G、H、J） | 未开始 |
+| P5 | 构建/卸载/纯净版/内置资产（模块 F、G、H、J） | 未开始；详细执行计划见 [`fork/plans/P5-build-uninstall-pure-builtin.md`](plans/P5-build-uninstall-pure-builtin.md)（子批 P5-1~P5-6、资产红线与待确认决策） |
 | P6 | WebDAV 云备份 + 双机同步、新版设计系统（模块 C、D） | 未开始 |
 | P7 | 收尾：更新源/版本号/文档/打包发布 | 未开始 |
 
@@ -145,7 +145,8 @@ c450 相对 c443 的改动集中在「双屏伴侣 / 区域版游戏表 / 构建
 | c444–c450 增量同步（对照改版 0.2.3c450，见 §2.4） | 待做（0/13 项：新类 0/3、资产 0/4、中文串 0/77） | 待定（建议 `mod/c450-*` topic 或并入对应模块分支） | — | — |
 | P4-1 金手指名修复（`CheatNames` + 显示点接入） | 完成 | `mod/p4-b-i` | `da222efd0` | 0032 |
 | P4-2 在线金手指（`CheatFetch` + 索引资产）/ P4-3 在线 Mod（`ModFetch` + 索引资产）/ P4-4 网盘卡片（`ShareLinks`/`ShareTable`/`ShareRemote` + `quark.json`） | 完成（`CheatGuard`/`Pchtxt` 暂未移植；native Debug 包 136 MB 已实机安装启动） | `mod/p4-b-i` | `1dc9a4ee4` | 0032 |
-| P2 / P5 / P6 / P7 | 待做 | — | — | — |
+| P2 / P6 / P7 | 待做 | — | — | — |
+| P5（模块 F/G/H/J，见 [`plans/P5-build-uninstall-pure-builtin.md`](plans/P5-build-uninstall-pure-builtin.md)） | 待做（计划已建，子批 P5-1~P5-6） | 待定 | — | 待定（0033 起） |
 
 ### P1-C 覆盖率（按「改版的新中文字符串是否已出现在本仓库源码」估算，偏保守）
 
@@ -197,6 +198,7 @@ c450 相对 c443 的改动集中在「双屏伴侣 / 区域版游戏表 / 构建
 | 文件 | 作用 |
 |---|---|
 | `fork/PLAN.md` | **本文件**：术语表 + 进度总表（唯一事实来源） |
+| `fork/plans/P5-build-uninstall-pure-builtin.md` | P5 详细执行计划（模块 F 构建/区域版、G 内置资产、H 纯净版/无媒体防护、J 卸载/伴随版本；子批 P5-1~P5-6、资产红线、验证命令与待确认决策） |
 | `fork/README.md` | `fork/` 目录说明与提交 trailer 约定 |
 | `fork/adr/README.md` + `0001..000N-*.md` | ADR 规则、模板、索引与每次改动记录 |
 | `fork/baseline.txt` | 上游基线 tag + commit |
