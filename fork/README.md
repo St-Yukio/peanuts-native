@@ -1,0 +1,20 @@
+# fork/ — 本 fork 的记录层
+
+本目录只属于复刻 fork（`St-Yukio/peanuts-native`），**不要提交给上游**。上游的规则（AGENTS.md）与目录约定不受影响：官方脚本/测试不扫描 `fork/`。
+
+| 路径 | 作用 |
+|---|---|
+| `adr/` | 架构决策记录（ADR）：每次改动上游文件的 commit 必须带一条 ADR 或更新已有 ADR（见 `adr/README.md`、`tools/check_adr.py`） |
+| `baseline.txt` | 当前复刻所对齐的上游发布：tag 与 commit（同步上游时先看这里） |
+| `upstream-map.tsv` | 我们改过的每个上游文件 → ADR、模块、冲突风险、近 30 天上游提交数。`tools/sync_report.py` 据此预测冲突 |
+| `data/settings-labels-zh.tsv` | 设置页标签的英中对照（可机读），同步上游后重新套用 |
+| `tools/` | `check_adr.py`（hook 调用）、`sync_report.py`（冲突预测）、`scan_literals.py`（中文字面量安全扫描）、`install-hooks.sh` |
+
+提交约定（trailer，放在 commit message 末尾，任选其一）：
+
+```
+Fork-ADR: fork/adr/0002-zh-names-and-tables.md
+Fork-ADR: none (fork docs only)
+```
+
+`none` 只允许在本次提交只改 `fork/` 下文件时使用。

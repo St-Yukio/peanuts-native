@@ -1,0 +1,135 @@
+# 设置页标签英中对照（ADR 0003）；同步上游后重放中文标签用。
+kind	en	zh
+label	ADB control (debug)	ADB 控制（调试）
+label	Add folder	添加文件夹
+label	Advanced	高级
+label	App update	应用更新
+label	Arrange screens	排列屏幕
+label	Beta updates	测试版更新
+label	Bottom screen	下屏
+label	Build folder	构建文件夹
+label	Build kits	构建套件
+label	CRT filter	CRT 滤镜
+label	CRT filter on the bottom screen	副屏上的 CRT 滤镜
+label	Changelog	更新日志
+label	Check for updates	检查更新
+label	Companion beside the game	游戏旁的双屏伴侣
+label	Companion on a TV	电视上的双屏伴侣
+label	Console language	主机语言
+label	Console mode	主机模式
+label	Controller: in-game panel	手柄：游戏内面板
+label	Controllers	手柄
+label	Developer view	开发者视图
+label	Dynamic resolution	动态分辨率
+label	FSR sharpness	FSR 锐度
+label	Firmware	固件
+label	Folders	文件夹
+label	Frame generation	帧生成
+label	Frame generation options	帧生成选项
+label	Frame rate cap	帧率上限
+label	Free up space	释放空间
+label	Frontend folder	前端文件夹
+label	Frontend pictures	前端图片
+label	GPU driver	GPU 驱动
+label	Game folder	游戏文件夹
+label	Games without a companion	无伴侣的游戏
+label	Graphics driver notice	图形驱动提示
+label	Graphics self-test	图形自检
+label	Haptics	触感反馈
+label	Home view	主界面布局
+label	Ignore PCs	忽略电脑
+label	Keep the screen on while preparing	准备期间保持屏幕常亮
+label	Keys	密钥
+label	Learn shaders while playing	游玩时学习着色器
+label	Load NSP / XCI directly	直接加载 NSP / XCI
+label	Match main screen brightness	跟随主屏亮度
+label	Miis	Miis
+label	Mod kits	Mod 套件
+label	Mods tab	Mod 标签页
+label	Motion	动效
+label	My reports	我的报告
+label	On-screen controller	屏幕控制器
+label	Only while charging	仅充电时
+label	Overlay	性能监视器
+label	Overnight	夜间构建
+label	Place in games	在游戏中的位置
+label	Play with other apps' sound	与其他应用声音同播
+label	Played	游玩时长
+label	Pop-up size	弹窗大小
+label	Pop-up sound	弹窗音效
+label	Pop-up time	弹窗时长
+label	Pop-ups	弹窗
+label	Pop-ups at once	同时弹窗数
+label	Preparing graphics notice	图形准备提示
+label	Questions and answers	常见问答
+label	Quick menu button	快捷菜单按钮
+label	Readiness check	就绪检查
+label	Report updates	报告更新
+label	Rescan	重新扫描
+label	Resolution	分辨率
+label	Resolution scale	分辨率缩放
+label	Saves folder	存档文件夹
+label	Screen rotation	屏幕旋转
+label	Send log	发送日志
+label	Share log	分享日志
+label	Smooth Experience	顺畅体验
+label	Sounds	音效
+label	Start screen	启动画面
+label	Storage	存储
+label	Swap screens	互换屏幕
+label	TV and monitors	电视与显示器
+label	Tester settings	测试者设置
+label	Theme	主题
+label	Time of day	游戏内时间
+label	Update and DLC folder	更新与 DLC 文件夹
+label	Upscaler	超分辨率
+label	Use fast cores	使用大核
+label	Users	用户
+label	amiibo	amiibo
+label	amiibo pictures	amiibo 图片
+label	peanuts-native.dev	peanuts-native.dev
+group	Folders	文件夹
+group	Builds	构建
+group	Space	空间
+group	Play time	游玩时长
+group	Keys and firmware	密钥与固件
+group	Language	语言
+group	Clock	时钟
+group	Driver	驱动
+group	Picture	画面
+group	Speed	速度
+group	Controllers	手柄
+group	Touch	触摸
+group	In game	游戏中
+group	Users	用户
+group	For your games	游戏专用
+group	Look	外观
+group	Feel	手感
+group	Pop-ups	弹窗
+group	In-game panel	游戏内面板
+group	Updates	更新
+group	Extras	附加
+group	Checks	检查
+group	Questions and logs	问题与日志
+group	Testing	测试
+section	Library	游戏库
+section	Console	主机
+section	Graphics	画面
+section	Controls	控制
+section	Screens	屏幕
+section	Users	用户
+section	App	应用
+section	Help	帮助
+section	Developer	开发者
+section	About	关于
+heading	Library	游戏库
+heading	Updates	更新
+heading	Controls	控制
+heading	Performance and picture	性能与画面
+heading	Game defaults	游戏默认设置
+heading	System	系统
+heading	Help	帮助
+heading	About	关于
+constant	SmoothItems.NAME = "Smooth Experience"	SmoothItems.NAME = "顺畅体验"
+constant	DevView.NAME = "Developer view"	DevView.NAME = "开发者视图"
+constant	NextendoText.ON/OFF = "On"/"Off"	未翻译（阶段 C，值文本保持英文）

@@ -1,0 +1,46 @@
+# ADR — 本 fork 的架构决策记录
+
+## 规则
+
+1. 每次改动**上游受管文件**（即 `fork/` 以外的任何文件）的提交，必须：
+   - 新增（`NNNN-slug.md`，四位递增编号，小写短横线 slug）或更新一条 ADR，并且该 ADR 文件也在同一次提交里；
+   - 在 commit message 末尾写 trailer：`Fork-ADR: fork/adr/NNNN-slug.md`。
+2. 只改 `fork/` 内部文件（文档、工具、数据）时，可写 `Fork-ADR: none (原因)`。
+3. 纯更新已有 ADR 的“同步记录/状态”同样适用。
+4. `pre-commit`（检查暂存区中有无 ADR 改动）与 `commit-msg`（检查 trailer 与 ADR 是否配对）会强制校验；`pre-push` 会对范围内每个提交复查。
+5. 校验：`python fork/tools/check_adr.py --staged`；手工检查某个提交：`python fork/tools/check_adr.py --range <rev>..HEAD`。
+
+## 模板
+
+```markdown
+# ADR NNNN: 标题
+## 状态
+active | superseded by ADR-XXXX | rejected   （最后更新 YYYY-MM-DD）
+## 批次与模块
+P*/模块（对应工作区 INVENTORY.md 的 A–J / P0–P7）
+## 上游基线
+tag 与 commit（fork/baseline.txt 中的基线，或注明基于哪个基线）
+## 背景与动机
+为什么做；对应改版更新日志的版本/条目
+## 改动
+- 文件/目录（新增/修改/删除）与要点
+- 关键设计决策（为什么这样改、放弃了什么）
+## 冲突风险与同步预案
+- 冲突风险：high / med / low，并写清上游哪些文件最活跃、我们的锚点符号是什么
+- 上游版本更新时的处理：保留上游逻辑再重放 / 上游已实现则 supersede / 重命名或迁移步骤
+## 验证
+实际跑过的命令与结果（构建、测试、JVM 冒烟）；没跑的写清楚
+## 回滚
+怎么撤销（revert commit / 删除新类 / 还原资源）
+## 相关提交
+commit 短 hash 列表
+```
+
+## 索引
+
+| 编号 | 标题 | 状态 | 批次 |
+|---|---|---|---|
+| [0001](0001-package-id-override.md) | 包名属性覆盖（`-PnxApplicationId`）与共存包构建 | active | P0 |
+| [0002](0002-zh-names-and-tables.md) | 汉化基础设施：中文资源、中文名表与 GameNames 系列类 | active | P1（A） |
+| [0003](0003-settings-page-labels.md) | 设置页与高级设置标签中文化 | active | P1（B） |
+| [0004](0004-fork-process-and-skill.md) | 采用渐进式披露 Skill + ADR 管理复刻开发 | active | 流程 |
