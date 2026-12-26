@@ -48,7 +48,7 @@ class Words(unittest.TestCase):
             paths.append(str(base / name))
         (base / 'a file.nsp').write_bytes(b'')
         paths.append(str(base / 'a file.nsp'))
-        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', str(base / 'classes'), 'dev.peanuts.build.VersionFolderTest', *paths],
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-Dfile.encoding=UTF-8', '-cp', str(base / 'classes'), 'dev.peanuts.build.VersionFolderTest', *paths],
                            capture_output=True, text=True, encoding='utf-8', check=True)
         cls.out = {l.split('\t')[0]: l.split('\t')[1:] for l in r.stdout.splitlines()}
 

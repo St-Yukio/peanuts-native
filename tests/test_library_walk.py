@@ -135,7 +135,7 @@ class Walk(unittest.TestCase):
             f = cls.root / p
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_bytes(nso(MAINS[p]) if p in MAINS else b'')
-        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', str(cls.classes), 'dev.peanuts.ui.LibraryWalkTest', str(cls.root),
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-Dfile.encoding=UTF-8', '-cp', str(cls.classes), 'dev.peanuts.ui.LibraryWalkTest', str(cls.root),
                             *(f'{v}={m}' for v, m in BUILDS.items())], capture_output=True, text=True, encoding='utf-8', check=True)
         lines = r.stdout.splitlines()
         cls.versions = {l.split(' ', 2)[2]: int(l.split(' ', 2)[1]) for l in lines if l.startswith('dump ')}

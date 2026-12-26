@@ -27,7 +27,7 @@ class Jvm(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='smooth_') as t:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(SMOOTH / 'SmoothItems.java'), str(SMOOTH / 'PlayerWords.java'),
                             str(APP / 'jvmtest/java/dev/peanuts/smooth/SmoothJvmTest.java')], check=True)
-            r = subprocess.run(['java', '-Dstdout.encoding=UTF-8', '-cp', t, 'dev.peanuts.smooth.SmoothJvmTest'], capture_output=True, text=True, encoding='utf-8')
+            r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', t, 'dev.peanuts.smooth.SmoothJvmTest'], capture_output=True, text=True, encoding='utf-8')
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertRegex(r.stdout, r'^ok \d+')
 

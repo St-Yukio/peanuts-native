@@ -86,6 +86,14 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 测试适配（后续补提交）：同步 11 个 JVM/Python 测试套件的旧英文断言（`BuiltWith`/`FileChoice`/`RoomCode`/`ResPresets`/`PlayTogetherCard`/`SaveNames`/`ShaderUpgrade`/`Recommend`/`Amiibo`/`ModShaders`/`CheckDue`/`DriverMatch`/`FirstImport` 等），并为 170 个测试文件的 java 子进程补 `-Dfile.encoding=UTF-8`；上述套件已全部通过。
 - 覆盖率：6,025→**6,484/9,496=68.3%**；剩余有未命中片段的文件 266→211（剩余多为 >10 条的大文件及 1–10 条文件中已确认的拆句/日志/改版新增残留）。
 
+### 大文件批 1（2026-12-26）：ExitNotice / LogDigest / Pnc
+- `app/ExitNotice.java`：全部退出原因/标题/含义常量与通知文本、分享日志尾巴中文化。
+- `app/LogDigest.java`：判定标签（玩家主动停止、驱动丢失、应用崩溃、卡死、宿主错误、内存不足、无响应、被 Android 终止、宿主致命错误、崩溃退出、日志中断、正常运行并退出）与阶段提示中文化；`ADV_TITLE` 中文化。
+- `touch/Pnc.java`：ZIP/皮肤/布局校验与错误提示全部中文化，默认布局名兼容「我的布局」。
+- 测试适配：`ExitNoticeJvmTest`/`test_android_exitnotice`、`PncJvmTest`/`PncRoundTripJvmTest`、`test_android_logdigest` 部分期望仍待同步（本轮已验证 PncJvmTest、PncRoundTripJvmTest、ExitNotice 套件通过；logdigest 旧英文期望与 Colors/Armsx2 既有失败待处理）。
+- 验证：`scan_literals` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 48s。
+- 覆盖率：6,484→**6,537/9,496=68.8%**（剩余 2,863 条，211 文件）。
+
 ## 后续清扫规则
 - 只处理当前版本已有功能的 UI 文案；改版新增功能（SyncHub/在线获取/收藏/删除模式/来源管理等）跳过。
 - 每块完成后：`scan_literals` 0/0 → `run_gradle_compile.sh` → 相关测试 → 更新本 ADR/PLAN/upstream-map/inventory → 在 `mod/c2-ui-sweep` 提交并推送；最后合并入 `mod/p1-zh`。

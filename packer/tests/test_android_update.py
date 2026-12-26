@@ -28,7 +28,7 @@ class UpdateCheckJvm(unittest.TestCase):
     def tearDownClass(cls): cls.tmp.cleanup()
 
     def java(self, *a):
-        r = subprocess.run(['java', '-Dstdout.encoding=UTF-8', '-cp', self.tmp.name, 'dev.peanuts.app.UpdateCheckJvmTest', *a], capture_output=True, text=True, encoding='utf-8')
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', self.tmp.name, 'dev.peanuts.app.UpdateCheckJvmTest', *a], capture_output=True, text=True, encoding='utf-8')
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return r.stdout
 

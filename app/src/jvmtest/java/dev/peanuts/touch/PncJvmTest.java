@@ -188,19 +188,19 @@ public final class PncJvmTest {
             Pnc.write(Pnc.collect(drawn, notOwn, skins, ownPic), noPic);
             check(read("NoPic.pnc", noPic.toByteArray()).backdrop == null, "no picture when the background is the last game played");
             Pnc.Bundle junk = read("Junk.pnc", zip(Pnc.ENTRY, "{\"format\": \"peanuts-controls\", \"version\": 2, \"settings\": {\"opacity\": 0.5}}", Pnc.BACKDROP, "not a picture"));
-            check(junk.backdrop == null && junk.left.stream().anyMatch(s -> s.contains("editor background")), "a background that is not a picture: named, not kept");
+            check(junk.backdrop == null && junk.left.stream().anyMatch(s -> s.contains("编辑器背景图")), "a background that is not a picture: named, not kept");
             check(Pnc.replacedDesigns(in, changed).equals(List.of("Sea")), "the question names the design the file replaces");
             check(in.presets.get(GAME).size() == 2 && in.presets.get(GAME).get(1).name.equals("Menus"), "a game's named layouts");
             try { read("Bad.pnc", zip(Pnc.ENTRY, "{\"format\": \"peanuts-controls\", \"version\": 2, \"games\": {\"" + GAME + "\": {\"presets\": [\"Racing\"]}}}")); throw new AssertionError("a named layout that is not one read"); }
-            catch (IllegalArgumentException x) { check(x.getMessage().contains("named layout is not a layout"), "refused: " + x.getMessage()); }
+            catch (IllegalArgumentException x) { check(x.getMessage().contains("具名布局不是一份布局"), "refused: " + x.getMessage()); }
             Map<String, Object> mine = new HashMap<>(changed);
             mine.put("designs", Colors.writeDesigns(java.util.Map.of("Dusk", Colors.preset(Colors.RED_BLUE))));
             check(Colors.readDesigns((String) Pnc.edits(in, mine, drawn, folders).get("designs")).keySet().equals(java.util.Set.of("Night", "Sea", "Dusk")), "a design of the player's own stays");
             for (String[] bad : new String[][] {
-                    {"{\"20x11\": {\"x\": 0.5, \"y\": 1.5}}", "designs", "[]", "outside the screen"},
-                    {"{\"wide\": {\"x\": 0.5, \"y\": 0.5}}", "designs", "[]", "is not one"},
+                    {"{\"20x11\": {\"x\": 0.5, \"y\": 1.5}}", "designs", "[]", "超出了屏幕"},
+                    {"{\"wide\": {\"x\": 0.5, \"y\": 0.5}}", "designs", "[]", "位置不对"},
                     {"{}", "designs", "[{\"name\": \"Bad\", \"look\": {\"base\": \"red\"}}]", "颜色"},
-                    {"{}", "designs", "[{\"look\": {}}]", "no name"}}) {
+                    {"{}", "designs", "[{\"look\": {}}]", "缺名字或配色"}}) {
                 String cj = "{\"format\": \"peanuts-controls\", \"version\": 2, \"pictures\": " + bad[0] + ", \"" + bad[1] + "\": " + bad[2] + "}";
                 try { read("Bad.pnc", zip(Pnc.ENTRY, cj)); throw new AssertionError("read: " + cj); }
                 catch (IllegalArgumentException x) { check((x.getMessage().startsWith("这个布局用不了") || x.getMessage().startsWith("This layout cannot be used")) && x.getMessage().contains(bad[3]), "refused: " + x.getMessage()); }
@@ -266,10 +266,10 @@ public final class PncJvmTest {
             check(loose.layout != null && loose.skins.isEmpty() && loose.left.contains("2 pictures that fill no control"), "pictures that fill nothing are named: " + loose.left);
 
             // ---- refused
-            refused("These files hold more than one layout. Pick one layout, and its skin when it has one.", "a.touch.json", profile, "b.cfg", cfg);
-            refused("This layout was made by a newer version of Peanuts. Update the app to use it.", "New.pnc", zip("controls.json", "{\"format\":\"peanuts-controls\",\"version\":3}"));
+            refused("这些文件里有不止一份布局。请只选一份布局；它有皮肤的话一起选上。", "a.touch.json", profile, "b.cfg", cfg);
+            refused("这个布局是更新版本的 Peanuts 做出来的。请更新应用后再用。", "New.pnc", zip("controls.json", "{\"format\":\"peanuts-controls\",\"version\":3}"));
             refused("这个文件不是屏幕控制器布局。", "x.json", "{\"hello\":1}");
-            refused("This file is not an on-screen controller layout.", "broken.pnc", new byte[] {'P', 'K', 3, 4, 1, 2});
+            refused("这个文件不是屏幕控制器布局。", "broken.pnc", new byte[] {'P', 'K', 3, 4, 1, 2});
             refused("It has no pictures for the controls. A skin's pictures are named after the control (a.png, dpad.png, stick_knob.png), "
                     + "as an ARMSX2 skin's are (ic_controller_cross_button.png), or listed in its skin.json.", "Junk.zip", zip("cat.png", PNG));
             check(Pnc.turned("20x11").equals("11x20") && Pnc.stem("C:\\x/Thumbs.touch.json").equals("Thumbs") && Pnc.stem(".zip").equals("Skin"), "helpers");

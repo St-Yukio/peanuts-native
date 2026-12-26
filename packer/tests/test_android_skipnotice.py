@@ -31,7 +31,7 @@ class Notice(unittest.TestCase):
     def tearDownClass(cls): shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def java(self, *a):
-        r = subprocess.run(['java', '-Dstdout.encoding=UTF-8', '-cp', str(self.tmp / 'classes'), 'dev.peanuts.app.SkipNoticeJvmTest', *map(str, a)],
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.tmp / 'classes'), 'dev.peanuts.app.SkipNoticeJvmTest', *map(str, a)],
                            capture_output=True, text=True, encoding='utf-8')
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout.rstrip('\n').split(' ', 1)[1] if ' ' in r.stdout else ''

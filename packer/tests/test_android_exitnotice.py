@@ -29,14 +29,14 @@ class ExitNotice(unittest.TestCase):
     def tearDownClass(cls): shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def java(self, *a):
-        r = subprocess.run(['java', '-Dstdout.encoding=UTF-8', '-cp', str(self.tmp / 'classes'), 'dev.peanuts.app.ExitNoticeJvmTest', *map(str, a)],
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.tmp / 'classes'), 'dev.peanuts.app.ExitNoticeJvmTest', *map(str, a)],
                            capture_output=True, text=True, encoding='utf-8')
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout.rstrip('\n').split(' ', 1)[1]
 
     def test_site_words_and_note(self):
-        text = 'Game: Android closed the game.\\n\\nClose other apps.\\n\\nShare log sends the log of that run, which says more.'
-        self.assertEqual(self.java('site', text), 'Game: Android closed the game.\\n\\nClose other apps.\\n\\nShare or send gives the log of that run, which says more, to peanuts-native.dev or another app.')
+        text = 'Game: Android closed the game.\\n\\nClose other apps.\\n\\n“分享日志”会发送该次运行的日志，里面有更多信息。'
+        self.assertEqual(self.java('site', text), 'Game: Android closed the game.\\n\\nClose other apps.\\n\\n“分享日志”或“分享或发送”会把该次运行的日志（里面有更多信息）发到 peanuts-native.dev 或其他应用。')
         self.assertEqual(self.java('note', text), 'Game stopped: Game: Android closed the game.')
         self.assertEqual(self.java('note', ''), 'null')
 
@@ -84,49 +84,49 @@ class ExitNotice(unittest.TestCase):
         self.assertEqual(self.java('pending', self.file('garbage without keys\n')), 'false')
 
     def test_crashes(self):
-        self.assertEqual(self.cause(RUN + 'state=java\nexception=java.lang.NullPointerException\n', CRASH), 'The app ran into an error and had to close the game.')
-        self.assertEqual(self.cause(RUN, CRASH), 'The app ran into an error and had to close the game.')          # Android saw it, the record did not
-        native = 'The game ran into an error and crashed.'
+        self.assertEqual(self.cause(RUN + 'state=java\nexception=java.lang.NullPointerException\n', CRASH), '应用遇到错误，不得不关闭游戏。')
+        self.assertEqual(self.cause(RUN, CRASH), '应用遇到错误，不得不关闭游戏。')          # Android saw it, the record did not
+        native = '游戏遇到错误并崩溃了。'
         self.assertEqual(self.cause(RUN + 'state=native\nsig=11\naddr=0x0\n', CRASH_NATIVE, 11), native)
         self.assertEqual(self.cause(RUN + 'state=native\nsig=11\n'), native)                                         # before Android has its exit info
         self.assertEqual(self.cause(RUN, EXIT_SELF, 128 + 11, log='[dm] CRASH sig=11 (stderr held for 1 s, no dump)\n'), native)   # crash.c's _exit(128 + sig)
         self.assertEqual(self.cause(RUN, EXIT_SELF, 128 + 6), native)
         self.assertEqual(self.cause(RUN, SIGNALED, 11), native)
         self.assertEqual(self.cause(RUN + 'state=native\nsig=6\n', CRASH_NATIVE, 6, log='[dm] FATAL too many page fault hooks\n[dm] CRASH sig=6\n'),
-                         'The game reached something the app cannot handle yet, so it was stopped.')
-        self.assertEqual(self.cause(RUN + 'state=host_exit\nrc=3\n', EXIT_SELF, 3), 'The game ended with an error.')
+                         '游戏运行到了应用尚不能处理的地方，因此被停止。')
+        self.assertEqual(self.cause(RUN + 'state=host_exit\nrc=3\n', EXIT_SELF, 3), '游戏因错误而结束。')
 
     def test_gpu(self):
-        gpu = 'The GPU driver stopped responding, so the game had to close.'
+        gpu = 'GPU 驱动停止响应，因此不得不关闭游戏。'
         self.assertEqual(self.cause(RUN, EXIT_SELF, 0, log='[RED] GPU hang: fence 12 not reached in 6.0 s\n[RED] GPU hang: the host exits\nreceived GPU hang: graceful exit\n'), gpu)
         self.assertEqual(self.cause(RUN + 'state=native\nsig=11\n', CRASH_NATIVE, 11, log='vkQueueSubmit: VK_ERROR_DEVICE_LOST\n[dm] CRASH sig=11\n'), gpu)
 
     def test_android_closed_it(self):
-        mem = 'Android closed it: the phone ran out of memory. Closing other apps before playing can help.'
+        mem = 'Android 关闭了它：手机内存不足。玩游戏前先关闭其他应用可能有帮助。'
         self.assertEqual(self.cause(RUN, LOW_MEMORY), mem)
         self.assertEqual(self.cause(RUN, SIGNALED, 9, 'lmk'), mem)                               # phones that report the low-memory killer as a signal
         # these exit records must produce a cause before prefix checks.
         background = self.cause(RUN, LOW_MEMORY, bg=True); unknown = self.cause(RUN, SIGNALED, 9)
         assert background is not None and unknown is not None
-        self.assertTrue(background.startswith('Android closed it while it was in the background'))
-        self.assertTrue(unknown.startswith('Android closed it without saying why'))
-        self.assertEqual(self.cause(RUN, ANR), 'Android closed it because it stopped responding.')
-        self.assertEqual(self.cause(RUN), 'It closed without saying why.')                       # no exit info at all
+        self.assertTrue(background.startswith('它在后台时被 Android 关闭：手机内存不足。未保存的进度已丢失。'))
+        self.assertTrue(unknown.startswith('Android 关闭了它，没有说明原因。这通常是内存不足所致：玩游戏前先关闭其他应用可能有帮助。'))
+        self.assertEqual(self.cause(RUN, ANR), 'Android 因为它停止响应而关闭了它。')
+        self.assertEqual(self.cause(RUN), '它关闭了，没有说明原因。')                       # no exit info at all
         self.assertEqual(self.cause(RUN + 'state=native\nsig=6\n', log='[RED] mmap: out of memory\n[dm] CRASH sig=6\n'), mem)
 
     def test_last_key_wins(self):
         self.assertIsNone(self.cause(RUN + 'state=native\nsig=11\nstate=stopped\n'))
-        self.assertEqual(self.cause(RUN.replace('state=running', 'state=stopped') + 'state=java\n'), 'The app ran into an error and had to close the game.')
+        self.assertEqual(self.cause(RUN.replace('state=running', 'state=stopped') + 'state=java\n'), '应用遇到错误，不得不关闭游戏。')
 
     def test_texts(self):
-        self.assertEqual(self.java('message', 'Test Game', 'It closed without saying why.'),
-                         'Test Game: It closed without saying why.\\n\\nShare log sends the log of that run, which says more.')
-        self.assertTrue(self.java('message', 'null', 'x').startswith('The game: x'))
+        self.assertEqual(self.java('message', 'Test Game', '它关闭了，没有说明原因。'),
+                         'Test Game: 它关闭了，没有说明原因。\\n\\n“分享日志”会发送该次运行的日志，里面有更多信息。')
+        self.assertTrue(self.java('message', 'null', 'x').startswith('该游戏: x'))
         self.assertEqual(self.java('message', 'Test Game', 'The game ran into an error and crashed.', 'The game crashed on a bad memory access (SIGBUS).'),
-                         'Test Game: The game ran into an error and crashed.\\n\\nLikely cause: The game crashed on a bad memory access (SIGBUS).'
-                         '\\n\\nShare log sends the log of that run, which says more.')
+                         'Test Game: The game ran into an error and crashed.\\n\\n可能原因：The game crashed on a bad memory access (SIGBUS).'
+                         '\\n\\n“分享日志”会发送该次运行的日志，里面有更多信息。')
         self.assertEqual(self.java('error', 'Test Game', 'The GPU driver crashed.', 'Pick another GPU driver.', 'crash-driver'),
-                         'Test Game: The GPU driver crashed.\\n\\nPick another GPU driver.\\n\\nCode: crash-driver. Share log sends the log of that run, which says more.')
+                         'Test Game: The GPU driver crashed.\\n\\nPick another GPU driver.\\n\\nCode: crash-driver. “分享日志”会发送该次运行的日志，里面有更多信息。')
         trace = 'java.lang.NullPointerException: boom\n\tat a.B.c(B.java:1)\n\tat a.B.d(B.java:2)\n\tat a.B.e(B.java:3)\n'
         self.assertEqual(self.java('block', 'main', self.file(trace), 2),
                          '[RED] crash: uncaught exception on thread main, the game process ends\\n[RED] crash: java.lang.NullPointerException: boom\\n'

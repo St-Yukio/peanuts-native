@@ -380,3 +380,6 @@ app/src/main/java/dev/peanuts/ui/PlayTogetherCard.java	0030	ui-strings	low	1	ups
 app/src/main/java/dev/peanuts/ui/PrepareCover.java	0030	ui-strings	low	1	upstream 1 commits/30d
 app/src/main/java/dev/peanuts/ui/SmallerApp.java	0030	ui-strings	low	1	upstream 1 commits/30d
 app/src/main/java/dev/peanuts/users/ProfileButton.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/app/ExitNotice.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/app/LogDigest.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/touch/Pnc.java	0030	ui-strings	low	1	upstream 1 commits/30d

@@ -205,7 +205,7 @@ class CtlTest(unittest.TestCase):
         cls.tmp.cleanup()
 
     def run_cmd(self, *args):
-        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', str(self.classes), 'dev.peanuts.ctl.CtlTest', *args],
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-Dfile.encoding=UTF-8', '-cp', str(self.classes), 'dev.peanuts.ctl.CtlTest', *args],
                            check=True, capture_output=True, text=True, encoding='utf-8')
         return r.stdout
 
