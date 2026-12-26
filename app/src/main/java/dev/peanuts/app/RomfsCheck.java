@@ -47,14 +47,14 @@ final class RomfsCheck {
             boolean ok = text != null && (main ? sameBuild(text, mainId) : text.equals(c[2]));
             if (ok) continue;
             boolean nup = Nup.parse(romfs) != null;
-            String what = version == 0 ? "the base game's RomFS" : "version " + version + "'s full update RomFS";
-            String found = text == null ? "missing" : "line " + line + " is \"" + (text.length() > 48 ? text.substring(0, 48) + "…" : text) + "\"";
-            String want = main ? "main's build ID " + mainId.substring(0, Math.min(16, mainId.length())) + "…" : "\"" + c[2] + "\"";
+            String what = version == 0 ? "游戏本体的 RomFS" : "version " + version + " 的完整更新 RomFS";
+            String found = text == null ? "missing" : "line " + line + " 为 \"" + (text.length() > 48 ? text.substring(0, 48) + "…" : text) + "\"";
+            String want = main ? "main 的构建 ID " + mainId.substring(0, Math.min(16, mainId.length())) + "…" : "\"" + c[2] + "\"";
             String shown = prof.display(version);   // build text in the player's words (0.1.8)
             String whose = version == 0 ? "the base game's" : shown != null ? "version " + shown + "'s" : "this update's";
             String say = "The game data in these game files is not " + whose + ". "
-                    + (version == 0 ? "Dump the game again" : "Dump the update again with its game data patched in") + (nup ? "." : ", or use a .nup file.");
-            return new Bad(say, c[0] + ": " + found + ", expected " + want + (text == null ? " on line " + line : "") + ". Checked as " + what + ": " + romfs);
+                    + (version == 0 ? "请重新转储游戏" : "请重新转储更新并合入其游戏数据") + (nup ? "." : "，或改用 .nup 文件。");
+            return new Bad(say, c[0] + ": " + found + "，应为 " + want + (text == null ? "，行号 " + line : "") + "。检查目标为" + what + ": " + romfs);
         }
         return null;
     }
@@ -80,11 +80,11 @@ final class RomfsCheck {
         // direct NSP/XCI RomFS (nsp:... or .../nsp-direct.tsv:romfs)
         } else if (DumpLayout.Direct.isSpec(romfs)) {
             b = DumpLayout.Direct.readFile(romfs, path, 1 << 20);
-            if (b == null) throw new IOException(romfs + "/" + path + " is not there");
+            if (b == null) throw new IOException(romfs + "/" + path + " 不存在");
 
         } else {
             File f = new File(romfs, path);
-            if (!f.isFile()) throw new IOException(f + " is not there");
+            if (!f.isFile()) throw new IOException(f + " 不存在");
             b = Files.readAllBytes(f.toPath());
         }
         String[] lines = new String(b, StandardCharsets.UTF_8).split("\r?\n", -1);

@@ -223,9 +223,9 @@ public final class ModKits {
 
     /** A kit's recipe, checked again: the bytes are the ones its list names, and it holds that port's recipe and nothing else */
     public static ModPort port(Context c, Kit k) throws IOException {
-        if (!k.runs()) throw new IOException("it needs a newer app");
+        if (!k.runs()) throw new IOException("它需要更新版本的应用");
         byte[] b = bytes(c, k);
-        if (b == null) throw new IOException("it is not on this device");
+        if (b == null) throw new IOException("它不在本机上");
         return recipe(b, k);
     }
 
@@ -295,13 +295,13 @@ public final class ModKits {
 
     /** A kit's bytes from the releases into the cache, when they are the ones its list names */
     public static void download(Context c, Kit k) throws IOException {
-        if (!Kits.allowed(c) || !fetches()) throw new IOException("downloads of kits are not allowed");
+        if (!Kits.allowed(c) || !fetches()) throw new IOException("没有允许下载套件");
         take(c, k, Kits.fetch(k.file, k.size));
     }
 
     /** Bytes that came from somewhere into the cache, when they are kit k's and hold what it says */
     static void take(Context c, Kit k, byte[] b) throws IOException {
-        if (b.length != k.size || !sha(b).equals(k.sha256)) throw new IOException(k.file + " does not match its checksum");
+        if (b.length != k.size || !sha(b).equals(k.sha256)) throw new IOException(k.file + " 与其校验和不符");
         recipe(b, k);
         Kits.replace(cached(c, k), b);
         changes++;
@@ -333,7 +333,7 @@ public final class ModKits {
     static Kit importBytes(Context c, byte[] b) throws IOException {
         String s = sha(b);
         for (Kit k : book(c).kits) if (k.sha256.equals(s)) {
-            if (!k.runs()) throw new IOException("Version " + k.version + " of this mod kit needs a newer Peanuts Native.");
+            if (!k.runs()) throw new IOException("这个 Mod 套件的版本 " + k.version + " 需要更新版本的 Peanuts Native。");
             take(c, k, b);
             return k;
         }

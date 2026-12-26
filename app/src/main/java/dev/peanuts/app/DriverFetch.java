@@ -42,9 +42,9 @@ final class DriverFetch {
         {"whitebelyash/freedreno_turnip-CI", "whitebelyash Turnip CI"},
         {"Weab-chan/freedreno_turnip-CI", "Weab-chan Freedreno CI"},
         {"crueter/GameHub-8Elite-Drivers", "GameHub Adreno 8xx"},
-        {"StevenMXZ/Adreno-Tools-Drivers", "StevenMXZ Turnip and Qualcomm"},
+        {"StevenMXZ/Adreno-Tools-Drivers", "StevenMXZ Turnip 与高通"},
         {"Balemuni/Balemunis-Aurora", "Balemuni Turnip"},   // Android driver releases
-        {"JimVulkan/mali-panvk", "PanVK for Mali"},   // Android driver releases
+        {"JimVulkan/mali-panvk", "PanVK（Mali 版）"},   // Android driver releases
         {"faux123/panvk-faux123-driver-rp4pro", "PanVK faux123"},   // PanVK with placed memory maps (#262)
     };
 
@@ -62,7 +62,7 @@ final class DriverFetch {
 
     private static HttpsURLConnection open(String url, String accept) throws IOException {
         URL u = new URL(url);
-        if (!"https".equals(u.getProtocol())) throw new Failure("not an https link: " + url);
+        if (!"https".equals(u.getProtocol())) throw new Failure("不是 https 链接：" + url);
         HttpsURLConnection c = (HttpsURLConnection) u.openConnection();
         c.setRequestProperty("User-Agent", "PeanutsNative-driver-fetch");
         c.setRequestProperty("Accept", accept);
@@ -70,16 +70,16 @@ final class DriverFetch {
         c.setReadTimeout(30000);
         c.setInstanceFollowRedirects(true);   // release assets redirect to GitHub's object storage (https to https)
         int code = c.getResponseCode();
-        if (code == 403 || code == 429) { c.disconnect(); throw new Failure("GitHub rate limit, try again later"); }
-        if (code != 200) { c.disconnect(); throw new Failure("GitHub answered HTTP " + code); }
+        if (code == 403 || code == 429) { c.disconnect(); throw new Failure("GitHub 请求过于频繁，请稍后再试"); }
+        if (code != 200) { c.disconnect(); throw new Failure("GitHub 返回 HTTP " + code); }
         return c;
     }
 
     private static String why(Throwable e) {
-        if (e instanceof UnknownHostException || e instanceof ConnectException) return "No network (cannot reach GitHub)";
-        if (e instanceof SocketTimeoutException) return "No network (GitHub did not answer in time)";
+        if (e instanceof UnknownHostException || e instanceof ConnectException) return "无网络连接（无法访问 GitHub）";
+        if (e instanceof SocketTimeoutException) return "网络超时（GitHub 未及时响应）";
         if (e instanceof Failure) return e.getMessage();
-        if (e instanceof JSONException) return "GitHub's answer could not be read: " + e.getMessage();
+        if (e instanceof JSONException) return "无法解析 GitHub 返回数据：" + e.getMessage();
         return e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();   // GpuDriver.install's reasons (no meta.json, …)
     }
 
@@ -108,13 +108,13 @@ final class DriverFetch {
 
     /** Downloads the asset into the cache, installs it and returns the driver (network: call off the UI thread) */
     static GpuDriver.Info fetch(Activity a, Asset as) throws IOException {
-        if (as.size > MAX_ZIP) throw new Failure("the zip is larger than 512 MB: not a driver package");
+        if (as.size > MAX_ZIP) throw new Failure("压缩包超过 512 MB：不是驱动包");
         File tmp = File.createTempFile("driver-", ".zip", a.getCacheDir());
         try {
             HttpsURLConnection c = open(as.url, "application/octet-stream");
             try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(tmp)) {
                 byte[] b = new byte[1 << 16]; long n = 0; int k;
-                while ((k = in.read(b)) > 0) { if ((n += k) > MAX_ZIP) throw new Failure("the download is larger than 512 MB: not a driver package"); out.write(b, 0, k); }
+                while ((k = in.read(b)) > 0) { if ((n += k) > MAX_ZIP) throw new Failure("下载内容超过 512 MB：不是驱动包"); out.write(b, 0, k); }
             } finally { c.disconnect(); }
             try (InputStream in = new FileInputStream(tmp)) { return GpuDriver.install(a, in, as.name.replaceAll("(?i)(\\.adpkg)?\\.zip$", "")); }
         } finally { tmp.delete(); }

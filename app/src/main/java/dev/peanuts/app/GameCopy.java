@@ -59,13 +59,13 @@ final class GameCopy {
     private static final class Item { final Uri uri; final String rel; final long size; Item(Uri u, String r, long s) { uri = u; rel = r; size = s; } }
 
     private static void start(MainActivity a, Uri u, boolean tree) {
-        if (running) { a.error("A copy is already running."); return; }
+        if (running) { a.error("已有一个复制任务在运行。"); return; }
         ContentResolver cr = a.getContentResolver();
         File games = CopyPlan.games(AppStorage.root(a));
-        TextView t = Ui.small(a, "Reading the list of files…");
+        TextView t = Ui.small(a, "正在读取文件列表…");
         t.setTextSize(15);
         boolean[] cancel = {false};
-        AlertDialog d = Ui.sheet(a, "Copy into the app", t).setNegativeButton("Stop", (x, w) -> cancel[0] = true).setCancelable(false).show();
+        AlertDialog d = Ui.sheet(a, "复制到应用内", t).setNegativeButton("停止", (x, w) -> cancel[0] = true).setCancelable(false).show();
         a.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         running = true;
         new Thread(() -> {
@@ -76,11 +76,11 @@ final class GameCopy {
                 if (tree) {
                     String root = DocumentsContract.getTreeDocumentId(u);
                     name = CopyPlan.safeName(displayName(cr, DocumentsContract.buildDocumentUriUsingTree(u, root)));
-                    if (name == null) throw new IOException("the folder has no name the app can use");
+                    if (name == null) throw new IOException("该文件夹没有应用能使用的名称");
                     list(cr, u, root, "", items, cancel);
                 } else {
                     name = CopyPlan.safeName(displayName(cr, u));
-                    if (name == null) throw new IOException("the file has no name the app can use");
+                    if (name == null) throw new IOException("该文件没有应用能使用的名称");
                     if (Nup.extOf(name) == null) throw new IOException(name + " is not a .nup or .nsp file (its name must end in \".nup\" or \".nsp\", lower case)");
                     items.add(new Item(u, "", size(cr, u)));
                 }
@@ -122,15 +122,15 @@ final class GameCopy {
                 if (a.isDestroyed()) return;
                 d.dismiss();
                 if (game != null) a.copied(game);
-                else a.error("Not copied: " + why + ". Nothing of the copy is kept.");
+                else a.error("未复制：" + why + "。未保留任何已复制的内容。");
             });
         }, "game-copy").start();
     }
 
     private static String progress(String name, long copied, long total, String rel) {
         int pct = total > 0 ? (int) (copied * 100 / total) : 0;
-        return "Copying " + name + ": " + CopyPlan.gib(copied) + " of " + CopyPlan.gib(total) + " GiB (" + pct + " %)\n" + rel
-                + "\n\nKeep the app open. The copy goes to the app's own storage, so it needs no All files access.";
+        return "正在复制 " + name + ": " + CopyPlan.gib(copied) + " / 共 " + CopyPlan.gib(total) + " GiB (" + pct + " %)\n" + rel
+                + "\n\n请保持应用打开。副本会存入应用自己的存储，因此不需要“所有文件访问”权限。";
     }
 
     /** The tree's files below doc, with their paths relative to the tree's root */
@@ -139,11 +139,11 @@ final class GameCopy {
         String[] cols = {DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE,
                 DocumentsContract.Document.COLUMN_SIZE};
         try (Cursor c = cr.query(kids, cols, null, null, null)) {
-            if (c == null) throw new IOException("cannot list " + (rel.isEmpty() ? "the folder" : rel));
+            if (c == null) throw new IOException("该文件夹" + (rel.isEmpty() ? "无法列出 " : rel));
             while (c.moveToNext()) {
                 if (cancel[0]) throw new IOException("stopped");
                 String id = c.getString(0), n = CopyPlan.safeName(c.getString(1)), mime = c.getString(2);
-                if (n == null) throw new IOException("a file in " + (rel.isEmpty() ? "the folder" : rel) + " has a name the app cannot use: " + c.getString(1));
+                if (n == null) throw new IOException("已停止" + (rel.isEmpty() ? "位于 " : rel) + " 的某个文件，其名称应用无法使用：" + c.getString(1));
                 String r = rel.isEmpty() ? n : rel + "/" + n;
                 if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) list(cr, tree, id, r, out, cancel);
                 else out.add(new Item(DocumentsContract.buildDocumentUriUsingTree(tree, id), r, c.isNull(3) ? 0 : c.getLong(3)));

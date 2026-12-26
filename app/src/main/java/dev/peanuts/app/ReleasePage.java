@@ -50,10 +50,10 @@ final class ReleasePage {
         LinearLayout content = Ui.page(a, pageFrame, 640, true);
         Runnable close = () -> host.removeView(overlay);
 
-        content.addView(Ui.header(a, Ui.back(a, v -> close.run()), "Update available", a.getString(R.string.app_name) + " " + UpdateCheck.text(u.version), null));   // the app's own name on its update page
+        content.addView(Ui.header(a, Ui.back(a, v -> close.run()), "有可用更新", a.getString(R.string.app_name) + " " + UpdateCheck.text(u.version), null));   // the app's own name on its update page
         LinearLayout head = Ui.add(content, Ui.card(a), 8);
-        head.addView(Ui.heading(a, "Version " + UpdateCheck.text(u.version) + " is available"));
-        Ui.add(head, Ui.body(a, "You have " + have + ". Install over it: saves, packs and settings are kept."), 4);
+        head.addView(Ui.heading(a, "版本 " + UpdateCheck.text(u.version) + " 现已可用"));
+        Ui.add(head, Ui.body(a, "你目前的版本是 " + have + "。覆盖安装即可：存档、游戏包和设置都会保留。"), 4);
         Ui.add(head, Ui.small(a, u.apk.name + " · " + UpdateCheck.mb(u.apk.size) + " · from " + u.release.source.name), 8);
 
         List<ReleaseNotes.Block> blocks = ReleaseNotes.parse(u.release.body);

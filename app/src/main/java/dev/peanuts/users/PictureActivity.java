@@ -90,8 +90,8 @@ public final class PictureActivity extends Activity {
         frame.removeAllViews();
         cells.clear();
         LinearLayout content = PUi.page(this, frame, wide ? 4000 : 760);   // beside the panel the page keeps its gutter only: the width limit counts the whole screen
-        View seg = UiPort.segmented(this, new String[] {"Miis", "Firmware"}, tab, k -> { tab = k; build(); });
-        LinearLayout head = PUi.header(this, PUi.back(this, v -> finish()), "Picture", null);
+        View seg = UiPort.segmented(this, new String[] {"Miis", "系统头像"}, tab, k -> { tab = k; build(); });
+        LinearLayout head = PUi.header(this, PUi.back(this, v -> finish()), "头像", null);
         head.addView(seg, new LinearLayout.LayoutParams(PUi.dp(this, wide ? 290 : 220), ViewGroup.LayoutParams.WRAP_CONTENT));
         content.addView(head);
         PUi.add(content, PUi.small(this, name), 0);
@@ -109,7 +109,7 @@ public final class PictureActivity extends Activity {
         } else {
             List<String> pics = FirmwarePictures.names(this);
             if (pics.isEmpty()) {
-                TextView t = PUi.body(this, "The console's own pictures come from your firmware. The app reads them from it at its next start, or when you choose the firmware again under Console in Settings.");
+                TextView t = PUi.body(this, "主机自带的图片来自你的固件。应用会在下次启动时从固件读取，或在“设置”的“主机”下重新选择固件时读取。");
                 PUi.add(content, PUi.card(this), 12).addView(t);
             }
             for (String n : pics) {
@@ -140,7 +140,7 @@ public final class PictureActivity extends Activity {
         c.setBackground(cardBg(this, source.equals(pick.source)));
         c.setFocusable(true);
         c.setClickable(true);
-        c.setContentDescription(label != null ? label : "A picture from your firmware");
+        c.setContentDescription(label != null ? label : "来自固件的图片");
         View box = UserFace.box(this, label != null ? label : name, p, 84, 14, true);
         box.setTag(BOX);
         c.addView(box);
@@ -171,7 +171,7 @@ public final class PictureActivity extends Activity {
         ImageView plus = new ImageView(this);
         plus.setImageDrawable(PUi.icon(this, R.drawable.ic_add, R.color.pn_text_2));
         c.addView(plus, new LinearLayout.LayoutParams(PUi.dp(this, 26), PUi.dp(this, 26)));
-        TextView t = PUi.text(this, "New Mii", 13, R.color.pn_text_2, 600);
+        TextView t = PUi.text(this, "新建 Mii", 13, R.color.pn_text_2, 600);
         t.setPadding(0, PUi.dp(this, 6), 0, 0);
         c.addView(t, PUi.wrap());
         c.setOnClickListener(Feel.button(v -> MiiEditor.edit(this, EDIT, null)));

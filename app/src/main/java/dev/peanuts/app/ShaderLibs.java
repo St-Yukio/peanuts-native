@@ -117,8 +117,7 @@ final class ShaderLibs {
     }
 
     /** The warning for a game played on such a library */
-    static final String LEGACY_WARNING = "This game's shaders were made before versioned shader updates, so this app version cannot update them in part. "
-            + "You can keep playing on them, but updating the shaders once more with Prepare shaders is suggested: after that, shader fixes arrive as small incremental updates.";
+    static final String LEGACY_WARNING = "此游戏的着色器生成于版本化着色器更新推出之前，因此本应用版本无法对它们做增量更新。 你可以继续用它们游玩，不过建议再用「准备着色器」完整更新一次：此后着色器修复会以小的增量更新送达。";
 
     /** The versions of the libraries of titleId's game a pack folder has, other than current (what a delta update can start from) */
     static List<String> older(File packDir, String titleId, String current) {

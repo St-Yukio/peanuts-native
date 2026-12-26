@@ -79,7 +79,7 @@ public final class Rail {
         column.setOrientation(LinearLayout.VERTICAL);
         column.setPadding(0, Look.dp(c, game != null ? 14 : 8), 0, Look.dp(c, 8));
         if (game != null) {
-            gameItem = item("game", "Game");
+            gameItem = item("game", "游戏");
             gameItem.setOnClickListener(v -> game());
             column.addView(gameItem, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, itemHeight()));
             View sep = new View(c);
@@ -127,7 +127,7 @@ public final class Rail {
         b.setFocusable(true);
         b.setClickable(true);
         b.setDefaultFocusHighlightEnabled(false);   // the panel's yellow frame alone shows the focus (no grey veil over the button)
-        b.setContentDescription("Back");
+        b.setContentDescription("返回");
         b.setOnClickListener(v -> back.run());
         head.addView(b, new LinearLayout.LayoutParams(Look.dp(c, 36), Look.dp(c, 32)));
         title = new TextView(c);
@@ -343,7 +343,7 @@ public final class Rail {
         buttons();
         gameRows.scrollTo(0, 0);
         head.setVisibility(View.GONE);   // Game's own header (the cover, the name) is the top, as in the game menu: its first row goes back to the game
-        title.setText("Game");
+        title.setText("游戏");
         paintIcons();
         if (!focused()) focusable(false);
         moveBlock(gameItem, placed);
@@ -399,7 +399,7 @@ public final class Rail {
             int h = itemHeight();
             for (int i = 0; i < names.length; i++) {
                 int k = i;
-                View item = item(iconOf(names[i]), titleOf(names[i]) + " tab, " + (i + 1) + " of " + names.length);
+                View item = item(iconOf(names[i]), titleOf(names[i]) + " 标签页，第 " + (i + 1) + " / 共 " + names.length);
                 item.setOnClickListener(v -> { if (this.show != null && (k != selected || onGame)) pick(k); });
                 items.add(item);
                 if (i == names.length - 1) {   // the menu's own settings, at the bottom of the rail
@@ -524,5 +524,5 @@ public final class Rail {
     }
 
     /** A tab's title in the header ("General", the menu's own settings, reads Menu settings) */
-    public static String titleOf(String tab) { return "General".equals(tab) ? "Menu settings" : tab; }
+    public static String titleOf(String tab) { return "常规".equals(tab) ? "菜单设置" : tab; }   // fork-i18n-ok: localized tab label
 }

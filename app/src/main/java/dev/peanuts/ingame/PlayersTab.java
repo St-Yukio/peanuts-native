@@ -463,14 +463,14 @@ public final class PlayersTab extends LinearLayout {
     /** One player: the initial, the name (and This device, or when they joined), the Host mark, and for the host a Remove that asks first */
     private View row(Context c, PlayersList.Row w, String joined) {
         String name = w.node.name;
-        LinearLayout r = entry(c, initial(name), w.name(), name.isEmpty(), w.self ? "This device" : joined);
-        if (w.node.isHost()) r.addView(pill(c, "Host", Look.YELLOW, Look.ON_YELLOW));
+        LinearLayout r = entry(c, initial(name), w.name(), name.isEmpty(), w.self ? "本机" : joined);
+        if (w.node.isHost()) r.addView(pill(c, "房主", Look.YELLOW, Look.ON_YELLOW));
         StringBuilder desc = new StringBuilder(w.name());
-        if (w.node.isHost()) desc.append(", host");
-        if (w.self) desc.append(", this device");
+        if (w.node.isHost()) desc.append("，房主");
+        if (w.self) desc.append("，本机");
         else if (joined != null) desc.append(", ").append(joined.toLowerCase(Locale.ROOT));
         if (w.removable) {
-            TextView rm = text(c, "Remove", 13, Look.TEXT, true);   // the row itself is the button (a tap, or the controller's A on the row)
+            TextView rm = text(c, "移除", 13, Look.TEXT, true);   // the row itself is the button (a tap, or the controller's A on the row)
             rm.setGravity(Gravity.CENTER);
             rm.setPadding(Look.dp(c, 12), 0, Look.dp(c, 12), 0);
             rm.setMinHeight(Look.dp(c, 34));
@@ -478,7 +478,7 @@ public final class PlayersTab extends LinearLayout {
             r.addView(rm);
             r.setClickable(true);
             r.setOnClickListener(v -> ask(w));
-            desc.append(". Remove from the room");
+            desc.append("。把他移出房间");
         }
         r.setFocusable(true);   // every row: the controller steps through the list
         r.setTag("node:" + w.node.index);

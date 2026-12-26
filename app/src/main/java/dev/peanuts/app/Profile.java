@@ -107,7 +107,7 @@ public final class Profile {
     /** Display's one line where Fill is not offered (issue #362), null where it is: no shape rows at all, or aspect_plan rows only for other builds than the pack's */
     static String noFill(Profile p, String mainBuild) {
         if (p != null && p.fillable(mainBuild)) return null;
-        return p != null && !p.aspectPlan.isEmpty() ? "Fill: not available for this version of the game yet" : "Fill: not available for this game yet";
+        return p != null && !p.aspectPlan.isEmpty() ? "填满屏幕：此游戏暂不可用" : "填满屏幕：当前游戏版本暂不可用";
     }
     // tuning is opt-in for an exact device model and pack build.
     boolean threadTuningMatches(String model, String mainBuild) {
@@ -648,7 +648,7 @@ public final class Profile {
 
     /** missing's sentence for a title this APK has no profile of, whatever else it has (a dump that holds the other program says only this: DumpLayout.find) */
     static String notIncluded(String titleId, String name) {
-        return "This app version does not include " + (name == null || name.isEmpty() || name.equals(titleId) ? "this game, " + titleId : name) + ". Install an app version that includes it.";   // build text in the player's words (0.1.8)
+        return "此应用版本不包含 " + (name == null || name.isEmpty() || name.equals(titleId) ? "这款游戏 " + titleId : name) + "。请安装包含该游戏的版本。";   // build text in the player's words (0.1.8)
     }
 
     /** A title ID without its platform byte (01 Switch, 04 Switch 2): scripts/pack_dump.py TITLE_NUMBER */
@@ -679,7 +679,7 @@ public final class Profile {
     }
 
     /** A version of a dump in words: 0 is the base game itself (no update installed; Mario Kart World 1.8.0's supported build), any other an update */
-    static String versionName(long version) { return version == 0 ? "the base game" : "update " + version; }
+    static String versionName(long version) { return version == 0 ? "本体游戏" : "更新 " + version; }
 
     /** A version for a card's main text: "version 1.8.0" when game.tsv names it, else "" (versionName's "update 458752" is for Details only) */   // build text in the player's words (0.1.8)
     static String shownVersion(String titleId, long version) {
@@ -692,21 +692,21 @@ public final class Profile {
     String supported() {
         List<String> all = new ArrayList<>();
         for (Long v : buildMap().keySet()) all.add(buildName(v));
-        return "This app supports " + name + " (" + titleId + ") " + String.join(" or ", all) + " only.";
+        return "本应用仅支持 " + name + " (" + titleId + ") " + String.join(" 或 ", all) + " 有效。";
     }
 
     /** The builds this APK supports, in the player's words only ("1.8.0", "update 458752 or the base game"), for a refusal's main text (supported() has the build IDs) */
     String supportedShort() {
         List<String> all = new ArrayList<>();
         for (Long v : buildMap().keySet()) { String d = display(v); all.add(d != null ? d : versionName(v)); }
-        return String.join(" or ", all);
+        return String.join(" 或 ", all);
     }
 
     /** One of the profile's builds in words: "1.8.0 (the base game, version 0, main d00e4f399e411d06…)", "update 458752 (main e25c90c1c1366388…)" */
     String buildName(long v) {
         String d = display(v), main = buildMap().getOrDefault(v, Map.of()).get("main");
         String ids = main == null ? "" : "main " + main.substring(0, Math.min(16, main.length())) + "…";
-        if (d != null) return d + " (" + (v == 0 ? "the base game, version 0" : "update " + v) + (ids.isEmpty() ? "" : ", " + ids) + ")";
+        if (d != null) return d + " (" + (v == 0 ? "游戏本体，版本 0" : "更新 " + v) + (ids.isEmpty() ? "" : ", " + ids) + ")";
         return versionName(v) + (ids.isEmpty() ? "" : " (" + ids + ")");
     }
 

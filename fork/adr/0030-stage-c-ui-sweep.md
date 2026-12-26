@@ -100,6 +100,12 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 52s，EXIT=0。
 - 覆盖率：6,537→**6,804/9,496=71.7%**（剩余 2,596 条，199 文件）。
 
+### 大文件批 3（2026-12-26）：31 文件（373 对齐替换 + 5 文件手工块）
+- 覆盖：`app/Recommend`、`ctl/Request`、`app/EmulatorSave`、`mods/CheatStatus`、`companion/Installer`、`ui/AboutData`、`ingame/SessionCard`、`app/MainActivity`、`users/WhoPlaysActivity`、`app/DriverFetch`、`app/BuildCheck`、`overlay/Hud`、`ingame/Rail`、`build/BuildLogShare`、`app/RomfsCheck`、`build/ModKits`、`app/Readiness`、`app/ReleasePage`、`users/PictureActivity`、`app/Nup`、`app/Profile`、`app/Prefs`、`app/ScreenMode`、`ingame/PlayersTab`、`build/PnkFeedClient`、`ingame/Power`、`app/PackZip`、`app/TouchSkins`、`app/GameCopy`、`app/ShaderLibs`。
+- 手工块：`Power`、`BuildCheck`、`Readiness`、`Prefs`、`MainActivity`、`ShaderLibs.LEGACY_WARNING`；`MainActivity` 叠加层计数改为 `开 · N / 共 M 项`。
+- 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 48s，EXIT=0。
+- 覆盖率：6,804→**7,187/9,496=75.7%**（剩余 2,213 条，198 文件）。
+
 ## 后续清扫规则
 - 只处理当前版本已有功能的 UI 文案；改版新增功能（SyncHub/在线获取/收藏/删除模式/来源管理等）跳过。
 - 每块完成后：`scan_literals` 0/0 → `run_gradle_compile.sh` → 相关测试 → 更新本 ADR/PLAN/upstream-map/inventory → 在 `mod/c2-ui-sweep` 提交并推送；最后合并入 `mod/p1-zh`。

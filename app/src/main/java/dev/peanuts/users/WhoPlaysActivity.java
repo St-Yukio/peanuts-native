@@ -138,12 +138,12 @@ public final class WhoPlaysActivity extends Activity {
         int p = PUi.dp(this, 26);
         col.setPadding(p, PUi.dp(this, 20), p, p);
         col.addView(dev.peanuts.ui.Themes.badge(this, 52));   // the app's mark, as at the top of Home
-        TextView title = PUi.text(this, "Who's playing?", 26, R.color.pn_text, 800);
+        TextView title = PUi.text(this, "谁在玩？", 26, R.color.pn_text, 800);
         title.setGravity(Gravity.CENTER);
         title.setAccessibilityHeading(true);
         PUi.add(col, title, 10, PUi.wrap());
-        TextView sub = PUi.text(this, game == null ? "Every game you start here plays as this user. Switch with the picture at the top right of Home."
-                : (name != null ? name : "This game") + " keeps a save for each user.", 14, R.color.pn_text_2, 400);
+        TextView sub = PUi.text(this, game == null ? "你在这里启动的游戏都以这个用户的身份游玩。用主屏右上角的头像可以切换。"
+                : (name != null ? name : "此游戏") + " 为每个用户保留存档。", 14, R.color.pn_text_2, 400);
         sub.setGravity(Gravity.CENTER);
         PUi.add(col, sub, 4, PUi.wrap());
         TileGrid grid = new TileGrid(this, 140, 18, 8).centred();   // every user on the screen, in rows the width holds (two on a phone held upright): no card cut at the edge
@@ -193,7 +193,7 @@ public final class WhoPlaysActivity extends Activity {
         TextView n = PUi.text(this, u.name, 18, R.color.pn_text, 700);
         n.setPadding(0, PUi.dp(this, 6), 0, 0);
         c.addView(n, PUi.wrap());
-        c.addView(PUi.small(this, game == null ? UsersPage.savesText(UsersPage.saves(this, u.uid)) : hasSave(u.uid) ? "Has a save" : "No save yet"), PUi.wrap());
+        c.addView(PUi.small(this, game == null ? UsersPage.savesText(UsersPage.saves(this, u.uid)) : hasSave(u.uid) ? "已有存档" : "还没有存档"), PUi.wrap());
         cards.put(u.uid, c);
         if (u.uid.equals(picked)) { c.setScaleX(1.035f); c.setScaleY(1.035f); }
         c.setOnFocusChangeListener((v, has) -> { if (has) pick(u.uid); });
@@ -220,8 +220,8 @@ public final class WhoPlaysActivity extends Activity {
         alwaysHolder.removeAllViews();
         UsersPort.User u = user(picked);
         LinearLayout box = PUi.listCard(this);
-        PUi.Setting s = new PUi.Setting(this, "", game == null ? "Always " + u.name : "Always " + u.name + " for this game", null)
-                .value(game == null ? "Skips this question and the one before games from shortcuts or frontends" : "Skips this question for this game")
+        PUi.Setting s = new PUi.Setting(this, "", game == null ? "始终 " + u.name : "始终 " + u.name + "（本游戏）", null)
+                .value(game == null ? "跳过此询问，以及快捷方式或前端启动游戏前的那个询问" : "跳过本游戏的此询问")
                 .toggle(this, always, (b, on) -> { Feel.toggled(b, on); always = on; });
         s.view.setOnClickListener(v -> s.toggle.toggle());
         box.addView(s.view);

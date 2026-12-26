@@ -100,7 +100,7 @@ public final class BuildLogShare {
      */
     public static Made make(Context c, String titleId, String name, File outDir) throws IOException {
         String t = BuildLog.title(titleId);
-        if (t == null) throw new IOException("No title ID.");
+        if (t == null) throw new IOException("没有标题 ID。");
         long now = System.currentTimeMillis();
         BuildLogBundle.clean(outDir, now, BuildLogBundle.MAX_AGE, BuildLogBundle.KEEP - 1);
         Made m = new Made();
@@ -235,7 +235,7 @@ public final class BuildLogShare {
         List<ApplicationExitInfo> l;
         try { l = am == null ? null : am.getHistoricalProcessExitReasons(c.getPackageName(), 0, 0); }
         catch (RuntimeException e) { lines.add("Android did not say: " + e); return; }
-        if (l == null || l.isEmpty()) { lines.add("Android has no record of an ended process of this app."); return; }
+        if (l == null || l.isEmpty()) { lines.add("Android 没有这个应用进程退出的记录。"); return; }
         Map<String, List<ApplicationExitInfo>> by = new LinkedHashMap<>();
         for (ApplicationExitInfo e : l) by.computeIfAbsent(e.getProcessName() == null ? "?" : e.getProcessName(), k -> new ArrayList<>()).add(e);
         for (Map.Entry<String, List<ApplicationExitInfo>> p : by.entrySet()) {
@@ -274,7 +274,7 @@ public final class BuildLogShare {
         BuildLogBundle.Text s = new BuildLogBundle.Text();
         s.line("Peanuts Native build log of " + name + " (" + t + ")");
         s.kv("made", BuildLogBundle.time(now));
-        s.line("Attach this .zip to the issue as it is. It holds logs and this summary only: no keys, game files, saves or packs.");
+        s.line("请把这个 .zip 原样附到 issue 里。它只有日志和这份摘要：不含密钥、游戏文件、存档或数据包。");
         String logText = BuildLog.tail(log, 256 << 10);
         for (BuildLogBundle.Job j : jobs) {   // the first failed job's error first: its id, step and technical line, before the app and the phone
             String json = BuildLogBundle.head(j.file, 1 << 20);
@@ -292,7 +292,7 @@ public final class BuildLogShare {
 
         s.kv("build kits", Kits.shareLine(c, t, pack(c, t)));   // an issue from an unsigned build kit is told apart here (Kits.mark)
 
-        s.head("Phone");
+        s.head("手机");
         s.kv("model", Build.MANUFACTURER + " " + Build.MODEL + " (" + Build.DEVICE + ")");
         s.kv("chip", Build.SOC_MANUFACTURER + " " + Build.SOC_MODEL);
         s.kv("android", Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
@@ -301,19 +301,19 @@ public final class BuildLogShare {
         if (am != null) {
             ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
             am.getMemoryInfo(mi);
-            s.kv("low memory now", mi.lowMemory + " (Android's threshold " + mi.threshold / 1048576 + " MB)");
+            s.kv("当前内存偏低", mi.lowMemory + " (Android's threshold " + mi.threshold / 1048576 + " MB)");
             boolean pack = false, game = false;
             List<ActivityManager.RunningAppProcessInfo> rp = am.getRunningAppProcesses();
             if (rp != null) for (ActivityManager.RunningAppProcessInfo p : rp) { if (p.processName.endsWith(":pack")) pack = true; if (p.processName.endsWith(":game")) game = true; }
             s.kv("processes now", "main" + (pack ? ", :pack (the packer)" : "") + (game ? ", :game" : ""));
         }
 
-        s.head("Build in this app process");
+        s.head("应用");
         Map<String, Object> snap = BuildPipeline.snapshot();
         if (snap == null) s.line("None since the app started (a build before it ended with the app's process, or was in an earlier start of the app).");
         else for (Map.Entry<String, Object> e : snap.entrySet()) s.kv(e.getKey(), e.getKey().equals("started") || e.getKey().equals("ended") ? BuildLogBundle.time(((Number) e.getValue()).longValue()) : e.getValue());
 
-        s.head("Build log");
+        s.head("应用");
         String text = BuildLog.tail(log, 256 << 10);
         s.kv("file", log.isFile() ? log.getName() + ", " + BuildLogBundle.size(log.length()) + (older.isFile() ? "; older runs in " + older.getName() : "") : "none (no build of this game since the app had build logs)");
         String start = BuildLog.lastStart(text), end = BuildLog.lastEnd(text);
@@ -325,7 +325,7 @@ public final class BuildLogShare {
 
         s.head("Jobs (" + jobs.size() + ")");
         s.kv("looked in", where.isEmpty() ? "-" : String.join("\n", where));
-        if (jobs.isEmpty()) s.line("No job folder was found: the build stopped before Prepare, or the job's working files were deleted.");
+        if (jobs.isEmpty()) s.line("没有找到任务文件夹：构建在准备阶段之前就停了，或任务的临时文件已被删除。");
         int memLevel = 0;
         for (BuildLogBundle.Job j : jobs) {
             s.line("");
@@ -335,7 +335,7 @@ public final class BuildLogShare {
             if (json == null) { s.kv("job.json", j.file.isFile() ? "could not be read" : "missing (only its logs are there)"); continue; }
             try {
                 JSONObject o = new JSONObject(json);
-                s.kv("game", o.optString("name") + ", version " + o.optLong("version") + (o.optBoolean("try_anyway") ? ", Try anyway" : ""));
+                s.kv("game", o.optString("name") + "，版本 " + o.optLong("version") + (o.optBoolean("try_anyway") ? ", Try anyway" : ""));
                 s.kv("state", o.optString("state") + (o.optString("reason").isEmpty() ? "" : " (" + o.optString("reason") + ")") + ", step " + o.optString("step"));
                 if (!o.optString("error").isEmpty()) s.kv("error", o.optString("error"));
                 if (!o.optString("error_detail").isEmpty()) s.kv("error detail", o.optString("error_detail"));
@@ -365,7 +365,7 @@ public final class BuildLogShare {
             if (env.isFile()) s.kv("env.txt", "in the zip beside job.json (its lines change the packer's settings)");
         }
 
-        s.head("Worker plan now");
+        s.head("当前工作线程方案");
         long ram = total;
         for (BuildLogBundle.Job j : jobs) {
             String e = BuildLogBundle.head(new File(j.dir, "env.txt"), 64 << 10);
@@ -381,10 +381,10 @@ public final class BuildLogShare {
         free(s, "app private storage", c.getFilesDir().getPath());
         for (BuildLogBundle.Job j : jobs) free(s, "work folder " + j.label, j.dir.getParent());
 
-        s.head("Process exits (newest first)");
+        s.head("进程退出（新的在前）");
         for (String l : exits) s.line(l);
 
-        s.head("In this zip");
+        s.head("本 zip 内");
         s.kv("files", (z.files + 1) + ", " + BuildLogBundle.size(z.raw) + " before compression");
         if (!z.cut.isEmpty()) s.kv("cut", String.join("\n", z.cut));
         if (!z.left.isEmpty()) s.kv("left out", String.join("\n", z.left));
@@ -393,9 +393,9 @@ public final class BuildLogShare {
     }
 
     private static void free(BuildLogBundle.Text s, String what, String path) {
-        if (path == null) { s.kv(what, "not set"); return; }
+        if (path == null) { s.kv(what, "未设置"); return; }
         File f = new File(path);
-        s.kv(what, path + ": " + (f.isDirectory() ? BuildLogBundle.size(f.getUsableSpace()) + " free of " + BuildLogBundle.size(f.getTotalSpace()) : "cannot be read now (not there, its volume is out, or no access)"));
+        s.kv(what, path + ": " + (f.isDirectory() ? BuildLogBundle.size(f.getUsableSpace()) + " free of " + BuildLogBundle.size(f.getTotalSpace()) : "现在读不到（不在、存储未挂载或无权限）"));
     }
 
     /** The game's name for a sheet's title: the launcher's list, else the newest build's start line, else the title ID */

@@ -182,7 +182,7 @@ public final class Installer {
             String active = installedVersion(root, packageName);
             if (version.equals(active)) return null;
             File src = versionDir(root, packageName, version);
-            if (!src.isDirectory()) throw new IOException(packageName + " " + version + " is not on this device");
+            if (!src.isDirectory()) throw new IOException(packageName + " " + version + " 不在本设备上");
             refuseIfIncompatible(src);
             String warning = buildIdWarning(src, knownBuildId);
             refuseIfGameRunning(ctx);   // re-check right before the swap (found in review): this window is tiny, but still a window
@@ -219,7 +219,7 @@ public final class Installer {
         ReentrantLock lock = lockFor(packageName);
         lock.lock();
         try {
-            if (version.equals(installedVersion(root, packageName))) throw new IOException("cannot remove the installed version; switch away from it first");
+            if (version.equals(installedVersion(root, packageName))) throw new IOException("无法移除已启用的版本；请先切换到其他版本");
             delete(versionDir(root, packageName, version));
         } finally {
             lock.unlock();
@@ -250,7 +250,7 @@ public final class Installer {
     }
 
     private static void refuseIfGameRunning(Context ctx) throws IOException {
-        if (gameRunning(ctx)) throw new IOException("close the game first. Its companion cannot be changed while the game runs.");
+        if (gameRunning(ctx)) throw new IOException("请先关闭游戏。游戏运行期间无法更改其双屏伴侣。");
     }
 
     // ---- Compatibility: refuse a package this runtime cannot load, warn when it may not support the running game's build ----
@@ -294,7 +294,7 @@ public final class Installer {
                 if (b.isEmpty()) continue;
                 if (host.startsWith(b) || b.startsWith(trimmedHost)) return null;   // a match: same prefix rule as mod_module.cpp's GameModule::Load
             }
-            return "this package's module does not list your game's build; it may fail to load (dualscreen/manifest.json's module.build_ids)";
+            return "此包的模块未列出你游戏的构建；可能无法加载（dualscreen/manifest.json 的 module.build_ids）";
         } catch (Exception e) { return null; }
     }
 
@@ -305,9 +305,9 @@ public final class Installer {
     private static void verify(File zip, Catalog.Item item, Progress progress) throws IOException {
         String want = item.sha256;
         if (want == null && item.sha256Url != null) want = parseSha256(fetchText(item.sha256Url));   // a network/parse failure here throws out of fetchText/is left null by parseSha256 - either way "want" stays null and the check below refuses, it does not silently downgrade
-        if (want == null) throw new IOException("no checksum published for " + item.packageName + " " + item.version + " - refusing to install an unverified native package (no release digest and no .sha256 asset)");
+        if (want == null) throw new IOException("没有已发布的校验和：" + item.packageName + " " + item.version + " - 拒绝安装未验证的原生包（无发布摘要且无 .sha256 资产）");
         String got = sha256(zip, progress);
-        if (!want.equalsIgnoreCase(got)) throw new IOException("sha256 mismatch for " + item.packageName + " " + item.version + ": the download does not match the published checksum - refusing to install it");
+        if (!want.equalsIgnoreCase(got)) throw new IOException("sha256 不匹配：" + item.packageName + " " + item.version + "：下载内容与已发布的校验和不符——拒绝安装");
     }
 
     private static String sha256(File f, Progress progress) throws IOException {
@@ -360,13 +360,13 @@ public final class Installer {
     private static String extractAndActivate(File zip, String titleId, String packageName, String version, String tag, String url, boolean verified, File root, String knownBuildId, Context ctx, Progress progress) throws IOException {
         File fresh = new File(root, packageName + ".new");
         delete(fresh);
-        if (!fresh.mkdirs()) throw new IOException("cannot create " + fresh);
+        if (!fresh.mkdirs()) throw new IOException("无法创建 " + fresh);
         try {
             extract(zip, fresh, progress);
-            if (!new File(fresh, "package.json").isFile() || !new File(fresh, "dualscreen/manifest.json").isFile()) throw new IOException("this file is not a dual-screen companion (no package.json and dualscreen/manifest.json)");
+            if (!new File(fresh, "package.json").isFile() || !new File(fresh, "dualscreen/manifest.json").isFile()) throw new IOException("此文件不是双屏伴侣（缺少 package.json 和 dualscreen/manifest.json）");
             String manifest = new String(Files.readAllBytes(new File(fresh, "dualscreen/manifest.json").toPath()), StandardCharsets.UTF_8);
             String title = new JSONObject(manifest).optString("title_id", "").toUpperCase(Locale.ROOT);
-            if (!title.isEmpty() && !title.equals(titleId)) throw new IOException("package is for title " + title + ", not " + titleId);
+            if (!title.isEmpty() && !title.equals(titleId)) throw new IOException("该安装包属于游戏 " + title + "，而非 " + titleId);
             refuseIfIncompatible(fresh);   // before anything is activated - fresh is still just a staging folder, safe to abandon on throw (the finally below deletes it)
             String warning = buildIdWarning(fresh, knownBuildId);
             try (OutputStream o = new FileOutputStream(new File(fresh, "installed.json"))) {
@@ -379,7 +379,7 @@ public final class Installer {
             swap(root, packageName, fresh, version);
             return warning;
         } catch (org.json.JSONException e) {
-            throw new IOException("manifest: " + e.getMessage());
+            throw new IOException("清单解析失败：" + e.getMessage());
         } finally {
             delete(fresh);   // a no-op once swap() has already renamed it away
         }
@@ -491,7 +491,7 @@ public final class Installer {
             ZipEntry e; long files = 0;
             while ((e = z.getNextEntry()) != null) {
                 File f = new File(dir, e.getName());
-                if (!f.getCanonicalPath().startsWith(base)) throw new IOException("zip entry escapes the package: " + e.getName());
+                if (!f.getCanonicalPath().startsWith(base)) throw new IOException("zip 条目越出安装包范围：" + e.getName());
                 if (e.isDirectory()) { f.mkdirs(); continue; }
                 f.getParentFile().mkdirs();
                 try (OutputStream o = new FileOutputStream(f)) { byte[] buf = new byte[65536]; int n; while ((n = z.read(buf)) > 0) o.write(buf, 0, n); }

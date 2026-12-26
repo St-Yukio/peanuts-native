@@ -435,7 +435,7 @@ public final class PnkFeedClient {
         try {
             remoteRev = fetchOptional(base + FILE_REVOCATIONS, MAX_TRUST_BYTES, p);
         } catch (IOException e) {
-            trustNote = (trustNote == null ? "" : trustNote + "; ") + "revocations.toml fetch failed: " + e.getMessage();
+            trustNote = (trustNote == null ? "" : trustNote + "; ") + "delegations.toml 获取失败：" + e.getMessage();
         }
         if (remoteDel != null || remoteRev != null) {
             String applyErr = PnkTrust.applyRemote(c, remoteDel, remoteRev);
@@ -563,11 +563,11 @@ public final class PnkFeedClient {
             File cacheDirectory) throws IOException {
         if (feedJson == null || feedJson.isEmpty()) {
             return new FeedSnapshot(false, "", "", watermark.lastSerial, fetchedAtMs,
-                    Collections.emptyList(), "Feed manifest is empty.");
+                    Collections.emptyList(), "套件源清单是空的。");
         }
         if (feedJson.getBytes(StandardCharsets.UTF_8).length > PnkFeed.MAX_CACHED_FEED_BYTES) {
             return new FeedSnapshot(false, "", "", watermark.lastSerial, fetchedAtMs,
-                    Collections.emptyList(), "Feed manifest exceeds 16 MiB limit.");
+                    Collections.emptyList(), "套件源清单超过了 16 MiB 的上限。");
         }
         String evalJson = PnkFeed.verifyAndFilterFeed(
                 backend,
@@ -825,7 +825,7 @@ public final class PnkFeedClient {
             return new FeedSnapshot(verified, channel, generatedAt, serial, fetchedAtMs, entries, error);
         } catch (JSONException e) {
             return new FeedSnapshot(false, "", "", 0L, fetchedAtMs, Collections.emptyList(),
-                    "Unreadable feed data: " + e.getMessage());
+                    "套件源数据无法读取：" + e.getMessage());
         }
     }
 
@@ -873,10 +873,10 @@ public final class PnkFeedClient {
             Progress progress,
             StreamToFile downloader) throws IOException {
         if (entry == null) {
-            throw new IOException("Feed entry is missing.");
+            throw new IOException("套件源里没有这个条目。");
         }
         if (!entry.compatible || entry.impact == UpdateImpact.NEEDS_NEWER_APP) {
-            throw new IOException("This kit update requires a newer app version.");
+            throw new IOException("这次套件更新需要更新版本的应用。");
         }
         return fetchTo(stagingDir, entry.titleId, entry.downloadUrl, entry.sha256, progress, downloader);
     }
@@ -888,10 +888,10 @@ public final class PnkFeedClient {
     private static File fetchTo(File stagingDir, String titleId, String downloadUrl, String sha256, Progress progress, StreamToFile downloader) throws IOException {
         requireHttpsUrl(downloadUrl);
         if (!isHex64(sha256)) {
-            throw new IOException("Feed entry is missing a valid SHA-256 digest.");
+            throw new IOException("套件源条目缺少有效的 SHA-256 摘要。");
         }
         if (!"fixes".equalsIgnoreCase(titleId) && !PnkStore.isValidTitleId(titleId)) {
-            throw new IOException("Feed entry has an invalid title ID.");
+            throw new IOException("套件源条目的标题 ID 无效。");
         }
         Files.createDirectories(stagingDir.toPath());
         String expected = sha256.toLowerCase(Locale.ROOT);
@@ -930,7 +930,7 @@ public final class PnkFeedClient {
                 }
             }
             PnkStore.deleteQuietly(target);
-            throw last != null ? last : new IOException("Failed to download kit.");
+            throw last != null ? last : new IOException("套件下载失败。");
         } finally {
             PnkStore.deleteQuietly(tmp);
         }
@@ -938,22 +938,22 @@ public final class PnkFeedClient {
 
     static String requireHttpsUrl(String url) {
         if (url == null || url.trim().isEmpty()) {
-            throw new IllegalArgumentException("URL is empty.");
+            throw new IllegalArgumentException("URL 为空。");
         }
         try {
             URI uri = new URI(url.trim());
             if (!"https".equalsIgnoreCase(uri.getScheme())) {
-                throw new IllegalArgumentException("Only HTTPS URLs are allowed.");
+                throw new IllegalArgumentException("只允许 HTTPS 地址。");
             }
             if (uri.getHost() == null || uri.getHost().isEmpty()) {
-                throw new IllegalArgumentException("URL is missing a host.");
+                throw new IllegalArgumentException("URL 里没有主机名。");
             }
             if (uri.getUserInfo() != null) {
-                throw new IllegalArgumentException("URL must not contain user info.");
+                throw new IllegalArgumentException("URL 里不能带用户信息。");
             }
             return uri.toString();
         } catch (URISyntaxException e) {
-            throw new IllegalArgumentException("Malformed URL: " + e.getMessage(), e);
+            throw new IllegalArgumentException("URL 格式不对：" + e.getMessage(), e);
         }
     }
 
@@ -980,7 +980,7 @@ public final class PnkFeedClient {
 
     static String normalizeSignatureHex(byte[] raw) throws IOException {
         if (raw == null || raw.length == 0) {
-            throw new IOException("Feed signature is empty.");
+            throw new IOException("套件源的签名为空。");
         }
         if (raw.length == 64) {
             // Check whether it is 64 raw signature bytes or 64 ASCII chars (128 hex chars are ASCII).
@@ -1001,7 +1001,7 @@ public final class PnkFeedClient {
         if (text.length() == 128 && isHex(text)) {
             return text.toLowerCase(Locale.ROOT);
         }
-        throw new IOException("Feed signature is not a valid 64-byte Ed25519 signature.");
+        throw new IOException("套件源的签名不是有效的 64 字节 Ed25519 签名。");
     }
 
     private static String bytesToHex(byte[] b) {
@@ -1077,12 +1077,12 @@ public final class PnkFeedClient {
 
     static String resolveRedirectUrl(String current, String location) throws IOException {
         if (location == null || location.isEmpty()) {
-            throw new IOException("Redirect without Location header.");
+            throw new IOException("重定向响应里没有 Location 头。");
         }
         try {
             return requireHttpsUrl(URI.create(current).resolve(location).toString());
         } catch (IllegalArgumentException e) {
-            throw new IOException("Redirect blocked: " + e.getMessage(), e);
+            throw new IOException("重定向被拦下：" + e.getMessage(), e);
         }
     }
 
@@ -1112,12 +1112,12 @@ public final class PnkFeedClient {
             }
             return conn;
         }
-        throw new IOException("Too many redirects.");
+        throw new IOException("重定向次数太多。");
     }
 
     static byte[] readBoundedStream(InputStream in, long contentLen, long maxBytes, Progress progress) throws IOException {
         if (contentLen > maxBytes) {
-            throw new IOException("Response exceeds size limit.");
+            throw new IOException("响应超过了大小上限。");
         }
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] buf = new byte[16 * 1024];

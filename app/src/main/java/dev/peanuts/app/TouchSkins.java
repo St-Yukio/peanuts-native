@@ -51,12 +51,12 @@ public final class TouchSkins extends Activity {
         String all = name(a, p.getString("skin", ""));
         if (titleId == null) return all;
         String own = p.getString(ControllerSettings.gameKey("skin", titleId), null);
-        return own == null ? "As for all games: " + all : name(a, own);
+        return own == null ? "沿用全局：" + all : name(a, own);
     }
 
     private static String name(Activity a, String folder) {
         SkinZip.Skin s = folder == null || folder.isEmpty() ? null : SkinZip.load(Skins.root(a), folder);
-        return s == null ? "Default" : s.name;
+        return s == null ? "默认" : s.name;
     }
 
     @Override protected void onCreate(Bundle saved) {
@@ -68,12 +68,12 @@ public final class TouchSkins extends Activity {
         LinearLayout content = PUi.page(this, frame, 900);
         titleId = getIntent().getStringExtra("title_id");
         String game = getIntent().getStringExtra("name");
-        content.addView(PUi.header(this, PUi.back(this, v -> finish()), "Skin",
-                titleId == null ? "For all games" : game != null ? game + ": its own" : "This game's own", null));
+        content.addView(PUi.header(this, PUi.back(this, v -> finish()), "适用于所有游戏",
+                titleId == null ? "：独立皮肤" : game != null ? game + "本游戏独立皮肤" : "皮肤", null));
         preview = TouchControls.withoutHost(this);
         if (titleId != null) preview.setGame(titleId);
         PUi.add(content, TouchPage.previewBox(this, preview), 8);
-        PUi.add(content, PUi.small(this, "A skin changes how the controls look. Where they are, their size and what they press stay."), 6);
+        PUi.add(content, PUi.small(this, "皮肤只会改变控件的外观样式，不会改变按钮位置、大小和功能映射。"), 6);
         rows = new LinearLayout(this);
         rows.setOrientation(LinearLayout.VERTICAL);
         content.addView(rows);
@@ -86,19 +86,19 @@ public final class TouchSkins extends Activity {
         rows.removeAllViews();
         SharedPreferences p = prefs();
         String now = p.getString(key(), null);   // a game's page: null is as for all games
-        LinearLayout list = TouchPage.card(this, rows, "Skins");
+        LinearLayout list = TouchPage.card(this, rows, "皮肤");
         if (titleId != null)
-            list.addView(TouchPage.row(this, "undo", "As for all games", null, v -> use(null)).value(PUi.joined(now == null ? "In use" : null, name(this, p.getString("skin", "")))).view);
+            list.addView(TouchPage.row(this, "undo", "沿用全局", null, v -> use(null)).value(PUi.joined(now == null ? "使用中" : null, name(this, p.getString("skin", "")))).view);
         boolean plain = now != null ? now.isEmpty() : titleId == null;
-        list.addView(TouchPage.row(this, "touch_controls", "Default", null, v -> use("")).value(PUi.joined(plain ? "In use" : null, "Without a skin")).view);
+        list.addView(TouchPage.row(this, "touch_controls", "默认", null, v -> use("")).value(PUi.joined(plain ? "使用中" : null, "不使用皮肤")).view);
         for (SkinZip.Skin s : SkinZip.list(Skins.root(this))) {
             String[] about = s.parts();
-            PUi.Setting row = TouchPage.row(this, "picture", s.name, null, v -> sheet(s)).value(PUi.joined(s.folder.equals(now) ? "In use" : null, about[0], about[1], about[2])).chevron(this);
+            PUi.Setting row = TouchPage.row(this, "picture", s.name, null, v -> sheet(s)).value(PUi.joined(s.folder.equals(now) ? "使用中" : null, about[0], about[1], about[2])).chevron(this);
             thumb(row, s);
             list.addView(row.view);
         }
         LinearLayout add = TouchPage.card(this, rows, "Add");
-        add.addView(TouchPage.row(this, "download", "Import a skin (.zip)", "A .zip with skin.json and pictures of the controls, from this device", v -> startActivityForResult(
+        add.addView(TouchPage.row(this, "download", "导入皮肤（.zip）", "从本机选择包含 skin.json 和按钮图片的 .zip 皮肤包", v -> startActivityForResult(
                 new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), IMPORT)).view);
         preview.reload();
     }
@@ -153,14 +153,14 @@ public final class TouchSkins extends Activity {
             SkinZip.Skin s = null;
             String why = null;
             try (InputStream in = getContentResolver().openInputStream(uri)) {
-                if (in == null) throw new IOException("no stream");
+                if (in == null) throw new IOException("无法读取内容");
                 s = SkinZip.unpack(in, root, file);
                 Skins.check(new File(root, SkinZip.INSTALLING), s);
             } catch (IllegalArgumentException e) {
                 why = e.getMessage();
             } catch (IOException | SecurityException e) {
                 android.util.Log.w("nxnative", "on-screen controls: skin import failed: " + e);
-                why = "It could not be read as a .zip.";
+                why = "无法按 .zip 格式读取该文件。";
             }
             if (why != null) SkinZip.discard(root);
             SkinZip.Skin got = s;
@@ -188,10 +188,10 @@ public final class TouchSkins extends Activity {
         File root = Skins.root(this);
         SkinZip.Skin old = SkinZip.installed(root, s.folder) ? SkinZip.load(root, s.folder) : null;
         if (old == null) { keep(s); return; }
-        new dev.peanuts.ui.Sheet(this).setTitle("Replace " + old.name + "?")
-                .setMessage("The skin " + old.name + (old.version != null ? " " + old.version : "") + " on this device becomes " + s.name + (s.version != null ? " " + s.version : "") + ".")
-                .setPositiveButton("Replace", (d, b) -> keep(s))
-                .setNegativeButton("Cancel", null)
+        new dev.peanuts.ui.Sheet(this).setTitle("替换 " + old.name + "?")
+                .setMessage("本机已有的皮肤 " + old.name + (old.version != null ? " " + old.version : "") + " 将被替换为 " + s.name + (s.version != null ? " " + s.version : "") + ".")
+                .setPositiveButton("替换", (d, b) -> keep(s))
+                .setNegativeButton("已导入并启用皮肤：", null)
                 .setOnDismissListener(d -> SkinZip.discard(root))   // kept: nothing is left to throw away
                 .show();
     }

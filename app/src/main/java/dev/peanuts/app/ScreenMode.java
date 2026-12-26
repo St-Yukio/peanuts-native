@@ -17,8 +17,8 @@ final class ScreenMode {
     private ScreenMode() {}
 
     static final String KEY = "console_mode";   // int: 0 docked, 1 handheld; absent: the default (the game's own key: Prefs.gameKey)
-    static final String[] NAMES = {"Docked: the TV picture, up to 1080p", "Handheld: up to 720p, lighter on the GPU"};
-    static final String[] SHORT = {"Docked", "Handheld"};
+    static final String[] NAMES = {"主机模式：电视画面，最高 1080p", "掌机模式：最高 720p，GPU 负担更小"};
+    static final String[] SHORT = {"主机", "掌机"};
     /** Title IDs whose profile says op_mode handheld (build.gradle handheldGames) */
     private static final Set<String> HANDHELD = new HashSet<>(Arrays.asList(BuildConfig.NX_PEANUTS_HANDHELD.split(" ")));
     /** op_mode handheld: an APK game by HANDHELD, as before; a game a build kit added (not compiled into NX_PEANUTS_HANDHELD) by its index row (Profile.kitHandheld) */
@@ -51,7 +51,7 @@ final class ScreenMode {
     static String fixed(String id) {
         Profile p = Profile.of(id);
         if (p != null && p.resolution.startsWith("scale:")) return "";
-        if (handheld(id) && !free(id)) return "Handheld: this game needs it (touch or pointer)";
+        if (handheld(id) && !free(id)) return "掌机模式：此游戏需要它（触屏或指针）";
         return null;
     }
 
@@ -82,7 +82,7 @@ final class ScreenMode {
         if (m != profile(id)) env.add("DM_OPMODE=" + (1 - m));
     }
 
-    static String globalLabel(Context c) { int g = global(c); return g < 0 ? "Each game's own (most: Docked)" : SHORT[g]; }
+    static String globalLabel(Context c) { int g = global(c); return g < 0 ? "各游戏自带（多数为主机模式）" : SHORT[g]; }
 
     /** The game's row in Picture, or null for a game without one */
     static Ui.Setting row(MainActivity a, Game g, Runnable done) {
@@ -96,7 +96,7 @@ final class ScreenMode {
                 x.dismiss();
                 done.run();
             }).setNegativeButton("Cancel", null).show();
-        }).value(SHORT[mode(a, id)] + (own(a, id) ? "" : " (default)")).chevron(a);
+        }).value(SHORT[mode(a, id)] + (own(a, id) ? "" : "（默认）")).chevron(a);
         String n = note(id);
         return s.note((n != null ? n + " " : "The picture size the game draws at, as on a Switch. Handheld also turns on the game's touch screen. ") + "From the next start; while the game runs, its in-game panel changes it at once.");
     }

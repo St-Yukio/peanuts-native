@@ -71,9 +71,9 @@ final class SessionCard {
         big.setTextAlign(Paint.Align.RIGHT);
         c.drawText(f.average, right, 134, big);
         s.setTextAlign(Paint.Align.RIGHT);
-        c.drawText("fps on average", right, 178, s);
+        c.drawText("平均 fps", right, 178, s);
         s.setTextAlign(Paint.Align.LEFT);
-        float room = right - Math.max(big.measureText(f.average), s.measureText("fps on average")) - 40 - x;
+        float room = right - Math.max(big.measureText(f.average), s.measureText("平均 fps")) - 40 - x;
         c.drawText(TextUtils.ellipsize(f.game, t, room, TextUtils.TruncateAt.END).toString(), x, 100, t);
         c.drawText(TextUtils.ellipsize(f.played + ", " + LocalDate.now().format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH)), s, room, TextUtils.TruncateAt.END).toString(), x, 146, s);
         FpsLine.draw(c, f.line, 52, 268, right - 50, 436, 2, 1.1f, 0x33FFFFFF, 0xFFF4EBD8);
@@ -131,7 +131,7 @@ final class SessionCard {
         all.setClipChildren(false);
         LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(w, w * H / W);
         all.addView(v, vl);
-        v.setContentDescription("The session card: " + f.played + " in " + f.game + ", " + f.average + " fps on average");
+        v.setContentDescription("会话卡片：" + f.played + " 玩了 " + f.game + ", " + f.average + "，平均 ");
         // Under it, as wide as the card: whether it names the device at the left, what to do with it at the right
         LinearLayout foot = new LinearLayout(a), who = new LinearLayout(a);
         foot.setGravity(Gravity.CENTER_VERTICAL);
@@ -139,7 +139,7 @@ final class SessionCard {
         who.setPadding(Look.dp(a, 10), 0, Look.dp(a, 12), 0);
         Bars.Toggle on = new Bars.Toggle(a, true);
         who.addView(on);
-        TextView says = Pop.text(a, "Show my device", 14, Look.TEXT);
+        TextView says = Pop.text(a, "显示我的设备", 14, Look.TEXT);
         says.setPadding(Look.dp(a, 11), 0, 0, 0);
         who.addView(says);
         who.setFocusable(true);
@@ -173,8 +173,8 @@ final class SessionCard {
         all.addView(foot, fl);
         save.setOnClickListener(x -> {
             MenuFeel.select(x);
-            save.setText("Saving");
-            host.savePicture(card[0], "Peanuts session " + new java.text.SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(new java.util.Date()), ok -> save.setText(ok ? "Saved" : "Not saved"));
+            save.setText("保存中");
+            host.savePicture(card[0], "Peanuts 会话 " + new java.text.SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(new java.util.Date()), ok -> save.setText(ok ? "已保存" : "未保存"));
         });
         share.setOnClickListener(x -> {
             MenuFeel.select(x);

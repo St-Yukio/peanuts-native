@@ -231,15 +231,15 @@ final class Recommend {
     /** A setting's name as Game settings shows it (an option's is its label, from the profile) */
     static String label(String setting) {
         switch (setting) {
-            case RES_PRESET: return "Resolution";
-            case DRIVER: return "GPU driver";
-            case UPSCALER: return "Upscaler";
-            case HOLD60: return "Hold 60 fps";
-            case FPS_CAP: return "Frame rate cap";
-            case DRS: return "Dynamic resolution";
-            case VEGETATION: return "Full vegetation";
-            case SKIP_LAYERS: return "Speedhack";
-            case PSO_ASYNC: return "Background pipelines";
+            case RES_PRESET: return "完整植被";
+            case DRIVER: return "跳帧加速";
+            case UPSCALER: return "GPU 驱动";
+            case HOLD60: return "保持 60 帧";
+            case FPS_CAP: return "帧率上限";
+            case DRS: return "动态分辨率";
+            case VEGETATION: return "后台管线";
+            case SKIP_LAYERS: return "分辨率";
+            case PSO_ASYNC: return "超分辨率";
             default: return setting;
         }
     }
@@ -273,7 +273,7 @@ final class Recommend {
     static int changedCount(List<State> states) { int n = 0; for (State st : states) if (st.changed()) n++; return n; }
 
     /** The card's muted line, null when nothing was changed (no line, no button) */
-    static String changedLine(int n) { return n <= 0 ? null : "You changed " + n + " of these."; }
+    static String changedLine(int n) { return n <= 0 ? null : "你修改了其中 " + n + " 项。"; }
 
     /** A row's tag: "Changed" (warning tint) where the player's value is not the recommended one, else "Recommended" (the value is the recommended one); none without a recommendation */
     static String tag(State st) { return st == null || st.recommended == null ? null : st.changed() ? "已修改" : "推荐"; }

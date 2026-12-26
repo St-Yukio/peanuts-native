@@ -33,8 +33,8 @@ public final class Prefs {
      *  A game whose profile has graphics_scale rows gets the graphics scale and operation mode that give the size instead (Profile.resolutionEnv).
      *  Listed from the largest. The stored value is the size itself, so the order can change; the default is WINDOW_DEFAULT. */
     static final String[] WINDOWS = {"original", "2560x1440", "1920x1080", "1280x720", "960x540", "848x480"},
-            WINDOW_NAMES = {"Original (the game's own size)", "Phone 1440p (2560x1440)", "Phone 1080p (1920x1080)", "Phone 720p (1280x720)", "Phone 540p (960x540)", "Phone 480p (848x480)"},
-            WINDOW_SHORT = {"Original", "1440p", "1080p", "720p", "540p", "480p"};
+            WINDOW_NAMES = {"原始（游戏自身分辨率）", "手机 1440p（2560x1440）", "手机 1080p（1920x1080）", "手机 720p（1280x720）", "手机 540p（960x540）", "手机 480p（848x480）"},
+            WINDOW_SHORT = {"原始", "1440p", "1080p", "720p", "540p", "480p"};
     static final String WINDOW_DEFAULT = "1920x1080";   // Phone 1080p
     /** A window size's name in the lists, its short name for a settings row (short); the value itself when it is none of WINDOWS (an env.txt-style size) */
     static String windowName(String v, boolean shortName) {
@@ -99,12 +99,12 @@ public final class Prefs {
      * landscape sides; the fixed ones keep one side whatever the sensor says (#899: a controller with its cable on one side); Automatic asks for no orientation, so the
      * window follows the display, portrait too. A choice made before the fixed sides existed is the switch rotation_auto, read until the next choice
      */
-    static final String[] ROTATION_NAMES = {"Landscape", "Landscape (fixed)", "Reverse landscape (fixed)", "Automatic"};
+    static final String[] ROTATION_NAMES = {"横屏", "横屏（固定）", "反向横屏（固定）", "自动"};
     static final int ROTATION_LANDSCAPE = 0, ROTATION_FIXED = 1, ROTATION_REVERSE = 2, ROTATION_AUTO = 3;
     static int rotation(Context c) { return of(c).getInt("rotation", of(c).getBoolean("rotation_auto", false) ? ROTATION_AUTO : ROTATION_LANDSCAPE); }
     static void rotation(Context c, int r) { of(c).edit().putInt("rotation", r).remove("rotation_auto").commit(); }
     static boolean rotationAuto(Context c) { return rotation(c) == ROTATION_AUTO; }
-    static final String[] DISPLAY_NAMES = {"Fit (keep aspect)", "Stretch to screen"};
+    static final String[] DISPLAY_NAMES = {"适应（保持宽高比）", "拉伸铺满屏幕"};
     static boolean stretch(Context c, String titleId) { return of(c).getBoolean(gameKey("stretch", titleId), false); }
     static void stretch(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("stretch", titleId), on).commit(); }
     /** The in-game panel's Picture size (per game): the picture's share of its fitted or stretched size, PictureFit.SIZE_MIN..100 % (DM_VK_PICTURE_SIZE; 100, the default, is not passed) */
@@ -375,7 +375,7 @@ public final class Prefs {
     static String recName(Context c, String titleId, String setting, String v) {
         if (setting.equals(Recommend.RES_PRESET)) { ResPresets.Preset p = ResPresets.of(ResPresets.presets(Profile.of(titleId)), v); return p == null ? v : p.label; }
         if (setting.equals(Recommend.DRIVER)) {
-            if (v.equals("system")) return "System";
+            if (v.equals("system")) return "系统";
             for (GpuDriver.Info i : GpuDriver.installed(c)) if (i.dir.getName().equals(v)) return i.name;
         }
         if (v.equals("on") || v.equals("off")) return v.equals("on") ? "On" : "Off";
@@ -386,7 +386,7 @@ public final class Prefs {
             return n.contains(" (") ? n.substring(0, n.indexOf(" (")) : n;
         }
         if (setting.equals(Recommend.DRS)) { int i = Recommend.index(Recommend.DRS_VALUES, v); return i < 0 ? v : DRS_NAMES[i]; }
-        if (setting.equals(Recommend.FPS_CAP)) return v.equals("own") ? "the game's own" : v + " fps";
+        if (setting.equals(Recommend.FPS_CAP)) return v.equals("own") ? "游戏自带" : v + " 帧";
         return v;
     }
 
@@ -394,11 +394,11 @@ public final class Prefs {
     static String recCardName(Context c, String titleId, String setting, String v) {
         String n = recName(c, titleId, setting, v);
         if (v.equals("on") || v.equals("off")) {
-            String what = setting.equals(Recommend.HOLD60) ? "Hold 60" : setting.startsWith(Recommend.OPTION) ? optionLabel(titleId, setting) : Recommend.label(setting);
+            String what = setting.equals(Recommend.HOLD60) ? "帧率锁定 60" : setting.startsWith(Recommend.OPTION) ? optionLabel(titleId, setting) : Recommend.label(setting);
             return what + " " + v;
         }
         if (setting.equals(Recommend.FPS_CAP)) return n + " cap";
-        if (setting.equals(Recommend.DRS)) return "Dynamic resolution " + n;
+        if (setting.equals(Recommend.DRS)) return "动态分辨率 " + n;
         return n;
     }
     private static String optionLabel(String titleId, String setting) {
@@ -414,15 +414,15 @@ public final class Prefs {
     /** Whether this game's frame limit only paces the presents (game.tsv fps_limit_present): the cap screens add PRESENT_ONLY_NOTE */
     static boolean presentOnly(String titleId) { Profile p = Profile.of(titleId); return p != null && p.presentOnly && !p.hasFpsVariant(); }   // !hasFpsVariant: a variant fixes the speed (FPS_VARIANT_NOTE)
     // Warn about game speed when only presentation is paced.
-    static final String PRESENT_ONLY_NOTE = "Experimental for this game. Changing the frame rate may change game speed or cause bugs.";
+    static final String PRESENT_ONLY_NOTE = "对此游戏为实验性。更改帧率可能改变游戏速度或引发 bug。";
     // a frame rate that starts another version of the game (Profile.fpsVariant: Animal Crossing: New Horizons' 60 fps, with tmouh's speed fix)
     static boolean fpsVariant(String titleId) { Profile p = Profile.of(titleId); return p != null && p.hasFpsVariant(); }
-    static final String FPS_VARIANT_NOTE = "60 fps plays the game with its speed fixed for 60 fps. Your pick applies at the next start.";
-    static final String FPS_VARIANT_MISSING = "60 fps is not in this game's build, so the game started at its own frame rate. Build the game again to add it.";
+    static final String FPS_VARIANT_NOTE = "60 fps 以固定为 60 fps 的游戏速度运行游戏。所选设置在下次启动时生效。";
+    static final String FPS_VARIANT_MISSING = "此游戏的构建里没有 60 fps，游戏以其自带帧率启动了。请重新构建游戏以加入该模式。";
 
     static boolean dlssGame(String titleId) { Profile p = Profile.of(titleId); return p != null && p.dlss; }
     static final int[][] DRS = {{100, 100}, {80, 100}, {70, 100}, {60, 100}, {50, 100}, {40, 100}, {30, 100}};   // 30 %: the game's rate table stops at 3x (640x360 at 1080p)
-    static final String[] DRS_NAMES = {"Off", "80%", "70%", "60%", "50%", "40%", "30%"};   // the lowest render size, as % of the window (always up to 100 %)
+    static final String[] DRS_NAMES = {"关", "80%", "70%", "60%", "50%", "40%", "30%"};   // the lowest render size, as % of the window (always up to 100 %)
     static final int DRS_DEFAULT = 5;   // 40-100 %
     static int drs(Context c) { int v = of(c).getInt("drs2", DRS_DEFAULT); return v >= 0 && v < DRS.length ? v : DRS_DEFAULT; }
     static void drsDefault(Context c, int v) { of(c).edit().putInt("drs2", v).commit(); }

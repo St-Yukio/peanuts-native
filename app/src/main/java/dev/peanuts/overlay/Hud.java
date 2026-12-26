@@ -105,7 +105,7 @@ public final class Hud {
     /** The GPU driver's name for the DRV row (null: the system driver) */
     public static void driver(String label) {
         String s = FrameStats.shortDriver(label);
-        driver = s.isEmpty() ? "System" : s;
+        driver = s.isEmpty() ? "系统" : s;
     }
 
     /** One row: its group (0 the frames, 1 the phone, 2 the driver), label, value, icon (IconSpan, -1 none) and value colour; {@code hist} is the histogram's placeholder */
@@ -160,7 +160,7 @@ public final class Hud {
         if (has.test("fg") && gen != null && (rate[3] == 1 || rate[3] == 2)) rows.add(row(0, "FG", gen, -1, 0));   // the generator under the frame rate (Overlay.tick sets it)
         float low = n >= 10 ? FrameStats.onePercentLowFps(frames, n) : Float.NaN;
         if (low1 && !Float.isNaN(low)) rows.add(row(0, "1% low", fmt("%.0f", low), -1, FrameStats.lowLevel(low, target)));
-        if (ft) rows.add(row(0, "Frame", fmt("%.1f ms", rate[2]), -1, pace));
+        if (ft) rows.add(row(0, "帧时间", fmt("%.1f ms", rate[2]), -1, pace));
         if (has.test("gpu")) {
             String gpuVal = gpuText(rate[5], fresh);
             if (!gpuVal.isEmpty()) rows.add(row(0, "GPU", gpuVal, -1, 0));
@@ -173,14 +173,14 @@ public final class Hud {
         }
         if (has.test("power")) {
             float w = power(c, charging);
-            if (!Float.isNaN(w)) rows.add(row(1, "Power", (charging ? "+" : "") + fmt("%.1f W", w), IconSpan.POWER, 0));
+            if (!Float.isNaN(w)) rows.add(row(1, "功耗", (charging ? "+" : "") + fmt("%.1f W", w), IconSpan.POWER, 0));
         }
         String battery = FrameStats.batteryText(has.test("battery"), batTemp, batLevel);
-        if (!battery.isEmpty()) rows.add(row(1, "Battery", battery, IconSpan.BATTERY, FrameStats.batteryLevel(batTemp)));
+        if (!battery.isEmpty()) rows.add(row(1, "电量", battery, IconSpan.BATTERY, FrameStats.batteryLevel(batTemp)));
         // Game: the app's own resident memory; RAM: the phone's used / total (" low" when it runs short)
-        if (has.test("gamemem") && rss >= 0) rows.add(row(1, "Game", fmt("%.1f GB", rss / GIB), IconSpan.GAME, 0));
+        if (has.test("gamemem") && rss >= 0) rows.add(row(1, "游戏内存", fmt("%.1f GB", rss / GIB), IconSpan.GAME, 0));
         if (has.test("ram")) {
-            if (memTotal > 0) rows.add(row(1, "RAM", fmt("%.1f / %.1f GB", (memTotal - memAvail) / GIB, memTotal / GIB) + (memLow ? " low" : ""), IconSpan.RAM,
+            if (memTotal > 0) rows.add(row(1, "RAM", fmt("%.1f / %.1f GB", (memTotal - memAvail) / GIB, memTotal / GIB) + (memLow ? " 偏低" : ""), IconSpan.RAM,
                     FrameStats.ramLevel(memTotal - memAvail, memTotal, memLow)));
         }
         String drv = driver;
@@ -465,7 +465,7 @@ public final class Hud {
             int lv = FrameStats.ramLevel(memTotal - memAvail, memTotal, memLow);
             if (has.test("ram") || lv > 0) {
                 icon(d, IconSpan.RAM, lv);
-                put(d, String.format(Locale.ROOT, "%.1f GB", (memTotal - memAvail) / GIB) + (memLow ? " low" : ""), secondary(lv), SECONDARY_SIZE, false);
+                put(d, String.format(Locale.ROOT, "%.1f GB", (memTotal - memAvail) / GIB) + (memLow ? " 偏低" : ""), secondary(lv), SECONDARY_SIZE, false);
             }
         }
         if (s.length() > 0 && d.length() > 0) s.append(s.length() > chipEnd ? '\u2003' : '\u2002');   // both groups: an em space, twice the room between items, so they read without a line (after the frame rate segment alone, its own tint sets it apart)
