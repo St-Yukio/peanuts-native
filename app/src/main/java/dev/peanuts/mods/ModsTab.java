@@ -225,7 +225,7 @@ public final class ModsTab {
         };
         if (cheats >= SEARCH_FROM) {
             search = new EditText(a);
-            search.setHint("Search " + cheats + " cheats");
+            search.setHint("搜索 " + cheats + " 条金手指");
             search.setSingleLine(true);
             search.setTextSize(14);
             search.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -240,7 +240,7 @@ public final class ModsTab {
             search.setOnFocusChangeListener(toFirstRow);
             top.addView(search, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         }
-        if (part != MODS && cheats > 0) host.action("X", "All off", () -> allOff(s));
+        if (part != MODS && cheats > 0) host.action("X", "全部关闭", () -> allOff(s));
         if (part != MODS && search != null) box.addView(top);
 
         // The cheats, by group
@@ -256,12 +256,12 @@ public final class ModsTab {
             }
         }
         if (part == MODS) { /* the cheats are the Cheats tab's */ }
-        else if (cheats == 0) box.addView(note(a, "No cheats for this game: add them on the game's page, Mods & Cheats."));
-        else box.addView(note(a, "A switch acts at once and is kept for the next start. Cheated values are stored when the game saves."));
+        else if (cheats == 0) box.addView(note(a, "此游戏还没有金手指：请在游戏页面的「Mod 与金手指」中添加。"));
+        else box.addView(note(a, "开关立即生效并保留到下次启动。修改后的数值会在游戏存档时保存。"));
 
         // The mods
         if (!mods.isEmpty()) {
-            if (part != MODS) box.addView(head(a, "Mods"));   // the Mods tab has its name in the header
+            if (part != MODS) box.addView(head(a, "Mod"));   // the Mods tab has its name in the header
             for (ModStore.Mod m : mods) {
                 View r = modRow(s, m, gameDir, packDir);
                 if (s.firstMod == null) s.firstMod = r;
@@ -448,13 +448,13 @@ public final class ModsTab {
         if (b.field == null) return CheatStatus.line(b.cheat, bad(b), b.inHost, b.reason);
         String l = CheatStatus.line(b.cheat, bad(b), b.inHost, b.reason, b.number);
         if (bad(b)) return l;
-        if (changed(b)) l += " The file's own number is " + b.cheat.value() + ".";
-        return b.later ? l + " The new number is in the game from the next start." : l;
+        if (changed(b)) l += " 文件中的原数值为 " + b.cheat.value() + ".";
+        return b.later ? l + "新数值将从下次启动起在游戏中生效。" : l;
     }
 
     // ---- A Value cheat's number (Part F) ----
 
-    static final String FIELD_LINE = "Left and right change the number, A types one.";
+    static final String FIELD_LINE = "左右键调整数值，A 键输入数值。";
     private static final java.util.concurrent.ExecutorService IO = java.util.concurrent.Executors.newSingleThreadExecutor();
 
     /**
@@ -567,7 +567,7 @@ public final class ModsTab {
         t.setBackground(g);
         t.setFocusable(false);
         t.setClickable(true);
-        t.setContentDescription(sign.equals("+") ? "One more" : "One less");
+        t.setContentDescription(sign.equals("+") ? "加一" : "减一");
         t.setOnClickListener(click);
         return t;
     }
@@ -577,9 +577,9 @@ public final class ModsTab {
         boolean set = changed(b);
         b.field.setText(Long.toString(b.number));
         b.field.setTextColor(set ? YELLOW : TEXT);
-        b.field.setContentDescription(b.cheat.name + ", number " + b.number + (set ? ", the file has " + b.cheat.value() : ""));
+        b.field.setContentDescription(b.cheat.name + "，编号 " + b.number + (set ? "，文件原值为 " + b.cheat.value() : ""));
         if (b.mark == null) return;
-        b.mark.setText("File: " + b.cheat.value());
+        b.mark.setText("文件原值：" + b.cheat.value());
         b.mark.setVisibility(set ? View.VISIBLE : View.GONE);
     }
 
@@ -642,7 +642,7 @@ public final class ModsTab {
         Context c = db.getContext();
         long max = CheatValues.max(b.cheat.valueWidth);
         EditText e = new EditText(c);   // the field alone: Sheet puts it in its column, on the panel's edges
-        e.setHint("0 to " + max);   // no message line: in landscape the keyboard leaves room for the title, the field and the buttons only
+        e.setHint("0 至 " + max);   // no message line: in landscape the keyboard leaves room for the title, the field and the buttons only
         e.setInputType(InputType.TYPE_CLASS_NUMBER);
         e.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_FULLSCREEN);
         e.setSingleLine(true);
@@ -650,7 +650,7 @@ public final class ModsTab {
         e.setText(Long.toString(b.number));
         e.setSelection(0, e.getText().length());   // typing replaces it
         AlertDialog d = db.setTitle(b.cheat.name).setView(e)
-                .setPositiveButton("Set", (x, w) -> typed(s, b, e.getText().toString())).setNegativeButton("Cancel", null).create();
+                .setPositiveButton("设置", (x, w) -> typed(s, b, e.getText().toString())).setNegativeButton("取消", null).create();
         e.setOnEditorActionListener((v, id, ev) -> {
             boolean enter = ev != null && ev.getKeyCode() == KeyEvent.KEYCODE_ENTER && ev.getAction() == KeyEvent.ACTION_DOWN;
             if (id != EditorInfo.IME_ACTION_DONE && !enter) return false;
@@ -691,7 +691,7 @@ public final class ModsTab {
         Context c = db.getContext();
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(c);   // Sheet puts the scroll below on the panel's edges
         box.text(line(b));
-        box.note("From " + b.source + "." + (b.group.isEmpty() ? "" : " In " + b.group + "."));
+        box.note("来自 " + b.source + "。" + (b.group.isEmpty() ? "" : "分组：" + b.group + "。"));
         TextView code = new TextView(c);
         code.setText(String.join("\n", changed(b) ? CheatValues.lines(b.cheat, b.number) : b.cheat.lines));   // with the number set in the tab
         code.setTypeface(Typeface.MONOSPACE);
@@ -700,8 +700,8 @@ public final class ModsTab {
         android.widget.ScrollView sv = new android.widget.ScrollView(c);
         sv.setFocusable(false);   // as AlertDialog's own message: the controller's focus goes to the buttons
         sv.addView(box);
-        db.setTitle(b.cheat.name).setView(sv).setNegativeButton("Close", null);
-        if (changed(b)) db.setNeutralButton("Reset", (x, w) -> setNumber(s, b, b.cheat.value(), true));   // the file's own number again (its kept one is forgotten)
+        db.setTitle(b.cheat.name).setView(sv).setNegativeButton("关闭", null);
+        if (changed(b)) db.setNeutralButton("重置", (x, w) -> setNumber(s, b, b.cheat.value(), true));   // the file's own number again (its kept one is forgotten)
         AlertDialog d = db.create();
         d.setOnKeyListener((di, k, e) -> {   // B closes; A presses the focused button (Close first), or closes when none has the focus
             if (k != confirmKey && k != backKey) return false;
@@ -756,7 +756,7 @@ public final class ModsTab {
         name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.END);
         r.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        TextView chip = chip(c, m.misplaced() ? "Not read" : m.hasCode() ? "Needs a build" : "Next start");   // as the Mods section's (ModsSection.modRow)
+        TextView chip = chip(c, m.misplaced() ? "未读取" : m.hasCode() ? "需要构建" : "下次启动");   // as the Mods section's (ModsSection.modRow)
         if (m.hasCode()) { chip.setTextColor(0xFF2A1D0C); ((GradientDrawable) chip.getBackground()).setColor(YELLOW); }
         r.addView(chip);
         Switch sw = new Switch(c);
@@ -801,19 +801,19 @@ public final class ModsTab {
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(LinearLayout.VERTICAL);
         TextView t = new TextView(c);
-        t.setText("Restart the game to apply");
+        t.setText("重启游戏以应用");
         t.setTextSize(13);
         t.setTypeface(Typeface.DEFAULT_BOLD);
         t.setTextColor(0xFF2A1D0C);
         col.addView(t);
         TextView n = new TextView(c);
-        n.setText("Save in the game first");
+        n.setText("请先在游戏内存档");
         n.setTextSize(12);
         n.setTextColor(0xFF2A1D0C);
         col.addView(n);
         bar.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         Button go = new Button(c);
-        go.setText("Restart");
+        go.setText("重启");
         go.setAllCaps(false);
         go.setTextColor(YELLOW);
         GradientDrawable gb = new GradientDrawable();
@@ -821,8 +821,8 @@ public final class ModsTab {
         gb.setCornerRadius(999);
         go.setBackground(gb);
         go.setOnClickListener(v -> {
-            AlertDialog d = dialog(s.a).setTitle("Restart the game?").setMessage("The game stops and starts again with the mods as they are now. Progress since the last save is lost.")
-                    .setPositiveButton("Restart", (x, w) -> CheatsBridge.restart(s.a)).setNegativeButton("Keep playing", null).create();
+            AlertDialog d = dialog(s.a).setTitle("重启游戏？").setMessage("游戏将停止并以当前的 Mod 状态重新启动。上次存档之后的进度会丢失。")
+                    .setPositiveButton("重启", (x, w) -> CheatsBridge.restart(s.a)).setNegativeButton("继续游戏", null).create();
             d.setOnKeyListener((di, k, e) -> {
                 if (k != confirmKey && k != backKey) return false;
                 if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
@@ -887,8 +887,8 @@ public final class ModsTab {
         l.setOrientation(LinearLayout.HORIZONTAL);
         l.setGravity(Gravity.CENTER_VERTICAL);
         l.setPadding(0, Math.round(14 * dp), 0, 0);
-        String[][] k = cheats ? new String[][] {{"A", "Switch"}, {"Y", "Details"}, {"X", "All off"}, {"L R", "Tabs"}, {"B", "Close"}}
-                : new String[][] {{"A", "Switch"}, {"L R", "Tabs"}, {"B", "Close"}};   // Y and X act on cheats only (no All off without them)
+        String[][] k = cheats ? new String[][] {{"A", "切换"}, {"Y", "详情"}, {"X", "全部关闭"}, {"L R", "切页"}, {"B", "关闭"}}
+                : new String[][] {{"A", "切换"}, {"L R", "切页"}, {"B", "关闭"}};   // Y and X act on cheats only (no All off without them)
         for (String[] x : k) {
             TextView g = chip(c, x[0]);
             g.setTextColor(TEXT);

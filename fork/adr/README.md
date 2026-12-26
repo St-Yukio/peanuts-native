@@ -66,3 +66,4 @@ commit 短 hash 列表
 | [0022](0022-stage-c-ui-mainactivity-gameareas-gamehelp.md) | 阶段 C 批 3n：MainActivity 中文化，GameAreas/GameHelp 行标题统一切换中文 | active | P1-C |
 | [0023](0023-stage-c-ui-readiness-catalog-about.md) | 阶段 C 批 3o：ReadinessActivity / GameCatalogPage / AboutPage 界面中文化 | active | P1-C |
 | [0024](0024-stage-c-ui-librarysettings-cheat-kits.md) | 阶段 C 批 3p：LibrarySettings / CheatImportUi / KitsPage 界面中文化 | active | P1-C |
+| [0025](0025-stage-c-ui-core1-mods-peanuts-mii.md) | 阶段 C 批 3q（核心 1）：ModsTab / PeanutsTab / InGamePanel / Mii 系列界面中文化 | active | P1-C |
