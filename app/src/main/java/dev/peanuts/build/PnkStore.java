@@ -155,7 +155,7 @@ public final class PnkStore {
         Objects.requireNonNull(in, "in");
         Objects.requireNonNull(destFile, "destFile");
         if (maxBytes <= 0) {
-            throw new IllegalArgumentException("maxBytes must be positive: " + maxBytes);
+            throw new IllegalArgumentException("maxBytes 必须是正数：" + maxBytes);
         }
         File parent = destFile.getParentFile();
         if (parent != null) {
@@ -171,13 +171,13 @@ public final class PnkStore {
                 while ((n = in.read(buf)) > 0) {
                     total += n;
                     if (total > maxBytes) {
-                        throw new IOException("Kit file exceeds " + (maxBytes >> 20) + " MB limit.");
+                        throw new IOException("套件文件是空的。" + (maxBytes >> 20) + "套件文件超过了 ");
                     }
                     out.write(buf, 0, n);
                 }
             }
             if (total == 0) {
-                throw new IOException("Kit file is empty.");
+                throw new IOException(" MB 的上限。");
             }
             moveReplacing(tmp, destFile);
             moved = true;
@@ -227,7 +227,7 @@ public final class PnkStore {
         boolean done = false;
         try {
             PnkImporter.InstallResult result = importer.installKit(probe, pnk, fresh, allowTier2);
-            if (!id.equalsIgnoreCase(result.titleId)) throw new IOException("the kit installed is of another game (" + result.titleId + ")");
+            if (!id.equalsIgnoreCase(result.titleId)) throw new IOException("已安装的套件属于另一款游戏（" + result.titleId + ")");
             String archiveSha = (pnk != null && pnk.isFile()) ? sha256File(pnk) : null;
             InstalledKit kit = writeMeta(fresh, id, probe, result, archiveSha);
             if (dest.exists()) moveReplacing(dest, old);
@@ -707,7 +707,7 @@ public final class PnkStore {
             if (!key.matches("[a-z][a-z0-9_]*")) return "its game.tsv has a row that is not a key and its values (line " + n + ")";
             String value = line.indexOf('\t') < 0 ? "" : line.substring(line.indexOf('\t') + 1).trim();
             String bare = value.regionMatches(true, 0, "0x", 0, 2) ? value.substring(2) : value;
-            if ((key.equals("title_id") || key.equals("program_id")) && !bare.equalsIgnoreCase(id)) return "its game.tsv is of another game (" + key + " " + value + ")";
+            if ((key.equals("title_id") || key.equals("program_id")) && !bare.equalsIgnoreCase(id)) return "它的 game.tsv 属于另一款游戏（" + key + " " + value + ")";
         }
         if (tierLevel < 2) return null;
         Map<String, List<String>> mine = codeRows(kitGameTsv), theirs = codeRows(base);
@@ -739,7 +739,7 @@ public final class PnkStore {
                 if (n.equals("profile/game.tsv")) {
                     try (InputStream in = zip.getInputStream(e)) { out = readAllBytes(in); }
                 } else if (n.equals("game.tsv") || n.endsWith("/game.tsv")) {
-                    throw new IOException("it holds a game.tsv outside its profile (" + n + ")");
+                    throw new IOException("它把 game.tsv 放在了它的配置之外（" + n + ")");
                 }
             }
         }
@@ -764,7 +764,7 @@ public final class PnkStore {
                 if (n.equals("profile/patches.tsv")) {
                     try (InputStream in = zip.getInputStream(e)) { kitPatches = readAllBytes(in); }
                 } else if (n.equals("patches.tsv") || n.endsWith("/patches.tsv")) {
-                    throw new IOException("it holds patch tables outside its profile (" + n + ")");
+                    throw new IOException("它把补丁表放在了它的配置之外（" + n + ")");
                 }
             }
         }
@@ -914,7 +914,7 @@ public final class PnkStore {
         if (!kitBuilds.isEmpty()) return resolveShaderDirs(kit, kitBuilds, gameTsv != null ? parseGameTsvMeta(gameTsv) : null, buildSelector);
         File[] sets = new File(kit, "shaders").listFiles(File::isDirectory);
         if (sets != null && sets.length > 1) {
-            throw new IOException("The .pnk kit of " + id + " has " + sets.length + " shader sets; this app takes a kit with one unless kit.toml declares [builds]");
+            throw new IOException(" 的 .pnk 套件有 " + id + " has " + sets.length + "找不到 ");
         }
         return sets != null && sets.length == 1 ? Collections.singletonList(sets[0]) : Collections.emptyList();
     }
@@ -927,7 +927,7 @@ public final class PnkStore {
         String id = requireTitleId(titleId);
         InstalledKit meta = installedMeta(pnkRoot, id);
         File kit = kitDir(pnkRoot, id);
-        if (meta == null || !kit.isDirectory()) throw new IOException("No installed .pnk kit found for " + id);
+        if (meta == null || !kit.isDirectory()) throw new IOException(" 已安装的 .pnk 套件" + id);
         Files.createDirectories(cacheDir.toPath());
         File out = new File(cacheDir, id + "-" + (meta.contentSha256 == null ? "unknown" : meta.contentSha256) + ".zip");
         if (meta.contentSha256 == null || !out.isFile()) {
@@ -1678,7 +1678,7 @@ public final class PnkStore {
     private static void copyModule(File kitRoot, File srcDir, File tmpDest, boolean profile) throws IOException {
         if (!srcDir.isDirectory()) return;
         if (!isInside(kitRoot, srcDir)) {
-            throw new IOException("Kit subdirectory escapes kit directory: " + srcDir.getName());
+            throw new IOException("套件的子目录越出了套件目录：" + srcDir.getName());
         }
         copyModule(kitRoot, srcDir, srcDir, tmpDest, profile);
     }
@@ -1712,7 +1712,7 @@ public final class PnkStore {
     private static void reserved(String rel, boolean profile) throws IOException {
         String name = rel.substring(rel.lastIndexOf('/') + 1).toLowerCase(Locale.ROOT);
         if ((name.equals("game.tsv") || name.equals("patches.tsv")) && !(profile && rel.equals(name)))
-            throw new IOException("The .pnk kit holds " + name + " outside its profile (" + rel + ")");
+            throw new IOException(".pnk 套件把 " + name + " 放在了它的配置之外（" + rel + ")");
     }
 
     /** A map larger than one kit entry can be split into numbered files in the same shader set.
@@ -1720,15 +1720,15 @@ public final class PnkStore {
     private static void joinShaderMap(File shaderDir, File tmp) throws IOException {
         if (!shaderDir.isDirectory()) return;
         String[] parts = shaderDir.list((dir, name) -> name.startsWith("shader_map.part") && name.endsWith(".tsv"));
-        if (parts == null) throw new IOException("Cannot list shader set: " + shaderDir.getName());
+        if (parts == null) throw new IOException("列不出着色器组：" + shaderDir.getName());
         if (parts.length == 0) return;
         if (new File(shaderDir, "shader_map.tsv").exists())
-            throw new IOException("Shader set contains both shader_map.tsv and its parts");
+            throw new IOException("着色器组里同时有 shader_map.tsv 和它的分片");
         try (OutputStream out = Files.newOutputStream(confinedChild(tmp, "shader_map.tsv").toPath())) {
             for (int i = 1; i <= parts.length; i++) {
                 String name = "shader_map.part" + i + "-of-" + parts.length + ".tsv";
                 File part = confinedChild(shaderDir, name);
-                if (!isReadableInside(shaderDir, part)) throw new IOException("Missing or empty shader map part: " + name);
+                if (!isReadableInside(shaderDir, part)) throw new IOException("着色器映射的分片缺失或为空：" + name);
                 Files.copy(part.toPath(), out);
             }
         }
@@ -1737,7 +1737,7 @@ public final class PnkStore {
     /** The files of a kit folder whose names are in `names`, at its top, into the game's folder; game.tsv or patches.tsv anywhere in it is refused */
     private static void copyNamed(File kitRoot, File srcDir, File tmpDest, Set<String> names) throws IOException {
         if (!srcDir.isDirectory()) return;
-        if (!isInside(kitRoot, srcDir)) throw new IOException("Kit subdirectory escapes kit directory: " + srcDir.getName());
+        if (!isInside(kitRoot, srcDir)) throw new IOException("套件的子目录越出了套件目录：" + srcDir.getName());
         List<File> all = new ArrayList<>();
         collectFiles(srcDir, all);
         all.sort(Comparator.comparing(f -> rel(srcDir, f)));
@@ -2252,7 +2252,7 @@ public final class PnkStore {
 
     private static List<File> resolveShaderModeDirs(File kitRoot, String mode) throws IOException {
         if (mode == null || mode.isEmpty()) {
-            throw new IOException("Unknown shader mode: " + mode);
+            throw new IOException("未知的着色器模式：" + mode);
         }
         List<String> relDirs = new ArrayList<>(2);
         if ("base".equals(mode)) {
@@ -2261,7 +2261,7 @@ public final class PnkStore {
             String dir = mode.substring("base+".length());
             validateShaderSubdir(dir, mode);
             if ("base".equals(dir)) {
-                throw new IOException("Invalid shader mode (base+base): " + mode);
+                throw new IOException("着色器模式无效（base+base）：" + mode);
             }
             relDirs.add("base");
             relDirs.add(dir);
@@ -2270,7 +2270,7 @@ public final class PnkStore {
             validateShaderSubdir(dir, mode);
             relDirs.add(dir);
         } else {
-            throw new IOException("Unknown shader mode: " + mode);
+            throw new IOException("未知的着色器模式：" + mode);
         }
 
         String kitCanon = kitRoot.getCanonicalPath();
@@ -2278,7 +2278,7 @@ public final class PnkStore {
         File shadersRoot = new File(kitRoot, "shaders");
         String shadersCanon = shadersRoot.getCanonicalPath();
         if (!shadersCanon.startsWith(kitPrefix)) {
-            throw new IOException("Shaders directory escapes kit directory");
+            throw new IOException("着色器目录越出了套件目录");
         }
         String shadersPrefix = shadersCanon.endsWith(File.separator) ? shadersCanon : shadersCanon + File.separator;
 
@@ -2287,7 +2287,7 @@ public final class PnkStore {
             File target = new File(shadersRoot, rel);
             String targetCanon = target.getCanonicalPath();
             if (!targetCanon.startsWith(shadersPrefix)) {
-                throw new IOException("Shader directory escapes shaders root: " + rel);
+                throw new IOException("着色器目录越出了 shaders 根目录：" + rel);
             }
             resolved.add(target);
         }
@@ -2296,18 +2296,18 @@ public final class PnkStore {
 
     private static void validateShaderSubdir(String dir, String mode) throws IOException {
         if (dir == null || dir.isEmpty() || !dir.equals(dir.trim())) {
-            throw new IOException("Invalid shader directory in mode: " + mode);
+            throw new IOException("此模式下着色器目录无效：" + mode);
         }
         if (dir.indexOf('\0') >= 0 || dir.indexOf('\\') >= 0 || dir.indexOf('\r') >= 0 || dir.indexOf('\n') >= 0 || dir.indexOf(':') >= 0) {
-            throw new IOException("Invalid shader directory in mode: " + mode);
+            throw new IOException("此模式下着色器目录无效：" + mode);
         }
         if (dir.startsWith("/") || dir.endsWith("/") || dir.contains("//")) {
-            throw new IOException("Invalid shader directory in mode: " + mode);
+            throw new IOException("此模式下着色器目录无效：" + mode);
         }
         String[] segs = dir.split("/", -1);
         for (String seg : segs) {
             if (seg.isEmpty() || ".".equals(seg) || "..".equals(seg)) {
-                throw new IOException("Invalid shader directory segment in mode: " + mode);
+                throw new IOException("此模式下着色器目录的这一段无效：" + mode);
             }
         }
     }

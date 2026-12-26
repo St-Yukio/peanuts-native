@@ -174,14 +174,14 @@ final class SavesFolder {
         String diff = SaveStore.scan(from).diff(SaveStore.scan(stage));   // every file's SHA-256 as well, as a backup is checked: a short read keeps the size of nothing
         if (diff != null) throw new IOException("the copy of " + from + " does not match it (" + diff + ")");
         if (to.exists() && !deleteEmpty(to)) throw new IOException(to + " is in the way");
-        if (!stage.renameTo(to)) throw new IOException("cannot rename " + stage + " to " + to);
+        if (!stage.renameTo(to)) throw new IOException("无法重命名 " + stage + " 至 " + to);
     }
 
     /** Copies a tree, counting files and bytes; no attributes (FUSE /sdcard has no xattrs), but each file keeps its time (shown in the question: DefaultSaves.ask) */
     private static void copyTree(File from, File to, long[] n) throws IOException {
         if (Files.isSymbolicLink(from.toPath())) return;
         if (from.isDirectory()) {
-            if (!to.isDirectory() && !to.mkdirs()) throw new IOException("cannot create " + to);
+            if (!to.isDirectory() && !to.mkdirs()) throw new IOException("无法创建 " + to);
             File[] l = from.listFiles();
             if (l != null) for (File f : l) copyTree(f, new File(to, f.getName()), n);
         } else {

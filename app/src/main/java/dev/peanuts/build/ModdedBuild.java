@@ -128,10 +128,10 @@ public final class ModdedBuild {
      * none runs; elapsedMs: how long it has run; waits: it waits for another build, an install or a delete; failed: why its last try failed, null: none
      */
     public static String waitText(String name, boolean stale, int percent, long elapsedMs, boolean waits, String failed) {
-        StringBuilder b = new StringBuilder(name).append(stale ? " has code mods on, and their build with mods was made for another version of the app or the game. It has to be made again. "
-                : " has code mods on, and their build with mods is not ready yet. ");
+        StringBuilder b = new StringBuilder(name).append(stale ? " 已启用代码 Mod，但其含 Mod 构建对应的是旧版应用或游戏，需要重新构建。"
+                : " 已启用代码 Mod，但含 Mod 构建尚未就绪。");
         if (percent >= 0) {
-            b.append("It is being made now: ").append(percent).append(" %");
+            b.append("当前正在构建：").append(percent).append(" %");
             String eta = eta(elapsedMs, percent);
             if (eta != null) b.append(", ready in ").append(eta);
             b.append(". ");
@@ -169,9 +169,9 @@ public final class ModdedBuild {
     public static String variantProblem(File variantPack) {
         if (!new File(variantPack, "pack.tsv").isFile()) return NOT_BUILT;
         List<String> modules = normalModules(variantPack);
-        if (modules == null || modules.isEmpty()) return "its build is not complete";
+        if (modules == null || modules.isEmpty()) return "构建不完整";
         for (String m : modules)
-            if (!new File(variantPack, m + ".patched.bin").isFile() || !new File(variantPack, m + ".fixups.tsv").isFile() || !new File(variantPack, m + ".android.key").isFile()) return "its build did not finish: " + m;
+            if (!new File(variantPack, m + ".patched.bin").isFile() || !new File(variantPack, m + ".fixups.tsv").isFile() || !new File(variantPack, m + ".android.key").isFile()) return "构建未完成：" + m;
         return null;
     }
 

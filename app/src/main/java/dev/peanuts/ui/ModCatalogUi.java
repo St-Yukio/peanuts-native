@@ -50,8 +50,8 @@ public final class ModCatalogUi {
     public static View row(Activity a, ModKitUi.Row row, String titleId, String gameName, String gameDir, String packDir, File modsDir, boolean enabled) {
         List<ModCatalog.Entry> all = catalog(a, titleId);
         if (all.isEmpty()) return null;
-        View v = row.make(all.size() == 1 ? all.get(0).name + ", tested in Peanuts Native" : all.size() + " mods tested in Peanuts Native",
-                Feel.row(x -> { if (!dev.peanuts.mods.CheatsPage.getMods()) Toasts.makeText(a, "Open the game's Mods & Cheats again to get mods.", Toast.LENGTH_LONG).show(); }));
+        View v = row.make(all.size() == 1 ? all.get(0).name + "（已在 Peanuts Native 测试）" : all.size() + " 个已在 Peanuts Native 测试的 Mod",
+                Feel.row(x -> { if (!dev.peanuts.mods.CheatsPage.getMods()) Toasts.makeText(a, "请重新打开游戏的「Mod 与金手指」页面以获取推荐 Mod。", Toast.LENGTH_LONG).show(); }));
         v.setEnabled(enabled);
         v.setAlpha(enabled ? 1f : 0.5f);
         return v;
@@ -72,7 +72,7 @@ public final class ModCatalogUi {
         Game g = new Game(titleId, gameName, gameVersion, gameDir, packDir, modsDir);
         List<ModCatalog.Entry> all = catalog(a, titleId);
         for (ModCatalog.Entry e : all) if (e.id.equals(entryId)) { entry(a, content, g, e); return; }
-        PUi.add(content, note(a, "Each mod comes from its makers' own site. Peanuts Native hosts none of them, and tried each on a device with the versions it names."), 12);
+        PUi.add(content, note(a, "所有 Mod 均来自原作者发布页。Peanuts Native 不托管文件，仅在实机上验证过所列版本。"), 12);
         boolean wide = a.getResources().getConfiguration().screenWidthDp >= 720;
         LinearLayout pair = null;
         for (int i = 0; i < all.size(); i++) {
@@ -125,18 +125,18 @@ public final class ModCatalogUi {
 
         ModSource src = e.source();
         LinearLayout facts = PUi.add(content, PUi.listCard(a), 12);
-        fact(a, facts, "user", "Made by", e.by, null);
+        fact(a, facts, "user", "作者", e.by, null);
         if (e.site != null) fact(a, facts, "link", "Site", host(e.site), v -> open(a, e.site));   // site is not a field every entry has
-        fact(a, facts, "key", "License", "download-install".equals(e.license) ? "You may download it and install it" : "ask-ok".equals(e.license) ? "Its makers were asked, and allow more" : e.license, null);
-        fact(a, facts, "download", "Comes from", "Its download page on " + host(src.link()) + ", in your browser. Add the zip with Add mod.", null);
-        if (e.kit != null) fact(a, facts, "kit", "Mod kit", "Converts it for your version of " + g.name + " when you add it", null);
+        fact(a, facts, "key", "License", "download-install".equals(e.license) ? "允许自行下载并安装" : "ask-ok".equals(e.license) ? "Its makers were asked, and allow more" : e.license, null);
+        fact(a, facts, "download", "来源", "在浏览器中打开 " + host(src.link()) + " 下载，然后通过「添加 Mod」导入压缩包。", null);
+        if (e.kit != null) fact(a, facts, "kit", "Mod 套件", "添加时会自动为你的 " + g.name + " 版本转换适配", null);
 
-        PUi.add(content, PUi.heading(a, "Tested in Peanuts Native"), 20);
+        PUi.add(content, PUi.heading(a, "Peanuts Native 实测记录"), 20);
         List<ModCatalog.Status> tests = new java.util.ArrayList<>(e.status);
         tests.sort((x, y) -> dev.peanuts.build.KitNotes.compare(y.mod, x.mod));
         LinearLayout box = PUi.add(content, PUi.card(a), 8);
         for (ModCatalog.Status s : tests) PUi.add(box, PUi.body(a, said(s)), box.getChildCount() == 0 ? 0 : 10);
-        PUi.add(content, note(a, "Peanuts Native hosts none of these files. Get opens the makers' site in your browser."), 12);
+        PUi.add(content, note(a, "Peanuts Native 不托管这些文件。「获取」会在浏览器中打开作者发布页。"), 12);
     }
 
     private static void fact(Activity a, LinearLayout box, String icon, String label, String value, View.OnClickListener tap) {
@@ -188,13 +188,13 @@ public final class ModCatalogUi {
         String how;
         switch (s.state) {
             case "works": how = "works"; break;
-            case "port": how = "plays through its mod kit"; break;
+            case "port": how = "借助 Mod 套件兼容 "; break;
             case "build": how = "plays with a build with mods"; break;
             case "broken": how = "does not work"; break;
             default: how = "is not tested yet"; break;
         }
         String day = KitsUi.day(s.date);
-        return "Version " + s.mod + " on game version " + s.game + " " + how + (day == null || s.device.equals("-") ? "." : ", tried" + (s.by == null ? "" : " by " + s.by) + " on " + day + " on " + s.device + ".")
+        return "Version " + s.mod + " on game version " + s.game + " " + how + (day == null || s.device.equals("-") ? "." : ", tried" + (s.by == null ? "" : "于 " + s.by) + " 在 " + day + " 测试。" + s.device + ".")
                 + (s.says.equals("-") ? "" : " " + s.says + ".");
     }
 
@@ -205,7 +205,7 @@ public final class ModCatalogUi {
     }
 
     private static String byLine(ModCatalog.Entry e) {
-        return "By " + e.by + ". From " + host(e.site != null ? e.site : e.source().link()) + ".";
+        return "By " + e.by + "，来源：" + host(e.site != null ? e.site : e.source().link()) + ".";
     }
 
     private static String host(String link) {

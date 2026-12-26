@@ -294,7 +294,7 @@ public final class Kits {
             for (String o : c[OPTIONS_COLUMN].split(";")) {
                 String[] f = o.split("\\|", -1);
                 if (f.length > 6 && !f[6].trim().isEmpty())   // trimmed, as Profile.parseOptions reads it
-                    return "its index row has an option with code words (option_patch " + f[0].trim() + "): only a signed kit may bring them";
+                    return "它的索引行里有一个带代码词的选项（option_patch " + f[0].trim() + "）：只有签名的套件才能带";
             }
         return null;
     }
@@ -501,7 +501,7 @@ public final class Kits {
         if (PnkStore.installedMeta(c, titleId) != null) return PnkStore.tables(PnkStore.dir(c), new File(c.getCacheDir(), "pnk-tables"), titleId);
         if (!remote()) return c.getAssets().open("pack/tools.zip");
         File f = kit(c, titleId);
-        if (f == null) throw new FileNotFoundException("no build kit for " + titleId + " on this phone");
+        if (f == null) throw new FileNotFoundException("这台手机上没有 " + titleId + " 的构建套件");
         return new FileInputStream(f);
     }
 
@@ -529,7 +529,7 @@ public final class Kits {
         Kit k = manifest(c).get(titleId);
         String newer = needsNewer(c, titleId);
         if (newer != null) log.line("build kit: the releases' newer kit of this game needs app " + newer + " or newer; this app keeps the one it has" + (k == null ? "" : " (" + k.version + ")"));
-        if (k == null) throw new BuildListener.Failure("This app version has no build kit for " + name + ". Update the app, then build it again.", BuildListener.OTHER);
+        if (k == null) throw new BuildListener.Failure("此应用版本没有 " + name + " 的构建套件。请更新应用，然后重新构建。", BuildListener.OTHER);
         File f = cached(c, k);
         if (f.isFile() && matches(f, k.sha256)) { log.line("build kit: " + k.file + " (" + k.version + ") in the cache, checked"); pin(c, k); return f; }
         if (f.isFile()) { log.line("build kit: " + k.file + " in the cache does not match its SHA-256: downloading it again"); f.delete(); }
@@ -581,8 +581,8 @@ public final class Kits {
 
     /** What the build card adds about the kit a build took: a kit file that is not checked, or the previous kit because the newer one was not downloaded */
     public static String builtWith(Context c, String titleId) {
-        return (isUnsigned(c, titleId) ? " Built with an unsigned build kit." : isUnchecked(c, titleId) ? " Built with a build kit that is not checked." : "")
-                + (fellBack(titleId) ? " Built with the previous build kit. The newer one could not be downloaded." : "");
+        return (isUnsigned(c, titleId) ? " 使用了未签名的构建套件。" : isUnchecked(c, titleId) ? " 使用了未经校验的构建套件。" : "")
+                + (fellBack(titleId) ? " 使用了上一版构建套件（最新版未能下载）。" : "");
     }
 
     /** After an app update: the kits no manifest of this version names go (packs keep what they play with, and a rebuild takes this version's kit) */
@@ -755,7 +755,7 @@ public final class Kits {
     private static final class Busy extends IOException { Busy(String m) { super(m); } }
 
     private static void download(Context c, Kit k, Progress p) throws IOException {
-        if (!allowed(c)) throw new IOException("downloads of build kits are not allowed");
+        if (!allowed(c)) throw new IOException("没有允许下载构建套件");
         File part = partOf(dir(c), k.sha256);   // its own: a build and the kits-ahead job may download the same kit at once
         HttpsURLConnection conn = open(BASE + k.file, CONNECT_MS, READ_MS, false);
         try (InputStream in = conn.getInputStream(); OutputStream out = new FileOutputStream(part)) {
@@ -780,9 +780,9 @@ public final class Kits {
         conn.setInstanceFollowRedirects(true);   // https to https only
         int code = conn.getResponseCode();
         String host = conn.getURL().getHost().toLowerCase(Locale.ROOT);
-        if (!HOSTS.contains(host)) { conn.disconnect(); throw new IOException("a download from " + host + ", not the releases"); }
-        if (code == 403 || code == 429) { conn.disconnect(); throw new Busy("GitHub answered HTTP " + code); }
-        if (code != 200) { conn.disconnect(); throw new IOException("GitHub answered HTTP " + code); }
+        if (!HOSTS.contains(host)) { conn.disconnect(); throw new IOException("下载来自 " + host + "，不是发布页"); }
+        if (code == 403 || code == 429) { conn.disconnect(); throw new Busy("GitHub 返回 HTTP " + code); }
+        if (code != 200) { conn.disconnect(); throw new IOException("GitHub 返回 HTTP " + code); }
         return conn;
     }
 
@@ -795,12 +795,12 @@ public final class Kits {
     /** Copies at most size bytes (more is an error) and returns their SHA-256 */
     static String copy(InputStream in, OutputStream out, long size, Progress p) throws IOException {
         MessageDigest md;
-        try { md = MessageDigest.getInstance("SHA-256"); } catch (NoSuchAlgorithmException e) { throw new IOException("no SHA-256", e); }
+        try { md = MessageDigest.getInstance("SHA-256"); } catch (NoSuchAlgorithmException e) { throw new IOException("已停止", e); }
         byte[] b = new byte[1 << 16];
         long n = 0, shown = 0;
         for (int k; (k = in.read(b)) > 0; ) {
             if (p != null && p.stopped()) throw new IOException("stopped");
-            if ((n += k) > size) throw new Mismatch("more bytes than the manifest's " + size);
+            if ((n += k) > size) throw new Mismatch("字节数超过了清单里的 " + size);
             out.write(b, 0, k);
             md.update(b, 0, k);
             if (p != null && n - shown >= (64 << 10)) { shown = n; p.at(n, size); }
@@ -918,13 +918,13 @@ public final class Kits {
         Map<String, String> head = new HashMap<>();
         for (String l : new String(tsv, StandardCharsets.UTF_8).split("\n")) { int t = l.indexOf('\t'); if (t > 0 && !l.startsWith("file\t")) head.put(l.substring(0, t), l.substring(t + 1)); }
         String id = head.getOrDefault("title_id", "");
-        if (!"1".equals(head.get("format")) || !id.matches("[0-9A-F]{16}")) return "it is not a build kit of a format this app knows";
-        if (!manifest(c).containsKey(id) && !baked(c).containsKey(id)) return "this app version has no game " + id;
+        if (!"1".equals(head.get("format")) || !id.matches("[0-9A-F]{16}")) return "它不是本应用认识的格式的构建套件";
+        if (!manifest(c).containsKey(id) && !baked(c).containsKey(id)) return "这个版本的应用里没有游戏 " + id;
         String dirPrefix = KIT_GAMES + id + "/", playPrefix = "profiles/" + id + ".";
         for (String n : files.keySet()) {
-            if (n.endsWith(".py") || n.endsWith(".pyc")) return "it holds code (" + n + ")";   // compiled code too, as an unsigned kit (unsignedInfo)
-            if (!n.equals("kit.tsv") && !n.startsWith(dirPrefix) && !n.startsWith(playPrefix)) return "it holds a file of another game (" + n + ")";
-            if (n.contains("..")) return "it holds a file outside its folder (" + n + ")";
+            if (n.endsWith(".py") || n.endsWith(".pyc")) return "它含有代码（" + n + ")";   // compiled code too, as an unsigned kit (unsignedInfo)
+            if (!n.equals("kit.tsv") && !n.startsWith(dirPrefix) && !n.startsWith(playPrefix)) return "它含有另一款游戏的文件（" + n + ")";
+            if (n.contains("..")) return "它含有自己文件夹之外的文件（" + n + ")";
         }
         Map<String, byte[]> own = apkFiles != null ? apkFiles.apply(id) : apkFiles(c, id);
         // its patch tables (patches.tsv) must be the app's own too (tablesProblem). A remote tools.zip has no patches.tsv; the APK carries its SHA-256 (apkFiles)
@@ -1005,7 +1005,7 @@ public final class Kits {
         try { u = unsignedInfo(c, part, sha, apkTable); }
         catch (IOException | IllegalArgumentException e) {
             part.delete();
-            throw new IOException("This unsigned build kit was not used: " + (e instanceof Refused ? e.getMessage() : "it is not a build kit") + ". Nothing was changed.");
+            throw new IOException("这个未签名构建套件没有使用：" + (e instanceof Refused ? e.getMessage() : "它不是构建套件") + "。未做任何更改。");
         }
         if (said(c, sha)) { take(c, part, u.titleId); return new Taken(u.titleId, false, null, true, null); }
         Files.move(part.toPath(), pending(c, sha).toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
@@ -1081,12 +1081,12 @@ public final class Kits {
         Map<String, String> head = new HashMap<>();
         for (String l : new String(tsv, StandardCharsets.UTF_8).split("\n")) { int t = l.indexOf('\t'); if (t > 0 && !l.startsWith("file\t")) head.putIfAbsent(l.substring(0, t), l.substring(t + 1)); }
         String id = head.getOrDefault("title_id", "");
-        if (!"1".equals(head.get("format")) || !id.matches("[0-9A-F]{16}")) throw new Refused("it is not a build kit of a format this app knows");
+        if (!"1".equals(head.get("format")) || !id.matches("[0-9A-F]{16}")) throw new Refused("它不是本应用认识的格式的构建套件");
         String dirPrefix = KIT_GAMES + id + "/", playPrefix = "profiles/" + id + ".";
         java.util.Set<String> play = new java.util.HashSet<>(Arrays.asList(playPrefix + "profile.bin", playPrefix + "seed", playPrefix + "programs"));
         for (String n : files.keySet()) {
-            if (n.contains("..") || n.startsWith("/") || n.contains("\\")) throw new Refused("it holds a file outside its folder (" + n + ")");
-            if (!n.equals("kit.tsv") && !n.startsWith(dirPrefix) && !play.contains(n)) throw new Refused("it holds a file that is not its game's (" + n + ")");
+            if (n.contains("..") || n.startsWith("/") || n.contains("\\")) throw new Refused("它含有自己文件夹之外的文件（" + n + ")");
+            if (!n.equals("kit.tsv") && !n.startsWith(dirPrefix) && !play.contains(n)) throw new Refused("它含有不属于它那款游戏的文件（" + n + ")");
         }
         byte[] game = files.get(dirPrefix + "game.tsv");
         if (game == null) throw new Refused("it holds no game.tsv of " + id);
@@ -1100,7 +1100,7 @@ public final class Kits {
             String key = line.split("\t", -1)[0].trim();
             if (!key.matches("[a-z][a-z0-9_]*")) throw new Refused("its game.tsv has a row that is not a key and its values (line " + n + ")");
             String value = line.indexOf('\t') < 0 ? "" : line.substring(line.indexOf('\t') + 1).trim();
-            if ((key.equals("title_id") || key.equals("program_id")) && !value.equals(id)) throw new Refused("its game.tsv is of another game (" + key + " " + value + ")");
+            if ((key.equals("title_id") || key.equals("program_id")) && !value.equals(id)) throw new Refused("它的 game.tsv 属于另一款游戏（" + key + " " + value + ")");
             if (key.equals("name") && name.isEmpty()) name = value;
         }
         byte[] tables = files.get(dirPrefix + "patches.tsv");
@@ -1110,15 +1110,15 @@ public final class Kits {
         boolean adds = !knows(c, id, apkTable);
         if (adds) {
             String row = head.get("index");
-            if (row == null) throw new Refused("this app version has no game " + id + ", and the kit has no index row that adds it");
+            if (row == null) throw new Refused("这个版本的应用里没有游戏 " + id + "，套件也没有能把它加进来的索引行");
             String[] cols = row.split("\t", -1);
-            if (!cols[0].equals(id)) throw new Refused("its index row is of another game (" + cols[0] + ")");
+            if (!cols[0].equals(id)) throw new Refused("它的索引行属于另一款游戏（" + cols[0] + ")");
             int width = 0;
             for (String l : apkTable.split("\n")) if (l.indexOf('\t') > 0) width = Math.max(width, l.split("\t", -1).length);
             String why = addProblem(row, width);
             if (why == null) why = unsignedRowProblem(row);
-            if (why != null) throw new Refused("it cannot add " + id + ": " + why);
-            if (!rowParses(row)) throw new Refused("it cannot add " + id + ": this app cannot read its index row");
+            if (why != null) throw new Refused("它没法添加 " + id + ": " + why);
+            if (!rowParses(row)) throw new Refused("它没法添加 " + id + "：本应用读不了它的索引行");
             if (name.isEmpty() && cols.length > 1) name = cols[1];
         }
         return new Unsigned(sha, id, name.isEmpty() ? id : field(name), field(head.getOrDefault("version", "")), field(head.getOrDefault("source", "")), adds);
@@ -1171,7 +1171,7 @@ public final class Kits {
         boolean on = unsignedAllowed(c);
         for (String id : games) {
             if (has.contains(id)) continue;
-            if (!on) { notAdded.accept(id, "it comes from an unsigned build kit, and Allow unsigned build kits is off (Settings › App › Build kits)"); continue; }
+            if (!on) { notAdded.accept(id, "它来自未签名的构建套件，而「允许未签名构建套件」是关着的（设置 › 应用 › 构建套件）"); continue; }
             try {
                 File f = unsigned(c, id);
                 Unsigned u = unsignedInfo(c, f, "", apkTable);
@@ -1195,7 +1195,7 @@ public final class Kits {
         File f = unsigned(c, titleId);
         try {
             Unsigned u = unsignedInfo(c, f, sha256(Files.readAllBytes(f.toPath())), BuildConfig.NX_PROFILES);
-            return "SHA-256 " + u.sha256 + (u.version.isEmpty() ? "" : ", version " + u.version) + (u.source.isEmpty() ? "" : ", source " + u.source);
+            return "SHA-256 " + u.sha256 + (u.version.isEmpty() ? "" : "，版本 " + u.version) + (u.source.isEmpty() ? "" : ", source " + u.source);
         } catch (IOException | RuntimeException e) { return "(" + e.getMessage() + ")"; }
     }
 
@@ -1264,8 +1264,8 @@ public final class Kits {
      */
     static String tablesProblem(byte[] tables, String want) throws IOException {
         if ((tables == null ? "" : sha256(tables)).equals(want)) return null;
-        return tables == null ? "it lacks the app's patches.tsv"
-                : "its patches.tsv is not the app's own (patch tables change the game's code: only a checked kit may change them)";
+        return tables == null ? "它缺少应用自带的 patches.tsv"   // fork-i18n-ok: names game.tsv
+                : "它的 patches.tsv 不是应用自带的那一份（补丁表会改动游戏代码：只有经过校验的套件才能改）";
     }
 
     /**
@@ -1334,7 +1334,7 @@ public final class Kits {
             try (InputStream in = c.getAssets().open("profiles/" + id + "." + x)) { out.put("profiles/" + id + "." + x, readAll(in)); }
             catch (FileNotFoundException e) { /* the game has none */ }
         }
-        if (!out.containsKey(KIT_GAMES + id + "/game.tsv")) throw new IOException("no game.tsv of " + id + " in this APK");
+        if (!out.containsKey(KIT_GAMES + id + "/game.tsv")) throw new IOException("本应用包里没有 " + id + " 的 game.tsv");   // fork-i18n-ok: names game.tsv
         String tables = ownTables(c, id);
         if (!tables.isEmpty()) out.put(tablesKey(id), tables.getBytes(StandardCharsets.UTF_8));
         return out;
@@ -1382,7 +1382,7 @@ public final class Kits {
     public static void place(Context c, File repo, String titleId) throws IOException {
         if (!remote()) return;
         File kit = kit(c, titleId);
-        if (kit == null) throw new IOException("The build kit for this game is not on this phone. Build the game again, so it is downloaded.");
+        if (kit == null) throw new IOException("这个游戏的构建套件不在本机。重新构建一次该游戏，就会下载它。");
         String prefix = KIT_GAMES + titleId + "/";
         File dest = new File(repo, TOOLS_GAMES + titleId + "/"), tmp = new File(repo, TOOLS_GAMES + titleId + ".kit");
         deleteTree(tmp);
@@ -1391,11 +1391,11 @@ public final class Kits {
             byte[] b = new byte[1 << 16];
             for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
                 if (e.isDirectory() || !e.getName().startsWith(prefix)) continue;
-                if (e.getName().endsWith(".py")) { deleteTree(tmp); throw new IOException("build kit: " + kit.getName() + " holds code (" + e.getName() + "), which only the app brings"); }
+                if (e.getName().endsWith(".py")) { deleteTree(tmp); throw new IOException("构建套件 " + kit.getName() + " 含有代码（" + e.getName() + "），代码只能由应用自带"); }
                 File f = new File(tmp, e.getName().substring(prefix.length()));
-                if (!f.getCanonicalPath().startsWith(top)) throw new IOException("build kit: an entry outside its folder: " + e.getName());
+                if (!f.getCanonicalPath().startsWith(top)) throw new IOException("构建套件里有一个在自己文件夹之外的条目：" + e.getName());
                 File parent = f.getParentFile();
-                if (!parent.isDirectory() && !parent.mkdirs()) throw new IOException("cannot make " + parent);
+                if (!parent.isDirectory() && !parent.mkdirs()) throw new IOException("无法创建 " + parent);
                 try (OutputStream out = new FileOutputStream(f)) { for (int k; (k = z.read(b)) > 0; ) out.write(b, 0, k); }
             }
         }
@@ -1403,7 +1403,7 @@ public final class Kits {
         File[] code = dest.listFiles((dir, n) -> n.endsWith(".py"));   // the APK's patches.py
         if (code != null) for (File f : code) Files.copy(f.toPath(), new File(tmp, f.getName()).toPath(), StandardCopyOption.REPLACE_EXISTING);
         deleteTree(dest);
-        if (!tmp.renameTo(dest)) throw new IOException("cannot rename " + tmp + " to " + dest);
+        if (!tmp.renameTo(dest)) throw new IOException("无法重命名 " + tmp + " 至 " + dest);
     }
 
     /**
@@ -1422,7 +1422,7 @@ public final class Kits {
         if (kit == null || k == null && !uns) return;
         boolean own = !uns && isUnchecked(c, titleId);
         File d = new File(pack, PACK_KIT);
-        if (!d.isDirectory() && !d.mkdirs()) throw new IOException("cannot make " + d);
+        if (!d.isDirectory() && !d.mkdirs()) throw new IOException("无法创建 " + d);
         try (FileInputStream in = new FileInputStream(kit)) { write(new File(d, PAIRS), ProfilePairs.fromZip(in.getChannel(), 0, kit.length(), titleId)); }
         Map<String, byte[]> got = playFiles(kit, titleId);
         for (String name : new String[] {PROFILE, SEED, PROGRAMS}) {

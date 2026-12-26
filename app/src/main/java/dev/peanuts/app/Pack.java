@@ -59,7 +59,7 @@ final class Pack {
         this.dir = dir;
         String format = one(rows, "format");
         if (!String.valueOf(FORMAT).equals(format)) throw new IOException("pack format " + format + ", this launcher reads " + FORMAT + ": pack again with this commit's scripts/pack_android.py");
-        if (!"android".equals(one(rows, "target"))) throw new IOException("not an Android pack (target " + one(rows, "target") + ")");
+        if (!"android".equals(one(rows, "target"))) throw new IOException("不是安卓游戏包（target 为 " + one(rows, "target") + ")");
         titleId = one(rows, "title_id").toUpperCase(Locale.ROOT);
         name = one(rows, "name");
         version = one(rows, "version");
@@ -73,7 +73,7 @@ final class Pack {
         }
         modules = one(rows, "modules").split(" ");
         for (String m : modules)
-            if (!new File(dir, m + ".patched.bin").isFile()) throw new IOException("the pack has no " + m + ".patched.bin");
+            if (!new File(dir, m + ".patched.bin").isFile()) throw new IOException("游戏包缺少 " + m + ".patched.bin");
         builds = rows.getOrDefault("build", List.of());
         List<String> pk = rows.get("packer");
         packer = pk == null || pk.isEmpty() ? "" : pk.get(0);
@@ -189,9 +189,9 @@ final class Pack {
     /** The build's shaders in plain words, null when they are this app version's; libraryProblem says the same with the folders, for Details */
     static String libraryText(File dir, String titleId) {
         if (libraryProblem(dir, titleId) == null) return null;
-        if (playableLibrary(dir, titleId) != null || legacyLibrary(dir, titleId) != null) return "Its shaders are from an earlier app version. The game plays with them until they are updated.";
-        if (libraryOf(dir) != null) return "Its shaders were made from another version of the app's list for this game. Build makes them again.";
-        return "It has no shaders for this app version yet. Build makes them.";
+        if (playableLibrary(dir, titleId) != null || legacyLibrary(dir, titleId) != null) return "其着色器是用另一版本的应用列表为此游戏生成的。「构建」会重新生成。";
+        if (libraryOf(dir) != null) return "它还没有适用于此应用版本的着色器。「构建」会生成。";
+        return "其着色器来自较早的应用版本。在更新之前，游戏会先用它们运行。";
     }
 
 
@@ -211,7 +211,7 @@ final class Pack {
             if (bank.length == 2 && bank[0].equals("vulkan")) {   // guest_vulkan (Hades): the game reads its SPIR-V from the RomFS; the identity is the whole check
                 if (!pack.titleId.equals(prof.titleId) || !java.util.Arrays.asList(pack.modules).contains("main")
                         || !bank[1].equals(BuildCheck.builds(pack).get("main")) || pack.program != Profile.program(prof.titleId))
-                    return "This pack is not for the registered guest Vulkan build.";
+                    return "此游戏包与已登记的 guest Vulkan 构建不匹配。";
                 return null;
             }
             if (bank.length != 5 || !pack.titleId.equals(prof.titleId) || !java.util.Arrays.asList(pack.modules).contains("main")
@@ -219,7 +219,7 @@ final class Pack {
                 return "This pack is not for the registered guest Vulkan shader build.";
             try (RandomAccessFile f = new RandomAccessFile(new File(dir, "main.patched.bin"), "r")) {
                 long at = Long.parseLong(bank[2], 16), left = Long.parseLong(bank[3], 16);
-                if (at < 0 || left <= 0 || at > f.length() - left) return "The guest Vulkan shader bank is outside the rewritten main.";
+                if (at < 0 || left <= 0 || at > f.length() - left) return "guest Vulkan 着色器区块不在重写后的 main 范围内。";
                 f.seek(at);
                 java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
                 byte[] block = new byte[(int)Math.min(left, 16384)];
@@ -346,7 +346,7 @@ final class Pack {
 
     private static String one(Map<String, List<String>> rows, String key) throws IOException {
         List<String> v = rows.get(key);
-        if (v == null || v.isEmpty()) throw new IOException("pack.tsv has no " + key);
+        if (v == null || v.isEmpty()) throw new IOException("pack.tsv 里没有 " + key);
         return v.get(0);
     }
 
@@ -373,7 +373,7 @@ final class Pack {
         try (RandomAccessFile r = new RandomAccessFile(npdm, "r")) {
             byte[] h = new byte[0x80];
             r.readFully(h);
-            if (h[0] != 'M' || h[1] != 'E' || h[2] != 'T' || h[3] != 'A') throw new IOException(npdm + ": not an NPDM");
+            if (h[0] != 'M' || h[1] != 'E' || h[2] != 'T' || h[3] != 'A') throw new IOException(npdm + "：不是 NPDM");
             long off = le32(h, 0x70);
             byte[] aci = new byte[0x18];
             r.seek(off);
@@ -384,14 +384,14 @@ final class Pack {
 
     /** The same, of a main.npdm's bytes (a .nup's: Nup.programId); name says which in an error */
     static String programId(byte[] npdm, String name) throws IOException {
-        if (npdm.length < 0x80 || npdm[0] != 'M' || npdm[1] != 'E' || npdm[2] != 'T' || npdm[3] != 'A') throw new IOException(name + ": not an NPDM");
+        if (npdm.length < 0x80 || npdm[0] != 'M' || npdm[1] != 'E' || npdm[2] != 'T' || npdm[3] != 'A') throw new IOException(name + "：不是 NPDM");
         long off = le32(npdm, 0x70);
-        if (off + 0x18 > npdm.length) throw new IOException(name + ": no ACI0 section");
+        if (off + 0x18 > npdm.length) throw new IOException(name + "：没有 ACI0 段");
         return aciProgramId(java.util.Arrays.copyOfRange(npdm, (int) off, (int) off + 0x18), name);
     }
 
     private static String aciProgramId(byte[] aci, String name) throws IOException {
-        if (aci[0] != 'A' || aci[1] != 'C' || aci[2] != 'I' || aci[3] != '0') throw new IOException(name + ": no ACI0 section");
+        if (aci[0] != 'A' || aci[1] != 'C' || aci[2] != 'I' || aci[3] != '0') throw new IOException(name + "：没有 ACI0 段");
         long id = le32(aci, 0x10) | (le32(aci, 0x14) << 32);
         return String.format(Locale.ROOT, "%016X", id);
     }
@@ -517,7 +517,7 @@ final class Pack {
         // direct NSP/XCI dump folder -> nsp:<base>[|<update>] for host DM_ROMFS
         if (DumpLayout.Direct.is(game)) {
             List<File> missing = DumpLayout.Direct.missing(game);
-            if (!missing.isEmpty()) throw new IOException("missing NSP/XCI file for direct launch: " + missing.get(0));
+            if (!missing.isEmpty()) throw new IOException("直连启动缺少 NSP/XCI 文件：" + missing.get(0));
             return DumpLayout.Direct.read(game).romfsSpec();
         }
 
@@ -598,10 +598,10 @@ final class Pack {
     static List<String> makeAocLinks(File dir, Map<String, String> links, java.util.function.UnaryOperator<String> target, Linker linker) {
         List<String> failed = new ArrayList<>();
         File[] old = dir.listFiles();
-        if (old != null) for (File f : old) if (!f.delete()) failed.add("cannot remove " + f + " (left from an earlier run)");
+        if (old != null) for (File f : old) if (!f.delete()) failed.add("无法删除 " + f + " （上次运行遗留）");
         for (Map.Entry<String, String> e : links.entrySet()) {
             String to = target.apply(e.getValue()), at = new File(dir, e.getKey()).getPath();
-            try { linker.link(to, at); } catch (IOException ex) { failed.add("cannot link " + at + " -> " + to + ": " + ex.getMessage()); }
+            try { linker.link(to, at); } catch (IOException ex) { failed.add("无法创建链接 " + at + " -> " + to + ": " + ex.getMessage()); }
         }
         return failed;
     }
@@ -623,10 +623,10 @@ final class Pack {
                 DumpLayout.Direct.Manifest m = DumpLayout.Direct.read(game);
                 for (DumpLayout.Direct.Aoc a : m.aoc.values()) {
                     if (a.file.isFile()) out.put(a.index + Nup.EXT_NSP, a.file.getAbsolutePath());
-                    else if (skipped != null) skipped.add("add-on " + a.index + ": missing file " + a.file + ": the game runs without it");
+                    else if (skipped != null) skipped.add("add-on " + a.index + "：找不到文件 " + a.file + "，游戏将不带它运行");
                 }
             } catch (IOException e) {
-                if (skipped != null) skipped.add("direct NSP add-ons unreadable (" + e.getMessage() + "): the game runs without them");
+                if (skipped != null) skipped.add("直读 NSP 的 add-on 读不出来（" + e.getMessage() + "）：游戏将不带它们运行");
             }
             return out;
         }
@@ -636,7 +636,7 @@ final class Pack {
             if (!nup) {
                 File target = new File(game, e.getValue());
                 if (target.isDirectory()) out.put(String.valueOf(e.getKey()), target.getPath());
-                else if (skipped != null) skipped.add("add-on " + e.getKey() + ": no folder " + e.getValue() + " in " + game.getName() + ": the game runs without it");
+                else if (skipped != null) skipped.add("add-on " + e.getKey() + "：找不到文件夹 " + e.getValue() + "（在 " + game.getName() + " 里），游戏将不带它运行");
                 continue;
             }
             File target = hasAddon(game, e.getKey()) ? game.getAbsoluteFile() : null;
@@ -653,7 +653,7 @@ final class Pack {
                 }
             }
             if (target != null) out.put(e.getKey() + (target.getName().endsWith(Nup.EXT_NSP) ? Nup.EXT_NSP : Nup.EXT), target.getPath());
-            else if (skipped != null) skipped.add("add-on " + e.getKey() + " (pack.tsv aoc row " + e.getValue() + ") is in neither " + game.getName() + " nor the .nup the row names: the game runs without it");
+            else if (skipped != null) skipped.add("add-on " + e.getKey() + "（pack.tsv 的 aoc 行 " + e.getValue() + "）：既不在 " + game.getName() + " 里，也不在那一行指名的 .nup 里，游戏将不带它运行");
         }
         return out;
     }

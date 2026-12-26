@@ -208,7 +208,7 @@ public final class PrepareText {   // Home and Prepare use the same failure summ
     /** repeated service restarts can follow a crash, memory pressure, or an unreported exit. */
     static Failure killed(String step, int times) {
         Failure f = new Failure("Android 已中断构建 " + times + " 次（当时正在 " + lower(step) + "）。请关闭其他应用，然后点按重试。",
-                ID_KILLED_AGAIN + ": " + step + ", ended by Android " + times + " times\n"
+                ID_KILLED_AGAIN + ": " + step + ", ended by Android " + times + " times\n如果 Android 报告内存不足，请在重试前先关闭其他应用。如果再次停止，请在错误报告中附上构建日志。"
                 + "如果 Android 报告内存不足，请在重试前先关闭其他应用。如果再次停止，请在错误报告中附上构建日志。", FIX_RETRY);
         f.id = ID_KILLED_AGAIN;
         return f;

@@ -167,7 +167,7 @@ final class Overlay {
             if (k.capKHz <= 0) continue;
             line(s, (n++ == 0 ? "CPU " : "") + String.format(Locale.ROOT, "%.1f/%.1f", k.capKHz / 1e6, k.maxKHz / 1e6));
         }
-        if (n == 0) line(s, "CPU cap ?");
+        if (n == 0) line(s, "CPU 上限 ?");
         else s.append(" GHz");
     }
 

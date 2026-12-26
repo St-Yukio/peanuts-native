@@ -77,7 +77,7 @@ final class DriverZip {
                 return unpack(root, tmp, zin, fallbackName, meta);
             } catch (IOException e) {
                 if (e.getMessage() != null && !e.getMessage().isEmpty()) throw e;
-                throw new IOException("the zip cannot be read (damaged or cut short: " + e.getClass().getSimpleName() + ")", e);   // EOFException has no message
+                throw new IOException("压缩包无法读取（已损坏或被截断：" + e.getClass().getSimpleName() + ")", e);   // EOFException has no message
             } catch (RuntimeException e) {   // the zip reader's IllegalArgumentException ("MALFORMED" names), a damaged zip's other surprises
                 throw new IOException("the zip cannot be read (damaged, or a file name in it is not UTF-8): " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()), e);
             } finally { deleteTree(tmp); }
@@ -103,10 +103,10 @@ final class DriverZip {
         }
         byte[] mj = readMeta(new File(tmp, "meta.json"));
         String[] m = mj == null ? null : meta.read(mj);
-        if (m == null) throw new IOException("no meta.json in the zip: not a driver package (or not a zip)");
+        if (m == null) throw new IOException("压缩包里没有 meta.json：不是驱动包（或者不是压缩包）");
         String lib = m[1] == null ? "" : m[1];
         if (lib.isEmpty() || lib.contains("/") || lib.contains("\\") || !new File(tmp, lib).isFile())
-            throw new IOException("meta.json names " + (lib.isEmpty() ? "no library" : lib + ", which is not in the zip"));
+            throw new IOException("未指定库文件" + (lib.isEmpty() ? "指定了 " : lib + "，但压缩包中没有该文件"));
         String name = safe(m[0] == null ? "" : m[0]);
         if (name.isEmpty()) name = safe(fallbackName);
         if (name.isEmpty()) name = "driver";

@@ -819,10 +819,10 @@ public final class ModsSection {
             catch (dev.peanuts.ui.ModKitGet.NoKit e) { err = e.getMessage(); }
             catch (IOException | RuntimeException | OutOfMemoryError e) {
                 android.util.Log.w("peanuts", "mods: " + title, e);
-                err = e instanceof IOException && e.getMessage() != null ? e.getMessage() : "The files of this version could not be made.";
+                err = e instanceof IOException && e.getMessage() != null ? e.getMessage() : "无法生成这个版本的文件。";
                 if (!err.endsWith(".")) err += ".";
                 // decided already: the rest is done the next time the mods are read
-                err += dev.peanuts.mods.PortInstall.pending(m.dir) ? " The change goes on the next time this page opens." : " The mod stays as it was.";
+                err += dev.peanuts.mods.PortInstall.pending(m.dir) ? " 下次打开这个页面时会继续更改。" : " Mod 保持原样。";
             }
             String ferr = err, fok = ok;
             MAIN.post(() -> {
@@ -830,7 +830,7 @@ public final class ModsSection {
                 try { if (shown[0] != null) shown[0].dismiss(); } catch (RuntimeException e) { /* its page is gone */ }
                 Activity on = current != null ? current.a : wait ? a : null;
                 if (on != null) { if (ferr == null) dev.peanuts.ui.Feel.done(on); else dev.peanuts.ui.Feel.refused(on); }
-                if (on != null && !on.isFinishing() && !on.isDestroyed()) new dev.peanuts.ui.Sheet(on).setTitle(ferr == null ? m.name : "Not changed").setMessage(ferr == null ? fok : ferr)
+                if (on != null && !on.isFinishing() && !on.isDestroyed()) new dev.peanuts.ui.Sheet(on).setTitle(ferr == null ? m.name : "未更改").setMessage(ferr == null ? fok : ferr)
                         .setPositiveButton("OK", ferr == null ? (d, w) -> dev.peanuts.build.ModShadersUi.before(on, titleId, pack, home, false, null) : null).show();   // files it did not have installed before
                 if (ferr == null && m.hasCode()) { forget(titleId); autoBuild(); } else renderCurrent();   // other code mods: their build may start now (renders)
                 if (ferr == null && listChanged != null) listChanged.run();

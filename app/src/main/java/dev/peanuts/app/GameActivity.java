@@ -587,7 +587,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 dev.peanuts.ui.Toasts.makeText(this, "你的存档已复制到 " + into + "（" + app + "）。原文件夹 " + old + " 保持原样。", Toast.LENGTH_LONG).show();
                 return app;
             case FAILED:
-                saveNote = "not copied into " + into + " (" + r.message + "): this start plays the save in " + old + "; the next start tries again";
+                saveNote = "未能复制到 " + into + " (" + r.message + "）：本次先使用 " + old + " 里的存档，下次启动再试";
                 dev.peanuts.ui.Toasts.makeText(this, "你的存档未能复制到 " + into + "（" + r.message + "）。本次将在原位置使用该存档：" + old + "。", Toast.LENGTH_LONG).show();
                 return old;
             default:   // the app has a save already, or there is none to copy
@@ -612,7 +612,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             List<SaveStore.Backup> made = SaveStore.beforeNewBuild(save, new ArrayList<>(UserSaveDirs.others(save).values()), backups,
                     new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(new Date()), new File(getFilesDir(), "save-starts/" + saveId + ".txt"), start);
             if (made.isEmpty()) return;
-            note = "backed up before the first start of this build: " + made.get(0).dir + (made.size() > 1 ? " and " + (made.size() - 1) + " more" : "");
+            note = "在此版本首次启动前已备份：" + made.get(0).dir + (made.size() > 1 ? " 等共 " + (made.size() - 1) + " 份" : "");
         } catch (IOException | RuntimeException e) {
             String why = e.getMessage() != null ? e.getMessage() : e.toString();
             // the game's own pack while code mods are on (Play without mods): the start #514 lost saves to, so it does not go on without the copy (start's catch: fail)
@@ -867,7 +867,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             readinessDecide(id, probeFacts);
         };
         new Thread(() -> { probeFacts = Native.readiness(denv); probeDone = true; ui.post(decide); }, "nxreadiness").start();
-        ui.postDelayed(() -> { if (!probeDone) probeFacts = "unchecked=the GPU check did not answer in " + READINESS_WAIT_MS / 1000 + " s"; decide.run(); }, READINESS_WAIT_MS);
+        ui.postDelayed(() -> { if (!probeDone) probeFacts = "unchecked=GPU 检查无响应，已等待 8 秒" + READINESS_WAIT_MS / 1000 + " s"; decide.run(); }, READINESS_WAIT_MS);
         return true;
     }
     private volatile String probeFacts;
@@ -905,7 +905,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         KnownDrivers.Bad bad = ownPick ? KnownDrivers.find(f, null, picked.name, picked.description, picked.version) : KnownDrivers.find(f, null);
         badDriverLine = bad == null ? null : KnownDrivers.logLine(bad, ownPick ? picked.label() : null);
 
-        String report = Readiness.report(ReadinessActivity.header(this, (p != null ? p.name + " " : "") + id + " (start-up check)"), f, l);
+        String report = Readiness.report(ReadinessActivity.header(this, (p != null ? p.name + " " : "") + id + " （启动检查）"), f, l);
         try { Files.write(new File(getExternalFilesDir(null), "readiness-" + id + ".txt").toPath(), report.getBytes(StandardCharsets.UTF_8)); } catch (IOException ignored) { /* the screen's report leaves it out */ }
         readinessDone = true;
         List<Readiness.Check> fails = Readiness.of(l, Readiness.Status.FAIL), warns = Readiness.of(l, Readiness.Status.WARNING);
@@ -1046,7 +1046,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         try {
             Pack pack = Pack.read(packDir);
             String romfs = pack.romfsPath(game);   // a folder's RomFS folder, or <file>.nup:<selector>/romfs (NUP.md)
-            if (romfs == null) throw new IOException(Nup.isNup(game) ? game.getName() + " has no " + pack.romfsSelector() + " with a RomFS" : "no RomFS in " + game);
+            if (romfs == null) throw new IOException(Nup.isNup(game) ? game.getName() + " 没有 " + pack.romfsSelector() + " （其中没有 RomFS）" : "以下位置没有 RomFS：" + game);
             if (readinessHold(id, pack)) return;   // after the pack's own checks (a missing pack says so first), before the save is locked or anything is written (pack build)
             if (dev.peanuts.play.PlayMode.hold(this, id, overlay, this::start)) return;   // a Local start, or one that may go online, reads its mods' files first, off this thread; then start() again (PlayMode)
             // A .nup used where it is (PickedNup): the host gets a descriptor of it, fd:<n>/<name>, wherever it would get the file's path (DM_ROMFS, the add-on links);
@@ -1054,16 +1054,16 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             int nupFd = PickedNup.is(this, game.getPath()) ? PickedNup.detachedFd(this, game) : -1;
             if (nupFd >= 0) romfs = PickedPath.forHost(romfs, game, nupFd);
             // The user's lines, read first: the paths the launcher sets cannot be changed by them (guard), but the test app's env-<id>.txt may name a test save folder (one game's file only: a global DM_SAVE would point every game at one save)
-            List<String> user = new ArrayList<>(guard(AdvancedSettings.lines(this, id, PROTECTED), "Advanced", false));   // Settings > Advanced and the game's Advanced switches: before env.txt, so its lines and the game's own win
+            List<String> user = new ArrayList<>(guard(AdvancedSettings.lines(this, id, PROTECTED), "高级", false));   // Settings > Advanced and the game's Advanced switches: before env.txt, so its lines and the game's own win
             List<String> envTxt = guard(userEnv(new File(files, "env.txt")), "env.txt", false);
             user.addAll(envTxt);   // diagnostic switches (every game: never DM_SAVE) (DM_SVC=1, DM_FS=1, ...), as the iPhone's Documents/env.txt
-            user.addAll(guard(dev.peanuts.play.PlayMode.lines(this, id, LinkPlay.env(this, id)), "Link Play", false));   // Game settings › Link Play (before the typed lines, which win)   // a Local start's lines in place of Link Play's (dev.peanuts.play.PlayMode, Play together)
+            user.addAll(guard(dev.peanuts.play.PlayMode.lines(this, id, LinkPlay.env(this, id)), "联机游玩", false));   // Game settings › Link Play (before the typed lines, which win)   // a Local start's lines in place of Link Play's (dev.peanuts.play.PlayMode, Play together)
             List<String> extra = guard(envLines(Prefs.gameEnv(this, id)), "the game's settings", false);
             extra.removeAll(dev.peanuts.build.GameEnv.own(this, false));   // the app's own lines that earlier versions wrote here (OwnEnv): set below, not the player's
             user.addAll(extra);   // the game's own lines (its Game settings): after env.txt, so they win for this game
             List<String[]> fromFiles = new ArrayList<>();   // for the log's [adv] lines
             for (String l : envTxt) fromFiles.add(new String[] {l, "env.txt"});
-            for (String l : extra) fromFiles.add(new String[] {l, "Extra environment"});
+            for (String l : extra) fromFiles.add(new String[] {l, "额外环境"});
             advNotes = AdvancedSettings.notes(this, id, PROTECTED, fromFiles);
             user.addAll(guard(userEnv(new File(files, "env-" + id + ".txt")), "env-" + id + ".txt", testApp()));   // and env-<title ID>.txt (adb), the same for one game
             // the save is the application's: a program pack (a Switch 2 Edition's program 1, its pack.tsv's application row) keeps the game's save, as on the console;
@@ -1211,7 +1211,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             controls.setPicture(runStretch = stretch, runPictureSize = picSize);
             String[] args = {"nxhost", packDir.getPath()};
             int r = Native.start(args, env.toArray(new String[0]), log.getPath(), files.getPath());
-            if (r != 0) throw new IOException("the host did not start (" + r + (r == -1 ? ": a start was already tried in this process" : "") + ")");
+            if (r != 0) throw new IOException("宿主未能启动（" + r + (r == -1 ? "：此进程中已经尝试过启动" : "") + ")");
             // Rumble (Game settings, Settings) once the host has its environment and the log (Native.start): its DM_RUMBLE / DM_RUMBLE_GAIN are read then, and the
             // setup lines reach the game's log. Pads registered before get their vibrator now
             if (Prefs.rumble(this, id)) { rumble = new Rumble(this); rumble.own(d -> usbPads == null ? null : usbPads.motor(d)); if (!rumble.start()) rumble = null; else for (int p : pads) rumble.route(p); }
@@ -1260,7 +1260,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             input = Native.hasInput();
             started = true;
             hostSetup();
-            overlay.setText(name + ": starting. Log: " + log);
+            overlay.setText(name + "：正在启动。日志：" + log);
             ui.postDelayed(this::tail, 500);
             ui.postDelayed(this::fpsTick, 500);
         } catch (IOException | RuntimeException e) {
@@ -1534,7 +1534,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     static boolean testApp() { return true; }   // NX_PLAY was false in every Peanuts build, the release too; Banana Native's play app (-PnxPlay) is gone
 
     private static File mkdirs(File d) throws IOException {
-        if (!d.isDirectory() && !d.mkdirs()) throw new IOException("cannot create " + d);
+        if (!d.isDirectory() && !d.mkdirs()) throw new IOException("无法创建 " + d);
         return d;
     }
 
@@ -1768,8 +1768,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             }
             @Override public int[] caps() { return Prefs.limited(titleId()) ? FrameRateCaps.menu() : FrameRateCaps.targetMenu(); }
             @Override public String capLabel(int v) {   // short, for a button: paceLabel without its "(experimental)", which capNote says once
-                if (Prefs.limited(titleId())) return v == FrameRateCaps.GAME_OWNED ? "游戏自带" : (v <= 0 ? 60 : v) + " fps";
-                return v == 0 ? "游戏自带" : v + " fps";
+                if (Prefs.limited(titleId())) return v == FrameRateCaps.GAME_OWNED ? "游戏自带" : (v <= 0 ? 60 : v) + " 帧";
+                return v == 0 ? "游戏自带" : v + " 帧";
             }
             // the caps the in-game panel enables (Prefs.offeredCaps: the frame limits this display shows, else the rates the host holds now): every cap was
             // offered here before, 90 and 120 refused by the host and 45 and 40 read back as 30 (fps cap audit, 2026-11-24)
@@ -1809,7 +1809,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 if (!BuildConfig.NX_LSFG) return null;
                 if (!BuildConfig.NX_ZEROFG && !Lsfg.privateCopy(act).isFile()) return null;   // a build with LSFG alone and no Lossless.dll: nothing can run
                 boolean on = Lsfg.on(act, titleId());
-                return FrameGenChoice.pill(on, on ? Native.frameGenBackend() : null, Lsfg.target(act), Lsfg.multiplier(act));   // "ZeroFG 2\u00D7": the generator the host runs
+                return FrameGenChoice.pill(on, on ? Native.frameGenBackend() : null, Lsfg.target(act), Lsfg.multiplier(act));   // "设备过热时暂限制在 30 帧；降温 30 秒后自动恢复所选帧率。": the generator the host runs
             }
             @Override public float frameGenShown() { float[] r = new float[6]; return Native.fps(r) && r[3] == 1 ? r[1] : Float.NaN; }
             @Override public Runnable frameGenRows(LinearLayout box) {
@@ -1848,7 +1848,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private void noteCapPick(int v) {
         String id = titleId();
         boolean limited = Prefs.limited(id), next = limited && (fpsRestartRequired(v) || (v == FrameRateCaps.GAME_OWNED) != gameOwnedAtStart());
-        String what = "frame rate cap: " + (limited ? Prefs.paceLabel(v) : v == 0 ? "Game owned" : v + " fps") + " picked while the game runs, "
+        String what = "frame rate cap: " + (limited ? Prefs.paceLabel(v) : v == 0 ? "游戏自带" : v + " 帧") + " picked while the game runs, "
                 + (next ? "it applies at the next start" : "applied now");
         java.io.File f = new java.io.File(getDataDir(), "shared_prefs/launcher.xml");   // Prefs.of's file
         String key = Prefs.gameKey("fps_cap", id);

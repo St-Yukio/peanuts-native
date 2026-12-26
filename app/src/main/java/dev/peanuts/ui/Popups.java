@@ -140,12 +140,12 @@ public final class Popups {
 
     /** The rows of Settings › App › Pop-ups, added to the card Settings builds its rows in (SettingsSections puts them in their group) */
     public static void rows(Activity a, LinearLayout card) {
-        toggle(a, card, "弹窗", "popups_on", "Short messages over the game and in the app, like when the second screen hides or comes back.");
+        toggle(a, card, "弹窗", "popups_on", "在游戏上和应用内短暂弹出的提示，比如第二块屏隐藏或恢复时。");
         choice(a, card, "在游戏中的位置", "popups_place", PLACES, 0);
         choice(a, card, "弹窗时长", "popups_time", TIMES, 1);
         choice(a, card, "弹窗大小", "popups_size", SIZES, 1);
         choice(a, card, "同时弹窗数", "popups_at_once", AT_ONCE, 0);
-        toggle(a, card, "弹窗音效", "popups_sound", "The menus' soft open sound when a pop-up comes, while Sounds is on.");
+        toggle(a, card, "弹窗音效", "popups_sound", "弹窗出现时菜单的轻柔开启音。仅在音效开启时有效。");
     }
 
     private static void toggle(Activity a, LinearLayout card, String title, String key, String line) {
@@ -184,7 +184,7 @@ public final class Popups {
         int n = PopupQueue.samples(p == null ? 1 : p.max, SAMPLE_TEXT.length);
         for (int i = 0; i < n; i++) {
             boolean waits = n > 1 && i == n - 1;
-            show(a, waits ? PopupQueue.Kind.INFO : SAMPLE_KIND[i], waits ? "This one waited its turn" : SAMPLE_TEXT[i], waits ? null : SAMPLE_LINE[i],
+            show(a, waits ? PopupQueue.Kind.INFO : SAMPLE_KIND[i], waits ? "这一条在排队等着" : SAMPLE_TEXT[i], waits ? null : SAMPLE_LINE[i],
                     "sample" + i, false, false);
         }
     }
@@ -419,7 +419,7 @@ public final class Popups {
                 layer.addView(m, lp);
                 layer.bringToFront();
                 m.animate().translationY(0).setDuration(PopupQueue.MOVE_MS).setInterpolator(OUT);
-                m.post(() -> m.setContentDescription("Weak connection"));
+                m.post(() -> m.setContentDescription("网络不佳"));
             } else {
                 Mark m = mark;
                 mark = null;

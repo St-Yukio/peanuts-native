@@ -99,7 +99,7 @@ public final class UsersPage {
         cards.clear();
         View focus = wide ? cardsAndBox() : list();
         LinearLayout card = PUi.add(col, PUi.listCard(a), 12);
-        card.addView(new PUi.Setting(a, "", "Who's playing?", Feel.row(v -> whoPlays())).value(whoLabel()).chevron(a).view);
+        card.addView(new PUi.Setting(a, "", "谁在玩？", Feel.row(v -> whoPlays())).value(whoLabel()).chevron(a).view);
         UserFace.rowIcon(a, card.getChildAt(0), "user");
         int miis = MiiStore.load(a.getFilesDir()).size();
         card.addView(new PUi.Setting(a, "", "Miis", Feel.row(v -> a.startActivity(new Intent().setClassName(a.getPackageName(), "dev.peanuts.mii.MiiActivity"))))
@@ -182,7 +182,7 @@ public final class UsersPage {
         ImageView plus = new ImageView(a);
         plus.setImageDrawable(PUi.icon(a, R.drawable.ic_add, R.color.pn_text_2));
         c.addView(plus, new LinearLayout.LayoutParams(PUi.dp(a, 26), PUi.dp(a, 26)));
-        TextView t = PUi.text(a, "Add a user", 13, R.color.pn_text_2, 600);
+        TextView t = PUi.text(a, "添加用户", 13, R.color.pn_text_2, 600);
         t.setPadding(0, PUi.dp(a, 6), 0, 0);
         c.addView(t, PUi.wrap());
         c.setOnClickListener(Feel.button(v -> addUser()));
@@ -242,7 +242,7 @@ public final class UsersPage {
         r.setBackground(PUi.ripple(a, PUi.round(0, PUi.dp(a, 14), 0, 0)));
         r.setFocusable(true);
         r.setClickable(true);
-        r.setContentDescription(u.name + (open ? ", open" : ""));
+        r.setContentDescription(u.name + (open ? "，已打开" : ""));
         r.addView(UserFace.box(a, u.name, UserPictures.of(a.getFilesDir(), u.uid, index), open ? 56 : 46, 13, false));
         LinearLayout text = new LinearLayout(a);
         text.setOrientation(LinearLayout.VERTICAL);

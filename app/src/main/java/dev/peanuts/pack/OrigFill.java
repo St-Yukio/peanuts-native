@@ -103,8 +103,8 @@ public final class OrigFill {
     public static long fill(File pack, String name, Module module, String label) throws IOException {
         File dst = new File(pack, name + ".orig.bin"), tsv = new File(pack, name + ".changed.tsv"), patched = new File(pack, name + ".patched.bin");
         if (dst.isFile()) return -1;
-        if (!tsv.isFile()) throw new Refused("the pack has no " + tsv.getName() + " (made before the rewriter listed what it changed): only a rebuild makes " + dst.getName());
-        if (!patched.isFile()) throw new Refused("the pack has no " + patched.getName());
+        if (!tsv.isFile()) throw new Refused("游戏包缺少 " + tsv.getName() + "（它是在重写器开始记录改动了什么之前制作的）：只有重新构建才会生成 " + dst.getName());
+        if (!patched.isFile()) throw new Refused("游戏包缺少 " + patched.getName());
         Table t = table(tsv, name);
         byte[] out;
         try (InputStream in = module.open(); InputStream pin = new BufferedInputStream(new FileInputStream(patched), 1 << 16)) {
@@ -116,11 +116,11 @@ public final class OrigFill {
                 o.write(out);
                 o.getFD().sync();
             }
-            if (dst.isFile() || !tmp.renameTo(dst)) throw new IOException(dst.isFile() ? "it appeared meanwhile" : "the rename failed");
+            if (dst.isFile() || !tmp.renameTo(dst)) throw new IOException(dst.isFile() ? "期间已被另一次启动写出" : "重命名失败");
         } catch (IOException e) {
             tmp.delete();
             if (dst.isFile()) return -1;   // another start wrote it meanwhile: left as it is
-            throw new Refused(dst.getName() + " cannot be written (" + e.getMessage() + ")");
+            throw new Refused(dst.getName() + " 无法写入（" + e.getMessage() + ")");
         }
         return out.length;
     }
@@ -128,18 +128,18 @@ public final class OrigFill {
     /** The file's content: the module's code (in, an NSO from its first byte) at the table's runs, checked against the pack's code (patched, plen bytes) */
     static byte[] make(InputStream in, InputStream patched, long plen, Table t, String name, String label) throws IOException {
         byte[] h = new byte[0x100];
-        if (readFully(in, h, 0, h.length) < h.length || h[0] != 'N' || h[1] != 'S' || h[2] != 'O' || h[3] != '0') throw new Refused(label + " is not an NSO");
+        if (readFully(in, h, 0, h.length) < h.length || h[0] != 'N' || h[1] != 'S' || h[2] != 'O' || h[3] != '0') throw new Refused(label + " 不是 NSO");
         long flags = u32(h, 0xc), fo = u32(h, 0x10), mo = u32(h, 0x14), size = u32(h, 0x18), stored = (flags & 1) != 0 ? u32(h, 0x60) : size;
         StringBuilder id = new StringBuilder();
         for (int i = 0x40; i < 0x50; i++) id.append(String.format(Locale.ROOT, "%02x", h[i] & 0xff));
         if (!id.toString().equals(t.buildId))
-            throw new Refused("the pack's " + name + " is of build " + t.buildId + ", the game's file is " + id + ": another version of the game than the pack was built from");
-        if (mo != 0 || size > Integer.MAX_VALUE || fo < 0x100 || stored > size) throw new Refused(label + ": the NSO's code segment is not one this reads");
+            throw new Refused("游戏包的 " + name + " 对应的 build 是 " + t.buildId + "，而游戏文件的是 " + id + "：游戏的版本与制作游戏包时的不同");
+        if (mo != 0 || size > Integer.MAX_VALUE || fo < 0x100 || stored > size) throw new Refused(label + "：这个 NSO 的代码段不是本应用能读取的那种");
         if ((flags & 1) != 0 && (flags & 0x80) != 0)
-            throw new Refused(label + " stores its code in the newer compression (ZBIC), which the app reads only while it builds: only a rebuild makes " + name + ".orig.bin");
+            throw new Refused(label + " 的代码用了较新的压缩格式（ZBIC），本应用只在构建时能读取：只有重新构建才会生成 " + name + ".orig.bin");
         if (t.n > 0 && t.off[t.n - 1] + t.len[t.n - 1] > size)
-            throw new Refused(name + ".changed.tsv names " + x(t.off[t.n - 1]) + "+" + x(t.len[t.n - 1]) + ", past the end of the code (" + x(size) + ")");
-        if (plen < size) throw new Refused(name + ".patched.bin has " + x(plen) + " bytes, less than the code (" + x(size) + "): the pack is damaged");
+            throw new Refused(name + ".changed.tsv 列出的 " + x(t.off[t.n - 1]) + "+" + x(t.len[t.n - 1]) + " 超出了代码的末尾（" + x(size) + ")");
+        if (plen < size) throw new Refused(name + ".patched.bin 有 " + x(plen) + " 字节，少于代码（" + x(size) + "）：游戏包已损坏");
         skipFully(in, fo - 0x100, label);
         Check c = new Check(patched, t, name);
         if ((flags & 1) != 0) lz4(in, stored, size, c, label);
@@ -147,14 +147,14 @@ public final class OrigFill {
             byte[] b = new byte[1 << 16];
             for (long at = 0; at < size; ) {
                 int k = (int) Math.min(b.length, size - at);
-                if (readFully(in, b, 0, k) < k) throw new Refused(label + " ends inside its code: the file is cut short or damaged");
+                if (readFully(in, b, 0, k) < k) throw new Refused(label + " 在其代码中途结束：文件被截断或已损坏");
                 c.take(b, 0, k);
                 at += k;
             }
         }
-        if (c.at != size) throw new Refused(label + ": the code decompresses to " + x(c.at) + " bytes, not the " + x(size) + " of the header: the file is damaged");
+        if (c.at != size) throw new Refused(label + "：代码解压后是 " + x(c.at) + " 字节，而不是头部声明的 " + x(size) + " 字节：文件已损坏");
         if ((flags & 8) != 0 && !Arrays.equals(c.sha.digest(), Arrays.copyOfRange(h, 0xa0, 0xc0)))
-            throw new Refused(label + ": the code does not match its SHA-256 in the header: the file is damaged");
+            throw new Refused(label + "：代码与头部里的 SHA-256 不符：文件已损坏");
         return c.out;
     }
 

@@ -101,7 +101,7 @@ final class GpuDriver {
         Info i = selected(c, titleId);
         if (i == null) return "GPU driver: system";
         env.add("DM_VK_DRIVER=" + i.dir.getPath());
-        return "GPU driver: " + i.label() + " (" + i.dir + ")";
+        return "GPU 驱动：" + i.label() + " (" + i.dir + ")";
     }
 
     // match the launch driver's overrides before creating a Vulkan device.
@@ -154,13 +154,13 @@ final class GpuDriver {
     static Info install(Context c, InputStream zin, String fallbackName) throws IOException {
         File dir = DriverZip.install(root(c), zin, fallbackName, GpuDriver::metaFields);
         JSONObject m = meta(new File(dir, "meta.json"));
-        if (m == null) throw new IOException("cannot read the installed " + dir + "/meta.json");
+        if (m == null) throw new IOException("无法读取已安装的 " + dir + "/meta.json");
         return new Info(dir, m);
     }
 
     static Info install(Context c, Uri uri) throws IOException {
         try (InputStream in = c.getContentResolver().openInputStream(uri)) {
-            if (in == null) throw new IOException("cannot open " + uri);
+            if (in == null) throw new IOException("无法打开 " + uri);
             String last = uri.getLastPathSegment();
             return install(c, in, last == null ? "driver" : last.replaceAll(".*[/:]", "").replaceAll("\\.zip$", ""));
         }
@@ -202,7 +202,7 @@ final class GpuDriver {
      *  thread, also after a failure; may be null). Nothing it throws reaches the app: a failed install is a message and changes no pick. */
     static void installInBackground(Activity a, String what, Job job, Runnable after) {
         Context app = a.getApplicationContext();
-        AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage("Installing " + what + "…").setCancelable(false).create();
+        AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage("正在安装 " + what + "…").setCancelable(false).create();
         wait.show();
         new Thread(() -> {
             Info got = null; String fail = null;

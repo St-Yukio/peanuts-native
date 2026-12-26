@@ -39,11 +39,11 @@ public final class ModKitGet {
             String failed = null;
             boolean may = ModKits.fetches() && Kits.allowed(app);
             if (may) {
-                say.accept("Getting the mod kit…");
+                say.accept("正在获取 Mod 套件…");
                 ModKits.refresh(app, log);
                 ModKits.Kit k = ModKits.newest(app, mod.titleId, mod.port, false);
                 if (k != null && !ModKits.here(app, k)) {
-                    try { ModKits.download(app, k); } catch (IOException e) { failed = e.getMessage() == null ? "no internet" : e.getMessage(); log.line("mod kit " + k + ": " + failed); }
+                    try { ModKits.download(app, k); } catch (IOException e) { failed = e.getMessage() == null ? "没有网络" : e.getMessage(); log.line("mod kit " + k + ": " + failed); }
                 }
             }
             ModKits.Kit newest = ModKits.newest(app, mod.titleId, mod.port, false);

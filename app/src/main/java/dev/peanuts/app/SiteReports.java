@@ -112,7 +112,7 @@ public final class SiteReports extends JobService {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null) return;
         nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Report updates from peanuts-native.dev", NotificationManager.IMPORTANCE_DEFAULT));
-        String text = String.join("\n", news.subList(0, Math.min(news.size(), 8))) + (news.size() > 8 ? "\nand " + (news.size() - 8) + " more" : "");
+        String text = String.join("\n", news.subList(0, Math.min(news.size(), 8))) + (news.size() > 8 ? "\n以及另外 " + (news.size() - 8) + " 条" : "");
         android.content.Intent open = new android.content.Intent(c, MainActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
         nm.notify(CHANNEL, uid.hashCode(), new Notification.Builder(c, CHANNEL).setSmallIcon(android.R.drawable.stat_notify_chat)
                 .setContentTitle("Your reports on peanuts-native.dev").setContentText(news.get(0)).setStyle(new Notification.BigTextStyle().bigText(text))
@@ -146,7 +146,7 @@ public final class SiteReports extends JobService {
     private static void keep(Context c, String uid, String what, String json) throws IOException {
         File f = file(c, uid, what), tmp = new File(f.getPath() + ".tmp");
         Files.write(tmp.toPath(), json.getBytes(StandardCharsets.UTF_8));
-        if (!tmp.renameTo(f)) throw new IOException("cannot replace " + what);
+        if (!tmp.renameTo(f)) throw new IOException("无法替换 " + what);
     }
 
     /** The kept answer (parsed), null when none or it does not read */
@@ -284,8 +284,8 @@ public final class SiteReports extends JobService {
         for (Map<String, String> rt : due(a, uid)) {
             box.group(dev.peanuts.ui.Sheet.heading(a, "Try again in " + rt.get("game_name")));
             box.note("Your report is marked fixed in " + BuildConfig.VERSION_NAME + ", the version you have. Play it, then say whether it works now.");
-            box.row(new Ui.Setting(a, "✅", "Fixed", v -> answer(a, uid, rt, true, () -> fill(a, uid, box, state, again))).chevron(a).view);
-            box.row(new Ui.Setting(a, "🐞", "Still broken", v -> answer(a, uid, rt, false, () -> fill(a, uid, box, state, again))).value("You can send a new report with the log").chevron(a).view);
+            box.row(new Ui.Setting(a, "✅", "已修复", v -> answer(a, uid, rt, true, () -> fill(a, uid, box, state, again))).chevron(a).view);
+            box.row(new Ui.Setting(a, "🐞", "仍然有问题", v -> answer(a, uid, rt, false, () -> fill(a, uid, box, state, again))).value("可附带日志发送新报告").chevron(a).view);
         }
         Object answer = cached(a, uid, "reports");
         Object list = answer instanceof Map ? ((Map<?, ?>) answer).get("reports") : null;
@@ -298,23 +298,23 @@ public final class SiteReports extends JobService {
             Map<?, ?> r = (Map<?, ?>) o;
             box.group(dev.peanuts.ui.Sheet.heading(a, s(r, "game").isEmpty() ? s(r, "title_id") : s(r, "game")));
             int rating = r.get("rating") instanceof Number ? ((Number) r.get("rating")).intValue() : 0;
-            StringBuilder t = new StringBuilder(rating >= 1 && rating <= 3 ? SiteSend.RATINGS[rating - 1] : "Report");
+            StringBuilder t = new StringBuilder(rating >= 1 && rating <= 3 ? SiteSend.RATINGS[rating - 1] : "报告");
             t.append(", ").append(s(r, "created_at").length() >= 10 ? s(r, "created_at").substring(0, 10) : s(r, "created_at"));
-            t.append(", app ").append(s(r, "app_version"));
-            t.append("\nReview: ").append(s(r, "review_label").isEmpty() ? "Not reviewed" : s(r, "review_label"));
+            t.append("，应用 ").append(s(r, "app_version"));
+            t.append("\n审核：").append(s(r, "review_label").isEmpty() ? "未审核" : s(r, "review_label"));
             Object st = r.get("status");
             if (st instanceof Map) {
-                if (!s((Map<?, ?>) st, "case_status").isEmpty()) t.append("\nCase: ").append(s((Map<?, ?>) st, "case_status"));
+                if (!s((Map<?, ?>) st, "case_status").isEmpty()) t.append("\n工单：").append(s((Map<?, ?>) st, "case_status"));
                 List<String> fixed = SiteRules.strings(((Map<?, ?>) st).get("fixed_in"));
-                if (!fixed.isEmpty()) t.append("\nFixed in ").append(String.join(", ", fixed));
+                if (!fixed.isEmpty()) t.append("\n修复版本：").append(String.join(", ", fixed));
             }
-            if (Boolean.TRUE.equals(r.get("hidden"))) t.append("\nHidden on the site");
+            if (Boolean.TRUE.equals(r.get("hidden"))) t.append("\n在网站上已隐藏");
             box.text(t);
             Object rs = r.get("replies");
             if (rs instanceof List) for (Object x : (List<?>) rs) {
                 if (!(x instanceof Map)) continue;
                 Map<?, ?> m = (Map<?, ?>) x;
-                String by = Boolean.TRUE.equals(m.get("mine")) ? "You" : s(m, "by").isEmpty() ? "Someone" : s(m, "by") + (Boolean.TRUE.equals(m.get("team")) ? " (team)" : "");
+                String by = Boolean.TRUE.equals(m.get("mine")) ? "You" : s(m, "by").isEmpty() ? "有人" : s(m, "by") + (Boolean.TRUE.equals(m.get("team")) ? "（团队）" : "");
                 TextView n = box.note(by + ": " + s(m, "body"));
                 n.setTextIsSelectable(true);
             }

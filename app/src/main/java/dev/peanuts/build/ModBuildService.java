@@ -103,7 +103,7 @@ public final class ModBuildService extends Service {
         String code = BuildListener.OTHER;
         long started = System.currentTimeMillis();
         // the game's build log (BuildLog, Share build log): a build with mods is a run of its own there, its job in its own work folder
-        BuildLogShare.line(this, r.titleId, BuildLog.START + "build of " + name + " (" + r.titleId + ") with mods, variant " + r.variantId + ", " + Upstream.buildTag(this)
+        BuildLogShare.line(this, r.titleId, BuildLog.START + "Android 阻止了后台含 Mod 构建，请打开应用后重试。" + name + " (" + r.titleId + ") with mods, variant " + r.variantId + ", " + Upstream.buildTag(this)
                 + ", engine " + dev.peanuts.app.BuildConfig.NX_PACK_ENGINE + "\ngame file: " + r.dump + "\nwork folder: " + r.workDir + "\npack: " + r.packDir);
         BuildLogShare.remember(this, r.titleId, r.workDir);
         try {
@@ -132,7 +132,7 @@ public final class ModBuildService extends Service {
             if (!Kits.remote()) GenericProfile.forget(pack);
             try { Kits.keep(this, r.titleId, pack); } catch (java.io.IOException e) { BuildLogShare.line(this, r.titleId, "build kit: its play files were not kept in the pack (" + e.getMessage() + ")"); }
             ModdedBuild.markVariant(pack, r.variantId);   // known as a variant wherever it lies: never taken for the game's own pack (ModdedBuild.isVariantPack)
-            message = name + " is ready to play with mods.";
+            message = name + "（含 Mod）已可游玩。";
             BuildLogShare.line(this, r.titleId, "mods: the build is " + pack);
             progress(100, message);
         } catch (IOException e) {

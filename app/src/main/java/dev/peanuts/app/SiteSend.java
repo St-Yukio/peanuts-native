@@ -143,7 +143,7 @@ public final class SiteSend {
         String[][] o = options(a);
         String[] kinds = o[0], whens = o[1], oftens = o[2], regressions = o[3];
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
-        box.note("To peanuts-native.dev, as " + SiteLink.rowText(a, d.uid).replaceFirst("^Linked as ", "") + ". About " + (d.game == null ? d.titleId : d.game) + ".");
+        box.note("发送到 peanuts-native.dev，身份：" + SiteLink.rowText(a, d.uid).replaceFirst("^已关联为 ", "") + ". About " + (d.game == null ? d.titleId : d.game) + ".");
         int[] rating = {Math.max(1, Math.min(3, d.rating))};
         CheckBox attach = new CheckBox(a);
         attach.setText("Attach the log");
@@ -218,7 +218,7 @@ public final class SiteSend {
 
     private static Spinner choice(Activity a, dev.peanuts.ui.Sheet.Body box, String label, String[] items, String preset) {
         String[] all = new String[items.length + 1];
-        all[0] = "Not set";
+        all[0] = "未设置";
         System.arraycopy(items, 0, all, 1, items.length);
         Spinner s = new Spinner(a);
         ArrayAdapter<String> ad = new ArrayAdapter<>(a, android.R.layout.simple_spinner_item, all);
@@ -245,7 +245,7 @@ public final class SiteSend {
         File part = new File(box.dir, id + ".part");
         try {
             if (withLog) {
-                if (!box.dir.isDirectory() && !box.dir.mkdirs()) throw new IOException("cannot make the outbox");
+                if (!box.dir.isDirectory() && !box.dir.mkdirs()) throw new IOException("无法创建发件箱");
                 // at most LOG_UNPACKED_MAX of text, and smaller again until its gzip fits the site's body limit
                 for (long cap = SiteRules.LOG_UNPACKED_MAX, n = 0; n++ < 4; ) {
                     try (GZIPOutputStream gz = new GZIPOutputStream(new java.io.FileOutputStream(part)); Writer w = new OutputStreamWriter(gz, StandardCharsets.UTF_8)) { redacted(d, cap, w); }
@@ -269,7 +269,7 @@ public final class SiteSend {
         if (d.log == null || !d.log.isFile()) return;
         try (FileInputStream in = new FileInputStream(d.log)) {
             long skip = Math.max(0, d.log.length() - Math.max(0, max - headBytes));
-            if (in.skip(skip) != skip) throw new IOException("short log");
+            if (in.skip(skip) != skip) throw new IOException("日志不完整");
             BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8), 1 << 16);
             if (skip > 0) r.readLine();   // a cut line
             for (String l; (l = r.readLine()) != null; ) w.write(SiteRules.scrub(LogDigest.redact(l, Integer.MAX_VALUE)) + "\n");

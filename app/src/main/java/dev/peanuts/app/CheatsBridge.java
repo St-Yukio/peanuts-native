@@ -271,14 +271,14 @@ public final class CheatsBridge {
         try {
             if (request == REQ_EXPORT) {
                 try (OutputStream os = a.getContentResolver().openOutputStream(doc)) {
-                    if (os == null) throw new IOException("the place picked cannot be written");
+                    if (os == null) throw new IOException("所选位置无法写入");
                     CheatSources.exportZip(os, g.titleId, first(builds), folder, Prefs.cheats(a, g.titleId), Prefs.cheatsOn(a, g.titleId));
                 }
                 dev.peanuts.ui.Toasts.makeText(a, a.getString(R.string.cheats_exported), Toast.LENGTH_LONG).show();
             } else {   // upstream's Import cheats…: its zip into imported/, then made sources
                 Cheats.ZipContent c;
                 try (InputStream in = a.getContentResolver().openInputStream(doc)) {
-                    if (in == null) throw new IOException("the zip cannot be opened");
+                    if (in == null) throw new IOException("无法打开该 zip");
                     c = Cheats.readZip(in, g.titleId, builds);
                 }
                 Cheats.takeZip(folder, c, builds);
@@ -299,14 +299,14 @@ public final class CheatsBridge {
         if (r.error != null) { a.error(a.getString(R.string.cheats_refused, r.error)); return; }
         CheatImport.Found f = r.found;
         String build = first(builds);
-        if (f.mod) { a.error(a.getString(R.string.cheats_refused, "It is a mod (it has romfs or exefs folders). Install it with Install mod… in the Mods section below.")); return; }
-        if (builds.isEmpty()) { a.error(a.getString(R.string.cheats_refused, "This game's build ID is not known yet: Prepare the game first.")); return; }
+        if (f.mod) { a.error(a.getString(R.string.cheats_refused, "这是一个 Mod（包含 romfs 或 exefs 文件夹）。请在下方“Mod”区用“安装 Mod…”安装。")); return; }
+        if (builds.isEmpty()) { a.error(a.getString(R.string.cheats_refused, "尚不知道此游戏的构建 ID：请先准备游戏。")); return; }
         if (f.forGame.isEmpty()) {
             String why;
             if (!f.otherVersion.isEmpty()) {
                 List<String> theirs = new ArrayList<>();
                 for (CheatImport.Hit h : f.otherVersion) if (!theirs.contains(h.bid)) theirs.add(h.bid);
-                why = "It is for build " + String.join(", ", theirs) + "; this game is build " + String.join(", ", builds) + ". Cheats of another build write the wrong places, so it was not imported.";
+                why = "它对应构建 " + String.join(", ", theirs) + "；此游戏为构建 " + String.join(", ", builds) + ". Cheats of another build write the wrong places, so it was not imported.";
             } else if (!f.otherGame.isEmpty()) why = "It is for another game (" + f.otherGame.get(0).tid + "), not " + g.titleId + ".";
             else if (!f.noBuild.isEmpty()) why = "It does not say which build of the game it is for: name it <build ID>.txt (as Atmosphère cheat files are named) or start it with a line \"build <build ID>\". This game is build " + build + ".";
             else why = "There is no cheat file in it ([Name] followed by code lines).";

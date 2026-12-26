@@ -89,9 +89,9 @@ public final class TouchColors extends Activity {
                         fill();
                     }))
                     .setNegativeButton("Cancel", null).show()).chevron(this).view);
-        mine.addView(TouchPage.row(this, "add", "Save these colors", "As a design of your own", v -> saveDesign()).view);
+        mine.addView(TouchPage.row(this, "add", "保存这套颜色", "存成自己的一套配色", v -> saveDesign()).view);
 
-        LinearLayout custom = TouchPage.card(this, rows, "Custom design");
+        LinearLayout custom = TouchPage.card(this, rows, "自定义");
         custom.addView(TouchPage.row(this, "prism", "Base color", now.base != null ? now.base : "Each preset's own",
                 v -> pick(this, "Base color", now.base, "Each preset's own", c -> custom(l -> l.base = c))).chevron(this).view);
         for (String id : ControlsDoc.IDS) {
@@ -106,9 +106,9 @@ public final class TouchColors extends Activity {
 
     private static String name(String id) {
         switch (id) {
-            case "stick_l": return "Left stick";
-            case "stick_r": return "Right stick";
-            case "dpad": return "D-pad";
+            case "stick_l": return "左摇杆";
+            case "stick_r": return "右摇杆";
+            case "dpad": return "十字键";
             case "minus": return "−";
             case "plus": return "+";
             default: return id.toUpperCase(java.util.Locale.ROOT);
@@ -144,10 +144,10 @@ public final class TouchColors extends Activity {
     private void saveDesign() {
         EditText name = new EditText(this);
         name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        name.setHint("Name");
+        name.setHint("名称");
         name.setSingleLine();
-        new dev.peanuts.ui.Sheet(this).setTitle("Save these colors").setView(name)
-                .setPositiveButton("Save", (d, b) -> {
+        new dev.peanuts.ui.Sheet(this).setTitle("保存这套颜色").setView(name)
+                .setPositiveButton("保存", (d, b) -> {
                     String n = name.getText().toString().trim();
                     if (n.isEmpty()) return;
                     LinkedHashMap<String, ControlsDoc.Look> ds = designs();

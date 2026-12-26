@@ -152,7 +152,7 @@ public final class Reimport {
     /** A size in words: "6.2 GB", "310 MB" */
     public static String size(long bytes) {
         if (bytes < 0) bytes = 0;
-        if (bytes == Long.MAX_VALUE) return "an unknown amount";
+        if (bytes == Long.MAX_VALUE) return "未知大小";
         return bytes >= 1L << 30 ? String.format(Locale.US, "%.1f GB", bytes / (double) (1L << 30)) : String.format(Locale.US, "%.0f MB", Math.ceil(bytes / (double) (1L << 20)));
     }
 }

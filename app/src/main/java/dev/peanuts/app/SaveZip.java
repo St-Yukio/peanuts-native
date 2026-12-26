@@ -60,7 +60,7 @@ final class SaveZip {
     /** The backup folder dir (with its manifest beside it, dir.getName() + MANIFEST) as one zip into out; out is not closed */
     static void write(File dir, OutputStream out) throws IOException {
         File mf = new File(dir.getParentFile(), dir.getName() + SaveStore.MANIFEST);
-        if (!mf.isFile()) throw new IOException("the backup " + dir + " has no manifest");
+        if (!mf.isFile()) throw new IOException("备份 " + dir + " 没有清单文件");
         ZipOutputStream z = new ZipOutputStream(out);
         byte[] buf = new byte[1 << 16];
         put(z, mf.getName(), mf, buf);
@@ -108,10 +108,10 @@ final class SaveZip {
             for (int k; (k = z.read(buf)) > 0; ) { h.update(buf, 0, k); size += k; }
             got.put(rel, "f " + hex(h.digest()) + " " + size);
         }
-        if (!manifest) return "the manifest is missing";
+        if (!manifest) return "缺少清单文件";
         for (Map.Entry<String, String> e : want.entries.entrySet()) {
             String v = got.get(e.getKey());
-            if (v == null) return e.getKey() + " is missing";
+            if (v == null) return e.getKey() + " 缺失";
             if (!v.equals(e.getValue())) return e.getKey() + " differs";
         }
         for (String k : got.keySet()) if (!want.entries.containsKey(k)) return k + " is extra";
@@ -128,7 +128,7 @@ final class SaveZip {
 
     /** A zip entry's name as a relative path inside the staging folder (no trailing '/'); IOException for one that would land outside it (zip slip) */
     static String safeName(String name) throws IOException {
-        String bad = "the zip has an entry outside its folder (" + name + "), so nothing of it is imported";
+        String bad = "zip 中有条目位于其文件夹之外（" + name + "），因此不会导入任何内容";
         if (name.isEmpty() || name.indexOf('\\') >= 0 || name.startsWith("/") || name.indexOf('\0') >= 0 || name.matches("^[A-Za-z]:.*")) throw new IOException(bad);
         String n = name.endsWith("/") ? name.substring(0, name.length() - 1) : name;
         for (String s : n.split("/", -1)) if (s.isEmpty() || s.equals("..") || s.equals(".")) throw new IOException(bad);
@@ -208,10 +208,10 @@ final class SaveZip {
         }
         if (!main || other) return from;
         File save = new File(from.getParentFile(), from.getName() + ".save"), dev = SaveStore.device(save);
-        if (save.exists() || dev.exists()) throw new IOException("cannot lay out " + from);
-        if (!new File(from, SaveStore.MAIN).renameTo(save)) throw new IOException("cannot move " + new File(from, SaveStore.MAIN));
+        if (save.exists() || dev.exists()) throw new IOException("无法布置 " + from);
+        if (!new File(from, SaveStore.MAIN).renameTo(save)) throw new IOException("无法移动 " + new File(from, SaveStore.MAIN));
         File d = new File(from, SaveStore.DEVICE);
-        if (d.isDirectory() && !d.renameTo(dev)) throw new IOException("cannot move " + d);
+        if (d.isDirectory() && !d.renameTo(dev)) throw new IOException("无法移动 " + d);
         return save;
     }
 }

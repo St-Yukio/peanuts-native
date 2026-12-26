@@ -106,10 +106,10 @@ final class SiteLink {
     /** Writes the record whole (a temporary file renamed over it); an empty record removes it */
     static void write(Context c, String uid, JSONObject rec) throws IOException {
         File f = file(c, uid);
-        if (f == null) throw new IOException("not a Peanuts user");
-        if (rec.length() == 0) { if (f.exists() && !f.delete()) throw new IOException("cannot remove a site record"); return; }
+        if (f == null) throw new IOException("不是 Peanuts 用户");
+        if (rec.length() == 0) { if (f.exists() && !f.delete()) throw new IOException("无法删除网站记录"); return; }
         File tmp = new File(f.getPath() + ".tmp");
-        if (!f.getParentFile().isDirectory() && !f.getParentFile().mkdirs()) throw new IOException("cannot make the site folder");
+        if (!f.getParentFile().isDirectory() && !f.getParentFile().mkdirs()) throw new IOException("无法创建网站文件夹");
         try (FileOutputStream o = new FileOutputStream(tmp)) {
             Cipher ci = Cipher.getInstance("AES/GCM/NoPadding");
             ci.init(Cipher.ENCRYPT_MODE, recordsKey());
@@ -119,9 +119,9 @@ final class SiteLink {
         } catch (IOException e) {
             throw e;
         } catch (Exception e) {
-            throw new IOException("cannot encrypt the site record: " + e.getClass().getSimpleName());
+            throw new IOException("无法替换网站记录" + e.getClass().getSimpleName());
         }
-        if (!tmp.renameTo(f)) throw new IOException("cannot replace the site record");
+        if (!tmp.renameTo(f)) throw new IOException("无法加密网站记录：");
     }
 
     /**
@@ -188,7 +188,7 @@ final class SiteLink {
         byte[] b = new byte[16];
         new java.security.SecureRandom().nextBytes(b);
         String k = SiteRules.hex(b);
-        if (!dir(c).isDirectory() && !dir(c).mkdirs()) throw new IOException("cannot make the site folder");
+        if (!dir(c).isDirectory() && !dir(c).mkdirs()) throw new IOException("无法创建网站文件夹");
         Files.write(f.toPath(), k.getBytes(StandardCharsets.US_ASCII));
         return k;
     }
@@ -237,9 +237,9 @@ final class SiteLink {
     /** The row's value line for the user */
     static String rowText(Context c, String uid) {
         JSONObject rec = record(c, uid);
-        if (rec.optString("token").isEmpty()) return "Not linked. Link this user to send reports to peanuts-native.dev";
+        if (rec.optString("token").isEmpty()) return "未关联。关联该用户即可向 peanuts-native.dev 发送报告";
         String name = rec.optString("name"), role = rec.optString("role");
-        return name.isEmpty() ? "Linked" : "Linked as " + name + (role.isEmpty() ? "" : ", " + role);
+        return name.isEmpty() ? "已关联" : "已关联为 " + name + (role.isEmpty() ? "" : ", " + role);
     }
 
     /** The badges line under the row's value ("" none): the words SiteRules.badges made when the record was written */
@@ -248,7 +248,7 @@ final class SiteLink {
         if (b == null || b.length() == 0) return "";
         java.util.List<String> w = new java.util.ArrayList<>();
         for (int i = 0; i < b.length(); i++) w.add(b.optString(i));
-        return "\nBadges: " + String.join(", ", w);
+        return "\n徽章：" + String.join(", ", w);
     }
 
     /** The row's tap: Unlink when linked, else Link. done runs on the main thread when the state changed */
@@ -278,14 +278,14 @@ final class SiteLink {
         if (r.code == 403) return "Linking is not available yet.";
         if (r.code == 429) return "Too many tries from this network. Try again in an hour.";
         if (r.code == 503) return "Linking is not available right now. Try again later.";
-        if (r.code == 422 || "attestation_required".equals(r.word())) return "This copy of the app cannot link. Only the official release of Peanuts Native can.";
-        if ("expired_token".equals(r.error()) || "invalid_grant".equals(r.error())) return "The code ran out. Tap Link to get a new one.";
-        return "The site said no (" + r.code + "). Try again later.";
+        if (r.code == 422 || "attestation_required".equals(r.word())) return "这个版本的应用无法关联，只有 Peanuts Native 的官方发行版才可以。";
+        if ("expired_token".equals(r.error()) || "invalid_grant".equals(r.error())) return "代码已过期。点「关联」获取新的代码。";
+        return "网站拒绝了请求（" + r.code + "），请稍后再试。";
     }
 
     /** Link: a code from the site, the key, then the code sheet (intro: its first line, or null). done runs on the main thread only once the token came */
     static void link(Activity a, String uid, String intro, Runnable done) {
-        AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage((intro == null ? "" : intro + "\n\n") + "Asking peanuts-native.dev for a code…").setCancelable(false).show();
+        AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage((intro == null ? "" : intro + "\n\n") + "正在向 peanuts-native.dev 请求代码…").setCancelable(false).show();
         new Thread(() -> {
             String err;
             try {
@@ -305,7 +305,7 @@ final class SiteLink {
                 err = SiteRules.linkFailed(e);
             }
             String msg = err;
-            UI.post(() -> { wait.dismiss(); new dev.peanuts.ui.Sheet(a).setTitle("Link").setMessage(msg).setPositiveButton("OK", null).show(); });
+            UI.post(() -> { wait.dismiss(); new dev.peanuts.ui.Sheet(a).setTitle("关联").setMessage(msg).setPositiveButton("OK", null).show(); });
         }, "site-link").start();
     }
 
@@ -345,7 +345,7 @@ final class SiteLink {
     private static void code(Activity a, String uid, SiteApi.Reply s, String intro, Runnable done) {
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         if (intro != null) box.text(intro);
-        box.text("On peanuts-native.dev, sign in and enter this code. Open in browser fills it in for you; on another phone or a PC, go to " + s.str("verification_uri") + ".");
+        box.text("请在 peanuts-native.dev 登录并输入此代码。点「在浏览器打开」会自动填好；如果在另一台手机或电脑上操作，请前往 " + s.str("verification_uri") + ".");
         TextView big = box.group(Ui.text(a, s.str("user_code"), 34, R.color.pn_text, 800));
         big.setGravity(Gravity.CENTER);
         big.setTextIsSelectable(true);
@@ -385,7 +385,7 @@ final class SiteLink {
             forget(a, uid);   // the key of a code that was not approved goes
             if (stop[0]) return;
             String msg = err;
-            UI.post(() -> { state.setText(msg); d.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false); d.getButton(AlertDialog.BUTTON_NEGATIVE).setText("Close"); });
+            UI.post(() -> { state.setText(msg); d.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false); d.getButton(AlertDialog.BUTTON_NEGATIVE).setText("代码已过期。点「关联」获取新的代码。"); });
         }, "site-link-poll").start();
     }
 

@@ -93,7 +93,7 @@ final class Lsfg {
 
     private static void copy(InputStream in, File to) throws IOException {
         File dir = to.getParentFile();
-        if (dir != null && !dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
+        if (dir != null && !dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建 " + dir);
         File tmp = new File(to.getPath() + ".part");
         try (OutputStream out = new FileOutputStream(tmp)) {
             byte[] b = new byte[1 << 16]; int n;
@@ -200,13 +200,13 @@ final class Lsfg {
         box.addView(st);
         TextView l2 = new TextView(c); l2.setText("Target frame rate"); opts.addView(l2);
         opts.addView(radios(c, TARGETS, target(c), new String[]{"Fixed", "60", "90", "120"}, v -> { target(c, v); vis.run(); apply.run(); }));
-        TextView l1 = new TextView(c); l1.setText("Frames per game frame"); fixed.addView(l1);
+        TextView l1 = new TextView(c); l1.setText("每个游戏帧生成的帧数"); fixed.addView(l1);
         fixed.addView(radios(c, MULTS, multiplier(c), new String[]{"2x", "3x", "4x"}, v -> { multiplier(c, v); apply.run(); }));
         opts.addView(fixed);
-        TextView l3 = new TextView(c); l3.setText("Motion estimation resolution (lower is faster)"); lsfgOnly.addView(l3);
+        TextView l3 = new TextView(c); l3.setText("运动估计分辨率（越低越快）"); lsfgOnly.addView(l3);
         lsfgOnly.addView(radios(c, FLOWS, flow(c), new String[]{"25%", "50%", "75%", "100%"}, v -> { flow(c, v); apply.run(); }));
         TextView mode = new TextView(c);   // Eden ports only the performance shader set (lossless_dll.h PerformanceShader); the quality set would need its own chain
-        mode.setText(dev.peanuts.smooth.DevView.panel(c, "Mode: performance (the only shader set Eden's LSFG uses)"));   // Developer view off: player words
+        mode.setText(dev.peanuts.smooth.DevView.panel(c, "模式：性能（Eden 的 LSFG 只使用这一套着色器）"));   // Developer view off: player words
         mode.setTextSize(12);
         lsfgOnly.addView(mode);
         opts.addView(lsfgOnly);

@@ -465,7 +465,7 @@ public final class BuildService extends Service {
         int cutReason = cutEnd == null ? 0 : cutEnd.getReason();
         String cutThread = cutReason == BuildWatch.CRASH_NATIVE ? crashThread(cutEnd) : null;   // the thread that crashed, from its tombstone
         if (cut) BuildLogShare.line(this, it.titleId(), "queue: the last run of " + name + " ended with the app's process in its " + (cutStep.isEmpty() ? "first" : cutStep) + " step ("
-                + (cutEnd == null ? "Android has no record of why" : BuildLogBundle.reason(cutReason) + ", status " + cutEnd.getStatus() + (cutEnd.getDescription() == null ? "" : ", " + cutEnd.getDescription()))
+                + (cutEnd == null ? "Android 没有记录原因" : BuildLogBundle.reason(cutReason) + ", status " + cutEnd.getStatus() + (cutEnd.getDescription() == null ? "" : ", " + cutEnd.getDescription()))
                 + (cutThread == null ? "" : ", in the thread " + cutThread) + "); start " + it.tries + " of " + BuildQueue.MAX_TRIES);
         String[] end;
         if (cut && BuildWatch.stopsAtOnce(cutReason, cutStep, cutThread)) {
@@ -587,7 +587,7 @@ public final class BuildService extends Service {
         for (File d : r.dlcs) log("dlc: " + fileLine(d) + holdsLine(d));
         if (!r.take.all()) log("takes in: " + (r.take.update == FileChoice.ANY ? "every update" : r.take.update == FileChoice.NONE ? "no update" : "the update v" + r.take.update)
                 + (r.take.without.isEmpty() ? "" : ", without the DLC " + String.join(", ", r.take.without)));
-        log("game folder: " + (r.gameDir == null ? "not set" : r.gameDir + ", " + freeLine(r.gameDir)));
+        log("game folder: " + (r.gameDir == null ? "未设置" : r.gameDir + ", " + freeLine(r.gameDir)));
         File b = destination(r);
         log("build folder: " + (b == null ? "not set" : b + ", " + freeLine(b)));
         log("companion: " + (r.companionPackage == null || r.companionPackage.isEmpty() ? "none chosen" : r.companionPackage));
@@ -1061,7 +1061,7 @@ public final class BuildService extends Service {
             File part = new File(dir, out.getName() + ".part");
             long free = SpaceEstimate.freeBytes(dir), left = part.isFile() ? part.length() : 0;
             if (free != Long.MAX_VALUE && free + left < importNeed) {
-                log("space: " + BuildLogBundle.size(free + left) + " free in " + dir + ", the import needs " + BuildLogBundle.size(importNeed) + ": not started");
+                log("space: " + BuildLogBundle.size(free + left) + " 可用 " + dir + ", the import needs " + BuildLogBundle.size(importNeed) + ": not started");
                 throw new BuildListener.Failure("导入 " + name + " 的空间不足：其游戏文件需要约 " + Reimport.size(importNeed)
                         + (unpackBytes > 0 ? "（解包压缩文件期间）" : "") + "，而当前可用 " + Reimport.size(free + left) + "。没有写入任何内容。"
                         + (nupForPrograms == null ? "" : "该文件包含合集内多个游戏，需要生成 .nup 才能包含全部子程序。")
@@ -1284,7 +1284,7 @@ public final class BuildService extends Service {
     private void stepCompanion(BuildRequest r, File pack) throws IOException {
         if (r.companionPackage == null || r.companionPackage.isEmpty()) { progress("companion", percent.skip(BuildPercent.COMPANION, SystemClock.elapsedRealtime()), "未选择双屏伴侣"); return; }
         File root = companionRoot(pack, dumpWork(r, pack));
-        log("companion " + r.companionPackage + " for " + r.titleId + " into " + root);
+        log("companion " + r.companionPackage + " for " + r.titleId + " 至 " + root);
         progress("companion", percent.at(BuildPercent.COMPANION, 0, SystemClock.elapsedRealtime()), "正在查找双屏伴侣");
         List<Companions.Item> catalog;
         try { catalog = Companions.fetch(); }

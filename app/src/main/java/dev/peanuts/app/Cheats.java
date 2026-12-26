@@ -149,10 +149,10 @@ final class Cheats {
         String b = buildOf(text, fileName);
         if (b == null) return "It does not say which build of the game it is for: name it <build ID>.txt (as Atmosphère cheat files are named) or start it with a line \"build <build ID>\".";
         if (builds.isEmpty()) return "This game's build ID is not known yet: Prepare the game first.";
-        if (!builds.contains(b)) return "It is for build " + b + "; this game is build " + String.join(", ", builds) + ". Cheats of another build write the wrong places, so it was not imported.";
+        if (!builds.contains(b)) return "It is for build " + b + "; this game is build " + String.join(", ", builds) + "。其他构建的金手指会写入错误的位置，因此未导入。";
         int n = 0;
         for (Entry e : parse(text)) if (e.toggles()) n++;
-        if (n == 0) return "It holds no cheat ([Name] followed by code lines).";
+        if (n == 0) return "里面没有任何金手指（一行 [名称] 后跟代码行）。";
         return null;
     }
 
@@ -214,7 +214,7 @@ final class Cheats {
                 String name = h[1];
                 if (names.contains(name)) {
                     String n = name + SUFFIX;
-                    for (int k = 2; names.contains(n); k++) n = name + " (imported " + k + ")";
+                    for (int k = 2; names.contains(n); k++) n = name + " (导入 " + k + ")";
                     name = n;
                 }
                 names.add(name);
@@ -308,7 +308,7 @@ final class Cheats {
         if (why != null) throw new IOException(why);
         String text = new String(data, StandardCharsets.UTF_8);
         File dir = new File(folder, "imported");
-        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建 " + dir);
         Set<String> taken = new HashSet<>();
         for (File f : importedFiles(folder)) taken.add(f.getName());
         File out = new File(dir, keptName(keepName, taken));
@@ -325,7 +325,7 @@ final class Cheats {
     private static void write(File f, String text) throws IOException {
         File tmp = new File(f.getPath() + ".tmp");
         Files.write(tmp.toPath(), text.getBytes(StandardCharsets.UTF_8));
-        if (!tmp.renameTo(f)) { tmp.delete(); throw new IOException("cannot write " + f); }
+        if (!tmp.renameTo(f)) { tmp.delete(); throw new IOException("无法写入 " + f); }
     }
 
     // ---- Export / import as one .zip ----
@@ -383,7 +383,7 @@ final class Cheats {
                     try { o = Json.parse(new String(b, StandardCharsets.UTF_8)); } catch (IllegalArgumentException x) { throw new IOException("toggles.json cannot be read: " + x.getMessage()); }
                     if (!(o instanceof Map)) throw new IOException("toggles.json cannot be read");
                     Map<?, ?> m = (Map<?, ?>) o;
-                    if (!titleId.equals(Json.str(m, "title_id"))) throw new IOException("It is an export of another game (" + Json.str(m, "title_id") + "), not " + titleId + ".");
+                    if (!titleId.equals(Json.str(m, "title_id"))) throw new IOException("它是另一个游戏的导出（" + Json.str(m, "title_id") + "），而非 " + titleId + ".");
                     c.master = Json.bool(m, "cheats");
                     c.on = new LinkedHashSet<>();
                     Object l = m.get("on");

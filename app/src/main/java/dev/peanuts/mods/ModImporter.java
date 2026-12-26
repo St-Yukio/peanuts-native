@@ -98,8 +98,8 @@ public final class ModImporter {
                         + "with code reads, and this game has no such mod. If they are the game's own files, put them in a folder named romfs and add that folder. Not installed.");
             }
             String npdmId = layout.exefs == null || layout.byTitleId ? null : npdmTitleId(new File(layout.exefs, "main.npdm"));
-            if (npdmId != null && !npdmId.equalsIgnoreCase(titleId)) return Result.fail("This mod is for another game: its exefs/main.npdm is for title ID "
-                    + npdmId + ", not this game (" + titleId.toUpperCase(Locale.ROOT) + "). Not installed.");
+            if (npdmId != null && !npdmId.equalsIgnoreCase(titleId)) return Result.fail("此 Mod 属于其他游戏：其 exefs/main.npdm 对应的标题 ID 为 "
+                    + npdmId + "，而不是本游戏（" + titleId.toUpperCase(Locale.ROOT) + "）。未安装。");
             ModPort port = ModPort.find(ports, layout.root);
             // a port's install picked as it lies, with its record (another build folder's, a copy): taken with the record, so its mod kit updates it (PortInstall.carried)
             PortInstall.Receipt carried = port == null ? PortInstall.carried(layout.root, titleId) : null;
@@ -147,7 +147,7 @@ public final class ModImporter {
             if (!new File(dest, "romfs").isDirectory() && !new File(dest, "exefs").isDirectory() && !new File(dest, "exefs_patches").isDirectory()
                     && !new File(dest, "cheats").isDirectory() && !new File(dest, "aoc").isDirectory() && !new File(dest, "sdcard").isDirectory()) {
                 deleteTree(dest);
-                return Result.fail("The mod's folders were all empty once copied; nothing was imported.");
+                return Result.fail("这个 mod 的文件夹复制完都是空的，什么都没导入。");
             }
             ModStore.Mod m = new ModStore.Mod(dest);
             if (m.hasNros()) anyCode = true;   // plugins its code loads at run time: they need the build with mods (ModStore.Mod.nros)
@@ -522,7 +522,7 @@ public final class ModImporter {
         while (probe != null && !probe.exists()) probe = probe.getParentFile();
         long free = probe == null ? Long.MAX_VALUE : probe.getUsableSpace();
         if (free >= need) return null;
-        return "Needs about " + words(need) + " free; only " + words(free) + " is available.";
+        return "大约需要 " + words(need) + " 的可用空间；目前仅有 " + words(free) + " 可用。";
     }
 
     private static String words(long bytes) {
@@ -552,9 +552,9 @@ public final class ModImporter {
             while ((e = zin.getNextEntry()) != null) {
                 String name = e.getName().replace('\\', '/');   // a zip written with Windows' separators: folders here too, not one file named "romfs\Data\…"
                 // by part: a file such as "notes..txt" is no traversal (any ".." in the name refused the whole mod)
-                for (String part : name.split("/")) if (part.equals("..")) throw new IOException("the zip has an unsafe entry name: " + e.getName());
+                for (String part : name.split("/")) if (part.equals("..")) throw new IOException("zip 中存在不安全的条目名：" + e.getName());
                 File out = new File(staging, name);
-                if (!(out.getCanonicalPath() + File.separator).startsWith(root)) throw new IOException("the zip has an unsafe entry name: " + e.getName());
+                if (!(out.getCanonicalPath() + File.separator).startsWith(root)) throw new IOException("zip 中存在不安全的条目名：" + e.getName());
                 if (e.isDirectory() || name.endsWith("/")) { out.mkdirs(); continue; }   // name: a folder entry written with a backslash
                 File parent = out.getParentFile();
                 if (parent != null) parent.mkdirs();

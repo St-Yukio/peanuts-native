@@ -1302,7 +1302,7 @@ public final class GameSheet {
             e.rows = new ArrayList<>();
             e.rows.add(new CharSequence[] {"完成", n.percent + " %"});
             String left = BuildTime.leftWords(n.left);
-            if (!left.isEmpty()) e.rows.add(new CharSequence[] {"剩余", left.replace(" left", "")});
+            if (!left.isEmpty()) e.rows.add(new CharSequence[] {"剩余", left.replace("还剩", "")});
         }
         show(e, keys(new String[] {"A", "停止"}, new String[] {"B", "返回"}));
     }

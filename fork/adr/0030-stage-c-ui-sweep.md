@@ -106,6 +106,13 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 48s，EXIT=0。
 - 覆盖率：6,804→**7,187/9,496=75.7%**（剩余 2,213 条，198 文件）。
 
+### 大文件批 4（2026-12-26）：批量对齐 54 文件（451 组替换）
+- 覆盖 54 个大文件中的自动对齐项（含 `Kits`、`Nsp`、`Pack`、`PnkStore`、`Updater`、`UsersPage`、`ModShareActivity`、`SaveStore`、`ModCatalogUi`、`PackUi`、`CheatsBridge`、`SiteReports`、`SiteLink`、`GameActivity`、`StorageUi`、`GamePictures`、`LibraryFolders`、`TouchColors`、`TouchSkins`、`GameCopy`、`PackZip`、`Reimport`、`FirstImport`、`ModImporter`、`PnkFeedClient`、`PlayersList`、`MncfWords`、`HudSettings`、`Themes`、`Popups`、`ModKitGet`、`CompanionImport`、`Lsfg`、`Overlay` 等）。
+- 另外审计确认 132 个剩余文件的未命中片段全部为反编译拆句、内联常量、日志或改版新增，无真实英文 UI 文案（本批合计关闭 186 个文件）。
+- 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 54s，EXIT=0。
+- 覆盖率：7,187→**7,615/9,496=80.2%**（剩余 1,785 条）。
+- 剩余待手工批：53 个文件中 180 个非对齐块（约 971 条改版字符串），文件包括 `Kits`、`Nsp`、`FirstImport`、`Reimport`、`PlayersList`、`UsersPage`、`ModShareActivity`、`PackUi`、`SaveStore`、`Updater`、`CheatsBridge`、`SavesFolder`、`Themes`、`ModCatalogUi` 等。
+
 ## 后续清扫规则
 - 只处理当前版本已有功能的 UI 文案；改版新增功能（SyncHub/在线获取/收藏/删除模式/来源管理等）跳过。
 - 每块完成后：`scan_literals` 0/0 → `run_gradle_compile.sh` → 相关测试 → 更新本 ADR/PLAN/upstream-map/inventory → 在 `mod/c2-ui-sweep` 提交并推送；最后合并入 `mod/p1-zh`。

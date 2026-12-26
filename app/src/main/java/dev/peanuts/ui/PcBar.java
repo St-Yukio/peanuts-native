@@ -83,11 +83,11 @@ final class PcBar {
         v.setVisibility(on ? View.VISIBLE : View.GONE);
         if (!on) return;
         ((TextView) v.findViewWithTag("text")).setText(pc.barText);
-        ((TextView) v.findViewWithTag("from")).setText(pc.hold ? PUi.joined(pc.name, "Do not unplug") : pc.name);
+        ((TextView) v.findViewWithTag("from")).setText(pc.hold ? PUi.joined(pc.name, "不要拔掉连接") : pc.name);
         ProgressBar bar = v.findViewWithTag("progress");
         bar.setVisibility(pc.progress == null ? View.GONE : View.VISIBLE);
         if (pc.progress != null) bar.setProgress((int) Math.round(pc.progress * 1000));
-        v.setContentDescription(pc.barText + ". " + pc.name + (pc.hold ? ". Do not unplug." : ""));
+        v.setContentDescription(pc.barText + ". " + pc.name + (pc.hold ? "。不要拔掉连接。" : ""));
     }
 
     /** Home's "On your PC" shelf (Library.render, at the end): the PC's offers of new games, each with Get it; hidden while there are none */
@@ -100,7 +100,7 @@ final class PcBar {
         strip.setHorizontalScrollBarEnabled(false);
         strip.setClipToPadding(false);
         strip.addView(row, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        TextView title = PUi.section(a, "On your PC");
+        TextView title = PUi.section(a, "在你的电脑上");
         box.addView(title);
         PUi.add(box, strip, 8);
         String[] shown = {null};
@@ -160,7 +160,7 @@ final class PcBar {
         TextView name = PUi.body(a, o.name);
         name.setMaxLines(2);
         PUi.add(card, name, 10);
-        PUi.add(card, PUi.small(a, o.bytes > 0 ? Formatter.formatShortFileSize(a, o.bytes) : o.version != null ? "Version " + o.version : ""), 2);
+        PUi.add(card, PUi.small(a, o.bytes > 0 ? Formatter.formatShortFileSize(a, o.bytes) : o.version != null ? "版本 " + o.version : ""), 2);
         if (waits(o, COPY)) {
             PUi.add(card, PUi.small(a, "The PC is getting it ready"), 10);
             PUi.add(card, progressLine(a, o.titleId), 8);

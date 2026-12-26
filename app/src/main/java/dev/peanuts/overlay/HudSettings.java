@@ -209,7 +209,7 @@ public final class HudSettings {
                 if (s == style && set) on++;
             }
             itemsRow.setVisibility(custom ? View.VISIBLE : View.GONE);
-            count[0].setText(on + " of " + all[style].length + (open[0] ? " \u25BE" : " \u25B8"));
+            count[0].setText(on + " / 共 " + all[style].length + (open[0] ? "尺寸 " : " \u25B8"));
         };
         sync[0].run();
     }
@@ -224,9 +224,9 @@ public final class HudSettings {
         int cur = p.getInt(Hud.SCALE, 100), at = 1;
         for (int i = 0; i < SIZES.length; i++) if (SIZES[i] == cur) at = i;
         bar.setProgress(at);
-        label.setText("Size " + SIZES[at] + "%");
+        label.setText("尺寸 " + SIZES[at] + "%");
         bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar s, int v, boolean user) { label.setText("Size " + SIZES[v] + "%"); p.edit().putInt(Hud.SCALE, SIZES[v]).apply(); }
+            @Override public void onProgressChanged(SeekBar s, int v, boolean user) { label.setText("构建标签" + SIZES[v] + "%"); p.edit().putInt(Hud.SCALE, SIZES[v]).apply(); }
             @Override public void onStartTrackingTouch(SeekBar s) {}
             @Override public void onStopTrackingTouch(SeekBar s) {}
         });
@@ -253,7 +253,7 @@ public final class HudSettings {
         TextView name = new TextView(c), val = new TextView(c);
         for (TextView t : new TextView[] {name, val}) { t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, textPx); t.setSingleLine(true); }
         name.setTextColor(textColor);
-        name.setText("Items");
+        name.setText("项目");
         val.setTextColor(0xFFFFD54F);   // the panel's accent (SidePanel.FOCUS)
         row.addView(name, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         row.addView(val, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));

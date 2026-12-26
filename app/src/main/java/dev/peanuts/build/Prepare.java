@@ -773,7 +773,7 @@ final class Prepare {
         if (v == BuildWatch.GONE) {
             int endReason = packerEnd(startedAt);
             log("prepare: the packer's process ended at " + at + " and the job has not changed for " + BuildService.minutes(w.backMs) + " since ("
-                    + (endReason == 0 ? "Android has no record of why" : BuildLogBundle.reason(endReason)) + "): the job is kept as paused");
+                    + (endReason == 0 ? "Android 没有记录原因" : BuildLogBundle.reason(endReason)) + "): the job is kept as paused");
             endPacker(file, ENDED, null, false);
             String words = BuildWatch.endWords(endReason);
             throw new BuildListener.Failure(what + "已停止：它的进程结束了" + (words.isEmpty() ? "" : " (" + words + ")") + "，且 Android 没有重新启动它。"

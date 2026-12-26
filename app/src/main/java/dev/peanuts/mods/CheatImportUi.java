@@ -83,7 +83,7 @@ public final class CheatImportUi {
             try {
                 int n = CheatSources.exportSource(zip, g.titleId, s);
                 try (OutputStream os = app.getContentResolver().openOutputStream(to, "wt")) {
-                    if (os == null) throw new IOException("the folder took no file");
+                    if (os == null) throw new IOException("该文件夹未能接收文件");
                     zip.writeTo(os);
                 }
                 msg = "已保存 " + s.name + " 的 " + CheatsPage.count(n, "个文件") + "。";

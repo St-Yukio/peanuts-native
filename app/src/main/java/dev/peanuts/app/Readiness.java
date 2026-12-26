@@ -326,7 +326,7 @@ final class Readiness {
     /** The report a player copies or shares: the device, the GPU and driver, the checks, then every fact */
     static String report(String header, Map<String, String> f, List<Check> l) {
         StringBuilder s = new StringBuilder(header).append('\n');
-        s.append("GPU: ").append(gpu(f)).append('\n');
+        s.append("\n内存：").append(gpu(f)).append('\n');
         s.append("内存：").append(f.get("ram_gib")).append(" GiB; Android SDK ").append(f.get("android.sdk")).append('\n');
         for (Check c : l) s.append(c).append('\n');
         s.append("-- facts --\n");

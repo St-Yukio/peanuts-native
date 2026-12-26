@@ -34,8 +34,8 @@ final class PackUi {
 
     private static boolean ready(MainActivity a, Game g) {
         if (a.needAccess()) return false;
-        if (busy(g.titleId)) { a.error("An export or import of " + g.name + "'s pack is still working."); return false; }
-        if (SaveUi.gameRunning(a, g)) { a.error(g.name + " is running: stop it first (its in-game panel › Stop the game)."); return false; }
+        if (busy(g.titleId)) { a.error("正在导出或导入 " + g.name + " 的游戏包，请稍候。"); return false; }
+        if (SaveUi.gameRunning(a, g)) { a.error(g.name + " 正在运行：请先停止它（在它的游戏内面板 › 停止游戏）。"); return false; }
         return true;
     }
 
@@ -44,20 +44,20 @@ final class PackUi {
         try {
             Pack.read(new File(g.packDir));
         } catch (IOException e) {
-            a.error("There is no pack to export: " + e.getMessage());
+            a.error("选择用于存放游戏包 .zip 的文件夹" + e.getMessage());
             return;
         }
         pending = g;
-        a.pickFolder(PICK_EXPORT, "Pick the folder for the pack's .zip");
+        a.pickFolder(PICK_EXPORT, "没有可导出的游戏包：");
     }
 
     static void importPick(MainActivity a, Game g) {
         if (!ready(a, g)) return;
-        new dev.peanuts.ui.Sheet(a).setTitle("Import " + g.name + "'s pack from…")
-                .setItems(new String[] {"A .zip file (made by Export pack…)", "A pack folder (with pack.tsv and shaders/)"}, (d, w) -> {
+        new dev.peanuts.ui.Sheet(a).setTitle("导入 " + g.name + " 的游戏包…")
+                .setItems(new String[] {".zip 文件（由「导出游戏包」生成）", "pack 文件夹（含 pack.tsv 和 shaders/）"}, (d, w) -> {
                     pending = g;
-                    if (w == 1) { a.pickFolder(PICK_IMPORT_DIR, "Pick the pack folder (the one with pack.tsv and shaders/)"); return; }
-                    dev.peanuts.ui.Toasts.makeText(a, "Pick the pack's .zip file", Toast.LENGTH_LONG).show();
+                    if (w == 1) { a.pickFolder(PICK_IMPORT_DIR, "选择游戏包文件夹（包含 pack.tsv 和 shaders/）"); return; }
+                    dev.peanuts.ui.Toasts.makeText(a, "选择游戏包的 .zip 文件", Toast.LENGTH_LONG).show();
                     Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
                     i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, Uri.parse("content://com.android.externalstorage.documents/document/primary%3A"));
                     a.startActivityForResult(i, PICK_IMPORT_ZIP);
@@ -140,13 +140,13 @@ final class PackUi {
             if (remembered != null && remembered.isFile()) {
                 Job j = Job.read(remembered);
                 if (SaveStore.same(j.pack(), target) && !"done".equals(j.state()))
-                    throw new IOException("a Prepare job of this game writes to " + target + " (" + j.statusText(false) + "): let it finish, or forget it in its ⋯ Manage, first");
+                    throw new IOException("此游戏的一个准备任务正在写入 " + target + " (" + j.statusText(false) + "）：请先等它完成，或在它的 ⋯ 管理里放弃任务");
             }
             Pack p = PackZip.stage(source, packs, g.titleId);
             try {
                 String bad = PackCheck.blocking(a, p, new File(g.gameDir));
                 if (bad != null) throw new IOException(bad);
-                if (SaveUi.gameRunning(a, g)) throw new IOException(g.name + " was started meanwhile");
+                if (SaveUi.gameRunning(a, g)) throw new IOException(g.name + " 在此期间已被启动");
                 PackZip.swapIn(p.dir, target);
             } finally {
                 if (p.dir.exists()) SaveStore.deleteTree(p.dir);
@@ -156,7 +156,7 @@ final class PackUi {
             if (err != null) {
                 int cut = err.indexOf("\n\n");   // a build check's sentence, then the build IDs
                 Ui.explain(a, "Pack not imported", PrepareText.capital(cut > 0 ? err.substring(0, cut) : err) + (err.endsWith(".") ? "" : ".") + " Nothing was changed.",
-                        (cut > 0 ? err.substring(cut + 2) + "\n" : "") + "Pack folder: " + target).setPositiveButton("OK", null).show();
+                        (cut > 0 ? err.substring(cut + 2) + "\n" : "") + "游戏包文件夹：" + target).setPositiveButton("OK", null).show();
                 return;
             }
             String old = Folders.pickedPack(a, g.titleId);

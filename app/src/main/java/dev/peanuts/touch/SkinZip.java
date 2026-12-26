@@ -110,7 +110,7 @@ public final class SkinZip {
             m = (Map<?, ?>) o;
         }
         Object f = m.get("format");
-        if (f instanceof Number && ((Number) f).doubleValue() > FORMAT) throw new Refused("It was made for a newer version of Peanuts Native.");
+        if (f instanceof Number && ((Number) f).doubleValue() > FORMAT) throw new Refused("它是更新版本的 Peanuts Native 做的。");
         Skin s = new Skin();
         s.name = text(m.get("name"));
         if (s.name == null) s.name = text(fallbackName);
@@ -126,7 +126,7 @@ public final class SkinZip {
         for (String slot : SLOTS) {
             String file = named.get(slot);
             if (file != null) {
-                if (!plain(file)) throw new Refused("Its skin.json names a picture outside the skin: " + file + ".");
+                if (!plain(file)) throw new Refused("它的 skin.json 指向了皮肤文件夹之外的图片：" + file + ".");
                 file = have.get(file.toLowerCase(Locale.ROOT));   // a name it lists but does not have: the slot's own name below
             }
             for (int k = 0; file == null && k < TYPES.length; k++) file = have.get(slot + TYPES[k]);
@@ -192,7 +192,7 @@ public final class SkinZip {
     public static Skin unpack(InputStream zip, File root, String fallbackName) throws IOException {
         recover(root);
         File dir = new File(root, INSTALLING);
-        if (!dir.mkdirs() && !dir.isDirectory()) throw new IOException("the skins folder cannot be written");
+        if (!dir.mkdirs() && !dir.isDirectory()) throw new IOException("皮肤文件夹无法写入");
         boolean ok = false;
         try {
             String manifest = null;
@@ -243,7 +243,7 @@ public final class SkinZip {
     private static ZipEntry next(ZipInputStream z) throws IOException {
         try { return z.getNextEntry(); }
         catch (Refused r) { throw r; }
-        catch (IllegalArgumentException e) { throw new IOException("a zip entry that cannot be read: " + e.getMessage(), e); }
+        catch (IllegalArgumentException e) { throw new IOException("压缩包里有一项读不了：" + e.getMessage(), e); }
     }
 
     /** At most max bytes of one entry, counted while it is read (a zip bomb stops early) */
@@ -252,7 +252,7 @@ public final class SkinZip {
         byte[] buf = new byte[16384];
         for (int k; (k = in.read(buf)) > 0; ) {
             b.write(buf, 0, k);
-            if (b.size() > max) throw new Refused(name + " is larger than " + (max >> 20 > 0 ? (max >> 20) + " MB" : (max >> 10) + " KB") + ": not a skin's.");
+            if (b.size() > max) throw new Refused(name + " 超过了 " + (max >> 20 > 0 ? (max >> 20) + " MB" : (max >> 10) + " KB") + ": not a skin's.");
         }
         return b.toByteArray();
     }

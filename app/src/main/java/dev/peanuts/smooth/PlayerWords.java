@@ -24,7 +24,7 @@ public final class PlayerWords {
 
     private static final Map<String, String> PANEL = new HashMap<>();
     static {
-        PANEL.put("Applies at the next start (this run takes no live changes: DM_CTL is off).", "下次启动时生效。");   // SidePanel
+        PANEL.put("下次启动时生效（本次运行不支持实时更改：DM_CTL 已关闭）。", "下次启动时生效。");   // SidePanel
         PANEL.put("This build has no frame rate cap.", "此构建没有帧率上限。");                                         // SidePanel.refresh
         PANEL.put("Not in this build (built with -PnxLsfg=false).", "此版本的应用不含该功能。");                       // Lsfg.rows
         PANEL.put("Mode: performance (the only shader set Eden's LSFG uses)", "模式：性能。");                         // Lsfg.rows

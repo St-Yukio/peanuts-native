@@ -92,7 +92,7 @@ final class LinkPlay {
             boolean saved = p(a).edit().putString(k("addr", id), LinkPlayConfig.address(address))
                     .putString(k("room", id), normalizedCode != null ? normalizedCode : rawCode.trim())
                     .putBoolean(k("internet", id), inet.isChecked()).putString(k("mode", id), "visit").commit();
-            if (!saved) { dev.peanuts.ui.Toasts.makeText(a, "Could not save Link Play settings.", Toast.LENGTH_LONG).show(); return; }
+            if (!saved) { dev.peanuts.ui.Toasts.makeText(a, "无法保存联机游玩设置。", Toast.LENGTH_LONG).show(); return; }
             d.dismiss();
             done.run();
         }));

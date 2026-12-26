@@ -137,7 +137,7 @@ final class Updater {
      */
     private static HttpsURLConnection open(String url, String accept, String label, int connectMs, int readMs, boolean fresh) throws IOException {
         URL u = new URL(url);
-        if (!"https".equals(u.getProtocol())) throw new Failure("not an https link: " + url);
+        if (!"https".equals(u.getProtocol())) throw new Failure("不是 https 链接：" + url);
         HttpsURLConnection c = (HttpsURLConnection) u.openConnection();
         c.setRequestProperty("User-Agent", "PeanutsNative-updater");
         c.setRequestProperty("Accept", accept);
@@ -151,16 +151,16 @@ final class Updater {
         c.setInstanceFollowRedirects(true);   // GitHub's release assets redirect to its object storage (https to https: HttpURLConnection never follows a change of protocol)
         if (fresh) dev.peanuts.update.Updates.listAnswer(c);   // a list's refusal in the player's words (the limit with its time)
         int code = c.getResponseCode();
-        if (code == 403 || code == 429) { c.disconnect(); throw new Failure(label + " rate limit, try again later"); }
-        if (code != 200) { c.disconnect(); throw new Failure(label + " answered HTTP " + code); }
+        if (code == 403 || code == 429) { c.disconnect(); throw new Failure(label + " 速率受限，请稍后重试"); }
+        if (code != 200) { c.disconnect(); throw new Failure(label + " 返回了 HTTP " + code); }
         return c;
     }
 
     private static String why(Throwable e, String label) {
-        if (e instanceof UnknownHostException || e instanceof ConnectException) return "No network (cannot reach " + label + ")";
-        if (e instanceof SocketTimeoutException) return "No network (" + label + " did not answer in time)";
+        if (e instanceof UnknownHostException || e instanceof ConnectException) return "无网络（无法连接 " + label + ")";
+        if (e instanceof SocketTimeoutException) return "无网络（" + label + " 未及时响应）";
         if (e instanceof Failure) return e.getMessage();
-        if (e instanceof IllegalArgumentException) return label + "'s answer could not be read: " + e.getMessage();
+        if (e instanceof IllegalArgumentException) return label + " 的响应无法读取： " + e.getMessage();
         return e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
     }
 
@@ -177,7 +177,7 @@ final class Updater {
         String body;
         try (InputStream in = c.getInputStream()) {
             byte[] b = Streams.readUpTo(in, MAX_LIST + 1);   // Android 12 (Streams: in.readNBytes from API 33)
-            if (b.length > MAX_LIST) throw new Failure(s.name + "'s answer is too large");
+            if (b.length > MAX_LIST) throw new Failure(s.name + " 的响应过大");
             body = new String(b, StandardCharsets.UTF_8);
         } finally { c.disconnect(); }
         return UpdateCheck.parse(body, s);
@@ -214,7 +214,7 @@ final class Updater {
             for (int k = 0; k < n; k++) {
                 List<UpdateCheck.Release> l = got.get(k);
                 if (l == null) {
-                    String e = err[k] != null ? err[k] : "No network (" + src.get(k).name + " did not answer in time)";
+                    String e = err[k] != null ? err[k] : "无网络（" + src.get(k).name + " 未及时响应）";
                     Log.w(TAG, "release source " + src.get(k).name + " failed: " + e);
                     fails.append(fails.length() > 0 ? "; " : "").append(e);
                 }
@@ -223,7 +223,7 @@ final class Updater {
         }
         boolean any = false;
         for (List<UpdateCheck.Release> l : out) any |= l != null;
-        if (!any) throw new Failure(n == 0 ? "no release source" : fails.toString());
+        if (!any) throw new Failure(n == 0 ? "没有可用的发布源" : fails.toString());
         return out;
     }
 
@@ -288,7 +288,7 @@ final class Updater {
         try { ReleasePage.show(a, u, version(a), () -> download(a, u)); }
         catch (Throwable e) {   // the page is shown at every start when a release is newer, so nothing in it may close the app (0.1.1 and 0.1.2 did, on Android 13: a NoSuchMethodError in the notes)
             Log.e(TAG, "the update page did not open for " + u.tag(), e);
-            try { dev.peanuts.ui.Toasts.makeText(a, "Version " + UpdateCheck.text(u.version) + " is available, but its page could not be shown. Get it from the project's releases page.", Toast.LENGTH_LONG).show(); }
+            try { dev.peanuts.ui.Toasts.makeText(a, "版本 " + UpdateCheck.text(u.version) + " 已发布，但无法打开其页面。请前往项目的发布页获取。", Toast.LENGTH_LONG).show(); }
             catch (Throwable ignored) { }
         }
     }

@@ -45,13 +45,13 @@ public final class ModShareActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (b != null && b.getBoolean("installing")) {
-            dev.peanuts.ui.Toasts.makeText(getApplicationContext(), "The mod is still being added. It shows in the game's Mods & Cheats when it is done.", Toast.LENGTH_LONG).show();
+            dev.peanuts.ui.Toasts.makeText(getApplicationContext(), "正在添加 Mod。完成后会出现在该游戏的「Mod 与金手指」里。", Toast.LENGTH_LONG).show();
             finish();
             return;
         }
         Intent i = getIntent();
         Uri u = Intent.ACTION_SEND.equals(i.getAction()) ? i.getParcelableExtra(Intent.EXTRA_STREAM) : i.getData();
-        if (u == null) { end("Nothing added", "This share holds no file. Share a mod's zip with Peanuts Native."); return; }
+        if (u == null) { end("未添加", "这次分享里没有文件。请把 Mod 的 zip 分享给 Peanuts Native。"); return; }
         String[] meta = meta(u);
         new Thread(() -> take(u, meta[0], i.getType() != null ? i.getType() : getContentResolver().getType(u), meta[1] == null ? -1 : Long.parseLong(meta[1])), "peanuts-mod-share").start();
     }
@@ -61,7 +61,7 @@ public final class ModShareActivity extends Activity {
         byte[] head = head(u);
         ModShare.Kind kind = ModShare.kind(name, mime, head);
         if (kind == ModShare.Kind.RAR || kind == ModShare.Kind.SEVEN_ZIP) {
-            end("Not added", "Peanuts Native adds zip files. Extract this " + (kind == ModShare.Kind.RAR ? "RAR" : "7z") + " file with a file manager, then share a zip with "
+            end("未添加", "Peanuts Native 仅支持直接添加 zip 文件。请先用文件管理器解压此 " + (kind == ModShare.Kind.RAR ? "RAR" : "7z") + " file with a file manager, then share a zip with "
                     + "Peanuts Native, or add the folder in the game's Mods & Cheats.");
             return;
         }

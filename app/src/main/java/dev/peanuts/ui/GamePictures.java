@@ -87,11 +87,11 @@ public final class GamePictures {
 
     /** The group at the top of Game options (GamePage): Cover and Banner, each opening its choice */
     static void rows(Activity a, LinearLayout body, String id, Runnable again) {
-        PUi.add(body, PUi.section(a, "Pictures"), body.getChildCount() == 0 ? 6 : 18);
+        PUi.add(body, PUi.section(a, "图片"), body.getChildCount() == 0 ? 6 : 18);
         LinearLayout card = PUi.add(body, PUi.listCard(a), 6);
         String cf = frontendOf(mark(from(a, id, "cover"))), bf = frontendOf(mark(from(a, id, "banner")));
-        PUi.Setting cover = new PUi.Setting(a, "", "Cover", Haptics.on(Haptics.Word.TICK, v -> coverChoice(a, id, again)))
-                .value(cf != null ? "From " + cf : ownCover(a, id) ? "Your picture" : "From the game").chevron(a);
+        PUi.Setting cover = new PUi.Setting(a, "", "封面", Haptics.on(Haptics.Word.TICK, v -> coverChoice(a, id, again)))
+                .value(cf != null ? "来自 " + cf : ownCover(a, id) ? "你的图片" : "来自游戏").chevron(a);
         look(cover.view, "picture");
         card.addView(cover.view);
         String where = ", behind both screens in Game art";

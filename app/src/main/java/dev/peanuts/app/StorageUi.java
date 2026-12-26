@@ -28,11 +28,11 @@ final class StorageUi {
         List<ActivityManager.RunningAppProcessInfo> l = am == null ? null : am.getRunningAppProcesses();
         if (l != null) for (ActivityManager.RunningAppProcessInfo p : l) {
             if (p.processName == null) continue;
-            if (p.processName.endsWith(":game")) return "A game is running: stop it first (its in-game panel › Stop the game).";
-            if (p.processName.endsWith(":pack")) return "Prepare is running: wait for it, or pause it, and close the app's Prepare first.";
+            if (p.processName.endsWith(":game")) return "有游戏正在运行：请先停止它（游戏内面板 › 停止游戏）。";
+            if (p.processName.endsWith(":pack")) return "准备正在进行：请等待其完成或暂停，并先关闭应用的准备界面。";
         }
-        if (GameCopy.running()) return "A copy into the app is running: wait for it.";
-        for (Game g : games) if (SaveUi.busy(g.titleId) || PackUi.busy(g.titleId)) return "A save backup or a pack export of " + g.name + " is running: wait for it.";
+        if (GameCopy.running()) return "正在向应用内复制：请等待完成。";
+        for (Game g : games) if (SaveUi.busy(g.titleId) || PackUi.busy(g.titleId)) return "正在对游戏 " + g.name + " 进行存档备份或游戏包导出：请等待完成。";
         return null;
     }
 
@@ -67,7 +67,7 @@ final class StorageUi {
         List<Game> games = Game.load(a);
         String why = busy(a, games);
         if (why != null) { a.error(why); return; }
-        AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage("Looking at the app's storage…").setCancelable(false).show();
+        AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage("正在分析应用存储…").setCancelable(false).show();
         Context app = a.getApplicationContext();
         new Thread(() -> {
             StorageScan.Roots r = roots(app, games);
@@ -134,7 +134,7 @@ final class StorageUi {
         List<StorageScan.Item> l = StorageScan.distinct(pick);
         StringBuilder m = new StringBuilder();
         for (StorageScan.Item it : l) m.append("· ").append(it.label).append(" (").append(StorageScan.bytes(it.bytes)).append(")\n");
-        m.append("\n").append(StorageScan.bytes(StorageScan.total(l))).append(" in all. This cannot be undone.");
+        m.append("\n").append(StorageScan.bytes(StorageScan.total(l))).append("（共计）。此操作无法撤销。");
         if (note != null) m.append(" ").append(note);
         else m.append(" Saves are never removed.");
         Ui.confirmDanger(a, title, m, "Remove", () -> {

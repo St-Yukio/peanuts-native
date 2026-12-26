@@ -69,10 +69,10 @@ public final class CompanionImport {
     /** Copies a picked document into the app's cache (a provider's stream reads once; the file is read twice, checked and then extracted). The caller deletes it */
     public static File copy(Context c, Uri uri) throws IOException {
         File dir = new File(c.getCacheDir(), "companion-files");
-        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建 " + dir);
         File to = new File(dir, "picked-" + System.nanoTime() + ".dsmod.zip");
         try (InputStream in = c.getContentResolver().openInputStream(uri)) {
-            if (in == null) throw new IOException("the picker gave no file");
+            if (in == null) throw new IOException("文件选择器未返回文件");
             CompanionFile.copy(in, to, MAX_BYTES);
         } catch (IOException | RuntimeException e) {
             to.delete();

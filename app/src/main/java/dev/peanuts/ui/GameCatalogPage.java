@@ -351,9 +351,9 @@ public final class GameCatalogPage extends Activity {
             if (said == null) s.row(kit, null);
         }
         GameCatalog.Facts f = GameCatalog.facts(game.titleId);
-        if (f.status.equals("bring-up")) s.row("Still being brought up on Android", "It may stop or draw wrongly on any device.");
+        if (f.status.equals("bring-up")) s.row("仍在 Android 上打磨中", "在任何设备上都可能闪退或画错。");
         String mem = GameCatalog.memory(f.reqs);
-        if (mem != null) s.row(mem, "The Readiness check in Settings, Help says what this device has.");
+        if (mem != null) s.row(mem, "设置 → 帮助里的「就绪检查」会说这台设备有多少。");
         return s;
     }
 

@@ -111,7 +111,7 @@ public final class FirstImport {
     /** "the base game", "the base game (1.0.0)", "update 1.2.0", "update v3" */
     public static String label(long v, Map<Long, String> builds) {
         String d = builds.get(v);
-        if (v == 0) return d == null ? "the base game" : "the base game (" + d + ")";
+        if (v == 0) return d == null ? "本体游戏" : "游戏本体 (" + d + ")";
         return "update " + (d != null ? d : versionText(v));
     }
 

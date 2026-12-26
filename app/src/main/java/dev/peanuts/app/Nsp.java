@@ -120,12 +120,12 @@ final class Nsp {
             Sec s = new Sec();
             if (ht == 2 && fs == 1) {   // PFS0, hierarchical SHA-256
                 long o = u64(h, fh + 0x40), z = u64(h, fh + 0x48);
-                need(o >= 0 && z >= 0 && o <= span && z <= span - o, n.name + ": section " + i + ": the PFS0 is outside it");
+                need(o >= 0 && z >= 0 && o <= span && z <= span - o, n.name + "：段 " + i + "：PFS0 超出该区域范围");
                 s.off = base + o; s.size = z;
             } else if (ht == 3 && fs == 0) {   // RomFS, IVFC: the data level is the last
-                need(h[fh + 8] == 'I' && h[fh + 9] == 'V' && h[fh + 10] == 'F' && h[fh + 11] == 'C', n.name + ": section " + i + ": no IVFC header");
+                need(h[fh + 8] == 'I' && h[fh + 9] == 'V' && h[fh + 10] == 'F' && h[fh + 11] == 'C', n.name + "：段 " + i + "：没有 IVFC 头");
                 long lv = u32(h, fh + 0x14);
-                need(lv >= 3 && lv <= 7, n.name + ": section " + i + ": " + lv + " IVFC levels");
+                need(lv >= 3 && lv <= 7, n.name + "：段 " + i + ": " + lv + " IVFC levels");
                 int at = fh + 0x18 + 24 * (int) (lv - 2);
                 long o = u64(h, at), z = u64(h, at + 8);
                 need(o >= 0 && z >= 0 && o <= span && z <= span - o, n.name + ": section " + i + ": the RomFS is outside it");
@@ -210,12 +210,12 @@ final class Nsp {
         b.dirs.add(new long[] {b.name(en), en.length, 0, 0});
         for (Ent e : es) {
             byte[] nm = e.name.getBytes(StandardCharsets.UTF_8);
-            need(nm.length <= 0x300 && !e.name.equals(".") && !e.name.equals(".."), what + ": a bad ExeFS file name");
+            need(nm.length <= 0x300 && !e.name.equals(".") && !e.name.equals(".."), what + "：ExeFS 文件名无效");
             b.files.add(new long[] {b.name(nm), nm.length, e.size, e.size == 0 ? 0 : e.off});
             kids.add(new Kid(true, b.files.size() - 1, nm));
         }
         kids.sort(BY_NAME);
-        for (int i = 1; i < kids.size(); i++) need(BY_NAME.compare(kids.get(i - 1), kids.get(i)) != 0, what + ": an ExeFS file twice");
+        for (int i = 1; i < kids.size(); i++) need(BY_NAME.compare(kids.get(i - 1), kids.get(i)) != 0, what + "：ExeFS 文件重名");
         long[] rec = b.dirs.get(me);
         rec[2] = b.kids.size(); rec[3] = kids.size();
         for (Kid k : kids) b.kids.add(FILE | k.id);
@@ -247,15 +247,15 @@ final class Nsp {
         for (Ent m : metas) {
             long[] it = new long[2];
             List<Sec> ms = nca(r, m, it);
-            need(it[1] == 1 && !ms.isEmpty() && !ms.get(0).romfs, m.name + ": not a metadata NCA");
+            need(it[1] == 1 && !ms.isEmpty() && !ms.get(0).romfs, m.name + "：不是元数据 NCA");
             List<Ent> cn = pfs(r, ms.get(0).off, ms.get(0).size, m.name);
-            need(cn.size() == 1 && cn.get(0).size >= 0x30 && cn.get(0).size <= (1 << 20), m.name + ": expected one .cnmt");
+            need(cn.size() == 1 && cn.get(0).size >= 0x30 && cn.get(0).size <= (1 << 20), m.name + "：应只有一个 .cnmt");
             byte[] c = rd(r, cn.get(0).off, cn.get(0).size, m.name);
             long id = u64(c, 0), ver = u32(c, 8);
             int typ = c[12] & 0xff, exs = Nup.u16(c, 14), cnt = Nup.u16(c, 16);
             if (typ != 0x80 && typ != 0x82)
-                throw new Refused(typ == 0x81 || typ == 0x83 ? PATCH : NOT_PACKAGE, m.name + ": a content meta of type 0x" + Integer.toHexString(typ) + "; only a game snapshot or a DLC is read");
-            need(0x20L + exs + 0x38L * cnt + 0x20 <= c.length, m.name + ": the .cnmt is cut off");
+                throw new Refused(typ == 0x81 || typ == 0x83 ? PATCH : NOT_PACKAGE, m.name + "：内容元数据类型为 0x" + Integer.toHexString(typ) + "；只读取游戏本体或 DLC");
+            need(0x20L + exs + 0x38L * cnt + 0x20 <= c.length, m.name + "：.cnmt 被截断");
             int romfs = -1, exefs = -1;
             for (int j = 0; j < cnt; j++) {
                 int at = 0x20 + exs + 0x38 * j;
@@ -265,10 +265,10 @@ final class Nsp {
                 nm.append(".nca");
                 Ent n = null;
                 for (Ent e : ents) if (e.name.equals(nm.toString())) n = e;
-                need(n != null, "content " + nm + " is not in the NSP");
+                need(n != null, "content " + nm + " 不在此 NSP 中");
                 long[] t2 = new long[2];
                 List<Sec> ss = nca(r, n, t2);
-                need(t2[0] == id, nm + ": program ID " + Long.toHexString(t2[0]) + ", the record's is " + Long.toHexString(id));
+                need(t2[0] == id, nm + "：程序 ID " + Long.toHexString(t2[0]) + "，而记录中是 " + Long.toHexString(id));
                 for (Sec s : ss) {
                     if (s.romfs && romfs < 0) romfs = romfs(r, b, s);
                     else if (!s.romfs && typ == 0x80 && exefs < 0) exefs = exefs(r, b, s, nm.toString());

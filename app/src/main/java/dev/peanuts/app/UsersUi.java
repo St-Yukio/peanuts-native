@@ -19,13 +19,13 @@ final class UsersUi {
     static String summary(Activity a) {
         List<Users.User> l = Users.list(a); String def = Users.defaultUid(a);
         String name = l.get(0).name; for (Users.User u : l) if (u.uid.equals(def)) name = u.name;
-        return l.size() == 1 ? name : l.size() + " users · games start with " + name;
+        return l.size() == 1 ? name : l.size() + " 位用户 · 默认用户：" + name;
     }
 
     static void dialog(Activity a, Runnable changed) {
         List<Users.User> l = Users.list(a); String def = Users.defaultUid(a);
         String[] items = new String[l.size()];
-        for (int i = 0; i < l.size(); i++) items[i] = l.get(i).name + (l.get(i).uid.equals(def) ? "  ·  games start with this user" : "");
+        for (int i = 0; i < l.size(); i++) items[i] = l.get(i).name + (l.get(i).uid.equals(def) ? "  ·  游戏默认使用此用户" : "");
         dev.peanuts.ui.Sheet b = new dev.peanuts.ui.Sheet(a);
         b.setTitle("Users").setItems(items, (d, w) -> user(a, l.get(w), changed)).setNegativeButton("Close", null);
         if (l.size() < Users.MAX) b.setPositiveButton("Add user", (d, w) -> name(a, "Add user", "", n -> { Users.add(a, n); changed.run(); dialog(a, changed); }));
