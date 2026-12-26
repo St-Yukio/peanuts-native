@@ -138,7 +138,8 @@ c450 相对 c443 的改动集中在「双屏伴侣 / 区域版游戏表 / 构建
 | P1-C 批 3s（核心 3：AmiiboPage/AmiiboSwitch/Problem/Folders/UserSaves/DefaultSaves/DumpLayout） | 完成 | `mod/c2-ui-core-b3`（已并入 `mod/p1-zh`） | 见 `git log` | 0027 |
 | P1-C 批 3t（次级 1：FolderKinds/SettingsHelp/SetupSteps/PlayerWords/ControlsDoc/CheatFile/ModImportUi） | 完成 | `mod/c2-ui-sec1`（已并入 `mod/p1-zh`） | 见 `git log` | 0028 |
 | P1-C 批 3u（次级 2：LogChoice/BuildLogUi/PadMapUi/AdvancedPage/AmiiboTab） | 完成 | `mod/c2-ui-sec2`（已并入 `mod/p1-zh`） | 见 `git log` | 0029 |
-| P1-C 批 3v（小文件清扫） | 进行中 | `mod/c2-ui-sweep`（长期分支，待清扫完合并） | 见 `git log` | 0030 |
+| P1-C 批 3v（小文件清扫） | 进行中（覆盖率 8,738/9,496=92.0%；含两个汉化自测修复：构建中 chip 崩溃 19964c315、主题样式/侧栏图标 6bd0b8f55） | `mod/c2-ui-sweep`（长期分支，待清扫完合并） | 19964c315、6bd0b8f55 | 0030 |
+| 文档：对照改版更新到 0.2.3c450 + c444–c450 同步计划/快照 | 完成 | `mod/c2-ui-sweep` | 528251bd8、3de0e06f2 | — |
 | 文档：计划/术语/进度入库（本文件） | 完成 | `fork/plan-docs`（并入） | 见 `git log` | 0008 |
 | P1-C 批 4+（其余 UI 文案） | 待做 | — | — | — |
 | c444–c450 增量同步（对照改版 0.2.3c450，见 §2.4） | 待做（0/13 项：新类 0/3、资产 0/4、中文串 0/77） | 待定（建议 `mod/c450-*` topic 或并入对应模块分支） | — | — |

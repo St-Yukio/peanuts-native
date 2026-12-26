@@ -213,3 +213,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 
 ## 相关提交
 - 块 1：`launcher: Chinese UI strings: small-file sweep block 1 (UI labels and error sentences)`
+- 大文件批 12–14 与收尾提交见 `git log --grep="Chinese UI strings"`
+- 崩溃修复：`19964c315 ui: fix crash in home Building chip span after localization`
+- 主题/侧栏修复：`6bd0b8f55 ui: fix theme style lookup and in-game rail icons after localization`
+- 文档（c450 对照与同步计划/快照）：`528251bd8 fork: update comparison mod to 0.2.3c450 and add c444-c450 sync plan`、`3de0e06f2 fork: record c450 sync audit snapshot in plan`
