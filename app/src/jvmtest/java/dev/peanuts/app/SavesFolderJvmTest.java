@@ -81,20 +81,20 @@ public final class SavesFolderJvmTest {
         check(SavesFolder.unreachable(null, false, appRoot) == null && SavesFolder.unreachable("", false, appRoot) == null, "no saves folder: nothing to say");
         check(SavesFolder.unreachable(root.getPath(), true, appRoot) == null, "the folder there, with All files access");
         String s = SavesFolder.unreachable(root.getPath(), false, appRoot);
-        check(s != null && s.contains("All files access"), "All files access gone: " + s);
+        check(s != null && s.contains("所有文件访问"), "All files access gone: " + s);
         File own = new File(appRoot, "my saves");
         if (!own.mkdirs()) throw new IOException("cannot create " + own);
         if (File.separatorChar == '/')   // SaveStore.inside compares with '/', as on Android
             check(SavesFolder.unreachable(own.getPath(), false, appRoot) == null, "a folder in the app's own storage needs no access");
         String sd = new File(t, "SD card/Switch saves").getPath();
         s = SavesFolder.unreachable(sd, true, appRoot);
-        check(s != null && s.contains("cannot be reached") && s.contains(sd), "the folder gone (an SD card out): " + s);
+        check(s != null && s.contains("无法访问存档文件夹") && s.contains(sd), "the folder gone (an SD card out): " + s);
 
         Supplier<String> unread = () -> { throw new AssertionError("the name is read only for the sentence"); };
         check(SavesFolder.gameGone(root, "01006BB00C6F0000", true, unread) == null, "a game whose folder is there (the save migrated above)");
         check(SavesFolder.gameGone(root, "0100F43008C44000", false, unread) == null, "a game that never lived in the folder plays as before");
         s = SavesFolder.gameGone(root, "0100f43008c44000", true, () -> "Some Game");
-        check(s != null && s.contains("0100F43008C44000") && s.contains("Some Game") && s.contains("Put it back"), "a game's folder gone: " + s);
+        check(s != null && s.contains("0100F43008C44000") && s.contains("Some Game") && s.contains("把它放回原处"), "a game's folder gone: " + s);
     }
 
     /** The copy into the new place: staged, checked, renamed; never over a save, the source kept */
@@ -146,17 +146,17 @@ public final class SavesFolderJvmTest {
         check(SavesFolder.refuse(new File(roms, "saves").getPath(), java.util.Collections.singletonList(roms.getPath()), null, null) == null,
                 "a clean saves subfolder inside games is allowed");
         String same = SavesFolder.refuse(roms.getPath(), java.util.Collections.singletonList(roms.getPath()), null, null);
-        check(same != null && same.contains("games folder"), "same folder as games refused: " + same);
+        check(same != null && same.contains("游戏文件夹"), "same folder as games refused: " + same);
         String parent = SavesFolder.refuse(roms.getParentFile().getPath(), java.util.Collections.singletonList(roms.getPath()), null, null);
-        check(parent != null && parent.contains("games folder"), "parent of games folder refused: " + parent);
+        check(parent != null && parent.contains("游戏文件夹"), "parent of games folder refused: " + parent);
         String dumps = SavesFolder.refuse(roms.getPath(), null, null, null);
-        check(dumps != null && dumps.contains("game files"), "folder holding <TITLE ID>/*.nup refused even without gameDirs: " + dumps);
+        check(dumps != null && dumps.contains("游戏文件"), "folder holding <TITLE ID>/*.nup refused even without gameDirs: " + dumps);
         String packRefuse = SavesFolder.refuse(pack.getPath(), null, null, null);
-        check(packRefuse != null && packRefuse.contains("game files"), "pack folder refused: " + packRefuse);
+        check(packRefuse != null && packRefuse.contains("游戏文件"), "pack folder refused: " + packRefuse);
         String ov = SavesFolder.gameOverlap(gameDir, nup);
-        check(ov != null && ov.contains("overlaps with the game files"), "save dir holding game .nup refused at launch: " + ov);
+        check(ov != null && ov.contains("与游戏文件"), "save dir holding game .nup refused at launch: " + ov);
         String packOv = SavesFolder.gameOverlap(gameDir, pack);
-        check(packOv != null && packOv.contains("overlaps with the game files"), "save dir holding pack/ refused at launch: " + packOv);
+        check(packOv != null && packOv.contains("与游戏文件"), "save dir holding pack/ refused at launch: " + packOv);
         check(SavesFolder.gameOverlap(SavesFolder.folderIn(cleanRoot, "01007EF00011E000"), nup) == null, "separate save dir allowed at launch");
 
         // Direct-NSP, modded build pack, <TITLE ID>-work, and extracted dump layouts are detected too
@@ -186,9 +186,9 @@ public final class SavesFolderJvmTest {
 
         // Reverse order: adding a games/builds/add-ons folder equal to or inside an existing saves folder is refused
         String libSame = SavesFolder.refuseLibraryDir(cleanRoot.getPath(), "games", cleanRoot.getPath());
-        check(libSame != null && libSame.contains("overlaps with your saves folder"), "games dir equal to saves dir refused: " + libSame);
+        check(libSame != null && libSame.contains("与你的存档文件夹重叠"), "games dir equal to saves dir refused: " + libSame);
         String libChild = SavesFolder.refuseLibraryDir(new File(cleanRoot, "roms").getPath(), "builds", cleanRoot.getPath());
-        check(libChild != null && libChild.contains("overlaps with your saves folder"), "builds dir inside saves dir refused: " + libChild);
+        check(libChild != null && libChild.contains("与你的存档文件夹重叠"), "builds dir inside saves dir refused: " + libChild);
         check(SavesFolder.refuseLibraryDir(roms.getPath(), "games", cleanRoot.getPath()) == null, "separate games dir allowed");
         check(SavesFolder.refuseLibraryDir(roms.getPath(), "games", new File(roms, "saves").getPath()) == null, "parent games dir with clean saves subfolder allowed");
     }

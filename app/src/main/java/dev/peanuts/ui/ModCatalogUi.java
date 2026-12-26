@@ -126,8 +126,8 @@ public final class ModCatalogUi {
         ModSource src = e.source();
         LinearLayout facts = PUi.add(content, PUi.listCard(a), 12);
         fact(a, facts, "user", "作者", e.by, null);
-        if (e.site != null) fact(a, facts, "link", "Site", host(e.site), v -> open(a, e.site));   // site is not a field every entry has
-        fact(a, facts, "key", "License", "download-install".equals(e.license) ? "允许自行下载并安装" : "ask-ok".equals(e.license) ? "Its makers were asked, and allow more" : e.license, null);
+        if (e.site != null) fact(a, facts, "link", "主页", host(e.site), v -> open(a, e.site));   // site is not a field every entry has
+        fact(a, facts, "key", "许可", "download-install".equals(e.license) ? "允许自行下载并安装" : "ask-ok".equals(e.license) ? "已获作者许可" : e.license, null);
         fact(a, facts, "download", "来源", "在浏览器中打开 " + host(src.link()) + " 下载，然后通过「添加 Mod」导入压缩包。", null);
         if (e.kit != null) fact(a, facts, "kit", "Mod 套件", "添加时会自动为你的 " + g.name + " 版本转换适配", null);
 
@@ -150,7 +150,7 @@ public final class ModCatalogUi {
     /** Get; none when the game has the mod, which its Installed chip says */
     private static Button action(Activity a, Game g, ModCatalog.Entry e) {
         if (installed(g.modsDir, e)) return null;
-        return PUi.button(a, "Get", PUi.Kind.PRIMARY, Feel.button(v -> get(a, g, e)));
+        return PUi.button(a, "获取", PUi.Kind.PRIMARY, Feel.button(v -> get(a, g, e)));
     }
 
     /** How the mod plays on this game version (its newest test when none is for it), and Installed */
@@ -167,7 +167,7 @@ public final class ModCatalogUi {
         if (installed(g.modsDir, e)) {
             LinearLayout.LayoutParams lp = PUi.wrap();
             lp.leftMargin = PUi.dp(a, 6);
-            r.addView(PUi.chip(a, "Installed"), lp);
+            r.addView(PUi.chip(a, "已安装"), lp);
         }
         return r;
     }
@@ -175,11 +175,11 @@ public final class ModCatalogUi {
     /** A test in a chip's words */
     static String state(ModCatalog.Status s) {
         switch (s.state) {
-            case "works": return "Works on " + s.game;
-            case "port": return "Works on " + s.game + " with its mod kit";
-            case "build": return "Needs a build with mods";
-            case "broken": return "Does not work on " + s.game;
-            default: return "Not tested yet";
+            case "works": return "兼容 " + s.game;
+            case "port": return "借助 Mod 套件兼容 " + s.game;
+            case "build": return "需要带 Mod 构建";
+            case "broken": return "不兼容 " + s.game;
+            default: return "尚未测试";
         }
     }
 
@@ -187,15 +187,16 @@ public final class ModCatalogUi {
     static String said(ModCatalog.Status s) {
         String how;
         switch (s.state) {
-            case "works": how = "works"; break;
-            case "port": how = "借助 Mod 套件兼容 "; break;
-            case "build": how = "plays with a build with mods"; break;
-            case "broken": how = "does not work"; break;
-            default: how = "is not tested yet"; break;
+            case "works": how = "可正常运行"; break;
+            case "port": how = "通过 Mod 套件可正常运行"; break;
+            case "build": how = "需带 Mod 构建后游玩"; break;
+            case "broken": how = "无法正常运行"; break;
+            default: how = "尚未测试"; break;
         }
         String day = KitsUi.day(s.date);
-        return "Version " + s.mod + " on game version " + s.game + " " + how + (day == null || s.device.equals("-") ? "." : ", tried" + (s.by == null ? "" : "于 " + s.by) + " 在 " + day + " 测试。" + s.device + ".")
-                + (s.says.equals("-") ? "" : " " + s.says + ".");
+        String tail = day == null || s.device.equals("-") ? "。" : "，" + (s.by == null ? "" : s.by + " ") + "于 " + day + " 在 " + s.device + " 测试。";
+        return "Mod " + s.mod + "（游戏版本 " + s.game + "）" + how + tail
+                + (s.says.equals("-") ? "" : " " + s.says + "。");
     }
 
     private static ModCatalog.Status newest(ModCatalog.Entry e) {
@@ -205,7 +206,7 @@ public final class ModCatalogUi {
     }
 
     private static String byLine(ModCatalog.Entry e) {
-        return "By " + e.by + "，来源：" + host(e.site != null ? e.site : e.source().link()) + ".";
+        return "作者：" + e.by + "，来源：" + host(e.site != null ? e.site : e.source().link());
     }
 
     private static String host(String link) {
@@ -229,9 +230,9 @@ public final class ModCatalogUi {
     private static void get(Activity a, Game g, ModCatalog.Entry e) {
         ModSource src = e.source();
         LinearLayout box = column(a);
-        PUi.add(box, PUi.body(a, e.name + " comes from its makers' site, " + host(src.link()) + ". Download it there, then open the download with Add mod, or share it with Peanuts Native."), 0);
-        if (e.kit != null) PUi.add(box, PUi.small(a, "It was made for another version of " + g.name + ". Its mod kit converts it for yours when you add it."), 6);
-        PUi.sheet(a, "Get " + e.name, box).setPositiveButton("Open the download page", (x, w) -> open(a, src.link())).setNegativeButton("Cancel", null).show();
+        PUi.add(box, PUi.body(a, e.name + " 来自作者发布页 " + host(src.link()) + "。下载完成后，点「添加 Mod」选择压缩包，或直接分享给 Peanuts Native。"), 0);
+        if (e.kit != null) PUi.add(box, PUi.small(a, "该 Mod 面向其他版本的 " + g.name + " 制作，添加时会由 Mod 套件自动转换适配你的版本。"), 6);
+        PUi.sheet(a, "获取 " + e.name, box).setPositiveButton("打开下载页", (x, w) -> open(a, src.link())).setNegativeButton(dev.peanuts.online.NextendoText.CANCEL, null).show();
     }
 
     /**
@@ -251,7 +252,7 @@ public final class ModCatalogUi {
 
     private static void open(Activity a, String link) {
         try { a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(link))); }
-        catch (RuntimeException x) { new Sheet(a).setTitle("No browser").setMessage("No app here opens web pages. Open " + link + " on another device.").setPositiveButton("OK", null).show(); }
+        catch (RuntimeException x) { new Sheet(a).setTitle("未找到浏览器").setMessage("本机没有可打开网页的应用，请在其他设备上访问 " + link + "。").setPositiveButton("确定", null).show(); }
     }
 
     private static TextView note(Activity a, CharSequence s) {

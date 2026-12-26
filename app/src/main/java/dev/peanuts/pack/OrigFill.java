@@ -68,17 +68,17 @@ public final class OrigFill {
                 off = hex(c[0]);
                 len = hex(c[1]);
             } catch (NumberFormatException e) {
-                throw new Refused(name + ".changed.tsv line " + no + " is not an offset and a length");
+                throw new Refused(name + ".changed.tsv 第 " + no + " 行不是一个偏移和一个长度");
             }
-            if (len <= 0 || len > Integer.MAX_VALUE || off % 4 != 0 || len % 4 != 0) throw new Refused(name + ".changed.tsv line " + no + " is not whole instructions (" + x(off) + ", " + x(len) + ")");
-            if (off < end) throw new Refused(name + ".changed.tsv line " + no + " starts at " + x(off) + ", before the end of the run above it (" + x(end) + ")");
+            if (len <= 0 || len > Integer.MAX_VALUE || off % 4 != 0 || len % 4 != 0) throw new Refused(name + ".changed.tsv 第 " + no + " 行不是完整的指令（" + x(off) + "，" + x(len) + "）");
+            if (off < end) throw new Refused(name + ".changed.tsv 第 " + no + " 行起始于 " + x(off) + "，在上一段结束（" + x(end) + "）之前");
             if (t.n == t.off.length) { t.off = Arrays.copyOf(t.off, t.n * 2); t.len = Arrays.copyOf(t.len, t.n * 2); }
             t.off[t.n] = off; t.len[t.n++] = (int) len;
             t.bytes += len;
             end = off + len;
         }
-        if (t.buildId == null || t.buildId.isEmpty()) throw new Refused(name + ".changed.tsv has no BUILD_ID line: the build its runs belong to is unknown");
-        if (t.bytes > Integer.MAX_VALUE - 16) throw new Refused(name + ".changed.tsv lists " + t.bytes + " bytes: not a table of the rewriter's");
+        if (t.buildId == null || t.buildId.isEmpty()) throw new Refused(name + ".changed.tsv 没有 BUILD_ID 行：不知道它的各段属于哪个 build");
+        if (t.bytes > Integer.MAX_VALUE - 16) throw new Refused(name + ".changed.tsv 列了 " + t.bytes + " 字节：不是重写器生成的表");
         return t;
     }
 
@@ -120,7 +120,7 @@ public final class OrigFill {
         } catch (IOException e) {
             tmp.delete();
             if (dst.isFile()) return -1;   // another start wrote it meanwhile: left as it is
-            throw new Refused(dst.getName() + " 无法写入（" + e.getMessage() + ")");
+            throw new Refused(dst.getName() + " 无法写入（" + e.getMessage() + "）");
         }
         return out.length;
     }
@@ -138,7 +138,7 @@ public final class OrigFill {
         if ((flags & 1) != 0 && (flags & 0x80) != 0)
             throw new Refused(label + " 的代码用了较新的压缩格式（ZBIC），本应用只在构建时能读取：只有重新构建才会生成 " + name + ".orig.bin");
         if (t.n > 0 && t.off[t.n - 1] + t.len[t.n - 1] > size)
-            throw new Refused(name + ".changed.tsv 列出的 " + x(t.off[t.n - 1]) + "+" + x(t.len[t.n - 1]) + " 超出了代码的末尾（" + x(size) + ")");
+            throw new Refused(name + ".changed.tsv 列出的 " + x(t.off[t.n - 1]) + "+" + x(t.len[t.n - 1]) + " 超出了代码的末尾（" + x(size) + "）");
         if (plen < size) throw new Refused(name + ".patched.bin 有 " + x(plen) + " 字节，少于代码（" + x(size) + "）：游戏包已损坏");
         skipFully(in, fo - 0x100, label);
         Check c = new Check(patched, t, name);
@@ -178,7 +178,7 @@ public final class OrigFill {
         void take(byte[] b, int off, int len) throws IOException {
             sha.update(b, off, len);
             if (p.length < len) p = new byte[len];
-            if (readFully(patched, p, 0, len) < len) throw new Refused(name + ".patched.bin ends inside the code: the pack is damaged");
+            if (readFully(patched, p, 0, len) < len) throw new Refused(name + ".patched.bin 在代码中途结束：游戏包已损坏");
             long end = at + len;
             for (long a = at; a < end; ) {
                 while (run < t.n && t.off[run] + t.len[run] <= a) run++;
@@ -188,8 +188,7 @@ public final class OrigFill {
                     if (!ByteBuffer.wrap(b, bo, n).equals(ByteBuffer.wrap(p, po, n))) {
                         int k = 0;
                         while (b[bo + k] == p[po + k]) k++;
-                        throw new Refused(name + ".patched.bin differs from the game's file at " + x((a + k) & ~3L) + ", outside the runs of " + name
-                                + ".changed.tsv: the pack's code is not made from this file (a mod's module, or a damaged pack)");
+                        throw new Refused(name + ".patched.bin 与游戏文件在 " + x((a + k) & ~3L) + " 处不同（在 " + name + ".changed.tsv 列出的各段之外）：游戏包的代码不是由这份文件制作的（Mod 的模块，或游戏包已损坏）");
                     }
                     a += n;
                 } else {   // inside a run: the file's bytes are kept
@@ -219,7 +218,7 @@ public final class OrigFill {
             long lit = token >>> 4;
             if (lit == 15) { int b; do { b = in.read(); lit += b; } while (b == 255); }
             total += lit;
-            if (total > size) throw new Refused(label + ": the code decompresses to more than the " + x(size) + " bytes of the header: the file is damaged");
+            if (total > size) throw new Refused(label + "：代码解压后超过头部声明的 " + x(size) + " 字节：文件已损坏");
             while (lit > 0) {
                 if (pos == CAP) { c.take(w, sent, pos - sent); System.arraycopy(w, CAP - WINDOW, w, 0, WINDOW); pos = sent = WINDOW; }
                 int k = (int) Math.min(lit, CAP - pos);
@@ -231,9 +230,9 @@ public final class OrigFill {
             int d = in.read() | in.read() << 8;
             long m = (token & 15) + 4;
             if ((token & 15) == 15) { int b; do { b = in.read(); m += b; } while (b == 255); }
-            if (d == 0 || d > Math.min(total, WINDOW - 1)) throw new Refused(label + ": the code does not decompress (a match before its start): the file is damaged");
+            if (d == 0 || d > Math.min(total, WINDOW - 1)) throw new Refused(label + "：代码无法解压（匹配点出现在起点之前）：文件已损坏");
             total += m;
-            if (total > size) throw new Refused(label + ": the code decompresses to more than the " + x(size) + " bytes of the header: the file is damaged");
+            if (total > size) throw new Refused(label + "：代码解压后超过头部声明的 " + x(size) + " 字节：文件已损坏");
             while (m > 0) {
                 if (pos == CAP) { c.take(w, sent, pos - sent); System.arraycopy(w, CAP - WINDOW, w, 0, WINDOW); pos = sent = WINDOW; }
                 int k = (int) Math.min(m, CAP - pos);
@@ -257,10 +256,10 @@ public final class OrigFill {
         In(InputStream in, long stored, String label) { this.in = in; this.left = stored; this.label = label; }
 
         private void more() throws IOException {
-            if (left <= 0) throw new Refused(label + ": the code does not decompress (its stored bytes end inside a sequence): the file is damaged");
+            if (left <= 0) throw new Refused(label + "：代码无法解压（存储的数据在一个序列中途结束）：文件已损坏");
             at = 0;
             end = in.read(buf, 0, (int) Math.min(buf.length, left));
-            if (end <= 0) throw new Refused(label + " ends inside its code: the file is cut short or damaged");
+            if (end <= 0) throw new Refused(label + " 在其代码中途结束：文件被截断或已损坏");
         }
 
         int read() throws IOException {

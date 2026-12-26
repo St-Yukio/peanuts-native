@@ -48,7 +48,7 @@ public final class CollectionSaveJvmTest {
         int before = SaveStore.list(backups).size();
         String why = null;
         try { SaveStore.backupRunning(fresh, backups, "20261224-150000"); } catch (IOException e) { why = e.getMessage(); }
-        check(why != null && why.contains("no save folder") && SaveStore.list(backups).size() == before, "an empty save is no backup: " + why);
+        check(why != null && why.contains("没有含文件的存档文件夹") && SaveStore.list(backups).size() == before, "an empty save is no backup: " + why);
 
         check(APP.equals(SavePick.collection(CARD)) && SavePick.collection(APP) == null && SavePick.collection("040015100B514001") == null, "collection");
         check(SavePick.saveId(APP, "").equals(APP), "a game of its own");

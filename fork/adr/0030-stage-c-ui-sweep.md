@@ -152,6 +152,16 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - `app/CheatsBridge.java`：金手指来源行/开关/移除/导入错误与无文件选择器提示中文化。
 - 验证：scan 0/0；compile BUILD SUCCESSFUL in 51s。
 
+### 大文件批 12（2026-12-26）：手工逐文件对齐 5 文件
+- `pack/OrigFill`：游戏包 `.changed.tsv` 校验、写入失败与解压/损坏长句中文化。
+- `mods/ModShareActivity`：分享/添加 Mod 流程的标题、按钮、进度与错误提示中文化。
+- `ui/ModCatalogUi`：目录字段（主页/许可/已获作者许可）、游玩状态与实测记录、获取弹窗与无浏览器提示中文化。
+- `app/SaveStore`：存档锁占用、备份/恢复/清单校验错误句与尺寸单位中文化。
+- `app/SavesFolder`：存档文件夹拒绝、不可达、游戏目录消失、复制不一致句中文化。
+- 测试适配：`tests/test_mod_share.py`、`tests/test_save_folder.py`；`SaveZipJvmTest`/`SavesFolderJvmTest`/`CollectionSaveJvmTest`/`UserSavesJvmTest`/`LauncherJvmTest` 改中文期望；`packer/tests/test_android_saves.py` 补 `javac -encoding UTF-8`。
+- 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 50s，EXIT=0；`test_mod_share`、`test_save_folder`、`test_user_saves`、`test_android_saf`、`test_android_savepick` 通过；`test_android_saves` 的 `test_saves_and_profiles` 通过（Windows 下跨进程锁用例挂起待查）。
+- 覆盖率：8,102→**8,204/9,496=86.4%**（剩余 1,292 条，184 文件；含大量拆句片段与改版新增文案）。
+
 ## 后续清扫规则
 - 只处理当前版本已有功能的 UI 文案；改版新增功能（SyncHub/在线获取/收藏/删除模式/来源管理等）跳过。
 - 每块完成后：`scan_literals` 0/0 → `run_gradle_compile.sh` → 相关测试 → 更新本 ADR/PLAN/upstream-map/inventory → 在 `mod/c2-ui-sweep` 提交并推送；最后合并入 `mod/p1-zh`。

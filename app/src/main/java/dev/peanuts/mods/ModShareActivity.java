@@ -61,11 +61,10 @@ public final class ModShareActivity extends Activity {
         byte[] head = head(u);
         ModShare.Kind kind = ModShare.kind(name, mime, head);
         if (kind == ModShare.Kind.RAR || kind == ModShare.Kind.SEVEN_ZIP) {
-            end("未添加", "Peanuts Native 仅支持直接添加 zip 文件。请先用文件管理器解压此 " + (kind == ModShare.Kind.RAR ? "RAR" : "7z") + " file with a file manager, then share a zip with "
-                    + "Peanuts Native, or add the folder in the game's Mods & Cheats.");
+            end("未添加", "Peanuts Native 仅支持直接添加 zip 文件。请先用文件管理器解压此 " + (kind == ModShare.Kind.RAR ? "RAR" : "7z") + " 文件，再把 zip 分享给 Peanuts Native，或在游戏的「Mod 与金手指」中添加解压后的文件夹。");
             return;
         }
-        if (kind != ModShare.Kind.ZIP) { end("Not added", "This file is not a zip, so nothing was added. Share a mod's zip with Peanuts Native."); return; }
+        if (kind != ModShare.Kind.ZIP) { end("未添加", "该文件不是 zip 格式，未添加任何内容。请将 Mod 的 zip 文件分享给 Peanuts Native。"); return; }
         String local = ModImportUi.localPath(this, u);
         File zip = local != null && new File(local).canRead() ? new File(local) : null;
         boolean own = zip == null;
@@ -78,7 +77,7 @@ public final class ModShareActivity extends Activity {
         Collection<String> names = names(zip);
         if (names == null) {
             if (own) zip.delete();
-            end("Not added", "This zip cannot be read. It may be damaged or still downloading. Nothing was added.");
+            end("未添加", "这个 zip 读不了。可能已损坏，或还在下载中。没有做任何改动。");
             return;
         }
         List<String[]> games = dev.peanuts.app.GamePagePort.games(this), built = new ArrayList<>();
@@ -95,15 +94,15 @@ public final class ModShareActivity extends Activity {
     /** Which game: the one found, asked once; several found or none, a list of the built games */
     private void ask(File zip, boolean own, String name, List<String> found, List<String[]> built) {
         if (gone()) { if (own) zip.delete(); return; }
-        if (built.isEmpty()) { if (own) zip.delete(); end("Not added", "No game is built yet. A mod goes into a game's build: build the game once, then add the mod again."); return; }
+        if (built.isEmpty()) { if (own) zip.delete(); end("未添加", "还没有构建过任何游戏。Mod 是加进游戏的构建里的：请先构建一次游戏，再重新添加 Mod。"); return; }
         String[] one = found.size() == 1 ? of(built, found.get(0)) : null;   // a game found but not built: the list, since Add could not go on
         if (one != null) {
             dev.peanuts.ui.Sheet.Body box = column();
-            box.text((name == null ? "This zip" : name) + " is a mod for " + one[1] + ".");
-            box.note("It is added to the game's Mods & Cheats and is on from the game's next start.");
-            AlertDialog.Builder d = PUi.sheet(this, "Add mod", box).setPositiveButton("Add", (x, w) -> { moving = true; install(zip, own, name, one); })
-                    .setNegativeButton("Cancel", null);
-            if (built.size() > 1) d.setNeutralButton("Another game", (x, w) -> { moving = true; list(zip, own, name, built); });
+            box.text((name == null ? "这个 zip" : name) + " 是 " + one[1] + " 的 Mod。");
+            box.note("它会被加入游戏的「Mod 与金手指」，从下次启动游戏起生效。");
+            AlertDialog.Builder d = PUi.sheet(this, "添加 Mod", box).setPositiveButton("添加", (x, w) -> { moving = true; install(zip, own, name, one); })
+                    .setNegativeButton(dev.peanuts.online.NextendoText.CANCEL, null);
+            if (built.size() > 1) d.setNeutralButton(dev.peanuts.local.LocalText.OTHER_GAMES, (x, w) -> { moving = true; list(zip, own, name, built); });
             show(d, zip, own);
             return;
         }
@@ -113,8 +112,8 @@ public final class ModShareActivity extends Activity {
     private void list(File zip, boolean own, String name, List<String[]> built) {
         String[] labels = new String[built.size()];
         for (int k = 0; k < labels.length; k++) labels[k] = built.get(k)[1];
-        show(new dev.peanuts.ui.Sheet(this).setTitle("Which game is " + (name == null ? "this mod" : name) + " for?")
-                .setItems(labels, (x, w) -> { moving = true; install(zip, own, name, built.get(w)); }).setNegativeButton("Cancel", null), zip, own);
+        show(new dev.peanuts.ui.Sheet(this).setTitle((name == null ? "这个 Mod" : name) + " 是给哪个游戏的？")
+                .setItems(labels, (x, w) -> { moving = true; install(zip, own, name, built.get(w)); }).setNegativeButton(dev.peanuts.online.NextendoText.CANCEL, null), zip, own);
     }
 
     /** The install, as Install mod… does it, with how far it is */
@@ -122,11 +121,11 @@ public final class ModShareActivity extends Activity {
         held = null;
         installing = true;
         dev.peanuts.ui.Sheet.Body box = column();
-        TextView text = box.text("Starting…");
+        TextView text = box.text("正在启动…");
         ProgressBar bar = box.group(PUi.progress(this));
         bar.setIndeterminate(true);
         bar.setMax(1000);
-        AlertDialog wait = PUi.sheet(this, "Adding to " + g[1], box).setCancelable(false).create();
+        AlertDialog wait = PUi.sheet(this, "正在添加到 " + g[1], box).setCancelable(false).create();
         wait.show();   // before the install, which can end before it returns (a zip too large for the free space)
         String problem = dev.peanuts.settings.ModsSection.installShared(this, g[0], g[1], g[2], g[3], zip, own, name, (done, total, file) -> {
             text.setText(total > 0 ? PUi.joined((done * 100 / total) + " %", file) : file);
@@ -136,46 +135,46 @@ public final class ModShareActivity extends Activity {
             if (!gone()) wait.dismiss();
             if (gone()) { dev.peanuts.ui.Toasts.makeText(getApplicationContext(), message, Toast.LENGTH_LONG).show(); return; }
             if (ok) dev.peanuts.ui.Feel.accepted(this); else dev.peanuts.ui.Feel.refused(this);
-            AlertDialog r = new dev.peanuts.ui.Sheet(this).setTitle(ok ? "Mod added" : "Not added").setMessage(message)
-                    .setPositiveButton("OK", null).create();
+            AlertDialog r = new dev.peanuts.ui.Sheet(this).setTitle(ok ? "Mod 已添加" : "未添加").setMessage(message)
+                    .setPositiveButton("确定", null).create();
             r.setOnDismissListener(x -> { if (ok) dev.peanuts.settings.ModsSection.sharedShaders(this, g[0], g[1], g[2], g[3], this::finish); else finish(); });
             r.show();
         }, dir -> dev.peanuts.ui.ModCatalogUi.recordShared(this, g[0], dir));
-        if (problem != null) { wait.dismiss(); if (own) zip.delete(); end("Not added", problem); }
+        if (problem != null) { wait.dismiss(); if (own) zip.delete(); end("未添加", problem); }
     }
 
     /** A copy into the cache of a file only another app can read, with Cancel; null when it was not made (said why, or cancelled; its part is gone) */
     private File copy(Uri u, long size) {
         File cache = getCacheDir(), out = new File(cache, "mod_share_" + System.nanoTime() + ".zip");
-        if (size > 0 && cache.getUsableSpace() < size + (256L << 20)) { end("Not added", "There is not enough free space to read this zip. Free up space, then share it again."); return null; }
+        if (size > 0 && cache.getUsableSpace() < size + (256L << 20)) { end("未添加", "可用空间不足，无法读取此 zip 文件。请释放一些空间后重新分享。"); return null; }
         TextView[] text = new TextView[1];
         ProgressBar[] bar = new ProgressBar[1];
         AlertDialog[] d = new AlertDialog[1];
         UI.post(() -> {
             if (gone()) { stop = true; return; }
             dev.peanuts.ui.Sheet.Body box = column();
-            text[0] = box.text("Reading the zip…");
+            text[0] = box.text("正在读取 zip…");
             bar[0] = box.group(PUi.progress(this));
             bar[0].setIndeterminate(size <= 0);
             bar[0].setMax(1000);
-            d[0] = PUi.sheet(this, "Add mod", box).setCancelable(false).setNegativeButton("Cancel", (x, w) -> stop = true).create();
+            d[0] = PUi.sheet(this, "添加 Mod", box).setCancelable(false).setNegativeButton(dev.peanuts.online.NextendoText.CANCEL, (x, w) -> stop = true).create();
             d[0].show();
         });
         try (InputStream in = getContentResolver().openInputStream(u); OutputStream o = new FileOutputStream(out)) {
-            if (in == null) throw new IOException("the other app gave no file");
+            if (in == null) throw new IOException("对方应用没有给出文件");
             byte[] buf = new byte[1 << 20];
             long n = 0, shown = 0;
             for (int k; (k = in.read(buf)) > 0; ) {
-                if (stop) throw new IOException("cancelled");
+                if (stop) throw new IOException("已取消");
                 o.write(buf, 0, k);
-                if ((n += k) > 16L << 30) throw new IOException("that zip is too large");
+                if ((n += k) > 16L << 30) throw new IOException("该 zip 过大");
                 if (size > 0 && n - shown > (8 << 20)) { shown = n; long at = n; UI.post(() -> { if (bar[0] != null) bar[0].setProgress((int) (at * 1000 / size)); }); }
             }
         } catch (IOException | RuntimeException e) {
             out.delete();
             UI.post(() -> { if (d[0] != null && !gone()) d[0].dismiss(); });
             if (stop) UI.post(this::finish);
-            else end("Not added", "The zip could not be read (" + e.getMessage() + "). Nothing was added.");
+            else end("未添加", "这个 zip 读不了（" + e.getMessage() + "）。没有做任何改动。");
             return null;
         }
         UI.post(() -> { if (d[0] != null && !gone()) d[0].dismiss(); });
@@ -249,7 +248,7 @@ public final class ModShareActivity extends Activity {
         UI.post(() -> {
             if (gone()) { dev.peanuts.ui.Toasts.makeText(getApplicationContext(), message, Toast.LENGTH_LONG).show(); return; }
             dev.peanuts.ui.Feel.refused(this);
-            AlertDialog d = new dev.peanuts.ui.Sheet(this).setTitle(title).setMessage(message).setPositiveButton("OK", null).create();
+            AlertDialog d = new dev.peanuts.ui.Sheet(this).setTitle(title).setMessage(message).setPositiveButton("确定", null).create();
             d.setOnDismissListener(x -> finish());
             d.show();
         });

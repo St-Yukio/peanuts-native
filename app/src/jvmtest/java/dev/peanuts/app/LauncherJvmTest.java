@@ -83,11 +83,11 @@ public final class LauncherJvmTest {
         check(b.size() == 2 && b.get(458752L).get("sdk").equals("bb") && b.get(0L).get("main").equals("cc"), "the builds, lower case");
         check(l.get(1).buildMap().isEmpty(), "no builds");
         // The versions a refused dump is told about (DumpCheck): version 0 is the base game itself, whose supported build needs no update (Mario Kart World 1.8.0)
-        check(l.get(0).supported().equals("This app supports Donkey Kong Bananza (040074A01BF12000) update 458752 (main aa…) or the base game (main cc…) only."),
+        check(l.get(0).supported().equals("本应用仅支持 Donkey Kong Bananza (040074A01BF12000) 更新 458752 (main aa…) 或 本体游戏 (main cc…) 有效。"),
                 "supported, base and an update: " + l.get(0).supported());
         // with the display version build.gradle passes from game.tsv's build row ("@1.8.0"), which buildMap ignores
         Profile mkw = Profile.parse("0400C3F00006E000\tMario Kart World\t11604\tabcdef012345\t0 @1.8.0 main=d00e4f399e411d0613aa8d26b1c02fef").get(0);
-        check(mkw.supported().equals("This app supports Mario Kart World (0400C3F00006E000) 1.8.0 (the base game, version 0, main d00e4f399e411d06…) only."),
+        check(mkw.supported().equals("本应用仅支持 Mario Kart World (0400C3F00006E000) 1.8.0 (游戏本体，版本 0, main d00e4f399e411d06…) 有效。"),
                 "supported, the base only: " + mkw.supported());
         check(mkw.buildMap().get(0L).size() == 1 && "1.8.0".equals(mkw.display(0)) && mkw.display(1) == null, "display version: " + mkw.buildMap());
         // Game resolution (build.gradle resolutionOf, the 10th column): the window size for a window_fn game, the graphics scale and operation mode for a graphics_scale one
@@ -145,12 +145,12 @@ public final class LauncherJvmTest {
         // The DLSS stand-in's Upscaler row (build.gradle dlssOf, the 17th column, after fps_limit): only with "1"
         check(!l.get(0).dlss && !lim.dlss && Profile.parse("04007EF01F8AE000\tF\t0\tx\t\t\t\t\t\t\t\t\t\t\t\t\t1").get(0).dlss
                 && !Profile.parse("04007EF01F8AE000\tF\t0\tx\t\t\t\t\t\t\t\t\t\t\t\t1\t").get(0).dlss, "dlss column");
-        check(Profile.versionName(0).equals("the base game") && Profile.versionName(458752).equals("update 458752"), "versionName");
+        check(Profile.versionName(0).equals("本体游戏") && Profile.versionName(458752).equals("更新 458752"), "versionName");
         check(Profile.of("040074A01BF12000") != null && Profile.of("0100000000010000") == null, "Profile.of over BuildConfig.NX_PROFILES");
         // Settings › Graphics offers the Dynamic resolution default only while a game here has drs_ctl rows (GitHub #3484): the stub table has none
         check(!Profile.anyDrs(), "no game with drs_ctl rows: no Dynamic resolution default");
         check(Profile.parse("040074A01BF12000\tD\t0\tx" + "\t".repeat(11) + "1").get(0).drs, "the drs_ctl column");
-        check(Profile.missing("0100000000010000", "Mario").startsWith("This app version does not include Mario.") && Profile.missing("040074A01BF12000", null) == null, "Profile.missing");   // build text in the player's words (0.1.8)
+        check(Profile.missing("0100000000010000", "Mario").startsWith("此应用版本不包含 Mario") && Profile.missing("040074A01BF12000", null) == null, "Profile.missing");   // build text in the player's words (0.1.8)
         // C4, a game a build kit adds: op_mode handheld (column 47) and code (48) are columns, and only a game the APK's table lacks counts as added
         // (ScreenMode reads the handheld column for those only; the APK's games keep NX_PEANUTS_HANDHELD)
         String apk = "0100000000010000\tA\t1\tx\t\t" + "\t".repeat(42) + "handheld\t1";
@@ -388,7 +388,7 @@ public final class LauncherJvmTest {
         File s = save(t, "x");
         try (SaveStore.Lock l = SaveStore.lock(s)) {
             check(SaveStore.inUse(s), "inUse while held");
-            try { SaveStore.backup(s, new File(t, "bk"), "x"); check(false, "a backup while the lock is held is refused"); } catch (IOException e) { check(e.getMessage().contains("in use"), "says in use"); }
+            try { SaveStore.backup(s, new File(t, "bk"), "x"); check(false, "a backup while the lock is held is refused"); } catch (IOException e) { check(e.getMessage().contains("正在使用中"), "says in use"); }
         }
         check(!SaveStore.inUse(s), "free after close");
         SaveStore.backup(s, new File(t, "bk"), "20261103-130000");
@@ -398,9 +398,9 @@ public final class LauncherJvmTest {
     /** Another process holds the lock (packer/tests/test_android_saves.py runs "hold" first) */
     static void locked(File s) throws Exception {
         int k = 0;
-        try { SaveStore.backup(s, new File(s.getParentFile(), "bk-locked"), "x"); } catch (IOException e) { if (e.getMessage().contains("in use")) k++; }
-        try { SaveStore.restore(new File(s.getParentFile(), "src"), s, new File(s.getParentFile(), "bk-locked"), "x"); } catch (IOException e) { if (e.getMessage().contains("in use")) k++; }
-        try { SaveStore.recover(s); } catch (IOException e) { if (e.getMessage().contains("in use")) k++; }
+        try { SaveStore.backup(s, new File(s.getParentFile(), "bk-locked"), "x"); } catch (IOException e) { if (e.getMessage().contains("正在使用中")) k++; }
+        try { SaveStore.restore(new File(s.getParentFile(), "src"), s, new File(s.getParentFile(), "bk-locked"), "x"); } catch (IOException e) { if (e.getMessage().contains("正在使用中")) k++; }
+        try { SaveStore.recover(s); } catch (IOException e) { if (e.getMessage().contains("正在使用中")) k++; }
         System.out.println("refused " + k + (SaveStore.inUse(s) ? " inUse" : ""));
     }
 

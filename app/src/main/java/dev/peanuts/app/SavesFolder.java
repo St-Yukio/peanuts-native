@@ -55,17 +55,15 @@ final class SavesFolder {
         File f = new File(path);
         String n = f.getName();
         if (idOf(n) != null || n.endsWith(SaveStore.DEVICE_SUFFIX) || n.contains(SaveStore.USER_SUFFIX))
-            return "That looks like one game's save folder. Pick the folder that should hold every game's save (an empty folder such as \"Switch saves\"): "
-                    + "each game gets a folder of its own inside it.";
-        String overlap = overlapReason(f, gameDirs, "games");
+            return "这看起来像是单个游戏的存档目录。请选择用于存放所有游戏存档的总文件夹（例如新建一个空文件夹「Switch saves」），应用会在里面自动为每款游戏建立独立子目录。";
+        String overlap = overlapReason(f, gameDirs, "游戏");
         if (overlap != null) return overlap;
-        overlap = overlapReason(f, buildDirs, "builds");
+        overlap = overlapReason(f, buildDirs, "构建");
         if (overlap != null) return overlap;
-        overlap = overlapReason(f, addonDirs, "add-ons");
+        overlap = overlapReason(f, addonDirs, "更新与 DLC");
         if (overlap != null) return overlap;
         if (holdsGameFiles(f))
-            return "This folder holds game files. Pick a separate folder for your saves (such as \"Switch saves\"): "
-                    + "each game's save lives in a folder named after its title ID, and sharing a folder with games or builds would copy the game files when a save is mounted.";
+            return "这个文件夹里有游戏文件。请为存档另选一个单独的文件夹（例如「Switch saves」）：每个游戏的存档都放在以标题 ID 命名的文件夹里，与游戏或构建共用文件夹会在挂载存档时把游戏文件一并复制进去。";
         return null;
     }
 
@@ -76,7 +74,7 @@ final class SavesFolder {
     static String refuseLibraryDir(String path, String kind, String saveDir) {
         if (path == null || path.isEmpty() || saveDir == null || saveDir.isEmpty()) return null;
         if (SaveStore.inside(new File(path), new File(saveDir)))
-            return "This " + kind + " folder overlaps with your saves folder (" + saveDir + "). Pick a separate folder, or change Settings › Library › Saves folder first.";
+            return "这个" + kind + "文件夹与你的存档文件夹重叠（" + saveDir + "）。请另选一个单独的文件夹，或先在「设置 › 游戏库 › 存档文件夹」中更改存档文件夹。";
         return null;
     }
 
@@ -84,8 +82,7 @@ final class SavesFolder {
     static String gameOverlap(File saveDir, File game) {
         if (saveDir == null || game == null) return null;
         if (SaveStore.inside(game, saveDir) || SaveStore.inside(saveDir, game))
-            return "The save folder " + saveDir + " overlaps with the game files (" + game + "), so the game files are copied when the save is mounted. "
-                    + "Pick a separate folder in Settings › Library › Saves folder, or in this game's Folders › Save folder.";
+            return "存档文件夹 " + saveDir + " 与游戏文件（" + game + "）重叠，挂载存档时会把游戏文件一并复制进去。请在「设置 › 游戏库 › 存档文件夹」中另选一个单独的文件夹，或在本游戏的「文件夹 › 存档文件夹」中修改。";
         return null;
     }
 
@@ -97,8 +94,7 @@ final class SavesFolder {
             // Same folder as games/builds/add-ons, or a parent of it: <saveRoot>/<TITLE ID> can collide with a game folder.
             // A clean dedicated subfolder inside a games folder (e.g. ROMS/switch/saves) does not collide and is allowed unless it holds game files.
             if (SaveStore.inside(other, saveRoot))
-                return "This folder overlaps with your " + kind + " folder (" + d + "). Pick a separate folder for your saves (such as \"Switch saves\"): "
-                        + "each game's save lives in a folder named after its title ID, and sharing a folder with games or builds would copy the game files when a save is mounted.";
+                return "这个文件夹与你的" + kind + "文件夹（" + d + "）重叠。请为存档另选一个单独的文件夹（例如「Switch saves」）：每个游戏的存档都放在以标题 ID 命名的文件夹里，与游戏或构建共用一个文件夹会在挂载存档时把游戏文件一并复制进去。";
         }
         return null;
     }
@@ -144,10 +140,9 @@ final class SavesFolder {
         if (root == null || root.isEmpty()) return null;
         File r = new File(root);
         if (!allFiles && !SaveStore.inside(r, appRoot))
-            return "The saves folder " + root + " needs All files access, which the app does not have now. Allow it again in Settings › Library › Allow file access.";
+            return "存档文件夹 " + root + " 需要「所有文件访问」权限，当前尚未授予。请前往「设置 › 游戏库 › 允许文件访问」重新开启。";
         if (!r.isDirectory())
-            return "The saves folder " + root + " cannot be reached: an SD card that is out, or a folder renamed or moved? Put it back where it was. "
-                    + "If it is gone for good, Settings › Library › Saves folder › Turn off asks what to do.";
+            return "无法访问存档文件夹 " + root + "：是 SD 卡拔出了，还是文件夹被改名或移动了？把它放回原处即可。如果它已经被彻底删除，请到「设置 › 游戏库 › 存档文件夹 › 关闭」选择之后怎么处理。";
         return null;
     }
 
@@ -156,23 +151,22 @@ final class SavesFolder {
         if (!lives) return null;
         File d = folderIn(root, id);
         if (d.isDirectory()) return null;
-        return "The folder " + d.getName() + " in the saves folder " + root + " is gone, and " + name.get() + " played its save from there. "
-                + "Was it moved, deleted, or removed by a sync app? Put it back.";
+        return "存档文件夹 " + root + " 中的目录 " + d.getName() + " 不见了，而 " + name.get() + " 正在使用这里的存档。是不是被移动、删除了，或者被同步软件带走？把它放回原处即可。";
     }
 
     /** One part into place through a staging folder beside it; a part with no file is skipped, and so is a target part that holds a file already */
     static void copyPart(File from, File to) throws IOException {
         if (!SaveStore.hasFiles(from) || SaveStore.hasFiles(to)) return;
         File parent = to.getAbsoluteFile().getParentFile();
-        if (parent == null || !parent.isDirectory() && !parent.mkdirs()) throw new IOException("cannot create " + parent);
+        if (parent == null || !parent.isDirectory() && !parent.mkdirs()) throw new IOException("无法创建 " + parent);
         File stage = new File(parent, "." + to.getName() + STAGING);
         SaveStore.deleteTree(stage);   // this copy's own staging folder, left by one that stopped
         long[] want = new long[2], got = new long[2];
         copyTree(from, stage, want);
         count(stage, got);
-        if (want[0] != got[0] || want[1] != got[1]) throw new IOException("the copy of " + from + " does not match it (" + got[0] + " of " + want[0] + " files)");
+        if (want[0] != got[0] || want[1] != got[1]) throw new IOException(from + " 的副本与原文件不一致（" + got[0] + " / 共 " + want[0] + " 个文件）");
         String diff = SaveStore.scan(from).diff(SaveStore.scan(stage));   // every file's SHA-256 as well, as a backup is checked: a short read keeps the size of nothing
-        if (diff != null) throw new IOException("the copy of " + from + " does not match it (" + diff + ")");
+        if (diff != null) throw new IOException(from + " 的副本与原文件不一致（" + diff + "）");
         if (to.exists() && !deleteEmpty(to)) throw new IOException(to + " is in the way");
         if (!stage.renameTo(to)) throw new IOException("无法重命名 " + stage + " 至 " + to);
     }

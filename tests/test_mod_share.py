@@ -85,7 +85,7 @@ class Wiring(unittest.TestCase):
         for glyph in ('\u00b7', '\u2014', '\u2013', '\u2022'):
             self.assertNotIn(glyph, said)
         self.assertIsNone(re.search(r'[\U0001F300-\U0001FAFF☀-➿]', said), 'no emoji')
-        self.assertIn('Extract this', a, 'a RAR or a 7z says what to do')
+        self.assertIn('解压此', a, 'a RAR or a 7z says what to do')
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')

@@ -187,7 +187,7 @@ class ThirdReview(unittest.TestCase):
         m = read('MainActivity.java')
         self.assertIn('DefaultSaves.unreachable(this, dev.peanuts.PeanutsPrefs.saveDir(this)) != null ? "存档文件夹不可用" : "游戏的存档文件夹不在了"', m)
         g = read('GameActivity.java')
-        i = g.index("using the app's private folder")
+        i = g.index("改用应用自己的存档文件夹")
         self.assertIn('throw new IOException("存档文件夹 " + dir + " 无法使用（', g[i - 900:i])
 
     def test_readme_names_what_a_sync_app_leaves_out(self):

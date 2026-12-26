@@ -233,7 +233,7 @@ public final class UserSavesJvmTest {
                 SaveStore.restore(anna, base, bk, "20261123-120100");
                 check(false, "a restore into the first user's save under its held lock is refused");
             } catch (IOException e) {
-                check(e.getMessage().contains("in use"), "refused: in use");
+                check(e.getMessage().contains("正在使用中"), "refused: in use");
             }
         }
         SaveStore.Restored r = SaveStore.restore(anna, base, bk, "20261123-120200");
