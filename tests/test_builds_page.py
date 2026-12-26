@@ -71,7 +71,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('void area(LinearLayout body, Runnable again)', sheet)
         self.assertIn('Primary primary()', sheet, "the page's one yellow button of a game without a build")
         # Build anyway, Import again and Import pack: quiet ways, each with its reason
-        for w in ('quietWay("Build anyway"', 'quietWay("重新导入…"', 'quietWay("导入游戏包…"'):
+        for w in ('quietWay("仍然构建"', 'quietWay("重新导入…"', 'quietWay("导入游戏包…"'):
             self.assertIn(w, sheet)
         page = read(UI / 'GamePage.java')
         self.assertIn('case GameAreas.BUILD:', page)

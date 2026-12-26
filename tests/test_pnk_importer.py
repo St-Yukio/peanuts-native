@@ -1383,7 +1383,7 @@ class PnkImporterTests(unittest.TestCase):
         kit_import_src = KIT_IMPORT_UI_JAVA.read_text(encoding="utf-8")
         self.assertNotIn("AlertDialog.Builder", kit_import_src)
         self.assertIn("isRejectedRawProfileName", kit_import_src)
-        self.assertIn('"Import .pnk kit"', GAME_SHEET_JAVA.read_text(encoding="utf-8"))
+        self.assertIn('"导入 .pnk 套件"', GAME_SHEET_JAVA.read_text(encoding="utf-8"))
         for path in (PNK_SHEET_JAVA, KIT_IMPORT_UI_JAVA, GAME_SHEET_JAVA):
             text = path.read_text(encoding="utf-8")
             for quoted in re.findall(r'"([^"\\]*(?:\\.[^"\\]*)*)"', text):
@@ -1406,11 +1406,11 @@ class PnkImporterTests(unittest.TestCase):
     def test_a_changed_kit_is_said_everywhere_a_build_is(self):
         """A pack built with another .pnk kit (PnkStore.changedSince) needs a build, and every place that says a game is built says so instead"""
         gs = GAME_SHEET_JAVA.read_text(encoding="utf-8")
-        self.assertIn('PnkStore.changedSince(a, titleId, title.packDir) ? "Build needed" : "Built"', gs)   # the Build tile
+        self.assertIn('PnkStore.changedSince(a, titleId, title.packDir) ? "需要构建" : "已构建"', gs)   # the Build tile
         self.assertIn("if (kitChanged) warning = dev.peanuts.build.PnkStore.KIT_CHANGED;", gs)    # the Rebuild card
         lib = (ROOT / "app/src/main/java/dev/peanuts/ui/Library.java").read_text(encoding="utf-8")
-        self.assertIn('return kitChanged(r) ? "Build needed" : "Ready";', lib)   # the Home tile's state
-        self.assertIn('"Build needed, the build kit changed"', lib)              # the cover
+        self.assertIn('return kitChanged(r) ? "需要构建" : "就绪";', lib)   # the Home tile's state
+        self.assertIn('"需要构建，构建套件已更换"', lib)              # the cover
         self.assertIn("if (PnkStore.changedSince(c, titleId, pack)) return FIX_BUILD;", KITS_JAVA.read_text(encoding="utf-8"))   # Prepare, Rebuild
         od = (ROOT / "app/src/ondevice/java/dev/peanuts/app/Ondevice.java").read_text(encoding="utf-8")
         self.assertIn("kitChanged ? dev.peanuts.build.PnkStore.KIT_CHANGED", od)   # the Update the build? question

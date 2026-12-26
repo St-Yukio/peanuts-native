@@ -106,9 +106,9 @@ class Wiring(unittest.TestCase):
     def test_the_page_says_it(self):
         g = self.read(MAIN / 'dev/peanuts/ui/GameSheet.java')
         self.assertIn('|| !directChoiceOk() || nupForPrograms() != null) return false;', g, 'the page never says direct for such a game')
-        self.assertIn('"One .nup for all of its games first, " + forAll', g, 'the Build tile says why and how big')
-        self.assertIn('" It holds other games too, which need a .nup: Rebuild makes one from your files first ("', g)
-        self.assertIn('removes the direct folder once the build is ready.', g)
+        self.assertIn('"先为合集内全部游戏生成一个 .nup，" + forAll', g, 'the Build tile says why and how big')
+        self.assertIn('" 其中还包含其他游戏，需要一个 .nup：重新构建会先用你的文件生成一个（"', g)
+        self.assertIn('并在构建完成后移除直读文件夹。', g)
         self.assertNotIn('and removes the direct folder.")', g)
 
 
