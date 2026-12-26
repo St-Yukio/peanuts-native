@@ -17,15 +17,15 @@ public final class MncfWords {
     public static String reason(String reason) {
         String r = reason == null ? "" : reason, token = r.contains(":") ? r.substring(0, r.indexOf(':')) : r, detail = r.contains(":") ? r.substring(r.indexOf(':') + 1) : "";
         switch (token) {
-            case OWN_ONLY: return "You keep it to the version it was made for" + (detail.isEmpty() ? "" : ", " + detail) + ".";
-            case "pattern-not-found": return "Its place was not found in this version of the game.";
-            case "pattern-ambiguous": return "Its place was found more than once in this version of the game, so it is not clear which one it is.";
-            case "expect-mismatch": return "Other code is at its place in this version of the game, not the code it was made for.";
-            case "build-unknown": return "It is made only for the version its file is for: its place cannot be found again in another one.";
-            case "outside": return "Its place lies outside the game.";
-            case "module-unknown": return "It changes a part of the game this version does not have.";
-            case "region-unknown": return "It writes a part of the game's memory Peanuts does not know.";
-            case "invalid": return "It does nothing: it has no change to make.";
+            case OWN_ONLY: return "你已将该金手指限定为原适配版本" + (detail.isEmpty() ? "" : "（" + detail + "）") + "。";
+            case "pattern-not-found": return "在当前游戏版本中未找到该金手指对应的代码位置。";
+            case "pattern-ambiguous": return "在当前游戏版本中匹配到多处代码位置，无法确定目标位置。";
+            case "expect-mismatch": return "当前游戏版本该位置的代码与金手指预期不一致。";
+            case "build-unknown": return "该金手指仅针对原版本制作，无法自动迁移到其他版本。";
+            case "outside": return "该金手指的目标位置超出游戏代码范围。";
+            case "module-unknown": return "该金手指修改了当前版本不存在的游戏模块。";
+            case "region-unknown": return "该金手指写入了 Peanuts 未识别的内存区域。";
+            case "invalid": return "该金手指不包含任何有效修改。";
             case "runtime": return runtime(detail);
             default: return "你已将该金手指限定为原适配版本";
         }
@@ -34,12 +34,12 @@ public final class MncfWords {
     /** The runtime's reasons: runtime:rewritten (section 11.3), and Peanuts' own (MncfBuild.runtimeReason) */
     static String runtime(String why) {
         switch (why.toLowerCase(Locale.ROOT)) {
-            case "rewritten": return "该金手指修改了当前版本不存在的游戏模块。";
-            case "module": return "该金手指不包含任何有效修改。";
-            case "region": return "无法在此游戏版本中运行。";
-            case "address": return "It writes a fixed address, which the Switch does not have.";
-            case "too-long": return "Its code is longer than Peanuts can run yet.";
-            default: return "It cannot run in this version of the game.";
+            case "rewritten": return "构建时 Peanuts 重写了游戏代码的这一位置，因此该金手指无法改动它。";
+            case "module": return "该金手指修改了主程序以外的模块，Peanuts 暂不支持。";
+            case "region": return "该金手指写入了 Peanuts 暂无法访问的内存区域。";
+            case "address": return "该金手指使用了固定地址，Switch 上不支持此类写法。";
+            case "too-long": return "该金手指代码超出 Peanuts 当前支持的长度上限。";
+            default: return "无法在此游戏版本中运行。";
         }
     }
 }

@@ -56,7 +56,7 @@ final class Overlay {
     /** The master switch (Settings' Overlay sheet); the rest of the sheet is dev.peanuts.overlay.HudSettings.rows */
     static void rows(Context c, LinearLayout box, String masterNote) {
         CheckBox master = new CheckBox(c);
-        master.setText("Show the overlay over the game" + (masterNote != null ? masterNote : ""));
+        master.setText("在游戏画面上显示性能监视器" + (masterNote != null ? masterNote : ""));
         master.setChecked(Prefs.overlay(c));
         master.setOnCheckedChangeListener((v, on) -> Prefs.overlay(c, on));
         box.addView(master);
@@ -204,7 +204,7 @@ final class Overlay {
         String gen = fresh && (rate[3] == 1 || rate[3] == 2) ? FrameGenChoice.running(Native.frameGenBackend()) : null;   // the generator running (ZeroFG, LSFG), null: none named
         dev.peanuts.overlay.Hud.generator(gen);   // the table's FG row and the pill's rate name it too
         if (fps && (rate[3] == 1 || rate[3] == 2)) line(s, gen != null ? gen : "FG");
-        if (fps && rate[3] < 0) line(s, "no FG");   // the one chosen could not run (the in-game panel's "Now:" line says why)
+        if (fps && rate[3] < 0) line(s, "无 LSFG");   // the one chosen could not run (the in-game panel's "Now:" line says why)
         if (gpu && classic) {   // GPU load % and clock (Hud.gpuText)
             String gpuVal = dev.peanuts.overlay.Hud.gpuText(rate[5], fresh);
             if (!gpuVal.isEmpty()) line(s, "GPU " + gpuVal);

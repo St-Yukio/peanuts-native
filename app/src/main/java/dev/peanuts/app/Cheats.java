@@ -143,13 +143,13 @@ final class Cheats {
 
     /** Why a file cannot be imported for a game whose main builds are these (null: it can): too large, not text, no build named, another build, no cheat in it */
     static String checkImport(byte[] data, String fileName, Set<String> builds) {
-        if (data.length > MAX_FILE) return "It is larger than " + (MAX_FILE / 1024) + " KB: not a cheat file.";
+        if (data.length > MAX_FILE) return "文件超过 " + (MAX_FILE / 1024) + " KB：不是金手指文件。";
         String text = new String(data, StandardCharsets.UTF_8);
-        if (text.indexOf('\0') >= 0) return "It is not a text file.";
+        if (text.indexOf('\0') >= 0) return "它不是文本文件。";
         String b = buildOf(text, fileName);
-        if (b == null) return "It does not say which build of the game it is for: name it <build ID>.txt (as Atmosphère cheat files are named) or start it with a line \"build <build ID>\".";
-        if (builds.isEmpty()) return "This game's build ID is not known yet: Prepare the game first.";
-        if (!builds.contains(b)) return "It is for build " + b + "; this game is build " + String.join(", ", builds) + "。其他构建的金手指会写入错误的位置，因此未导入。";
+        if (b == null) return "它没有写明是为游戏的哪个构建做的：请把它命名为 <构建 ID>.txt（Atmosphère 金手指文件就是这样命名的），或者以一行 \"build <构建 ID>\" 开头。";
+        if (builds.isEmpty()) return "尚不知道此游戏的构建 ID：请先准备游戏。";
+        if (!builds.contains(b)) return "它对应构建 " + b + "；此游戏为构建 " + String.join(", ", builds) + "。其他构建的金手指会写入错误的位置，因此未导入。";
         int n = 0;
         for (Entry e : parse(text)) if (e.toggles()) n++;
         if (n == 0) return "里面没有任何金手指（一行 [名称] 后跟代码行）。";
@@ -290,9 +290,9 @@ final class Cheats {
         List<Entry> list = parse(merged);
         boolean any = false;
         for (Entry e : list) if (e.toggles()) any = true;
-        if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("cannot create " + folder);
+        if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("无法创建 " + folder);
         File[] old = folder.listFiles((d, n) -> n.endsWith(".txt") || n.endsWith(".enabled"));
-        if (old != null) for (File f : old) if (!f.delete()) throw new IOException("cannot remove " + f);
+        if (old != null) for (File f : old) if (!f.delete()) throw new IOException("无法删除 " + f);
         if (!any) return null;
         write(new File(folder, build + ".txt"), merged);
         write(new File(folder, build + ".enabled"), enabledFile(list, on));
@@ -376,12 +376,12 @@ final class Cheats {
         try (ZipInputStream z = new ZipInputStream(in)) {
             for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
                 String n = e.getName();
-                if (e.isDirectory()) { if (n.equals("cheats/")) continue; throw new IOException("Not a cheats export: it holds " + n); }
+                if (e.isDirectory()) { if (n.equals("cheats/")) continue; throw new IOException("不是金手指导出文件：其中含有 " + n); }
                 byte[] b = readMax(z, MAX_FILE);
                 if (n.equals("toggles.json")) {
                     Object o;
-                    try { o = Json.parse(new String(b, StandardCharsets.UTF_8)); } catch (IllegalArgumentException x) { throw new IOException("toggles.json cannot be read: " + x.getMessage()); }
-                    if (!(o instanceof Map)) throw new IOException("toggles.json cannot be read");
+                    try { o = Json.parse(new String(b, StandardCharsets.UTF_8)); } catch (IllegalArgumentException x) { throw new IOException("toggles.json 无法读取：" + x.getMessage()); }
+                    if (!(o instanceof Map)) throw new IOException("toggles.json 无法读取");
                     Map<?, ?> m = (Map<?, ?>) o;
                     if (!titleId.equals(Json.str(m, "title_id"))) throw new IOException("它是另一个游戏的导出（" + Json.str(m, "title_id") + "），而非 " + titleId + ".");
                     c.master = Json.bool(m, "cheats");
@@ -389,14 +389,14 @@ final class Cheats {
                     Object l = m.get("on");
                     if (l instanceof List) for (Object k : (List<?>) l) if (k instanceof String && !((String) k).isEmpty()) c.on.add((String) k);
                 } else if (n.startsWith("cheats/") && n.indexOf('/', 7) < 0 && n.length() > 7) {
-                    if (c.files.size() >= MAX_ZIP_FILES) throw new IOException("It holds more than " + MAX_ZIP_FILES + " cheat files.");
+                    if (c.files.size() >= MAX_ZIP_FILES) throw new IOException("其中包含超过 " + MAX_ZIP_FILES + " 个金手指文件。");
                     String why = checkImport(b, null, builds);
                     if (why != null) throw new IOException(n.substring(7) + ": " + why);
                     c.files.put(n.substring(7), b);
-                } else throw new IOException("Not a cheats export: it holds " + n);
+                } else throw new IOException("不是金手指导出文件：其中含有 " + n);
             }
         }
-        if (c.files.isEmpty() && c.on == null) throw new IOException("Not a cheats export: no cheat file and no toggles.json.");
+        if (c.files.isEmpty() && c.on == null) throw new IOException("不是金手指导出文件：其中没有金手指文件，也没有 toggles.json。");
         return c;
     }
 
@@ -405,7 +405,7 @@ final class Cheats {
         byte[] buf = new byte[8192];
         for (int n; (n = in.read(buf)) > 0; ) {
             o.write(buf, 0, n);
-            if (o.size() > max) throw new IOException("A file in it is larger than " + (max / 1024) + " KB.");
+            if (o.size() > max) throw new IOException("其中单个文件超过 " + (max / 1024) + " KB.");
         }
         return o.toByteArray();
     }

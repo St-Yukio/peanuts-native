@@ -113,7 +113,7 @@ public final class Popups {
 
     // ---- Settings › App › Pop-ups
 
-    static final String[] PLACES = {"Top center", "Top left", "Top right", "Bottom left", "Bottom center", "Bottom right"};
+    static final String[] PLACES = {"顶部居中", "左上", "右上", "左下", "底部居中", "右下"};
     private static final int[] GRAVITY = {Gravity.TOP | Gravity.CENTER_HORIZONTAL, Gravity.TOP | Gravity.LEFT, Gravity.TOP | Gravity.RIGHT,
             Gravity.BOTTOM | Gravity.LEFT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, Gravity.BOTTOM | Gravity.RIGHT};
 
@@ -121,11 +121,11 @@ public final class Popups {
     private enum Edge { TOP, LEFT, BOTTOM, RIGHT }
 
     private static final Edge[] EDGE = {Edge.TOP, Edge.TOP, Edge.TOP, Edge.LEFT, Edge.BOTTOM, Edge.RIGHT};
-    static final String[] TIMES = {"2 seconds", "3 seconds", "5 seconds", "8 seconds"};
+    static final String[] TIMES = {"2 秒", "3 秒", "5 秒", "8 秒"};
     private static final int[] SECONDS = {2, 3, 5, 8};
-    static final String[] SIZES = {"Small", "Normal", "Large"};
+    static final String[] SIZES = {"小", "标准", "大"};
     private static final float[] SP = {13, 15.5f, 18};
-    static final String[] AT_ONCE = {"Up to four", "Up to two", "One at a time"};
+    static final String[] AT_ONCE = {"最多四条", "最多两条", "一次一条"};
     private static final int[] MAX = {PopupQueue.ON_SCREEN, 2, 1};
 
     @SuppressWarnings("deprecation")

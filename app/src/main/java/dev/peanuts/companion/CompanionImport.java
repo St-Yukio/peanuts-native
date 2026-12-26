@@ -40,14 +40,14 @@ public final class CompanionImport {
 
         /** The sentence the page, the toast and the companion command give */
         public String message() {
-            String game = target.inLibrary ? target.name : "the game with title ID " + info.titleId;
+            String game = target.inLibrary ? target.name : "标题 ID 为 " + info.titleId;
             String what;
             switch (result.kind) {
-                case SAME: what = cap(info.label()) + " version " + result.version + " is installed already for " + game + ". Nothing changed."; break;
-                case UPDATE: what = result.was == null || result.was.equals("?") ? "Updated " + info.label() + " to version " + result.version + ", for " + game + "."
-                        : "Updated " + info.label() + " from version " + result.was + " to " + result.version + ", for " + game + "."; break;
+                case SAME: what = cap(info.label()) + " 版本 " + result.version + " 已安装于 " + game + "。未做任何更改。"; break;
+                case UPDATE: what = result.was == null || result.was.equals("?") ? "已为 " + info.label() + " 安装旧版本 " + result.version + "，适用于 " + game + "."
+                        : "已为 " + info.label() + " from version " + result.was + " to " + result.version + "，适用于 " + game + "."; break;
                 case OLDER: what = "Installed the older version " + result.version + " of " + info.label() + " for " + game + ". Version " + result.was + " stays on this device under Versions."; break;
-                default: what = "Installed " + info.label() + ", version " + result.version + ", for " + game + "."; break;
+                default: what = "Installed " + info.label() + ", version " + result.version + "，适用于 " + game + "."; break;
             }
             if (!result.changed()) return what;
             if (!target.inLibrary) return what + " That game is not in your library yet. The companion is used once you add and build it.";

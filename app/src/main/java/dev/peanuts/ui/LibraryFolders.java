@@ -84,7 +84,7 @@ final class LibraryFolders {
             if (!k.full(a)) kinds.add(kinds.isEmpty() ? k.label : Character.toLowerCase(k.label.charAt(0)) + k.label.substring(1));
         }
         String what = or(kinds);
-        return any ? what + ". As many as you like." : "Add the folders with your " + Character.toLowerCase(what.charAt(0)) + what.substring(1);
+        return any ? what + "，数量不限。" : "添加存放 " + Character.toLowerCase(what.charAt(0)) + what.substring(1);
     }
 
     /** "A, b or c" (with the comma before "or" when there are three or more, as the app's other lists) */
@@ -93,7 +93,7 @@ final class LibraryFolders {
         if (l.size() == 1) return l.get(0);
         StringBuilder s = new StringBuilder();
         for (int i = 0; i < l.size(); i++) {
-            if (i > 0) s.append(i == l.size() - 1 ? (l.size() > 2 ? ", or " : " or ") : ", ");
+            if (i > 0) s.append(i == l.size() - 1 ? (l.size() > 2 ? " 或 " : " 或 ") : ", ");
             s.append(l.get(i));
         }
         return s.toString();
@@ -141,7 +141,7 @@ final class LibraryFolders {
         for (FolderKind k : FolderKinds.ALL) if (!k.full(a)) open.add(k);
         View focus = null;
         if (added.isEmpty()) {
-            box.text("What is in the folder?");
+            box.text("文件夹里有什么？");
             LinearLayout card = box.group(PUi.listCard(a));
             for (FolderKind k : open) {
                 PUi.Setting s = new PUi.Setting(a, "", k.label, Haptics.on(Haptics.Word.TICK, v -> { d[0].dismiss(); pick(a, k, true); })).value(k.line).chevron(a);
@@ -186,8 +186,8 @@ final class LibraryFolders {
             Icons.tile((TextView) s.view.getChildAt(0), "lock");
             card.addView(s.view);
         }
-        AlertDialog.Builder b = PUi.sheet(a, "Add a folder", box);
-        if (added.isEmpty()) b.setNegativeButton("Cancel", null); else b.setPositiveButton("Done", null);
+        AlertDialog.Builder b = PUi.sheet(a, "添加文件夹", box);
+        if (added.isEmpty()) b.setNegativeButton("取消", null); else b.setPositiveButton("完成", null);
         d[0] = b.show();
         View f = focus;
         if (f != null && !box.isInTouchMode()) box.post(f::requestFocus);
@@ -268,20 +268,20 @@ final class LibraryFolders {
         }
         PUi.add(card, PUi.small(a, line), 4);
         if (!new File(path).isDirectory() && Environment.isExternalStorageManager())
-            box.note("This folder is not there now (an SD card that is out, say). Its games come back when it is.");
+            box.note("该文件夹目前不可用（例如 SD 卡被取出）。重新连接后，其中的游戏会重新出现。");
         CharSequence note = k.hooks.removeNote();
         if (note != null) box.note(note);
         List<String> dirs = k.list(a);
-        AlertDialog.Builder b = PUi.sheet(a, k.title, box).setPositiveButton("Close", null)
+        AlertDialog.Builder b = PUi.sheet(a, k.title, box).setPositiveButton("关闭", null)
                 .setNeutralButton(k.hooks.removeLabel(), (x, w) -> k.hooks.removing(a, path, () -> {
                     k.save(a, FolderList.remove(k.list(a), path));
                     Haptics.play(a.getWindow().getDecorView(), Haptics.Word.CLICK);
                     changed(a);
                 }));
         if (k.firstIsDefault && dirs.size() > 1 && !FolderList.same(dirs.get(0), path))
-            b.setNegativeButton("Make default", (x, w) -> { k.save(a, FolderList.first(k.list(a), path)); changed(a); });
+            b.setNegativeButton("设为默认", (x, w) -> { k.save(a, FolderList.first(k.list(a), path)); changed(a); });
         else if (k.max == 1)
-            b.setNegativeButton("Pick another", (x, w) -> { replacing = path; pick(a, k, false); });
+            b.setNegativeButton("另选一个", (x, w) -> { replacing = path; pick(a, k, false); });
         b.show();
     }
 
@@ -298,10 +298,10 @@ final class LibraryFolders {
             for (LibraryScanner.Source s : t.updates) if (FolderList.holding(one, s.file.getPath()) != null) updates++;
             for (LibraryScanner.Source s : t.dlcs) if (FolderList.holding(one, s.file.getPath()) != null) dlc++;
         }
-        if (k == FolderKinds.BUILDS) return games == 0 ? null : "Builds of " + count(games, "game");
+        if (k == FolderKinds.BUILDS) return games == 0 ? null : " 款游戏的构建" + count(games, "game");
         if (k == FolderKinds.ADDONS) {
             if (updates == 0 && dlc == 0) return games == 0 ? null : count(games, "game");
-            return updates == 0 ? dlc + " DLC" : dlc == 0 ? count(updates, "update") : count(updates, "update") + " and " + dlc + " DLC";
+            return updates == 0 ? dlc + " 个 DLC" : dlc == 0 ? count(updates, "update") : count(updates, "update") + " 和 " + dlc + " 个 DLC";
         }
         return games == 0 ? null : count(games, "game");
     }

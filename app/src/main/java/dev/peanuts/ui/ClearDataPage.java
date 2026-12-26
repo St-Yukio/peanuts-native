@@ -38,11 +38,11 @@ public final class ClearDataPage extends Activity {
     /** Many saves or builds take seconds to count: the page says so, with Cancel, rather than staying empty */
     private AlertDialog counting() {
         Sheet.Body box = new Sheet.Body(this);
-        box.text("Counting what this app holds.");
+        box.text("正在统计本应用占用的空间。");
         ProgressBar bar = Strip.card(this);
         bar.setIndeterminate(true);
         box.group(bar);
-        AlertDialog d = PUi.sheet(this, "Delete the app's data?", box).setNegativeButton("Cancel", (x, w) -> finish()).create();
+        AlertDialog d = PUi.sheet(this, "删除应用数据？", box).setNegativeButton("取消", (x, w) -> finish()).create();
         d.setOnCancelListener(x -> finish());
         d.show();
         return d;
@@ -51,20 +51,20 @@ public final class ClearDataPage extends Activity {
     /** What a clear deletes, in words; Delete all clears it, anything else leaves it */
     private void ask(long saves, long backups, long builds) {
         Sheet.Body box = new Sheet.Body(this);
-        box.text("This deletes what only this app holds, and it cannot be undone.");
+        box.text("这只会删掉本应用自己占用的部分，而且无法撤销。");
         LinearLayout list = new LinearLayout(this);   // what goes: one group, its lines close together
         list.setOrientation(LinearLayout.VERTICAL);
         String folder = dev.peanuts.PeanutsPrefs.saveDir(this);   // Settings › Library › Saves folder: outside the app's storage, so a clear leaves it
-        PUi.add(list, PUi.body(this, folder == null ? "Your saves, " + size(saves) + "." : "The saves in the app's storage, " + size(saves) + ". Your saves folder "
-                + folder + " stays: set it again in Settings › Library afterwards, and your games play their saves from it again."), 0);
-        PUi.add(list, PUi.body(this, "Their backups, " + size(backups) + "."), 4);
-        PUi.add(list, PUi.body(this, "The builds in the app's storage, " + size(builds) + ". Every game builds again."), 4);
-        PUi.add(list, PUi.body(this, "Your keys, firmware, GPU drivers and settings."), 4);
+        PUi.add(list, PUi.body(this, folder == null ? "你的存档，" + size(saves) + "。" : "应用存储里的存档，" + size(saves) + "。你的外部存档文件夹 "
+                + folder + " 会保留：之后在设置 › 游戏库重新指定它，即可继续使用里面的存档。"), 0);
+        PUi.add(list, PUi.body(this, "它们的备份，" + size(backups) + "。"), 4);
+        PUi.add(list, PUi.body(this, "应用存储里的构建产物，" + size(builds) + "。所有游戏都需要重新构建。"), 4);
+        PUi.add(list, PUi.body(this, "你的 keys、固件、GPU 驱动和设置。"), 4);
         box.group(list);
-        box.note("Your game files and the folders you picked stay. A setup that does not go on after an update needs the next update of the app, not this.");
-        AlertDialog d = PUi.sheet(this, "Delete the app's data?", box)
-                .setPositiveButton("Delete all", (x, w) -> clear())
-                .setNegativeButton("Cancel", null).create();
+        box.note("你的游戏文件和选过的文件夹都会保留。更新后仍然接不下去的旧设置，需要等应用的下一次更新，而不是清数据。");
+        AlertDialog d = PUi.sheet(this, "删除应用数据？", box)
+                .setPositiveButton("删除全部", (x, w) -> clear())
+                .setNegativeButton("取消", null).create();
         d.setOnDismissListener(x -> { if (!isChangingConfigurations()) finish(); });
         d.setOnShowListener(x -> {
             Button yes = d.getButton(AlertDialog.BUTTON_POSITIVE);

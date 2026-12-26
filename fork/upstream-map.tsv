@@ -463,3 +463,4 @@ app/src/main/java/dev/peanuts/ui/PackImportUi.java	0030	ui-strings	low	1	upstrea
 app/src/main/java/dev/peanuts/ui/PcBar.java	0030	ui-strings	low	1	upstream 1 commits/30d
 app/src/main/java/dev/peanuts/users/UsersPage.java	0030	ui-strings	low	1	upstream 1 commits/30d
 app/src/main/java/dev/peanuts/controllers/JoinScreen.java	0030	ui-strings	low	1	upstream 1 commits/30d
+\napp/src/main/java/dev/peanuts/controllers/JoinState.java\t0030\tui-strings\tlow\t1\tupstream 1 commits/30d\napp/src/main/java/dev/peanuts/controllers/PadSetup.java\t0030\tui-strings\tlow\t1\tupstream 1 commits/30d\napp/src/main/java/dev/peanuts/ui/ClearDataPage.java\t0030\tui-strings\tlow\t1\tupstream 1 commits/30d\napp/src/main/java/dev/peanuts/ui/Themes.java\t0030\tui-strings\tlow\t1\tupstream 1 commits/30d\n

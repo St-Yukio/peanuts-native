@@ -11,7 +11,7 @@ public final class PadSetup {
     public static final int UNKNOWN = 0, XBOX = 1, NINTENDO = 2, PLAYSTATION = 3;
     /** Rumble strength: off, weak, normal, strong; the factor on the game's rumble */
     public static final float[] RUMBLE = {0f, 0.5f, 1f, 1.5f};
-    public static final String[] RUMBLE_NAMES = {"Off", "Weak", "Normal", "Strong"};
+    public static final String[] RUMBLE_NAMES = {"关", "弱", "标准", "强"};
 
     public int layout = UNKNOWN;
     public boolean aByLabel = true;          // Xbox and PlayStation layouts: A is the button labelled A (or the bottom one); false: the right one, as on a Switch
@@ -188,8 +188,8 @@ public final class PadSetup {
         switch (layout) {
             case NINTENDO: face = new String[] {"X", "A", "B", "Y"}; sh = thor ? new String[] {"L1", "R1", "L2", "R2", "Start", "Select"} : new String[] {"L", "R", "ZL", "ZR", "+", "−"}; break;
             case PLAYSTATION: face = new String[] {"Triangle", "Circle", "Cross", "Square"}; sh = new String[] {"L1", "R1", "L2", "R2", "Options", "Create"}; break;
-            case XBOX: face = new String[] {"Y", "B", "A", "X"}; sh = new String[] {"LB", "RB", "LT", "RT", "Menu", "View"}; break;
-            default: face = new String[] {"Top button", "Right button", "Bottom button", "Left button"}; sh = new String[] {"L", "R", "ZL", "ZR", "+", "−"}; break;
+            case XBOX: face = new String[] {"Y", "B", "A", "X"}; sh = new String[] {"LB", "RB", "LT", "RT", "菜单", "视图"}; break;
+            default: face = new String[] {"最上面的键", "最右边的键", "最下面的键", "最左边的键"}; sh = new String[] {"L", "R", "ZL", "ZR", "+", "−"}; break;
         }
         switch (part) {
             case "north": return face[0];
@@ -202,13 +202,13 @@ public final class PadSetup {
             case "zr": return sh[3];
             case "plus": return sh[4];
             case "minus": return sh[5];
-            case "ls": return "Left stick press";
-            case "rs": return "Right stick press";
-            case "dup": return "D-pad up";
-            case "ddown": return "D-pad down";
-            case "dleft": return "D-pad left";
-            case "dright": return "D-pad right";
-            case "home": return "Home";
+            case "ls": return "左摇杆按下";
+            case "rs": return "右摇杆按下";
+            case "dup": return "十字键上";
+            case "ddown": return "十字键下";
+            case "dleft": return "十字键左";
+            case "dright": return "十字键右";
+            case "home": return "主界面";
             default: return part;
         }
     }

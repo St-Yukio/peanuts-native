@@ -79,10 +79,9 @@ public final class ModImporter {
         File dest = null;   // the mod's folder once it is being written: taken away again when the install does not end well
         try {
             Layout layout = detect(staging, titleId);
-            if (layout == null) return Result.fail("No romfs, exefs or cheats folder found. Point to the mod's own folder (with romfs/exefs inside), "
-                    + "an Atmosphère-layout folder (atmosphere/contents/<title ID>/...), a Ryujinx-layout folder with one mod (mods/contents/<title ID>/<mod>/...), or its zip.");
-            if (layout.mismatchedTitleId != null) return Result.fail("This mod is for title ID " + layout.mismatchedTitleId + ", not this game ("
-                    + titleId.toUpperCase(Locale.ROOT) + "). Not imported.");
+            if (layout == null) return Result.fail("没找到 romfs、exefs 或 cheats 文件夹。请指向 mod 自己的文件夹（里面是 romfs/exefs）、Atmosphère 结构的文件夹（atmosphere/contents/<标题 ID>/…）、只含一个 mod 的 Ryujinx 结构文件夹（mods/contents/<标题 ID>/<mod>/…），或者它的 zip。");
+            if (layout.mismatchedTitleId != null) return Result.fail("这个 mod 属于标题 ID " + layout.mismatchedTitleId + "，而不是本游戏（"
+                    + titleId.toUpperCase(Locale.ROOT) + "）。未导入。");
             // A pick named after one of the game's add-ons (atmosphere/contents/<add-on ID>/ picked on its own) holds that add-on's files, which went over the
             // game's own RomFS instead (#2569)
             int pickAddOn = layout.root == staging && layout.addOns.isEmpty() && layout.romfs.isDirectory()
@@ -94,8 +93,7 @@ public final class ModImporter {
                     && ModStore.list(modsRoot, titleId).stream().noneMatch(m -> m.hasCode() || m.hasNros())) {
                 List<String> names = new ArrayList<>();
                 for (File d : layout.sdcard) names.add(d.getName());
-                return Result.fail("No romfs, exefs or cheats folder for the game is in it. Its folders (" + String.join(", ", names) + ") would be SD card files, which only a mod "
-                        + "with code reads, and this game has no such mod. If they are the game's own files, put them in a folder named romfs and add that folder. Not installed.");
+                return Result.fail("其中没有本游戏的 romfs、exefs 或 cheats 文件夹。里面的文件夹（" + String.join(", ", names) + "）会被当作 SD 卡文件，只有带代码的 Mod 才会读取，而本游戏没有这类 Mod。如果它们属于游戏自身文件，请放进名为 romfs 的文件夹后再添加。未安装。");
             }
             String npdmId = layout.exefs == null || layout.byTitleId ? null : npdmTitleId(new File(layout.exefs, "main.npdm"));
             if (npdmId != null && !npdmId.equalsIgnoreCase(titleId)) return Result.fail("此 Mod 属于其他游戏：其 exefs/main.npdm 对应的标题 ID 为 "
@@ -104,8 +102,7 @@ public final class ModImporter {
             // a port's install picked as it lies, with its record (another build folder's, a copy): taken with the record, so its mod kit updates it (PortInstall.carried)
             PortInstall.Receipt carried = port == null ? PortInstall.carried(layout.root, titleId) : null;
             if (port == null && layout.exefs != null && npdm32(new File(layout.exefs, "main.npdm")))
-                return Result.fail("This mod's code is made for a 32-bit version of the game (its exefs/main.npdm says so). This app plays only the game's 64-bit "
-                        + "versions, so that code cannot run here. Not installed.");
+                return Result.fail("这个 mod 的代码是针对游戏的 32 位版本做的（它的 exefs/main.npdm 这么写的）。本应用只跑游戏的 64 位版本，所以那段代码在这里跑不起来。未安装。");
             String wrongBuild = port != null ? null : buildIdProblem(layout, gameBuilds);
             if (wrongBuild != null) return Result.fail(wrongBuild);
             // The Yuzu/Eden "load" layout's wrapper folder name is the mod's real name (that is how those tools organize mods); it wins over whatever
@@ -166,7 +163,7 @@ public final class ModImporter {
             // import's thread without a result, and the section showed "Installing a mod" until the app was closed. What was copied goes: a failed copy
             // (the storage is full, most often) left GBs in a folder without a manifest, which no list shows and no delete reaches
             if (dest != null) deleteTree(dest);
-            return Result.fail("Could not import the mod: " + (e.getMessage() == null ? e.toString() : e.getMessage()));
+            return Result.fail("无法导入 mod：" + (e.getMessage() == null ? e.toString() : e.getMessage()));
         }
     }
 
@@ -399,8 +396,8 @@ public final class ModImporter {
             for (String n : named) if (n.length() == 16 ? game.startsWith(n) : build32(n).equals(game)) return null;
         }
         String main = gameBuilds.containsKey("main") ? gameBuilds.get("main") : gameBuilds.values().iterator().next();
-        return "This mod is for another game or another version of this game: its patches are for build " + build32(named.get(0)).substring(0, 16)
-                + ", and this game's build is " + build32(main).substring(0, 16) + ". Not installed. Use the mod made for this game and version.";
+        return "这个 mod 是另一个游戏或另一个版本的：它的补丁对应构建 " + build32(named.get(0)).substring(0, 16)
+                + "，而本游戏的构建是 " + build32(main).substring(0, 16) + "。未安装。请使用为本游戏和版本制作的 Mod。";
     }
 
     private static void addIpsBuilds(File dir, List<String> out) {

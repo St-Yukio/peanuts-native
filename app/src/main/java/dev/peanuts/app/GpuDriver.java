@@ -33,7 +33,7 @@ import java.util.Locale;
 final class GpuDriver {
     private GpuDriver() {}
 
-    /** The driver the picker marks " (recommended)": an installed one whose meta.json name starts with this; empty = none marked. Empty on purpose: on the PNM-N49 System
+    /** The driver the picker marks "（推荐）": an installed one whose meta.json name starts with this; empty = none marked. Empty on purpose: on the PNM-N49 System
      *  stays fastest (44 fps vs 20-22 on Turnip, app/README.md "Custom GPU drivers"); the best Turnip measured is T30 (Mr_Purple, PurpleVK 26.3) */
     static final String RECOMMENDED_NAME_PREFIX = "";
     static boolean recommended(Info i) { return !RECOMMENDED_NAME_PREFIX.isEmpty() && i.name.startsWith(RECOMMENDED_NAME_PREFIX); }
@@ -225,7 +225,7 @@ final class GpuDriver {
             Info sel = null;
             for (Info d : installed(a)) if (d.dir.getName().equals(pick)) sel = d;
             select(a, sel);
-            dev.peanuts.ui.Toasts.makeText(a, "GPU driver: " + (sel == null ? "system" : sel.label()), Toast.LENGTH_SHORT).show();
+            dev.peanuts.ui.Toasts.makeText(a, "GPU 驱动：" + (sel == null ? "system" : sel.label()), Toast.LENGTH_SHORT).show();
         };
         if (zip != null) installInBackground(a, new File(zip).getName(), () -> install(a, new File(zip)), doPick);
         else if (doPick != null) doPick.run();
@@ -236,34 +236,34 @@ final class GpuDriver {
         List<Info> inst = installed(a);
         Info sel = selected(a);
         List<String> labels = new ArrayList<>();
-        labels.add("System (the phone's own driver)");
+        labels.add("系统（手机自带驱动）");
         int checked = 0;
         for (int k = 0; k < inst.size(); k++) {
             String bad = problemText(a, inst.get(k));   // a known bad build says so (KnownDrivers)
-            labels.add(inst.get(k).label() + (recommended(inst.get(k)) ? " (recommended)" : "") + (bad != null ? "\n" + bad : ""));   // bad
+            labels.add(inst.get(k).label() + (recommended(inst.get(k)) ? "（推荐）" : "") + (bad != null ? "\n" + bad : ""));   // bad
             if (sel != null && inst.get(k).dir.equals(sel.dir)) checked = k + 1;
         }
-        new dev.peanuts.ui.Sheet(a).setTitle("GPU driver (takes effect at the next game start)")
+        new dev.peanuts.ui.Sheet(a).setTitle("GPU 驱动（下次启动游戏时生效）")
                 .setSingleChoiceItems(labels.toArray(new String[0]), checked, (d, w) -> { select(a, w == 0 ? null : inst.get(w - 1)); d.dismiss(); })
-                .setPositiveButton("Install…", (d, w) -> installDialog(a, request))
-                .setNeutralButton(sel != null ? "Remove picked…" : "Close", (d, w) -> {
+                .setPositiveButton("安装…", (d, w) -> installDialog(a, request))
+                .setNeutralButton(sel != null ? "移除所选…" : "关闭", (d, w) -> {
                     if (sel == null) return;
-                    Ui.confirmDanger(a, "Remove " + sel.label() + "?", "Deleted: this driver's copy inside the app (" + sel.dir + ").\n\nKept: the zip you installed it from, "
-                            + "your games, packs and saves. The game uses the phone's own driver until you pick another.", "Remove driver", () -> {
+                    Ui.confirmDanger(a, "删除 " + sel.label() + "?", "将删除：应用内该驱动的副本（" + sel.dir + "）。\n\n将保留：你安装驱动所用的 zip 文件、"
+                            + "你的游戏、游戏包与存档不受影响。在你选择其他驱动之前，游戏将使用手机自带驱动。", "移除驱动", () -> {
                         DriverZip.deleteTree(sel.dir); select(a, null);
-                        dev.peanuts.ui.Toasts.makeText(a, "Removed " + sel.label() + "; the system driver is used", Toast.LENGTH_LONG).show();
+                        dev.peanuts.ui.Toasts.makeText(a, "已移除 " + sel.label() + "；此后使用系统驱动", Toast.LENGTH_LONG).show();
                     });
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton("取消", null).show();
     }
 
     private static void installDialog(Activity a, int request) {
         List<File> zips = found(a);   // names only, in the app's own folder
         List<String> labels = new ArrayList<>();
-        for (File f : zips) labels.add(f.getName() + "  (the app's gpu_drivers folder)");
-        labels.add("Pick a zip…");
-        labels.add("Download…");   // DriverFetch: GitHub releases, only on a tap
-        new dev.peanuts.ui.Sheet(a).setTitle("Install a driver zip (with meta.json)")
+        for (File f : zips) labels.add(f.getName() + "   （应用的 gpu_drivers 文件夹）");
+        labels.add("选择 zip 文件…");
+        labels.add("下载…");   // DriverFetch: GitHub releases, only on a tap
+        new dev.peanuts.ui.Sheet(a).setTitle("安装驱动 zip（含 meta.json）")
                 .setItems(labels.toArray(new String[0]), (d, w) -> {
                     if (w == zips.size() + 1) { DriverFetch.dialog(a, request); return; }
                     if (w == zips.size()) {
@@ -273,12 +273,12 @@ final class GpuDriver {
                     }
                     File z = zips.get(w);
                     installInBackground(a, z.getName(), () -> install(a, z), null);
-                }).setNegativeButton("Cancel", null).show();
+                }).setNegativeButton("取消", null).show();
     }
 
     /** The picker's result (MainActivity.onActivityResult) */
     static void picked(Activity a, Uri uri) {
         String last = uri.getLastPathSegment();
-        installInBackground(a, last == null ? "the driver" : last.replaceAll(".*[/:]", ""), () -> install(a, uri), null);
+        installInBackground(a, last == null ? "驱动文件" : last.replaceAll(".*[/:]", ""), () -> install(a, uri), null);
     }
 }

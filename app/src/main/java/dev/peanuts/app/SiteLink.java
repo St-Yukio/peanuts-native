@@ -255,9 +255,9 @@ final class SiteLink {
     static void tap(Activity a, String uid, Runnable done) {
         if (!user(uid)) return;
         if (!linked(a, uid)) { link(a, uid, null, done); return; }
-        new dev.peanuts.ui.Sheet(a).setTitle("peanuts-native.dev").setMessage(rowText(a, uid) + "." + badgeLine(a, uid) + "\n\nReports you send while this user plays go to that account.")
-                .setPositiveButton("Close", null)
-                .setNegativeButton("Unlink", (d, w) -> new Thread(() -> {
+        new dev.peanuts.ui.Sheet(a).setTitle("peanuts-native.dev").setMessage(rowText(a, uid) + "。" + badgeLine(a, uid) + "\n\n该用户游玩期间你发送的报告都会进入那个账号。")
+                .setPositiveButton("关闭", null)
+                .setNegativeButton("取消关联", (d, w) -> new Thread(() -> {
                     JSONObject rec = record(a, uid);
                     boolean revoked;
                     try { SiteApi.Reply r = api(a).call("DELETE", "/api/v1/me/token", rec.optString("token"), signer(uid), null, null, null); revoked = r.code == 200 || r.act() == SiteRules.Act.RELINK; }
@@ -266,8 +266,8 @@ final class SiteLink {
                     boolean gone = revoked;
                     UI.post(() -> {
                         done.run();
-                        if (!gone && !a.isFinishing()) new dev.peanuts.ui.Sheet(a).setTitle("Unlinked on this phone").setMessage("peanuts-native.dev could not be reached, so the link "
-                                + "still exists there. To end it, sign in at peanuts-native.dev and revoke this phone's token on your account page.").setPositiveButton("OK", null).show();
+                        if (!gone && !a.isFinishing()) new dev.peanuts.ui.Sheet(a).setTitle("已在此手机上取消关联").setMessage("无法连接 peanuts-native.dev，因此关联仍保留在网站上。"
+                                + "要结束关联，请登录 peanuts-native.dev，在你的账号页面吊销这台手机的令牌。").setPositiveButton("确定", null).show();
                     });
                 }, "site-unlink").start()).show();
         new Thread(() -> { refresh(a, uid); UI.post(done); }, "site-me").start();
@@ -275,9 +275,9 @@ final class SiteLink {
 
     /** The words for a refused link step */
     static String why(SiteApi.Reply r) {
-        if (r.code == 403) return "Linking is not available yet.";
-        if (r.code == 429) return "Too many tries from this network. Try again in an hour.";
-        if (r.code == 503) return "Linking is not available right now. Try again later.";
+        if (r.code == 403) return "关联功能暂未开放。";
+        if (r.code == 429) return "此网络尝试次数过多，请一小时后再试。";
+        if (r.code == 503) return "目前无法关联，请稍后再试。";
         if (r.code == 422 || "attestation_required".equals(r.word())) return "这个版本的应用无法关联，只有 Peanuts Native 的官方发行版才可以。";
         if ("expired_token".equals(r.error()) || "invalid_grant".equals(r.error())) return "代码已过期。点「关联」获取新的代码。";
         return "网站拒绝了请求（" + r.code + "），请稍后再试。";
@@ -349,18 +349,18 @@ final class SiteLink {
         TextView big = box.group(Ui.text(a, s.str("user_code"), 34, R.color.pn_text, 800));
         big.setGravity(Gravity.CENTER);
         big.setTextIsSelectable(true);
-        TextView state = box.note("Waiting for the code to be approved…");
+        TextView state = box.note("等待代码被批准…");
         boolean[] stop = {false};
-        AlertDialog d = Ui.sheet(a, "Link to peanuts-native.dev", box)
-                .setPositiveButton("Open in browser", null)
-                .setNegativeButton("Cancel", (x, w) -> stop[0] = true).setCancelable(false).show();
+        AlertDialog d = Ui.sheet(a, "关联到 peanuts-native.dev", box)
+                .setPositiveButton("在浏览器打开", null)
+                .setNegativeButton("取消", (x, w) -> stop[0] = true).setCancelable(false).show();
         d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             try { a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(s.str("verification_uri_complete")))); }
-            catch (android.content.ActivityNotFoundException e) { state.setText("No browser could open it: go to " + s.str("verification_uri") + " and enter the code."); }
+            catch (android.content.ActivityNotFoundException e) { state.setText("没有浏览器可以打开：请前往 " + s.str("verification_uri") + " 并输入代码。"); }
         });
         long every = Math.max(3, Math.min(60, num(s, "interval", 5))) * 1000, until = System.currentTimeMillis() + Math.max(60, num(s, "expires_in", 600)) * 1000;
         new Thread(() -> {
-            String err = "The code ran out. Tap Link to get a new one.";
+            String err = "代码已过期，点「关联」获取新的代码。";
             byte[] body = SiteRules.json(java.util.Collections.singletonMap("device_code", s.str("device_code"))).getBytes(StandardCharsets.UTF_8);
             while (!stop[0] && System.currentTimeMillis() < until) {
                 try { Thread.sleep(every); } catch (InterruptedException e) { return; }

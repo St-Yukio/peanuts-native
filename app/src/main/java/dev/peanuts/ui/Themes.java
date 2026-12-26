@@ -78,38 +78,38 @@ public final class Themes {
     /** The theme's name on screen */
     public static String name(String k) {
         switch (known(k)) {
-            case BLACK: return "Black";
-            case AURORA: return "Aurora";
-            case CONTOURS: return "Contours";
-            case HORIZON: return "Horizon";
-            case PAPER: return "Paper";
-            case MONO: return "Monochrome";
-            case FROST: return "Liquid frost";
-            case IRIDESCENT: return "Iridescent";
-            case GLASS: return "Lens";
-            case GAMEART: return "Game art";
-            case CUSTOM: return "Custom";
-            case WINTER: return "Winter";
-            default: return "Classic";
+            case BLACK: return "黑色";
+            case AURORA: return "极光";
+            case CONTOURS: return "等高线";
+            case HORIZON: return "地平线";
+            case PAPER: return "纸";
+            case MONO: return "单色";
+            case FROST: return "流霜";
+            case IRIDESCENT: return "虹彩";
+            case GLASS: return "透镜";
+            case GAMEART: return "游戏画面";
+            case CUSTOM: return "自定义";
+            case WINTER: return "冬日";
+            default: return "经典";
         }
     }
 
     /** One line on what the theme is (the Theme page and the bottom screen's preview) */
     public static String line(String k) {
         switch (known(k)) {
-            case BLACK: return "True black, and nothing moves.";
-            case AURORA: return "Northern lights moving slowly over both screens.";
-            case CONTOURS: return "The lines of a map, standing still.";
-            case HORIZON: return "Sky above, hills below. Small stars drift slowly.";
-            case PAPER: return "Light and calm, the same day and night.";
-            case MONO: return "Only greys, from white to black. Nothing moves.";
-            case FROST: return "Frosted glass, with light shapes flowing slowly behind it.";
-            case IRIDESCENT: return "Colours that shift like a soap bubble, slowly.";
-            case GLASS: return "Clear glass panels that bend the light flowing behind them.";
-            case GAMEART: return "The game you are on fills both screens, softly blurred.";
-            case CUSTOM: return "Your own picture or colour, with your accent.";
-            case WINTER: return "Limited edition, winter 2026. Snow falls softly over both screens.";
-            default: return "Peanuts drifting across both screens. Follows Android’s dark mode.";
+            case BLACK: return "纯黑，完全静止。";
+            case AURORA: return "极光在两块屏幕上缓缓流动。";
+            case CONTOURS: return "静止的地图等高线。";
+            case HORIZON: return "上有天空，下有山峦。小小的星星缓缓漂移。";
+            case PAPER: return "清淡安静，白天黑夜一个样。";
+            case MONO: return "只有灰阶，从白到黑。完全静止。";
+            case FROST: return "磨砂玻璃，背后有光斑缓缓流动。";
+            case IRIDESCENT: return "色彩像肥皂泡一样缓缓变幻。";
+            case GLASS: return "通透的玻璃面板，把身后的流光折射弯折。";
+            case GAMEART: return "你当前选中的游戏铺满两块屏幕，柔和虚化。";
+            case CUSTOM: return "你自己的图片或颜色，配上你的强调色。";
+            case WINTER: return "限定版，2026 年冬。细雪轻轻落在两块屏幕上。";
+            default: return "花生在两块屏幕上飘动。跟随 Android 的深色模式。";
         }
     }
 

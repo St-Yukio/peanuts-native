@@ -91,7 +91,7 @@ final class StorageUi {
             for (int i = 0; i < boxes.size(); i++) if (boxes.get(i).isChecked()) n += order.get(i).bytes;
             total.setText("Found " + StorageScan.bytes(StorageScan.total(items)) + " that can go; " + StorageScan.bytes(n) + " ticked. Saves are never listed or removed.");
         };
-        if (items.isEmpty()) box.note("Nothing to clean up.");
+        if (items.isEmpty()) box.note("没有可清理的内容。");
         for (Map.Entry<StorageScan.Kind, List<StorageScan.Item>> e : StorageScan.byKind(items).entrySet()) {
             StorageScan.Kind k = e.getKey();
             box.group(Ui.section(a, k.title + " \u00b7 " + StorageScan.bytes(StorageScan.total(e.getValue()))));
@@ -108,25 +108,25 @@ final class StorageUi {
         }
         sum.run();
         if (!games.isEmpty()) {
-            box.group(Ui.section(a, "A game's data"));
-            box.note("A game's pack and shaders are kept while it is in your list. Remove game data… shows what it takes first.");
+            box.group(Ui.section(a, "游戏数据"));
+            box.note("游戏在列表里期间，它的游戏包与着色器会一直保留。「移除游戏数据…」会先列出占多少空间。");
         }
         AlertDialog[] d = {null};
-        for (Game g : games) box.under(Ui.button(a, "Remove " + g.name + " data…", Ui.Kind.TONAL, v -> { d[0].dismiss(); gameData(a, r, games, g); }));
-        AlertDialog.Builder b = Ui.sheet(a, "Storage", box).setNegativeButton("Close", null);
-        if (!items.isEmpty()) b.setPositiveButton("Remove ticked", (x, w) -> {
+        for (Game g : games) box.under(Ui.button(a, "删除 " + g.name + " 的数据…", Ui.Kind.TONAL, v -> { d[0].dismiss(); gameData(a, r, games, g); }));
+        AlertDialog.Builder b = Ui.sheet(a, "存储", box).setNegativeButton("关闭", null);
+        if (!items.isEmpty()) b.setPositiveButton("删除勾选的", (x, w) -> {
             List<StorageScan.Item> pick = new ArrayList<>();
             for (int i = 0; i < boxes.size(); i++) if (boxes.get(i).isChecked()) pick.add(order.get(i));
             if (pick.isEmpty()) return;
-            confirm(a, r, "Remove " + pick.size() + " item" + (pick.size() == 1 ? "" : "s") + "?", pick, null);
+            confirm(a, r, "删除 " + pick.size() + " 项" + (pick.size() == 1 ? "" : "s") + "?", pick, null);
         });
         d[0] = b.show();
     }
 
     private static void gameData(MainActivity a, StorageScan.Roots r, List<Game> games, Game g) {
         List<StorageScan.Item> l = StorageScan.gameData(r, listed(List.of(g)).get(0), listed(games));
-        if (l.isEmpty()) { a.error(g.name + " has no data in the app's storage that can go (its pack is elsewhere, or there is none). Saves are never removed."); return; }
-        confirm(a, r, "Remove " + g.name + " data?", l, "The game stays in your list; Play then needs Prepare again (or Import pack…). Your saves stay.");
+        if (l.isEmpty()) { a.error(g.name + " 在应用存储中没有可移除的数据（游戏包位于别处或尚未构建）。存档不会被移除。"); return; }
+        confirm(a, r, "删除 " + g.name + " data?", l, "游戏仍会留在列表中；要游玩需要重新「准备」（或「导入游戏包…」）。存档会保留。");
     }
 
     /** Names exactly what goes, then removes it off the UI thread (each item checked by the guard again) */
@@ -136,20 +136,20 @@ final class StorageUi {
         for (StorageScan.Item it : l) m.append("· ").append(it.label).append(" (").append(StorageScan.bytes(it.bytes)).append(")\n");
         m.append("\n").append(StorageScan.bytes(StorageScan.total(l))).append("（共计）。此操作无法撤销。");
         if (note != null) m.append(" ").append(note);
-        else m.append(" Saves are never removed.");
-        Ui.confirmDanger(a, title, m, "Remove", () -> {
+        else m.append(" 存档永远不会被移除。");
+        Ui.confirmDanger(a, title, m, "删除", () -> {
             String why = busy(a, Game.load(a));   // something may have started while the list showed
             if (why != null) { a.error(why); return; }
-            AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage("Removing…").setCancelable(false).show();
+            AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage("正在移除…").setCancelable(false).show();
             new Thread(() -> {
                 StorageScan.Result res = StorageScan.delete(r, l);
                 a.runOnUiThread(() -> {
                     wait.dismiss();
                     if (gone(a)) return;
                     a.refresh();
-                    String done = StorageScan.bytes(res.freed) + " freed.";
-                    if (res.problems.isEmpty()) new dev.peanuts.ui.Sheet(a).setMessage(done).setPositiveButton("OK", null).show();
-                    else Ui.explain(a, "Not everything was removed", done, String.join("\n", res.problems)).setPositiveButton("OK", null).show();
+                    String done = StorageScan.bytes(res.freed) + " 已释放。";
+                    if (res.problems.isEmpty()) new dev.peanuts.ui.Sheet(a).setMessage(done).setPositiveButton("确定", null).show();
+                    else Ui.explain(a, "未能全部移除", done, String.join("\n", res.problems)).setPositiveButton("确定", null).show();
                 });
             }, "nxstorage-remove").start();
         });

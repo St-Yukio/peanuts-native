@@ -36,12 +36,12 @@ import java.util.Locale;
  * Game options › Pictures: a game's cover and its banner, chosen from the device. The game itself only brings a square cover (control data, one per
  * language; Peanuts keeps the English one as files/icons/&lt;title ID&gt;.png). A cover the player chooses takes that file's place, so Home, the game page,
  * the bottom screen's card, the start ring, the in-game menu and the home-screen shortcut all show it with no change of their own; the game's cover is
- * kept beside it and comes back with "From the game". A banner is a wide picture Game art shows behind both screens instead of the blurred cover.
+ * kept beside it and comes back with "来自游戏". A banner is a wide picture Game art shows behind both screens instead of the blurred cover.
  * Everything stays in the app's storage, per game (files/peanuts-pictures/&lt;title ID&gt;/).
  * <p>
  * With a Frontend pictures folder (Settings › Library, FolderKinds.MEDIA) the pictures a frontend such as ES-DE or Cocoon scraped come first: each scan
- * ({@link #sync}) copies a game's cover and banner from there, and again when the frontend's file changes. A picture the player chose, or "From the game"
- * and "Remove", stays until "Fetch from the frontend again". Where each picture came from is a small file beside it (cover.from, banner.from): no file is
+ * ({@link #sync}) copies a game's cover and banner from there, and again when the frontend's file changes. A picture the player chose, or "来自游戏"
+ * and "移除", stays until "重新从前端获取图片". Where each picture came from is a small file beside it (cover.from, banner.from): no file is
  * the player's own picture, or the game's when there is none.
  */
 public final class GamePictures {
@@ -95,13 +95,13 @@ public final class GamePictures {
         look(cover.view, "picture");
         card.addView(cover.view);
         String where = ", behind both screens in Game art";
-        PUi.Setting banner = new PUi.Setting(a, "", "Banner", Haptics.on(Haptics.Word.TICK, v -> bannerChoice(a, id, again)))
-                .value(!banner(a, id).isFile() ? "None" : (bf != null ? "From " + bf : "Your picture") + where).chevron(a);
+        PUi.Setting banner = new PUi.Setting(a, "", "横幅", Haptics.on(Haptics.Word.TICK, v -> bannerChoice(a, id, again)))
+                .value(!banner(a, id).isFile() ? "无" : (bf != null ? "来自 " + bf : "你的图片") + where).chevron(a);
         look(banner.view, "screen_landscape");
         card.addView(banner.view);
         PUi.add(body, PUi.small(a, PeanutsPrefs.mediaDirs(a).isEmpty()
-                ? "Pictures from this device. They stay in the app and only change how the game is shown. Settings › Library › Add folder › Frontend pictures takes them from ES-DE or Cocoon."
-                : "Your frontend's pictures come first. A picture you choose here stays until you fetch from the frontend again."), 6);
+                ? "来自本机的图片。它们只留在应用内，只会改变游戏的显示方式。「设置 › 游戏库 › 添加文件夹 › 前端图片」可以从 ES-DE 或 Cocoon 取用它们。"
+                : "优先使用你前端的图片。在这里选择的图片会一直使用，直到你再次从前端获取。"), 6);
     }
 
     /** A row in the game page's measures, with one of the app's icons (as CheatsPage's rows) */
@@ -121,13 +121,13 @@ public final class GamePictures {
         Icons.tile((android.widget.TextView) tile, icon);
     }
 
-    private static final String FETCH = "Fetch from the frontend again";
+    private static final String FETCH = "重新从前端获取图片";
 
     private static void coverChoice(Activity a, String id, Runnable again) {
-        List<String> items = new ArrayList<>(Collections.singletonList("Choose a picture…"));
+        List<String> items = new ArrayList<>(Collections.singletonList("选择图片…"));
         if (!PeanutsPrefs.mediaDirs(a).isEmpty()) items.add(FETCH);
-        if (ownCover(a, id)) items.add("From the game");
-        new Sheet(a).setTitle("Cover").setItems(items.toArray(new String[0]), (d, which) -> {
+        if (ownCover(a, id)) items.add("来自游戏");
+        new Sheet(a).setTitle("封面").setItems(items.toArray(new String[0]), (d, which) -> {
             String w = items.get(which);
             if (which == 0) pick(a, id, REQ_COVER);
             else if (w.equals(FETCH)) fetch(a, id, true, again);
@@ -136,10 +136,10 @@ public final class GamePictures {
     }
 
     private static void bannerChoice(Activity a, String id, Runnable again) {
-        List<String> items = new ArrayList<>(Collections.singletonList("Choose a picture…"));
+        List<String> items = new ArrayList<>(Collections.singletonList("选择图片…"));
         if (!PeanutsPrefs.mediaDirs(a).isEmpty()) items.add(FETCH);
-        if (banner(a, id).isFile()) items.add("Remove");
-        new Sheet(a).setTitle("Banner").setItems(items.toArray(new String[0]), (d, which) -> {
+        if (banner(a, id).isFile()) items.add("移除");
+        new Sheet(a).setTitle("横幅").setItems(items.toArray(new String[0]), (d, which) -> {
             String w = items.get(which);
             if (which == 0) pick(a, id, REQ_BANNER);
             else if (w.equals(FETCH)) fetch(a, id, false, again);
@@ -147,7 +147,7 @@ public final class GamePictures {
         }).show();
     }
 
-    /** "Fetch from the frontend again": the frontend's picture now, whatever was chosen before; when it has none yet, a note and nothing changes */
+    /** "重新从前端获取图片": the frontend's picture now, whatever was chosen before; when it has none yet, a note and nothing changes */
     private static void fetch(Activity a, String id, boolean cover, Runnable again) {
         boolean[] found = {false};
         work(a, () -> {
@@ -216,7 +216,7 @@ public final class GamePictures {
 
     /**
      * After each scan (Library.scan, its own thread): every game whose cover or banner follows the frontend (no picture of the player's, no "From the
-     * game" or "Remove") takes the frontend's, read again only when that file changed. A picture that fails to read is left out, the others go on
+     * game" or "移除") takes the frontend's, read again only when that file changed. A picture that fails to read is left out, the others go on
      */
     static void sync(Context c, List<LibraryScanner.Title> titles, List<Upstream.Entry> list) {
         if (PeanutsPrefs.mediaDirs(c).isEmpty()) return;
@@ -242,7 +242,7 @@ public final class GamePictures {
         pendingAgain = GamePage.again();
         PeanutsPrefs.pictureFor(a, id);   // Android may make the app anew while the picker shows
         try { a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), request); }
-        catch (android.content.ActivityNotFoundException e) { Toasts.makeText(a, "No app on this device can pick a picture.", Toast.LENGTH_LONG).show(); }
+        catch (android.content.ActivityNotFoundException e) { Toasts.makeText(a, "这台设备上没有能选择图片的应用。", Toast.LENGTH_LONG).show(); }
     }
 
     /** MainActivity.onActivityResult through LibrarySettings.result: the picked picture becomes the game's cover or banner */
@@ -256,7 +256,7 @@ public final class GamePictures {
         if (uri == null || id == null || id.isEmpty()) return true;
         work(a, again, () -> {
             try (InputStream in = a.getContentResolver().openInputStream(uri)) {
-                if (in == null) throw new IOException("no stream");
+                if (in == null) throw new IOException("无法读取内容");
                 if (request == REQ_COVER) setCover(a, id, in); else setBanner(a, id, in);
                 mark(from(a, id, request == REQ_COVER ? "cover" : "banner"), "own");   // the player's own: the frontend's no longer replaces it
             }
@@ -288,7 +288,7 @@ public final class GamePictures {
                 new RectF(0, 0, COVER_PX, COVER_PX), new Paint(Paint.FILTER_BITMAP_FLAG));
         File shown = shown(c, id), kept = gameCover(c, id);
         kept.getParentFile().mkdirs();
-        if (!kept.isFile() && shown.isFile()) Files.copy(shown.toPath(), kept.toPath());   // the game's cover, once: "From the game" brings it back
+        if (!kept.isFile() && shown.isFile()) Files.copy(shown.toPath(), kept.toPath());   // the game's cover, once: "来自游戏" brings it back
         write(sq, Bitmap.CompressFormat.PNG, shown);
         changed(c, id, sq);
     }

@@ -47,16 +47,16 @@ public final class ModKitGet {
                 }
             }
             ModKits.Kit newest = ModKits.newest(app, mod.titleId, mod.port, false);
-            if (newest == null) throw new NoKit("The mod kit of " + mod.name + " needs a newer Peanuts Native. Nothing was changed.");
+            if (newest == null) throw new NoKit(mod.name + " 的 Mod 套件需要更新版本的 Peanuts Native。没有做任何改动。");
             ModPort here = ModKits.here(app, mod.titleId, mod.port, log);
             boolean ask = here == null || !may && ModKits.fetches() && !offered && !picked;
-            if (!ask) { say.accept("Mod kit " + here.version + "."); return here; }
+            if (!ask) { say.accept("Mod 套件 " + here.version + "。"); return here; }
             switch (ask(a, mod, newest, here, may, failed)) {
                 case ALLOW: Kits.allow(app, true); KitsAhead.schedule(app); break;
                 case HERE: offered = true; break;
                 case FILE: file(a); picked = true; break;
                 case AGAIN: break;
-                default: throw new NoKit(mod.name + " was made for another version of the game, and its mod kit converts it. Without the kit nothing was changed.");
+                default: throw new NoKit(mod.name + " 是为该游戏的其他版本制作的，需要对应的 Mod 套件来转换。在获取套件前未做任何更改。");
             }
         }
     }
@@ -68,17 +68,17 @@ public final class ModKitGet {
             if (a.isFinishing() || a.isDestroyed()) { answer.offer(Answer.CANCEL); return; }
             Sheet.Body box = new Sheet.Body(a);
             String size = BuildLogBundle.size(k.size);
-            box.text(here != null ? mod.name + " installs with its mod kit. Version " + here.version + " is on this device. Allow downloads to install with the newest one."
-                    : !ModKits.fetches() ? mod.name + " was made for another version of the game. Its mod kit converts it, and this app does not download kits. Pick the kit's file."
-                    : !may ? mod.name + " was made for another version of the game. Its mod kit converts it for yours and is downloaded once, " + size + "."
-                    : "Version " + k.version + " of " + mod.name + "'s mod kit could not be downloaded" + (failed == null ? "." : " (" + failed + ")."));
-            box.note("Kits come from Peanuts Native's releases on GitHub, and Settings turns downloads off again. The mod itself is never downloaded.");
-            AlertDialog.Builder d = PUi.sheet(a, here != null ? mod.name + "'s mod kit" : may ? "Mod kit not downloaded" : mod.name + " needs its mod kit", box);
-            if (ModKits.fetches()) d.setPositiveButton(may ? "Try again" : "Allow downloads", Feel.confirm((x, w) -> answer.offer(may ? Answer.AGAIN : Answer.ALLOW)));
-            if (here != null) d.setNegativeButton("Use " + here.version, (x, w) -> answer.offer(Answer.HERE));
+            box.text(here != null ? mod.name + " 随它的 mod 套件安装。本机上是版本 " + here.version + "。允许下载即可安装最新的那一版。"
+                    : !ModKits.fetches() ? mod.name + " 是针对另一个游戏版本制作的。它的 mod 套件可以转换，但本应用不下载套件。请选择套件文件。"
+                    : !may ? mod.name + " 是针对另一个游戏版本制作的。它的 mod 套件可以转换成你的版本，只需下载一次，" + size + "。"
+                    : "版本 " + k.version + " 的 " + mod.name + " 的 mod 套件下载失败" + (failed == null ? "。" : "（" + failed + "）。"));
+            box.note("构建套件来自 GitHub 上 Peanuts Native 的发行页，设置里可以再关掉下载。mod 本身永远不会被下载。");
+            AlertDialog.Builder d = PUi.sheet(a, here != null ? mod.name + " 的 mod 套件" : may ? "mod 套件未下载" : mod.name + " 需要它的 mod 套件", box);
+            if (ModKits.fetches()) d.setPositiveButton(may ? "重试" : "允许下载", Feel.confirm((x, w) -> answer.offer(may ? Answer.AGAIN : Answer.ALLOW)));
+            if (here != null) d.setNegativeButton("使用 " + here.version, (x, w) -> answer.offer(Answer.HERE));
             else {
-                d.setNeutralButton("Use a kit file…", (x, w) -> answer.offer(Answer.FILE));
-                d.setNegativeButton("Cancel", (x, w) -> answer.offer(Answer.CANCEL));
+                d.setNeutralButton("使用套件文件…", (x, w) -> answer.offer(Answer.FILE));
+                d.setNegativeButton("取消", (x, w) -> answer.offer(Answer.CANCEL));
             }
             d.setOnDismissListener(x -> answer.offer(here != null ? Answer.HERE : Answer.CANCEL));   // after a button's own answer, which is the first
             d.show();

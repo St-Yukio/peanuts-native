@@ -133,30 +133,30 @@ public final class ModdedBuild {
         if (percent >= 0) {
             b.append("当前正在构建：").append(percent).append(" %");
             String eta = eta(elapsedMs, percent);
-            if (eta != null) b.append(", ready in ").append(eta);
+            if (eta != null) b.append("，预计 ").append(eta);
             b.append(". ");
-        } else if (waits) b.append("It starts by itself when the build that is running now finishes. ");
-        else if (failed != null) b.append("The last try failed: ").append(failed.trim()).append(failed.trim().endsWith(".") ? " " : ". ").append("The game's Mods & Cheats area can start it again. ");
-        else if (stale) b.append("Tap Rebuild with mods in the game's Mods & Cheats area to make it again. ");
-        else b.append("The game's Mods & Cheats area makes it. ");
-        return b.append("Play when it is ready: without its mods the game can write over the save you made with them, even before its first picture shows.").toString();
+        } else if (waits) b.append("当前构建完成后会自动开始。 ");
+        else if (failed != null) b.append("上次尝试失败：").append(failed.trim()).append(failed.trim().endsWith(".") ? " " : ". ").append("可在游戏的「Mod 与金手指」中重新启动。 ");
+        else if (stale) b.append("请在游戏的「Mod 与金手指」中点按「重新构建含 Mod 版本」。 ");
+        else b.append("可以在游戏的「Mod 与金手指」里构建。 ");
+        return b.append("建议等待构建就绪后再玩：不带 Mod 启动可能会覆盖带 Mod 生成的存档（甚至在首帧画面出现前）。").toString();
     }
 
-    /** What is left of a build with mods, from how long it has run and how far it is: "about a minute", "about 4 min"; null below 5 % (too early to tell) and at 100 % */
+    /** What is left of a build with mods, from how long it has run and how far it is: "约 1 分钟", "about 4 min"; null below 5 % (too early to tell) and at 100 % */
     public static String eta(long elapsedMs, int percent) {
         if (percent < 5 || percent >= 100 || elapsedMs <= 0) return null;
         long min = (elapsedMs * (100 - percent) / percent + 59_999) / 60_000;
-        return min <= 1 ? "about a minute" : "about " + min + " min";
+        return min <= 1 ? "约 1 分钟" : "约 " + min + " 分钟";
     }
 
     /** The warning before Play without mods (issue #514): what can happen to the save, and the backup the start makes first (dev.peanuts.app.SaveStore.beforeNewBuild) */
     public static String withoutModsWarning(String name) {
-        return name + " starts without its code mods. The game may change or replace the save you made with the mods, even before its first picture shows, and that "
-                + "cannot be undone in the game. The app backs up the save first when it changed since the last backup, and Restore saves on the game's Saves tab brings it back. If that backup fails, the game does not start.";
+        return name + " 将不带代码 Mod 启动。游戏可能会修改或覆盖你先前带 Mod 生成的存档（甚至在首帧画面出现前），且无法在游戏内撤销。如果存档自上次备份后有改动，应用会先自动备份，之后可在游戏页「存档 › 恢复存档」中还原；若备份失败则不会启动游戏。"
+                + "";
     }
 
     /** {@link #variantProblem}'s answer for a variant that has no pack yet */
-    public static final String NOT_BUILT = "not built";
+    public static final String NOT_BUILT = "未构建";
 
     /**
      * Whether a start of the game can take a variant's pack: null when it can, else why not, in a few words for "Build with mods" to show. NOT_BUILT: no

@@ -120,6 +120,13 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 覆盖率：7,615→**7,637/9,496=80.4%**（剩余 1,763 条）。
 - 手工批 2/2 剩余：40 个文件（约 900 条改版字符串），含 `LinkPlay`、`ModdedBuild`、`MncfWords`、`PadSetup`、`ModImporter`、`SiteSend`、`SiteLink`、`Overlay`、`HudSettings`、`GameActivity`、`ClearDataPage`、`Cheats`、`SiteReports`、`PnkStore`、`LibraryFolders`、`JoinState`、`GpuDriver`、`StorageUi`、`GamePictures`、`TouchColors`、`Popups`、`ModKitGet`、`CompanionImport`、`Pack`、`Lsfg`、`OrigFill`、`ModCatalogUi`、`Themes`、`CheatsBridge`、`SavesFolder`、`SaveStore`、`Updater`、`PackUi`、`ModShareActivity`、`UsersPage`、`PlayersList`、`Reimport`、`FirstImport`、`Kits`、`Nsp`。
 
+### 大文件批 6（2026-12-26，手工批 2/2 第一批 20 文件）：20 文件
+- 覆盖：`MncfWords`、`Cheats`、`PadSetup`、`Overlay`、`LinkPlay`、`ModdedBuild`、`ModImporter`、`SiteLink`、`ClearDataPage`、`JoinState`、`Popups`、`ModKitGet`、`PlayersList`、`GpuDriver`、`StorageUi`、`GamePictures`、`LibraryFolders`、`CompanionImport`、`SiteSend`、`Themes`。
+- 类别：金手指原因/导入校验、手柄按键名、叠加层开关、联机游玩、Mod 构建提示、Mod 导入错误、站点关联、清数据确认、本地联机槽位/列表、弹窗设置、Mod 套件获取、GPU 驱动管理、存储清理、游戏图片/文件夹/伴侣导入、报告表单、主题名与说明。
+- 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 52s，EXIT=0。
+- 覆盖率：7,637→**7,898/9,496=83.2%**（剩余 1,502 条）。
+- 剩余手工文件 33 个（约 600+ 条），含 `GameActivity`、`HudSettings`、`Pack`、`PnkStore`、`SaveStore`、`Updater`、`PackUi`、`ModShareActivity`、`UsersPage`、`Reimport`、`FirstImport`、`Kits`、`Nsp` 等，下一轮继续。
+
 ## 后续清扫规则
 - 只处理当前版本已有功能的 UI 文案；改版新增功能（SyncHub/在线获取/收藏/删除模式/来源管理等）跳过。
 - 每块完成后：`scan_literals` 0/0 → `run_gradle_compile.sh` → 相关测试 → 更新本 ADR/PLAN/upstream-map/inventory → 在 `mod/c2-ui-sweep` 提交并推送；最后合并入 `mod/p1-zh`。
