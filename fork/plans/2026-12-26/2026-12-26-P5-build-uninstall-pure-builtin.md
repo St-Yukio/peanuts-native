@@ -2,6 +2,7 @@
 
 > 本文是 P5 批次的**详细执行计划**，术语与总体进度以 [`2026-12-26-PLAN.md`](2026-12-26-PLAN.md) 为准，改版功能依据见 [`../../analysis/c450-changelog.txt`](../../analysis/c450-changelog.txt)、[`../../analysis/INVENTORY.md`](../../analysis/INVENTORY.md) 与 [`../../analysis/c450-delta.md`](../../analysis/c450-delta.md)。
 > 当前状态：**未开始**（P4 模块 B/I 已完成于 `mod/p4-b-i`，见 [`../../adr/0032-p4-b-i-online-cheats-mods-share.md`](../../adr/0032-p4-b-i-online-cheats-mods-share.md)）。
+> 说明：**双屏伴侣 / 伴侣套件相关功能已拆出，暂缓（可能不做）**，见 [`2026-12-26-DEFERRED-companion-kits.md`](2026-12-26-DEFERRED-companion-kits.md)；本计划只保留活跃的 P5-1~P5-5。
 
 ## 1. 范围与总目标
 
@@ -12,7 +13,7 @@
 | **F** | 构建 / 游戏库合并 / 区域版 | `Originals`(546)、`RegionalResolver`(514)、`Aliases`(296)、`GameListMerge`(106)、`SyncMerge`(277)、`ThreeWay`(45)、`SyncKeys`(27)、`BuildPort`(121)、`ReadinessGate`(53)、`KeyWrap`(77) | 40 | 22,953 | 中高 | 核心构建/游戏识别路径，上游冲突高 |
 | **G** | 内置资产 | `BuiltinAssets`(1009)、`NupCache`(141) | 8 | 5,322 | 低中 | keys/固件/Lossless.dll 不得入库；解包完整性与许可 |
 | **H** | 纯净版 / 无媒体防护 | `PureMode`(11)、`NoMedia`(141)、`NoMediaGuard`(211) | 26 | 21,110 | 中 | 分散的业务 gate；与 E 的 `PadChannel`/`PadHaptics` 耦合 |
-| **J** | 卸载 / 伴随版本 | `GameUninstall`(1205)、`CompanionVersions`(787) | 6 | 11,483 | 中 | 误删源文件/存档的风险；伴侣资产许可与版本逻辑 |
+| **J** | 卸载（伴侣版本暂缓） | `GameUninstall`(1205)（`CompanionVersions`(787) 已拆到暂缓计划） | 6 | 11,483 | 中 | 误删源文件/存档的风险；伴侣相关暂缓，见 DEFERRED 文档 |
 
 **总体验收**：
 - 每个子批次按 ADR 规则提交（`Fork-ADR:` trailer），更新 `fork/plans/2026-12-26/2026-12-26-PLAN.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md`、`.workbuddy/memory/`。
@@ -88,25 +89,14 @@
   - `BuiltinAssets` 解包到应用目录（`copyAssetIfMissing`、CRC 校验、`bundledDllCrc`）；首次启动/升级中断后自动补齐。
   - 首次引导已内置密钥/固件步骤自动跳过；手动放入的固件/Lossless.dll/驱动与内置版分开归属记录，不被旧版覆盖，可“恢复内置”。
   - `NupCache`：`.nup` 文件缓存索引，避免重复解包/校验。
-  - c450 的 GPL/OFL 内置伴侣资产（`assets/companions/0100B8A026F14000-*.dsmod.zip` 8.1 MB + `catalog.json`，含思源黑体 OFL）在 P5-6 处理，不与 `assets/builtin/` 混用。
+  - c450 的 GPL/OFL 内置伴侣资产（`assets/companions/*.zip` + `catalog.json`，8.1 MB，含思源黑体 OFL）与伴侣版本管理已拆到暂缓计划 [`2026-12-26-DEFERRED-companion-kits.md`](2026-12-26-DEFERRED-companion-kits.md)，不在本 P5 活跃范围。
 - **红线**：**不得把 keys / 任天堂固件 / `Lossless.dll` 提交进仓库**。先定策略：
   - 方案 A（推荐）：不内置，只保留“用户自行提供/导入”的现有流程，`BuiltinAssets` 仅保留对用户放置资产的归属/CRC 管理；
   - 方案 B：本地打包时由用户自备文件放入构建输入目录（不提交），并在文档中说明来源合法性；
   - 方案 C：只内置开源可再分发的资源（如开源 Turnip 驱动、OFL 字体），专有资源仍由用户提供。
 - **验收**：解包/中断恢复/CRC 校验/“恢复内置”JVM+实机测试；确认仓库与发布包内容合规（`scripts/check-publish.sh`）。
 
-### P5-6 双屏伴侣版本管理（J `CompanionVersions` + c450 内置伴侣资产）
-**目标**：补齐双屏伴侣目录/版本管理，含 c444–c450 的内置汉化版伴侣优先与跨区说明。
-
-- **新增类**：`ui/CompanionVersions`（787）；配合现有 `companion/Catalog`、`Companion`、`CompanionFile`、`CompanionImport`、`Installer`、`ui/CompanionPort`、`settings/CompanionSection`。
-- **资产**：`assets/companions/0100B8A026F14000-FinalFantasyResonance-1.0.12-zh.3.dsmod.zip`（8.1 MB，GPL-3.0-or-later，含 Noto Sans SC/SIL OFL 1.1）、`assets/companions/catalog.json`（596 B）；需核对 GPL/OFL 许可文件并随发布版保留声明。
-- **功能点**：
-  - 内置伴侣排在目录最前，不被上游新版本顶掉；已装内置版而目录有新版时「切换官方版/保留汉化版」确认；构建/自动更新不会替换内置版。
-  - 游戏页「双屏伴侣 › 从文件安装」；导入文件按内容判断是否同包、构建时保留来自文件的包（「来自文件，构建时保持不动」）、同游戏伴侣文件夹去重。
-  - 跨区服伴侣说明（另一个区服有，显示游戏名+标题 ID，不能直接通用）；离线可用（内置伴侣不依赖 GitHub/目录）。
-  - 版本列表/切换/移除/版本文件夹管理（`CompanionVersions`）。
-- **依赖**：与 P5-2 的区域映射（同游戏跨区）、G 的资产策略、P4 的 UI 组件有关；需 c450 新增的 `Bundled`/`BundledCatalog`（若按 c450 完整实现）。
-- **验收**：内置伴侣离线构建自动安装；从文件安装/版本切换/去重/跨区文案；许可证文件检查；实机双屏或模拟目录测试。
+> **原 P5-6（双屏伴侣版本管理 / c450 内置伴侣资产）已拆出并暂缓**：见 [`2026-12-26-DEFERRED-companion-kits.md`](2026-12-26-DEFERRED-companion-kits.md)。本计划不再包含伴侣套件任务。
 
 ## 3. 数据与资产清单（P5 相关）
 
@@ -115,7 +105,7 @@
 | `assets/profiles/` 差异 profile（9 个游戏 × bin+seed） | 18 个 / 80 KB | F（P5-2） | 可入库（无 keys/DLL），或由 profile 生成脚本产出 |
 | `assets/builtin/`（keys、固件、驱动、Lossless.dll） | 8 个 / 47.1 MB | G（P5-5） | **禁止入库**，按第 2 节 P5-5 策略处理 |
 | `assets/kits/own-versions.tsv` | — | F（P5-3） | 来自 c450 包，可入库 |
-| `assets/companions/*.dsmod.zip` + `catalog.json` | 8.1 MB / 2 个 | J（P5-6） | 核对 GPL/OFL 许可后决定是否入库/随包发布 |
+| `assets/companions/*.dsmod.zip` + `catalog.json` | 8.1 MB / 2 个 | 已暂缓（原 J/P5-6） | 暂不引入；见 DEFERRED 文档（GPL/OFL 许可核对后再决定） |
 | `assets/pad/peanuts_pad_rumble-v3.1.zip` | 10 KB | E/H 交界 | 纯净版变体决定是否打包；非 P5 必需 |
 | `res/raw/peanuts_games.json` / `assets/covers/` | 改版目录/封面包 | F（P5-2） | 走 `scripts/games_catalog.py`/数据脚本，不手改产物 |
 
@@ -128,7 +118,6 @@
 | 3 | P5-3 构建/套件/第二遍进度 | `mod/p5-build` | 中 | 需要 native 包实机；依赖 P4/现有 Kits |
 | 4 | P5-4 `NoMediaGuard` + `PureMode` | `mod/p5-pure` | 中 | 与 E 的 `PadChannel`/`PadHaptics` 同步改 |
 | 5 | P5-5 内置资产（按策略） | `mod/p5-builtin` | 低中 | 先定密钥/固件/驱动来源策略 |
-| 6 | P5-6 伴侣版本 + 内置伴侣资产 | `mod/p5-companions` | 中 | 资产许可核对；依赖 P5-2 区域映射 |
 
 每个子批单独开 ADR（编号从 0033 起），提交带 `Fork-ADR:` trailer，更新 `fork/plans/2026-12-26/2026-12-26-PLAN.md` §3、`fork/upstream-map.tsv`、本文件状态列（或在本文件末尾追加「执行记录」）。
 
@@ -141,7 +130,7 @@ python fork/tools/scan_literals.py --working
 bash ../run_gradle_compile.sh            # 或工作区根 run_gradle_compile.sh
 # 相关测试（按子批挑选；示例）
 python -m unittest tests.test_library_settings_busy tests.test_game_page tests.test_save_folder ...
-# native APK（构建/卸载/资产/伴侣实机）
+# native APK（构建/卸载/资产实机）
 gradle -p app assembleDebug -PnxApp=peanuts -PnxAppId=yukio \
   -PnxApplicationId=dev.yukio.peanuts -PnxLabel="Peanuts Native" \
   -PnxPackEngine=native -PnxPackStage=<workspace>/packer-stage
@@ -152,9 +141,10 @@ adb install -r app/build/outputs/apk/debug/nxnative-debug.apk
 
 1. **内置资产策略**：P5-5 选方案 A（不内置，只管理用户自备）/ B（本地打包用用户自备文件）/ C（只内置开源资源）。
 2. **纯净版是否要做**：若不做，可把 `PureMode` 简化为不启用，仅保留 `NoMediaGuard` 与 `PadChannel/PadHaptics` 的可选开关；若要做，确定变体方式（BuildConfig/构建属性/独立 flavor）。
-3. **伴侣内置资产**：是否随本 fork 分发 c450 的 8.1 MB GPL 伴侣 zip 与 OFL 字体（需随包提供许可声明）；或仅支持用户自行从文件安装。
-4. **区域版数据范围**：是否只做 c450 提及的亚洲版/火影合并等，还是完整导入改版 `peanuts_games.json` 与 `assets/profiles/` 差异。
+3. **区域版数据范围**：是否只做 c450 提及的亚洲版/火影合并等，还是完整导入改版 `peanuts_games.json` 与 `assets/profiles/` 差异。
+> 原「伴侣内置资产是否随包分发」决策已随伴侣套件功能移入 [`2026-12-26-DEFERRED-companion-kits.md`](2026-12-26-DEFERRED-companion-kits.md)。
 
 ## 7. 进度记录（执行时追加）
 
 - 2026-12-26：P5 计划创建；尚未开始任何子批。
+- 2026-12-26：双屏伴侣 / 伴侣套件相关（原 P5-6）拆出到 [`2026-12-26-DEFERRED-companion-kits.md`](2026-12-26-DEFERRED-companion-kits.md)，暂缓（可能不做）；本计划活跃子批调整为 P5-1~P5-5。
