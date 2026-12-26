@@ -13,7 +13,7 @@ public final class NextendoTextJvmTest {
     static void rules(String s) {
         for (String bad : new String[] {"·", "•", " - ", "–", "—", "!", "Oops", "Let's", "DM_", "PN_", "token", "PID", "OAuth", "PKCE", "loopback"})
             check(!s.contains(bad), "'" + bad + "' in: " + s);
-        s.codePoints().forEach(cp -> check(cp < 0x2190 || cp == 0x203a, "a symbol " + Integer.toHexString(cp) + " in: " + s));
+        s.codePoints().forEach(cp -> check(cp < 0x2190 || cp == 0x203a || (cp >= 0x3000 && cp <= 0x303f) || (cp >= 0x4e00 && cp <= 0x9fff) || (cp >= 0xff00 && cp <= 0xffef), "a symbol " + Integer.toHexString(cp) + " in: " + s));
         check(s.equals(s.trim()) && !s.contains("  "), "spacing: [" + s + "]");
     }
 
@@ -43,15 +43,15 @@ public final class NextendoTextJvmTest {
         for (String s : all) { check(s != null && !s.isEmpty(), "an empty string"); rules(s); }
 
         for (OnlineStatus.Reason r : OnlineStatus.Reason.values()) check((NextendoText.refused(r) != null) == r.refusal(), r + ": a line for each of Nextendo's refusals, none else");
-        check(NextendoText.failLine("no_game_token:EMAIL_NOT_VERIFIED").contains("e-mail") && NextendoText.failLine("no_game_token:ONLINE_ELSEWHERE").contains("another device"), "each refusal its own words");
-        check(NextendoText.failLine("no_game_token:NOT_GRANTED").contains("online pass"), "no reason of Nextendo's: the pass");
-        check(NextendoText.failLine("wait").contains("wait"), "Nextendo's rate limit");
-        check(NextendoText.failLine("denied").contains("Nothing changed"), "a refused sign-in changed nothing");
+        check(NextendoText.failLine("no_game_token:EMAIL_NOT_VERIFIED").contains("邮箱") && NextendoText.failLine("no_game_token:ONLINE_ELSEWHERE").contains("另一台设备"), "each refusal its own words");
+        check(NextendoText.failLine("no_game_token:NOT_GRANTED").contains("联机凭证"), "no reason of Nextendo's: the pass");
+        check(NextendoText.failLine("wait").contains("稍等"), "Nextendo's rate limit");
+        check(NextendoText.failLine("denied").contains("未做任何更改"), "a refused sign-in changed nothing");
         check(NextendoText.failLine("no_game_token:DISCORD_NOT_LINKED").contains("Discord"), "Discord's refusal says what to do");
-        check(NextendoText.failLine("network").contains("internet"), "anything else points at the connection");
+        check(NextendoText.failLine("network").contains("网络"), "anything else points at the connection");
         check(NextendoText.failLine("no_application").equals(NextendoText.NO_APPLICATION), "a build without an application");
-        check(NextendoText.connected(user).equals("Nextendo, kai_k") && NextendoText.connected(null).equals("Nextendo, connected"), "connected");
-        check(NextendoText.expired(user).startsWith("Nextendo, kai_k. "), "expired keeps the name");
+        check(NextendoText.connected(user).equals("Nextendo, kai_k") && NextendoText.connected(null).equals("Nextendo，已连接"), "connected");
+        check(NextendoText.expired(user).startsWith("Nextendo, kai_k。登录已过期。"), "expired keeps the name");
         check("DE".equals(OnlineStatus.country("de", "fr", "US")), "the SIM's country first");
         check("FR".equals(OnlineStatus.country("", "fr", "US")) && "FR".equals(OnlineStatus.country(null, "FR", "US")), "then the mobile network's");
         check("US".equals(OnlineStatus.country(null, "", "US")), "then the region setting's");
@@ -73,7 +73,7 @@ public final class NextendoTextJvmTest {
         check(NextendoText.say(NextendoText.Reach.OK, true, OnlineStatus.Reason.SIGNED_OUT, 2, false, kai, null, "4.0.1", null).way == NextendoText.Way.TURN_ON, "turned off comes first");
         for (OnlineStatus.Reason r : OnlineStatus.Reason.values()) {
             NextendoText.Say x = NextendoText.say(NextendoText.Reach.OK, false, r, 0, false, kai, user, "4.0.1", "4.0.1");
-            check((r == OnlineStatus.Reason.AVAILABLE) == x.sentence.startsWith("Ready to play online"), r + ": only AVAILABLE says ready");
+            check((r == OnlineStatus.Reason.AVAILABLE) == x.sentence.startsWith("已就绪"), r + ": only AVAILABLE says ready");
         }
         check(NextendoText.say(NextendoText.Reach.OK, false, OnlineStatus.Reason.EMAIL_NOT_VERIFIED, 0, false, kai, user, "4.0.1", null).way == NextendoText.Way.NEXTENDO, "an account matter opens nextendo.network");
         check(NextendoText.say(NextendoText.Reach.OK, false, OnlineStatus.Reason.SIGNED_OUT, 2, false, kai, null, "4.0.1", null).way == NextendoText.Way.CONNECT, "then the account, before the mods");
@@ -81,11 +81,11 @@ public final class NextendoTextJvmTest {
         NextendoText.Say up = NextendoText.say(NextendoText.Reach.OK, false, OnlineStatus.Reason.NEEDS_UPDATE, 0, false, kai, user, "4.0.1", "4.0.0");
         check(up.sentence.contains("4.0.1") && up.sentence.contains("4.0.0") && up.way == NextendoText.Way.BUILD, "the version: " + up.sentence);
         NextendoText.Say mods = NextendoText.say(NextendoText.Reach.OK, false, null, 2, false, kai, user, "4.0.1", "4.0.1");
-        check(mods.way == NextendoText.Way.MODS && mods.sentence.endsWith("2 are on."), "mods: " + mods.sentence);
-        check(NextendoText.say(NextendoText.Reach.OK, false, null, 1, false, kai, user, "4.0.1", "4.0.1").sentence.endsWith("1 is on."), "one mod");
+        check(mods.way == NextendoText.Way.MODS && mods.sentence.endsWith("已开启 2 项。"), "mods: " + mods.sentence);
+        check(NextendoText.say(NextendoText.Reach.OK, false, null, 1, false, kai, user, "4.0.1", "4.0.1").sentence.endsWith("已开启 1 项。"), "one mod");
         NextendoText.Say ok = NextendoText.say(NextendoText.Reach.OK, false, OnlineStatus.Reason.AVAILABLE, -1, false, kai, user, "4.0.1", null);
-        check(ok.way == NextendoText.Way.NONE && ok.tile.equals("Plays online as kai_k"), "ready: " + ok.tile);
-        check(NextendoText.version("4.0.1", "4.0.1").endsWith("Yours is the same."), "same version");
+        check(ok.way == NextendoText.Way.NONE && ok.tile.equals("以 kai_k 联机游玩"), "ready: " + ok.tile);
+        check(NextendoText.version("4.0.1", "4.0.1").endsWith("你的版本一致。"), "same version");
         // the reach: no network first, then a request without an answer in the last NO_ANSWER_MS; it changes the ready state alone
         long t = 1_000_000_000L, w = NextendoText.NO_ANSWER_MS;
         check(NextendoText.reach(false, 0, t) == NextendoText.Reach.NO_NETWORK && NextendoText.reach(false, t, t) == NextendoText.Reach.NO_NETWORK
@@ -96,8 +96,8 @@ public final class NextendoTextJvmTest {
             NextendoText.Say off = NextendoText.say(r, false, OnlineStatus.Reason.AVAILABLE, 0, false, kai, user, "4.0.1", "4.0.1");
             rules(off.tile);
             rules(off.sentence);
-            check(off.tile.equals(r.pill) && off.sentence.equals(r.line) && off.way == NextendoText.Way.NONE && !off.sentence.startsWith("Ready")
-                    && off.sentence.endsWith("Playing offline works."), "not reachable is not ready: " + off.sentence);
+            check(off.tile.equals(r.pill) && off.sentence.equals(r.line) && off.way == NextendoText.Way.NONE && !off.sentence.startsWith("已就绪")
+                    && off.sentence.endsWith("离线游玩照常可用。"), "not reachable is not ready: " + off.sentence);
             check(NextendoText.say(r, false, OnlineStatus.Reason.SIGNED_OUT, 0, false, kai, null, "4.0.1", null).way == NextendoText.Way.CONNECT
                     && NextendoText.say(r, false, null, 2, false, kai, user, "4.0.1", "4.0.1").way == NextendoText.Way.MODS
                     && NextendoText.say(r, true, null, 0, false, kai, user, "4.0.1", "4.0.1").way == NextendoText.Way.TURN_ON, "other reasons stay: " + r);
@@ -105,7 +105,7 @@ public final class NextendoTextJvmTest {
         check(NextendoText.Reach.OK.pill.equals(NextendoText.READY_STATE), "reachable: the account page's ready pill");
         NextendoText.Say some = NextendoText.say(NextendoText.Reach.OK, false, null, NextendoText.SOME, false, kai, user, "4.0.1", null);
         rules(some.sentence);
-        check(some.sentence.endsWith("without mods and cheats.") && some.way == NextendoText.Way.MODS, "mods on, count not known: " + some.sentence);
+        check(some.sentence.endsWith("不带 mod 和金手指。") && some.way == NextendoText.Way.MODS, "mods on, count not known: " + some.sentence);
         check(NextendoText.connection("tls_ok 2 tls_failed 1 connect_failed 0") == NextendoText.Connection.CONNECTED, "one finished handshake is connected");
         check(NextendoText.connection("tls_ok 0 tls_failed 0 connect_failed 3") == NextendoText.Connection.NO_ANSWER, "failures alone: no answer");
         check(NextendoText.connection("") == NextendoText.Connection.WAITING && NextendoText.connection(null) == NextendoText.Connection.WAITING
@@ -131,11 +131,11 @@ public final class NextendoTextJvmTest {
                 NextendoText.blockText(lena)}) rules(x);
         for (long d : new long[] {-1, 0, 1, 3, 7, 400}) rules(NextendoText.playedLine(7 * 3600, NextendoText.lastPlayed(d, "Jan 5, 2026")));
         rules(NextendoText.playedLine(0, null));
-        check(NextendoText.playedLine(7 * 3600, NextendoText.lastPlayed(1, "x")).equals("7 hours, last played yesterday"), "yesterday");
-        check(NextendoText.lastPlayed(30, "Jan 5, 2026").equals("on Jan 5, 2026"), "a date as the phone writes it");
+        check(NextendoText.playedLine(7 * 3600, NextendoText.lastPlayed(1, "x")).equals("7 小时，上次游玩：昨天"), "yesterday");
+        check(NextendoText.lastPlayed(30, "Jan 5, 2026").equals("Jan 5, 2026"), "a date as the phone writes it");
         for (String o : new String[] {"NETWORK", "UNAVAILABLE", "WAITING", "NOT_GRANTED", "SIGNED_OUT", "SIGN_IN_AGAIN", "APP_SUSPENDED", "REFUSED"})
             for (int c : new int[] {0, 400, 404, 409, 500}) for (int k : new int[] {NextendoText.TROUBLE_LIST, NextendoText.TROUBLE_CHANGE, NextendoText.TROUBLE_REQUEST}) rules(NextendoText.trouble(o, c, k));
-        check(NextendoText.trouble("REFUSED", 404, NextendoText.TROUBLE_REQUEST).contains("friend code") && !NextendoText.trouble("REFUSED", 400, NextendoText.TROUBLE_CHANGE).contains("friend code"),
+        check(NextendoText.trouble("REFUSED", 404, NextendoText.TROUBLE_REQUEST).contains("好友码") && !NextendoText.trouble("REFUSED", 400, NextendoText.TROUBLE_CHANGE).contains("好友码"),
                 "the friend code's words only for a request");
         for (String x : new String[] {NextendoText.profileFlagTitle("Germany"), NextendoText.profileFlagDone("Germany")}) rules(x);
         System.out.println("ok");

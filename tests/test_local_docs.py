@@ -21,10 +21,16 @@ class Docs(unittest.TestCase):
         r = read(README)
         app = read(LOCAL / 'LocalText.java') + read(LOCAL / 'PlayTogether.java') + read(LOCAL / 'RoomsView.java') + \
             read(REPO / 'app/src/main/java/dev/peanuts/ingame/PlayersTab.java') + read(REPO / 'app/src/main/java/dev/peanuts/ingame/PlayersList.java')
+        localized = {
+            'Ready for local play': '可以本地联机',
+            "Checking this game's mods for local play": '正在检查这个游戏的 Mod 能否本地联机',
+            'The room is full (8 players).': '房间已满（8 名玩家）。',
+        }
         for label in re.findall(r'\*\*([^*]+)\*\*', r):
             if label in ('Users', 'Share log'):   # the app's own Settings section and log button, not Peanuts Local's
                 continue
-            self.assertIn(label.rstrip('.'), app, f'"{label}" is not a label of the app')
+            key = label.rstrip('.')
+            self.assertIn(localized.get(label, key), app, f'"{label}" is not a label of the app')
 
     def test_no_address_written_out(self):
         self.assertIsNone(re.search(r'(^|[^0-9.])(10|192\.168|172\.(1[6-9]|2[0-9]|3[01]))\.\d+\.\d+', read(README)))

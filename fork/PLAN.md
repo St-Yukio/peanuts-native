@@ -60,7 +60,8 @@
 | 批 3b（core 第 2 部分） | `GameSheet` 剩余文案补完（现有功能界面文案全覆盖；保留技术 token / 未移植新功能文案不预填） | 0010 | 完成 |
 | 批 3c（core 第 3 部分） | `Library` 剩余文案补完（现有功能界面文案全覆盖；修正 `Resume` 误配；跨文件依赖 Kits.fixStep/PnkStore.KIT_CHANGED/UpdateFound/HomeViews/LibrarySort 留各自批次） | 0011 | 完成 |
 | 批 3d（依赖常量与小组件） | `UpdateFound`、`LibrarySort`、`HomeViews`、`DeviceScreens`、`Kits.fixStep`、`PnkStore.KIT_CHANGED`、`SettingsSections` 屏幕分组对齐 | 0012 | 完成 |
-| 批 4+ | `MainActivity`、`NextendoText`/`LocalText`、`GameSettings`、`TouchPage`、`SidePanel`、`ControllersActivity`、`CheatsPage`、`ModsSection`、`GameHelp`、`BuildService`、`GameActivity`、`Ondevice`、`BuildsPage`、`SaveUi`、`TouchControls`、`SetupPage` 等；构建消息产出方（`Prepare`/`Compressed`/`BuildService`/`PrepareText`）及其消费方比较串 | 待建 | 待做 |
+| 批 3e（常量文案类） | `NextendoText`（84 字段）与 `LocalText`（66 字段）按字段名批量映射 + 方法/枚举/数组手工对齐 | 0013 | 完成 |
+| 批 4+ | `MainActivity`、`GameSettings`、`TouchPage`、`SidePanel`、`ControllersActivity`、`CheatsPage`、`ModsSection`、`GameHelp`、`BuildService`、`GameActivity`、`Ondevice`、`BuildsPage`、`SaveUi`、`TouchControls`、`SetupPage` 等；构建消息产出方（`Prepare`/`Compressed`/`BuildService`/`PrepareText`）及其消费方比较串 | 待建 | 待做 |
 
 ## 3. 进度总表（截至 2026-12-26）
 
@@ -76,6 +77,7 @@
 | P1-C 批 3b（core 第 2 部分：GameSheet 剩余文案） | 完成 | `mod/c2-ui-core2`（已并入 `mod/p1-zh`） | 见 `git log` | 0010 |
 | P1-C 批 3c（core 第 3 部分：Library 剩余文案） | 完成 | `mod/c2-ui-core3`（已并入 `mod/p1-zh`） | 见 `git log` | 0011 |
 | P1-C 批 3d（依赖常量与小组件） | 完成 | `mod/c2-ui-const`（已并入 `mod/p1-zh`） | 见 `git log` | 0012 |
+| P1-C 批 3e（NextendoText/LocalText 常量文案类） | 完成 | `mod/c2-ui-text`（已并入 `mod/p1-zh`） | 见 `git log` | 0013 |
 | 文档：计划/术语/进度入库（本文件） | 完成 | `fork/plan-docs`（并入） | 见 `git log` | 0008 |
 | P1-C 批 4+（其余 UI 文案） | 待做 | — | — | — |
 | P2 / P4 / P5 / P6 / P7 | 待做 | — | — | — |
@@ -85,8 +87,8 @@
 | 指标 | 数值 |
 |---|---|
 | 官方 0.2.3 既有文件的汉化需求 | 385 文件 / 9,496 条不同中文字符串 |
-| 当前仓库已命中 | **约 1,533 条（16.1%）**（批 3b/3c 后，批 3d：UpdateFound 0→6/6、DeviceScreens 0→26/26、LibrarySort 0→7/7、HomeViews 0→11/13） |
-| 基本完成（≥90%）/ 部分（2–90%）/ 几乎未动（≤2%） | 27 / 13 / 345 文件 |
+| 当前仓库已命中 | **约 1,890 条（19.9%）**（批 3d 后；批 3e：NextendoText 0→225/226、LocalText 0→132/133） |
+| 基本完成（≥90%）/ 部分（2–90%）/ 几乎未动（≤2%） | 29 / 13 / 343 文件 |
 
 > 该统计把多行拼接长句按 dex 合并后的整串比对，命中会略偏低；每次批次后由 `fork/tools/` 与工作区脚本重算并更新本表。
 
@@ -106,6 +108,7 @@
 | 0010 | P1-C 批 3b：`GameSheet` 剩余文案补完（现有功能文案全覆盖，技术 token 保留；测试断言适配） |
 | 0011 | P1-C 批 3c：`Library` 剩余文案补完（现有功能文案全覆盖，修正 Resume 误配；跨文件依赖留各自批次；测试断言适配） |
 | 0012 | P1-C 批 3d：依赖常量与小组件汉化（UpdateFound/LibrarySort/HomeViews/DeviceScreens/Kits.fixStep/PnkStore.KIT_CHANGED，SettingsSections 屏幕分组对齐） |
+| 0013 | P1-C 批 3e：NextendoText 与 LocalText 常量文案类汉化（按字段名批量映射 + 方法/枚举/数组，JVM 与文档标签测试适配） |
 
 ## 5. 文档地图
 

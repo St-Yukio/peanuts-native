@@ -103,3 +103,8 @@ app/src/main/java/dev/peanuts/ui/HomeViews.java	0012	ui-strings	low	1	upstream 1
 app/src/main/java/dev/peanuts/ui/LibrarySort.java	0012	ui-strings	low	1	upstream 1 commits/30d
 tests/test_screens_page.py	0012	tests	med	3	upstream 3 commits/30d
 tests/test_tv_screens.py	0012	tests	high	8	upstream 8 commits/30d
+app/src/main/java/dev/peanuts/online/NextendoText.java	0013	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/local/LocalText.java	0013	ui-strings	low	1	upstream 1 commits/30d
+tests/test_local_docs.py	0013	tests	med	3	upstream 3 commits/30d
+tests/test_local_play_together.py	0013	tests	med	3	upstream 3 commits/30d
+tests/test_online_docs.py	0013	tests	low	2	upstream 2 commits/30d

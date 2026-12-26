@@ -16,10 +16,10 @@ PAGE = REPO / 'app/src/main/java/dev/peanuts/ui/GamePage.java'
 JVM = REPO / 'app/src/jvmtest/java/dev/peanuts/local'
 
 # C8's texts as the boards write them (P1's Host line and P6's reach sentence are the boards' words)
-C8 = ['Play together', 'Host a room', 'Others on your Wi-Fi join you', 'Join a room', 'Start game',
-      'In the game, open its local play. Everyone else joins from Peanuts on their device.', 'No rooms on this Wi-Fi yet',
-      'Both devices need to be on the same Wi-Fi. Some Wi-Fi networks keep devices apart, often guest ones. A phone\'s hotspot works.',
-      'The room is full (8 players).', 'Removed by the host.']
+C8 = ['一起游玩', '创建房间', '同一 Wi-Fi 下的其他人可以加入你', '加入房间', '开始游戏',
+      '在游戏里打开它的本地联机。其他人从各自设备上的花生加入。', '此 Wi-Fi 上还没有房间',
+      '两台设备需要在同一个 Wi-Fi 下。有些 Wi-Fi 会把设备隔开，常见于访客网络。用手机热点可以。',
+      '房间已满（8 名玩家）。', '已被房主移除。']
 
 
 def strings(path):
@@ -70,7 +70,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('dev.peanuts.local.PlayTogether.open(a, f.titleId, f.name, f.gameDir, f.packDir, f.play)', tile)
         self.assertIn('again.run();', tile)   # a pack read only now: the page lays again with the tile
         self.assertIn('if (localTile != null && isIn(now, localTile)) { explainLocal(); return true; }', p)
-        self.assertIn('TILE = "Peanuts Local", TILE_LINE = "Play together on this Wi-Fi"', src('LocalText.java'))
+        self.assertIn('TILE = "Peanuts Local", TILE_LINE = "在同一个 Wi-Fi 下一起玩"', src('LocalText.java'))
 
     def test_one_check_for_page_and_card(self):
         s = src('PlayTogether.java')
