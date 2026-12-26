@@ -85,7 +85,7 @@ class Wiring(unittest.TestCase):
         page = (VIEW.parent / 'TouchPage.java').read_text(encoding='utf-8')
         game = (VIEW.parent / 'GameActivity.java').read_text(encoding='utf-8')
         # the game page's Controls open the page for that game; what it sets is the game's own and the rest follows every game's
-        self.assertIn('"On-screen controller", v -> TouchPage.open(a, id, g.name)', (VIEW.parent / 'GameSettings.java').read_text(encoding='utf-8'))
+        self.assertIn('"屏幕控制器", v -> TouchPage.open(a, id, g.name)', (VIEW.parent / 'GameSettings.java').read_text(encoding='utf-8'))
         self.assertIn('private String k(String key) { return ControllerSettings.gameKey(key, titleId); }', page)
         self.assertIn('private String r(String key) { return ControllerSettings.own(prefs().getAll().keySet(), key, titleId); }', page)
         self.assertIn('for (String own : ControllerSettings.owned(prefs().getAll().keySet(), titleId)) e.remove(own);', page)

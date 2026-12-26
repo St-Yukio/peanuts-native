@@ -38,12 +38,12 @@ class Wiring(unittest.TestCase):
 
     def test_settings_game_page_and_panel_use_the_choice(self):
         main = read(SRC / 'MainActivity.java')
-        self.assertIn('pick("Frame generation", FrameGenChoice.labels(BuildConfig.NX_ZEROFG)', main, "Settings' row is a list, as the Upscaler's")
+        self.assertIn('pick("帧生成", FrameGenChoice.labels(BuildConfig.NX_ZEROFG)', main, "Settings' row is a list, as the Upscaler's")
         self.assertIn('if (o[w] == FrameGenChoice.LSFG && Lsfg.find(this) == null) pickLosslessDll();', main, 'LSFG without a DLL opens the picker')
         self.assertIn('fgOptionsRow.view.setVisibility(BuildConfig.NX_LSFG && Lsfg.on(this)', main)
         self.assertNotIn('Lossless.dll missing', main)
         page = read(SRC / 'GameSettings.java')
-        self.assertIn('choose(a, "Frame generation \\u00B7 " + g.name, FrameGenChoice.labels(BuildConfig.NX_ZEROFG)', page, "the game's own choice, Default first")
+        self.assertIn('choose(a, "帧生成 · " + g.name, FrameGenChoice.labels(BuildConfig.NX_ZEROFG)', page, "the game's own choice, Default first")
         self.assertIn('if (Lsfg.needsDll(a, g.titleId)) a.pickLosslessDll();', page)
         lsfg = read(SRC / 'Lsfg.java')
         self.assertNotIn('CheckBox', lsfg, 'no on / off box: a list')

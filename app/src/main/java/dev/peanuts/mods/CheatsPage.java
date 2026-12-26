@@ -273,7 +273,7 @@ public final class CheatsPage {
         /** A version's words: its name, else its build ("build 0123ABCD") */
         String versionOf(String bid) {
             String v = CheatsBridge.version(g.titleId, bid);
-            return v != null ? v : "build " + shortBuild(bid);
+            return v != null ? v : "构建 " + shortBuild(bid);
         }
 
         CheatSources.Block block(String id) { for (CheatSources.Block b : blocks()) if (b.id.equals(id)) return b; return null; }
@@ -283,24 +283,24 @@ public final class CheatsPage {
 
         int onCount() { int n = 0; if (merged != null) for (String k : merged.keys()) if (on.contains(k)) n++; return n; }
 
-        String versionWords() { return version != null ? version : "your version"; }
+        String versionWords() { return version != null ? version : "你的版本"; }
     }
 
     static String shortBuild(String b) { return b == null ? "" : b.substring(0, Math.min(8, b.length())); }
 
-    static String count(int n, String one) { return n + " " + one + (n == 1 ? "" : "s"); }
+    static String count(int n, String one) { return n + " " + one; }
 
     private static CharSequence summary(Activity a, Game g) {
         try {
             Model m = new Model(a, g);
             int mods = modsCount(a, g);
-            if (m.build == null) return "Build the game first: cheats are made for one build of it";
+            if (m.build == null) return "请先准备好游戏（安装或构建一次），再添加金手指";
             int n = m.cheats(), on = m.onCount();
-            if (n == 0 && mods == 0) return "Add cheats or mods from this device";
-            return PUi.joined(n == 0 ? null : on > 0 ? on + " of " + count(n, "cheat") + " on" : count(n, "cheat"), mods == 0 ? null : count(mods, "mod"));
+            if (n == 0 && mods == 0) return "从本设备添加";
+            return PUi.joined(n == 0 ? null : on > 0 ? on + " / 共 " + count(n, "个金手指") + " 已开启" : count(n, "个金手指"), mods == 0 ? null : count(mods, "个 Mod"));
         } catch (RuntimeException e) {
             android.util.Log.w("peanuts", "cheats: the row: " + e);
-            return "Cheats and mods from this device";
+            return "来自本设备的金手指与 Mod";
         }
     }
 
@@ -325,13 +325,13 @@ public final class CheatsPage {
         Model m = new Model(a, g);
         boolean wide = a.getResources().getConfiguration().screenWidthDp >= 600;
         int mods = modsCount(a, g);
-        PUi.Segmented seg = new PUi.Segmented(a, new String[] {"Cheats " + m.cheats(), "Mods " + mods}, tab.equals(CHEATS) ? 0 : 1, k -> {
+        PUi.Segmented seg = new PUi.Segmented(a, new String[] {"金手指 " + m.cheats(), "Mod " + mods}, tab.equals(CHEATS) ? 0 : 1, k -> {
             tab = k == 0 ? CHEATS : MODS;
             toTop = true;
             Feel.picked(content);
             rebuild();
         });
-        android.widget.Button add = PUi.button(a, "Add", PUi.Kind.PRIMARY, Feel.button(v -> CheatImportUi.add(a, g.titleId)));
+        android.widget.Button add = PUi.button(a, "添加", PUi.Kind.PRIMARY, Feel.button(v -> CheatImportUi.add(a, g.titleId)));
         android.graphics.drawable.Drawable plus = Icons.get(a, "add", Icons.Ink.ON_BANANA);
         if (plus != null) { plus.setBounds(0, 0, PUi.dp(a, 20), PUi.dp(a, 20)); add.setCompoundDrawables(plus, null, null, null); add.setCompoundDrawablePadding(PUi.dp(a, 6)); add.setPadding(PUi.dp(a, 12), 0, PUi.dp(a, 16), 0); }
 
@@ -408,10 +408,10 @@ public final class CheatsPage {
         LinearLayout titles = new LinearLayout(a);
         titles.setOrientation(LinearLayout.VERTICAL);
         titles.setPadding(own ? PUi.dp(a, 14) : 0, 0, PUi.dp(a, 8), 0);
-        TextView t = PUi.text(a, entry == null ? "Get mods" : entry, own ? 22 : 18, R.color.pn_text, 800);
+        TextView t = PUi.text(a, entry == null ? "获取 Mod" : entry, own ? 22 : 18, R.color.pn_text, 800);
         t.setAccessibilityHeading(true);
         titles.addView(t);
-        TextView sub = PUi.text(a, PUi.joined(entry == null ? null : "Get mods", g.name, version), 13, R.color.pn_text_2, 400);
+        TextView sub = PUi.text(a, PUi.joined(entry == null ? null : "获取 Mod", g.name, version), 13, R.color.pn_text_2, 400);
         sub.setSingleLine(true);
         sub.setEllipsize(TextUtils.TruncateAt.END);
         titles.addView(sub);
@@ -535,32 +535,32 @@ public final class CheatsPage {
     private static void cheats(Activity a, LinearLayout content, Model m) {
         Game g = m.g;
         LinearLayout first = PUi.add(content, PUi.listCard(a), 12);
-        PUi.Setting show = new PUi.Setting(a, "", "Show in the game", null).value("The Cheats and Mods tabs in the quick menu")
+        PUi.Setting show = new PUi.Setting(a, "", "在游戏中显示", null).value("快捷菜单中的「金手指」和「Mod」标签页")
                 .toggle(a, PeanutsPrefs.modsTab(a, g.titleId), (b, x) -> { Feel.toggled(b, x); PeanutsPrefs.modsTab(a, g.titleId, x); explainShow(a, x, b); });
         rowLook(show.view, "controller");
         show.view.setOnClickListener(v -> show.toggle.toggle());
         explainOnFocus(show.view, () -> explainShow(a, show.toggle.isChecked(), show.toggle));
         first.addView(show.view);
         if (m.build == null) {
-            PUi.add(content, note(a, "Cheats are made for one build of the game, and this game's build is not known yet. Prepare the game, then add its cheats."), 12);
+            PUi.add(content, note(a, "金手指是按游戏版本制作的，而此游戏的版本还不可知。请先把游戏安装并构建一次，再添加金手指。"), 12);
             return;
         }
         List<CheatSources.Block> blocks = m.blocks();
         boolean any = false;
         // the app's cheats, then the player's sources by when they were added (those without a file of this build too), then the mods'
-        if (m.appHas) { CheatSources.Block b = m.block(CheatSources.APP); any |= source(a, content, m, b, null, b != null ? b.name : "Comes with the app"); }
+        if (m.appHas) { CheatSources.Block b = m.block(CheatSources.APP); any |= source(a, content, m, b, null, b != null ? b.name : "应用自带"); }
         for (CheatSources.Source s : m.sources) any |= source(a, content, m, m.block(s.id), s, s.name);
         for (CheatSources.Block b : blocks) if (b.id.startsWith("mod:")) any |= source(a, content, m, b, null, b.name);
         prepare(a, m);
         if (!any) {
             LinearLayout card = PUi.add(content, PUi.listCard(a), 12);
-            PUi.Setting none = new PUi.Setting(a, "", "No cheats yet", Feel.row(v -> CheatImportUi.add(a, g.titleId)))
-                    .value("Add a zip, a text file or a folder with cheats for " + m.versionWords() + " (build " + shortBuild(m.build) + "). Peanuts never downloads any.");
+            PUi.Setting none = new PUi.Setting(a, "", "还没有金手指", Feel.row(v -> CheatImportUi.add(a, g.titleId)))
+                    .value("添加本机的 .zip、.txt 或 Atmosphère / Eden / Ryujinx 文件夹，适用于 " + m.versionWords() + "（构建 " + shortBuild(m.build) + "）。Peanuts 不会下载任何内容。");
             rowLook(none.view, "folder");
             explainOnFocus(none.view, () -> BottomScreen.explain(a, null));
             card.addView(none.view);
         }
-        PUi.add(content, note(a, "A cheat switches at once in a running game and is kept for the next start. Cheated values are stored when the game saves."), 14);
+        PUi.add(content, note(a, "金手指在运行中的游戏里立即生效，并保留到下次启动；被修改的数值会随游戏存档一同保存。"), 14);
     }
 
     /** One source: its card (name, what it has, its chips, credit, masters, Restore Code), then its cheats by group. false when it has nothing to show */
@@ -575,13 +575,13 @@ public final class CheatsPage {
         int n = p == null ? 0 : p.switchable();
 
         LinearLayout card = PUi.add(content, PUi.listCard(a), 16);
-        CharSequence line = p != null ? PUi.joined(count(n, "cheat") + " for " + m.versionWords(), shortBuild(m.build))
-                : pending ? PUi.joined("Cheats for " + m.versionWords(), shortBuild(m.build))
-                : PUi.joined("For another version", shortBuild(otherBuilds.iterator().next()));
+        CharSequence line = p != null ? PUi.joined(count(n, "个金手指") + "，" + m.versionWords(), shortBuild(m.build))
+                : pending ? PUi.joined(m.versionWords() + " 的金手指", shortBuild(m.build))
+                : PUi.joined("适用于另一版本", shortBuild(otherBuilds.iterator().next()));
         PUi.Setting head = new PUi.Setting(a, "", name, Feel.row(v -> sourceSheet(a, m, b, s, name, otherBuilds))).value(line);
         rowLook(head.view, mod ? "mods" : "folder");
-        String from = s == null ? (app ? "Comes with the app" : "From a mod") : fromWords(s.from);
-        head.view.addView(chip(a, enabled ? from : "Off", false), chipLp(a));
+        String from = s == null ? (app ? "应用自带" : "来自 Mod") : fromWords(s.from);
+        head.view.addView(chip(a, enabled ? from : "已停用", false), chipLp(a));
         explainOnFocus(head.view, () -> explainSource(a, m, b, s, name, enabled, otherBuilds));
         card.addView(head.view);
         if (pending) {   // its check data being made ready for this version (prepare)
@@ -590,22 +590,22 @@ public final class CheatsPage {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.setMargins(PUi.dp(a, 58), 0, PUi.dp(a, 12), PUi.dp(a, 6));
             card.addView(bar, lp);
-            card.addView(cardLine(a, "Made for " + m.versionOf(b.movedFrom) + ". Looking up each cheat's place in " + m.versionWords() + "."));
+            card.addView(cardLine(a, "制作于 " + m.versionOf(b.movedFrom) + "，正在 " + m.versionWords() + " 中查找每个金手指的位置。"));
             return true;
         }
-        if (b != null && b.movedFrom != null) card.addView(cardLine(a, "Made for " + m.versionOf(b.movedFrom) + ". Each was looked up in " + m.versionWords()
-                + ": it runs at its new place only where the code there is the code it was made for."));
-        else if (s != null && CheatSources.toRecord(s, m.build) && looking(m)) card.addView(cardLine(a, "Getting ready for game updates."));
-        if (p != null && !p.credits.isEmpty()) card.addView(cardLine(a, "Credit: " + CheatFile.credit(p)));
-        if (p != null && p.unsupported() > 0) card.addView(cardLine(a, p.unsupported() + " more " + (p.unsupported() == 1 ? "is" : "are") + (b.movedFrom != null ? " off here: listed with the reason." : " not supported here: listed, and off.")));
+        if (b != null && b.movedFrom != null) card.addView(cardLine(a, "制作于 " + m.versionOf(b.movedFrom) + "，已在 " + m.versionWords()
+                + " 中逐个查找过位置：只有当新位置的代码与制作时一致，金手指才会在新位置生效。"));
+        else if (s != null && CheatSources.toRecord(s, m.build) && looking(m)) card.addView(cardLine(a, "正在为游戏更新做好准备。"));
+        if (p != null && !p.credits.isEmpty()) card.addView(cardLine(a, "致谢：" + CheatFile.credit(p)));
+        if (p != null && p.unsupported() > 0) card.addView(cardLine(a, p.unsupported() + " 条" + (b.movedFrom != null ? " 在此已关闭：列出来了并附原因。" : " 在此不受支持：已列出，并处于关闭状态。")));
         if (p != null && !p.masters.isEmpty() && enabled) {
             List<String> ms = new ArrayList<>();
             for (CheatFile.Cheat c : p.masters) ms.add(c.name);
-            card.addView(cardLine(a, "Always on: " + String.join(", ", ms)));
+            card.addView(cardLine(a, "始终开启：" + String.join(", ", ms)));
         }
-        if (p != null && !p.restores.isEmpty()) card.addView(cardLine(a, "Restore Code is left out: Peanuts puts the original code back by itself."));
-        if (!enabled) { card.addView(cardLine(a, "Off: its cheats are not in the game. Tap to turn it on.")); return true; }
-        if (p == null) { card.addView(cardLine(a, "None of its cheats are for " + m.versionWords() + ". Tap to see its versions.")); return true; }
+        if (p != null && !p.restores.isEmpty()) card.addView(cardLine(a, "还原代码已省略：花生会自己把原始代码放回去。"));
+        if (!enabled) { card.addView(cardLine(a, "已停用：它的金手指没有进游戏。点一下可启用。")); return true; }
+        if (p == null) { card.addView(cardLine(a, "它的金手指均不适用于 " + m.versionWords() + "。点一下可查看它的各个版本。")); return true; }
 
         // its cheats by group, in the file's order of the groups ("" first: cheats outside any group)
         Map<String, List<CheatFile.Cheat>> groups = new LinkedHashMap<>();
@@ -620,10 +620,10 @@ public final class CheatsPage {
 
     static String fromWords(String from) {
         switch (from) {
-            case CheatSources.FROM_ZIP: return "From your zip";
-            case CheatSources.FROM_FOLDER: return "From your folder";
-            case CheatSources.FROM_EARLIER: return "Added earlier";
-            default: return "From your file";
+            case CheatSources.FROM_ZIP: return "来自你的压缩包";
+            case CheatSources.FROM_FOLDER: return "来自你的文件夹";
+            case CheatSources.FROM_EARLIER: return "之前添加的";
+            default: return "来自你的文件";
         }
     }
 
@@ -654,7 +654,7 @@ public final class CheatsPage {
         sw.setContentDescription(c.name);
         row.addView(sw);
         if (!can) row.setAlpha(0.6f);
-        String fromLine = b.movedFrom == null ? from : from + ", made for " + m.versionOf(b.movedFrom);
+        String fromLine = b.movedFrom == null ? from : from + "，原适用于 " + m.versionOf(b.movedFrom);
         Runnable explain = () -> explainCheat(a, m, c, key, sw.isChecked(), source, fromLine);
         sw.setOnCheckedChangeListener((v, x) -> {
             Feel.toggled(v, x);
@@ -679,15 +679,15 @@ public final class CheatsPage {
         if (m.onCount() == 0) { Feel.refused(a); return; }
         CheatsBridge.on(a, m.g.titleId, new LinkedHashSet<>());
         Feel.accepted(a);
-        dev.peanuts.ui.Toasts.makeText(a, "All cheats are off.", Toast.LENGTH_SHORT).show();
+        dev.peanuts.ui.Toasts.makeText(a, "金手指已全部关闭。", Toast.LENGTH_SHORT).show();
         rebuild();
     }
 
     /** A cheat's chips: its kind ("Not possible here" for one of check data that does not run here), its hold buttons, and "Moved" at a new place */
     private static void chips(Context a, LinearLayout chips, CheatSources.Block b, CheatFile.Cheat c) {
-        chips.addView(chip(a, MncfWords.OWN_ONLY.equals(c.reason) ? "Its own version only" : c.reason != null ? "Not possible here" : c.kind.label, false));
+        chips.addView(chip(a, MncfWords.OWN_ONLY.equals(c.reason) ? "仅限它自己的版本" : c.reason != null ? "此处不可用" : c.kind.label, false));
         if (c.holdLabel() != null) { LinearLayout.LayoutParams lp = PUi.wrap(); lp.leftMargin = PUi.dp(a, 6); chips.addView(chip(a, c.holdLabel(), true), lp); }
-        if (b != null && b.movedFrom != null && c.reason == null) { LinearLayout.LayoutParams lp = PUi.wrap(); lp.leftMargin = PUi.dp(a, 6); chips.addView(chip(a, "Moved", false), lp); }
+        if (b != null && b.movedFrom != null && c.reason == null) { LinearLayout.LayoutParams lp = PUi.wrap(); lp.leftMargin = PUi.dp(a, 6); chips.addView(chip(a, "已迁移", false), lp); }
     }
 
     /**
@@ -700,19 +700,19 @@ public final class CheatsPage {
         chips(a, chips, b, c);
         box.group(chips);
         box.text(CheatFile.describe(c));
-        box.note("From " + source + (from.startsWith("From ") ? ", " + from.substring(5) : "") + "." + (c.group.isEmpty() ? "" : " In " + c.group + "."));
+        box.note("来自 " + source + (from.startsWith("来自") ? "，" + from.substring(2) : "") + "。" + (c.group.isEmpty() ? "" : " 位于 " + c.group + "。"));   // fork-i18n-ok: checks this class's translated from words
         boolean moved = b != null && b.movedFrom != null, own = MncfWords.OWN_ONLY.equals(c.reason);
         String made = moved ? m.versionOf(b.movedFrom) : null;
-        if (moved && c.reason == null) box.note("Made for " + made + ". Its place was found again in " + m.versionWords() + " by the code around it, and the code there is the code it was made for.");
+        if (moved && c.reason == null) box.note("为 " + made + " 而做。靠周围的代码在 " + m.versionWords() + " 里重新找到了它的位置，而那里的代码正是它当年对应的那段。");
         if (!c.lines.isEmpty()) {
             TextView code = PUi.text(a, String.join("\n", c.lines), 13, R.color.pn_text_2, 400);
             code.setTypeface(Typeface.MONOSPACE);
             code.setTextIsSelectable(true);
             box.group(code);
         }
-        AlertDialog.Builder db = PUi.sheet(a, c.name, box).setPositiveButton("Close", null);
+        AlertDialog.Builder db = PUi.sheet(a, c.name, box).setPositiveButton("关闭", null);
         if (moved && !c.master && (c.reason == null || own) && !b.id.startsWith("mod:") && !b.id.equals(CheatSources.APP)) {
-            db.setNeutralButton(own ? "Use here too" : "Only for " + made, (x, w) -> {
+            db.setNeutralButton(own ? "这里也用" : "仅用于 " + made, (x, w) -> {
                 try {
                     CheatSources.ownOnly(m.folder, b.id, c.key, !own);
                     Feel.accepted(a);
@@ -735,49 +735,49 @@ public final class CheatsPage {
         boolean on = s != null ? s.enabled : m.appOn;
         Sheet.Body box = new Sheet.Body(a);
         CheatFile.Parsed p = b == null || b.pending ? null : b.parsed;
-        String what = p == null ? "No cheats for " + m.versionWords() + "." : count(p.switchable(), "cheat") + " for " + m.versionWords() + ", build " + shortBuild(m.build) + ".";
-        box.text(what + (app ? " They come with the app for this game." : " " + fromWords(s.from) + "."));
-        if (p != null && !p.credits.isEmpty()) box.note("Credit: " + CheatFile.credit(p));
-        if (s != null && !s.checks().isEmpty()) box.note("Ready for game updates: Peanuts keeps the code around each cheat's place. After an update, each cheat runs at its new place only where the code there is the code it was made for.");
+        String what = p == null ? m.versionWords() + " 没有金手指。" : count(p.switchable(), "个金手指") + "（" + m.versionWords() + "），构建 " + shortBuild(m.build) + "。";
+        box.text(what + (app ? " 它们随应用为这个游戏自带。" : " " + fromWords(s.from) + "。"));
+        if (p != null && !p.credits.isEmpty()) box.note("致谢：" + CheatFile.credit(p));
+        if (s != null && !s.checks().isEmpty()) box.note("已为游戏更新做好准备：花生记下了每个金手指位置附近的代码。游戏更新后，只有当新位置的代码与制作时一致，金手指才会在新位置生效。");
         if (!otherBuilds.isEmpty()) {
-            box.group(PUi.section(a, "For another version"));
+            box.group(PUi.section(a, "适用于另一版本"));
             for (String bid : otherBuilds) {
                 String v = CheatsBridge.version(m.g.titleId, bid);
                 int n = 0;
                 try { String text = s.text(bid); if (text != null) n = CheatFile.parse(text, -1).switchable(); } catch (IOException ignored) { }
-                box.note(PUi.joined(count(n, "cheat"), v != null ? v : null, "build " + bid));
+                box.note(PUi.joined(count(n, "个金手指"), v != null ? v : null, "构建 " + bid));
             }
-            box.note("They start to work when the game is that version.");
+            box.note("游戏为该版本时才会生效。");
         }
         AlertDialog[] shown = new AlertDialog[1];
         if (s != null && !s.files().isEmpty()) {
-            PUi.Setting save = new PUi.Setting(a, "", "Save as a ZIP", Feel.row(v -> { shown[0].dismiss(); CheatImportUi.saveZip(a, s); }))
-                    .value("Its files as you added them, in Atmosphère's folders").chevron(a);
+            PUi.Setting save = new PUi.Setting(a, "", "保存为 ZIP", Feel.row(v -> { shown[0].dismiss(); CheatImportUi.saveZip(a, s); }))
+                    .value("按你添加时的原样，放在 Atmosphère 的文件夹里").chevron(a);
             Icons.tile((TextView) save.view.getChildAt(0), "folder");
             box.row(save.view);
         }
-        AlertDialog.Builder d = PUi.sheet(a, name, box).setNegativeButton("Close", null);
-        d.setPositiveButton(on ? "Turn off" : "Turn on", Feel.confirm((x, w) -> {
+        AlertDialog.Builder d = PUi.sheet(a, name, box).setNegativeButton("关闭", null);
+        d.setPositiveButton(on ? "停用" : "启用", Feel.confirm((x, w) -> {
             try {
                 if (s != null) CheatSources.enabled(m.folder, s.id, !on); else CheatSources.appEnabled(m.folder, !on);
             } catch (IOException e) {
                 Feel.refused(a);
-                dev.peanuts.ui.Toasts.makeText(a, "Could not turn " + name + (on ? " off" : " on") + ". Its files are as they were.", Toast.LENGTH_LONG).show();
+                dev.peanuts.ui.Toasts.makeText(a, "无法" + (on ? "停用" : "启用") + "「" + name + "」。它的文件保持原样。", Toast.LENGTH_LONG).show();
                 android.util.Log.w("peanuts", "cheats: switch a source: " + e);
             }
             rebuild();
         }));
-        if (s != null) d.setNeutralButton("Remove", (x, w) -> confirmRemove(a, m, s, p == null ? 0 : p.switchable()));
+        if (s != null) d.setNeutralButton("移除", (x, w) -> confirmRemove(a, m, s, p == null ? 0 : p.switchable()));
         AlertDialog ad = shown[0] = d.create();
         Feel.dialog(ad);
         ad.show();
     }
 
     private static void confirmRemove(Activity a, Model m, CheatSources.Source s, int n) {
-        PUi.confirmDanger(a, "Remove " + s.name + "?", (n > 0 ? "Its " + count(n, "cheat") + " leave the game from the next start. " : "") + "Its files are deleted from this device. The game and its saves are not changed.",
-                "Remove", () -> {
+        PUi.confirmDanger(a, "移除「" + s.name + "」？", (n > 0 ? "它的 " + count(n, "个金手指") + "将从下次启动起不再作用于游戏。" : "") + "它的文件会从此设备删除。游戏本体及其存档不受影响。",
+                "移除", () -> {
                     CheatSources.Merged before = m.merged;
-                    if (!CheatSources.remove(m.folder, s.id)) { Feel.refused(a); dev.peanuts.ui.Toasts.makeText(a, "Could not remove " + s.name + ".", Toast.LENGTH_LONG).show(); rebuild(); return; }
+                    if (!CheatSources.remove(m.folder, s.id)) { Feel.refused(a); dev.peanuts.ui.Toasts.makeText(a, "无法移除「" + s.name + "」。", Toast.LENGTH_LONG).show(); rebuild(); return; }
                     keepToggles(a, m, before, s.id);
                     Feel.accepted(a);
                     rebuild();
@@ -860,9 +860,9 @@ public final class CheatsPage {
     private static void explainShow(Activity a, boolean on, android.widget.CompoundButton sw) {
         BottomScreen.Explain e = new BottomScreen.Explain();
         e.icon = "controller";
-        e.title = "Show in the game";
-        e.place = "Mods & Cheats";
-        e.text = "The Cheats and Mods tabs of the quick menu, for this game. Off hides them; the cheats you turned on still run.";
+        e.title = "在游戏中显示";
+        e.place = "Mod 与金手指";
+        e.text = "快捷菜单中的金手指与 Mod 标签页（仅本游戏）。关闭后隐藏入口；已开启的金手指仍会生效。";
         e.on = on;
         e.flip = sw::toggle;
         e.key = "mods-show";
@@ -873,11 +873,11 @@ public final class CheatsPage {
         BottomScreen.Explain e = new BottomScreen.Explain();
         e.icon = b != null && b.id.startsWith("mod:") ? "mods" : "folder";
         e.title = name;
-        e.place = "Mods & Cheats";
+        e.place = "Mod 与金手指";
         CheatFile.Parsed p = b == null || b.pending ? null : b.parsed;
-        String t = p == null ? "None of its cheats are for " + m.versionWords() + ": " + count(other.size(), "file") + " for another version."
-                : count(p.switchable(), "cheat") + " for " + m.versionWords() + "." + (p.credits.isEmpty() ? "" : " Credit: " + CheatFile.credit(p) + ".");
-        e.text = t + (enabled ? "" : " It is off: its cheats are not in the game.") + (s != null ? " A tap turns it on or off, or removes it." : "");
+        String t = p == null ? "它的金手指均不适用于 " + m.versionWords() + "：" + count(other.size(), "个文件") + " 属于其他版本。"
+                : "适用于 " + m.versionWords() + " 的 " + count(p.switchable(), "个金手指") + "。" + (p.credits.isEmpty() ? "" : " 致谢：" + CheatFile.credit(p) + "。");
+        e.text = t + (enabled ? "" : " 它已停用：其金手指未注入游戏。") + (s != null ? " 点按可启用或停用，也可将其移除。" : "");
         e.key = "mods-source:" + (b != null ? b.id : s != null ? s.id : name);
         BottomScreen.explain(a, e);
     }
@@ -885,7 +885,7 @@ public final class CheatsPage {
     private static void explainCheat(Activity a, Model m, CheatFile.Cheat c, String key, boolean on, String source, String from) {
         BottomScreen.Explain e = new BottomScreen.Explain();
         e.key = "mods-cheat:" + key + ":" + on;
-        String fromLine = "From " + source + (from.startsWith("From ") ? ", " + from.substring(5) : "");
+        String fromLine = "来自 " + source + (from.startsWith("来自") ? "，" + from.substring(2) : "");   // fork-i18n-ok: checks this class's translated from words
         e.view = ctx -> explainView(ctx, c, on, fromLine);
         BottomScreen.explain(a, e);
     }
@@ -902,16 +902,16 @@ public final class CheatsPage {
         LinearLayout chips = PUi.row(c);
         chips.addView(chip(c, ch.kind.label, false));
         if (ch.holdLabel() != null) chips.addView(chip(c, ch.holdLabel(), true), chipLp(c));
-        if (ch.switchable()) chips.addView(chip(c, on ? "On" : "Works at once", false), chipLp(c));
+        if (ch.switchable()) chips.addView(chip(c, on ? "开启" : "立即生效", false), chipLp(c));
         PUi.add(box, chips, 12);
         TextView d = PUi.text(c, CheatFile.describe(ch), 16, R.color.pn_text, 400);
         d.setLineSpacing(0, 1.2f);
         PUi.add(box, d, 12);
         PUi.add(box, PUi.text(c, fromLine + ".", 14, R.color.pn_text_2, 400), 10);
         LinearLayout keys = PUi.row(c);
-        if (ch.switchable()) keys.addView(key(c, "A", on ? "Turn off" : "Turn on"));
-        keys.addView(key(c, "Y", "Details"));
-        keys.addView(key(c, "X", "All off"));
+        if (ch.switchable()) keys.addView(key(c, "A", on ? "停用" : "启用"));
+        keys.addView(key(c, "Y", "详情"));
+        keys.addView(key(c, "X", "全部关闭"));
         PUi.add(box, keys, 22);
         return box;
     }

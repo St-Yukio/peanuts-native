@@ -79,7 +79,7 @@ class Source(unittest.TestCase):
         self.assertIn('((View) content.getParent()).setFocusable(false);', src, 'a controller press never frames the whole screen (the scroll view) when nothing is focusable')
         self.assertIn('at >= settleUntil && now - at < HELD_MS', src, 'a press held, repeated or begun before the step is no answer')
         self.assertIn('SETTLE_MS = 700', src)
-        self.assertIn('"Button mapping for every game"', src, "the mapping every game starts from stays visible and can be reset")
+        self.assertIn('"所有游戏通用的按键映射"', src, "the mapping every game starts from stays visible and can be reset")
         self.assertIn('static void forDefault(Activity a, Runnable done)', (NX / 'PadMapUi.java').read_text(encoding='utf-8'))
         self.assertIn('static void padMapReset(Context c)', (NX / 'Prefs.java').read_text(encoding='utf-8'))
         self.assertIn('.tilt(shoulders ? SHOULDER_STEPS_TILT : PadView.PAGE_TILT)', src, 'the shoulder steps tip the drawing until the shoulders show')
@@ -94,12 +94,12 @@ class Source(unittest.TestCase):
     def test_test_every_button(self):
         src = PAGE.read_text(encoding='utf-8')
         self.assertIn('case TEST: renderTest(); break;', src)
-        self.assertIn('"Test every button", "Every press only lights up, also B, L and R"', src, 'a row on the page leads to it')
+        self.assertIn('"测试每个按键", "每次按下都只亮灯，B、L、R 也一样"', src, 'a row on the page leads to it')
         self.assertIn('if (mode == TEST) {   // every press of the shown controller only lights up', src)
         self.assertIn('pageDown.contains(KeyEvent.KEYCODE_BUTTON_START) && pageDown.contains(KeyEvent.KEYCODE_BUTTON_SELECT)', src, '+ and \u2212 held together leave it')
         self.assertIn('back.setFocusable(false);   // touch: every press of the controller is being tried', src, 'its arrow is touch only')
         self.assertIn('else if (mode != DONE && mode != TEST) { sticksMoved(e); hatNav(e); }', src, 'a D-pad sent as a hat moves nothing there')
-        self.assertIn('"Rumble to find"', src, 'the button says what it does')
+        self.assertIn('"震动找手柄"', src, 'the button says what it does')
         self.assertIn('d.getVendorId() == PadKind.AYN && PadPrefs.kind(d) != PadKind.HANDHELD', src, "a controller AYN's service sends on says why it cannot rumble")
 
     def test_host_lays_the_controllers_map_over(self):
