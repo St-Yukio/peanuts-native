@@ -94,6 +94,12 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 验证：`scan_literals` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 48s。
 - 覆盖率：6,484→**6,537/9,496=68.8%**（剩余 2,863 条，211 文件）。
 
+### 大文件批 2（2026-12-26）：15 文件（286 对齐替换 + 3 手工块）
+- 覆盖：`app/Zstd.java`、`app/StorageScan.java`、`app/Ui.java`、`ui/UpdateHint.java`、`app/SaveMigrate.java`、`app/SiteUpload.java`、`companion/CompanionFile.java`、`touch/PressFeel.java`、`ingame/Doctor.java`、`ui/CtlPort.java`、`app/GameLanguage.java`、`ctl/Settings.java`、`ctl/CompanionCmd.java`、`app/FrontendLaunch.java`、`smooth/SmoothItems.java`。
+- 主要类别：Zstd 解压错误句、存储扫描/清理分类与拒绝句、更新提示与保存迁移句、站点上传句、伴侣/手感/诊断/控制端口文案、语言/设置校验句、前端入口文案等。
+- 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 52s，EXIT=0。
+- 覆盖率：6,537→**6,804/9,496=71.7%**（剩余 2,596 条，199 文件）。
+
 ## 后续清扫规则
 - 只处理当前版本已有功能的 UI 文案；改版新增功能（SyncHub/在线获取/收藏/删除模式/来源管理等）跳过。
 - 每块完成后：`scan_literals` 0/0 → `run_gradle_compile.sh` → 相关测试 → 更新本 ADR/PLAN/upstream-map/inventory → 在 `mod/c2-ui-sweep` 提交并推送；最后合并入 `mod/p1-zh`。

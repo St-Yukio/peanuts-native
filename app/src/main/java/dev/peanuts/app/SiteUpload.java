@@ -102,14 +102,14 @@ public final class SiteUpload extends JobService {
                 }
                 if (a == SiteRules.Act.DROP || a == SiteRules.Act.DROP_TELL || tries > SiteRules.MAX_TRIES) {
                     box.done(id);
-                    String game = job.optString("game", "a game");
-                    tell(c, "A report was not sent", a == SiteRules.Act.DROP_TELL ? "peanuts-native.dev does not list " + game + ", so the report about it was not sent."
-                            : r != null && !r.error().isEmpty() ? "The report about " + game + " was not sent: " + r.error() : "The report about " + game + " could not be sent.");
+                    String game = job.optString("game", "某个游戏");
+                    tell(c, "peanuts-native.dev 没有收录 ", a == SiteRules.Act.DROP_TELL ? "，因此关于它的报告未发送。" + game + "关于 "
+                            : r != null && !r.error().isEmpty() ? " 的报告无法发送。" + game + "关于 " + r.error() : " 的报告未发送：" + game + "报告未发送");
                     continue;
                 }
                 if (a == SiteRules.Act.RELINK) {
                     SiteLink.forget(c, uid);
-                    tell(c, "Link again to send reports", "peanuts-native.dev no longer accepts this phone's link. Link again in Settings, App, Account; the report waits.");
+                    tell(c, "请重新关联以发送报告", "peanuts-native.dev 不再接受这台手机的关联。请在 设置 › 应用 › 账号 中重新关联；报告会继续等待。");
                 }
                 long wait = a == SiteRules.Act.RELINK ? 0 : SiteRules.waitMs(a, tries, r == null ? 0 : r.retryAfterS);
                 job.put("tries", tries).put("after", now + wait);
@@ -164,8 +164,8 @@ public final class SiteUpload extends JobService {
                 h.put("X-Filename", job.optString("log_name", "run.log"));
                 SiteApi.Reply r = api.call("POST", "/api/v1/logs", token(c, uid), key, Files.readAllBytes(log.toPath()), "text/plain", h);
                 if (r.code == 413 && report.optInt("rating") < 3) {   // the site needs the log for these: the report waits, the player is told once
-                    if (!job.optBoolean("log_too_large")) tell(c, "A report waits", "The log of the report about " + job.optString("game", "a game")
-                            + " is too large for peanuts-native.dev. The report waits; send a new one with a shorter run's log.");
+                    if (!job.optBoolean("log_too_large")) tell(c, "有报告在等待", "关于 " + job.optString("game", "某个游戏")
+                            + " 的报告日志太大，peanuts-native.dev 无法接收。报告会继续等待；请用更短一次运行的日志重新发送。");
                     job.put("log_too_large", true);
                     return r;
                 }
@@ -197,7 +197,7 @@ public final class SiteUpload extends JobService {
     static void tell(Context c, String title, String text) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null) return;
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Reports to peanuts-native.dev", NotificationManager.IMPORTANCE_DEFAULT));
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "发往 peanuts-native.dev 的报告", NotificationManager.IMPORTANCE_DEFAULT));
         nm.notify(CHANNEL, (int) (System.currentTimeMillis() & 0x7fffffff), new Notification.Builder(c, CHANNEL).setSmallIcon(android.R.drawable.stat_notify_error)
                 .setContentTitle(title).setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true).build());
     }
