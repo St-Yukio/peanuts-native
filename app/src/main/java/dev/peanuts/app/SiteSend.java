@@ -65,7 +65,7 @@ public final class SiteSend {
     /** Whether Send report shows for this user: the build has it and it is a Peanuts user (linked, or open links first) */
     public static boolean offered(String uid) { return SiteLink.on() && SiteLink.user(uid); }
 
-    static final String LINK_FIRST = "Link this user to peanuts-native.dev to send reports. It takes one sign-in.";
+    static final String LINK_FIRST = "先把这个用户关联到 peanuts-native.dev 才能发送报告，只需要登录一次。";
 
     /**
      * Send report from an entry point: the sheet for a linked user; an unlinked one goes through the link first and the sheet opens for the same draft once
@@ -143,7 +143,7 @@ public final class SiteSend {
         String[][] o = options(a);
         String[] kinds = o[0], whens = o[1], oftens = o[2], regressions = o[3];
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
-        box.note("发送到 peanuts-native.dev，身份：" + SiteLink.rowText(a, d.uid).replaceFirst("^已关联为 ", "") + "。关于 " + (d.game == null ? d.titleId : d.game) + ".");
+        box.note("发送到 peanuts-native.dev，身份：" + SiteLink.rowText(a, d.uid).replaceFirst("^已关联为 ", "") + "。关于 " + (d.game == null ? d.titleId : d.game) + "。");
         int[] rating = {Math.max(1, Math.min(3, d.rating))};
         CheckBox attach = new CheckBox(a);
         attach.setText("附加日志");
@@ -178,11 +178,11 @@ public final class SiteSend {
                 String said;
                 try {
                     List<String> dropped = queue(app, d, rating[0], picked, note, withLog);
-                    said = dropped.isEmpty() ? "报告会在手机联网后立即发送到 peanuts-native.dev。"
-                            : "报告会在手机联网后立即发送。一份仍在等待的旧报告已被丢弃（最多保留三份）。";
+                    said = dropped.isEmpty() ? "手机联网后，报告会立即发送到 peanuts-native.dev。"
+                            : "手机联网后报告就会发送。一条仍在等待的旧报告已被丢弃（最多同时等待三条）。";
                 } catch (IOException | JSONException e) {
                     Log.w(SiteLink.TAG, "send report: " + e.getClass().getSimpleName());
-                    said = "报告无法保存到手机。请检查剩余空间后重试。";
+                    said = "无法在手机上保存报告。请检查剩余空间后重试。";
                 }
                 String s = said;
                 a.runOnUiThread(() -> dev.peanuts.ui.Toasts.makeText(app, s, Toast.LENGTH_LONG).show());
@@ -280,24 +280,24 @@ public final class SiteSend {
     private static void preview(Activity a, Draft d, boolean withLog) {
         new Thread(() -> {
             fill(a, d);
-            StringBuilder t = new StringBuilder("Sent: the game (" + d.titleId + (d.gameVersion == null ? "" : ", version " + d.gameVersion) + "), "
-                    + (d.fps == null ? "" : "its frame rate (" + Math.round(d.fps) + " fps on average this run), ") + "this app's version ("
-                    + BuildConfig.VERSION_NAME + "), your answers and notes, and this phone as the site keeps it:\n");
+            StringBuilder t = new StringBuilder("将发送：游戏（" + d.titleId + (d.gameVersion == null ? "" : "，版本 " + d.gameVersion) + "）、"
+                    + (d.fps == null ? "" : "其帧率（本次运行平均 " + Math.round(d.fps) + " fps）、") + "本应用的版本（"
+                    + BuildConfig.VERSION_NAME + "）、你的回答与备注，以及网站保存的这台手机信息：\n");
             // soc goes as Android reports it (the site maps it to a name): labelled so the raw id does not look wrong beside the site's
-            try { for (Map.Entry<String, Object> e : SiteLink.profile(a).entrySet()) t.append("  ").append("soc".equals(e.getKey()) ? "chip id" : e.getKey()).append(": ").append(e.getValue()).append('\n'); }
-            catch (IOException e) { t.append("  (could not be read)\n"); }
-            t.append("  device_name: ").append(android.os.Build.MODEL).append(" (sent when this user linked)\n");
-            if (!withLog || (d.log == null && d.head == null)) t.append("\nNo log.");
+            try { for (Map.Entry<String, Object> e : SiteLink.profile(a).entrySet()) t.append("  ").append("soc".equals(e.getKey()) ? "芯片 ID" : e.getKey()).append("：").append(e.getValue()).append('\n'); }
+            catch (IOException e) { t.append("  （无法读取）\n"); }
+            t.append("  device_name：").append(android.os.Build.MODEL).append("（关联该用户时发送）\n");
+            if (!withLog || (d.log == null && d.head == null)) t.append("\n没有日志。");
             else {
                 java.io.StringWriter w = new java.io.StringWriter();
                 String text;
-                try { redacted(d, PREVIEW, w); text = w.toString(); } catch (IOException e) { text = "The log could not be read."; }
+                try { redacted(d, PREVIEW, w); text = w.toString(); } catch (IOException e) { text = "日志无法读取。"; }
                 long size = d.log == null ? 0 : d.log.length();
-                t.append("\nThe log, as ").append(d.logName == null ? "run.log" : d.logName)
-                        .append(size > PREVIEW ? " (" + dev.peanuts.build.BuildLogBundle.size(Math.min(size, SiteRules.LOG_UNPACKED_MAX)) + " at most; its end is shown here):\n\n" : ":\n\n")
-                        .append(text.isEmpty() ? "(empty)" : text);
+                t.append("\n日志，文件名 ").append(d.logName == null ? "run.log" : d.logName)
+                        .append(size > PREVIEW ? "（最多 " + dev.peanuts.build.BuildLogBundle.size(Math.min(size, SiteRules.LOG_UNPACKED_MAX)) + "，此处只显示末尾）：\n\n" : "：\n\n")
+                        .append(text.isEmpty() ? "（空）" : text);
             }
-            a.runOnUiThread(() -> { if (!a.isFinishing()) new dev.peanuts.ui.Sheet(a).setTitle("发送内容").setMessage(t.toString()).setPositiveButton("OK", null).show(); });
+            a.runOnUiThread(() -> { if (!a.isFinishing()) new dev.peanuts.ui.Sheet(a).setTitle("发送内容").setMessage(t.toString()).setPositiveButton("确定", null).show(); });
         }, "site-preview").start();
     }
 }

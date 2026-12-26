@@ -382,7 +382,7 @@ public final class Ctl {
         int pid = gamePid();
         if (pid < 0) {
             if (GameReturn.processAlive(app, ":game", -1)) throw new Request.Bad("no_record", "有游戏进程正在运行，但运行记录中没有它的名称，因此无法从这里结束它。请在游戏自身的面板中停止。");
-            throw new Request.Bad("not_running", "No game runs.");
+            throw new Request.Bad("not_running", "没有游戏在运行。");
         }
         Intent i = new Intent(GameLive.ACTION).setPackage(app.getPackageName()).addFlags(Intent.FLAG_RECEIVER_FOREGROUND).putExtra("do", GameLive.STOP);
         boolean[] over = {false};

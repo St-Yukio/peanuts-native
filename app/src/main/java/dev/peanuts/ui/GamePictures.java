@@ -94,7 +94,7 @@ public final class GamePictures {
                 .value(cf != null ? "来自 " + cf : ownCover(a, id) ? "你的图片" : "来自游戏").chevron(a);
         look(cover.view, "picture");
         card.addView(cover.view);
-        String where = ", behind both screens in Game art";
+        String where = "，作为双屏背景显示";
         PUi.Setting banner = new PUi.Setting(a, "", "横幅", Haptics.on(Haptics.Word.TICK, v -> bannerChoice(a, id, again)))
                 .value(!banner(a, id).isFile() ? "无" : (bf != null ? "来自 " + bf : "你的图片") + where).chevron(a);
         look(banner.view, "screen_landscape");
@@ -151,7 +151,7 @@ public final class GamePictures {
     private static void fetch(Activity a, String id, boolean cover, Runnable again) {
         boolean[] found = {false};
         work(a, () -> {
-            if (!found[0]) Toasts.makeText(a, "No " + (cover ? "cover" : "banner") + " for this game in your frontend yet.", Toast.LENGTH_LONG).show();
+            if (!found[0]) Toasts.makeText(a, "你的前端里还没有这个游戏的" + (cover ? "封面" : "横幅") + "。", Toast.LENGTH_LONG).show();
             if (again != null) again.run();
         }, () -> {
             LibraryScanner.Title game = null;
@@ -260,7 +260,7 @@ public final class GamePictures {
                 if (request == REQ_COVER) setCover(a, id, in); else setBanner(a, id, in);
                 mark(from(a, id, request == REQ_COVER ? "cover" : "banner"), "own");   // the player's own: the frontend's no longer replaces it
             }
-        }, "That file is not a picture this phone can read.");
+        }, "该文件不是这台手机能读取的图片。");
         return true;
     }
 
@@ -323,19 +323,19 @@ public final class GamePictures {
         int n;
         while ((n = in.read(buf)) > 0) {
             out.write(buf, 0, n);
-            if (out.size() > MAX_BYTES) throw new IOException("larger than " + (MAX_BYTES >> 20) + " MB");
+            if (out.size() > MAX_BYTES) throw new IOException("超过 40 MB");
         }
         byte[] data = out.toByteArray();
         BitmapFactory.Options o = new BitmapFactory.Options();
         o.inJustDecodeBounds = true;
         BitmapFactory.decodeByteArray(data, 0, data.length, o);
-        if (o.outWidth <= 0 || o.outHeight <= 0) throw new IOException("not a picture");
+        if (o.outWidth <= 0 || o.outHeight <= 0) throw new IOException("不是图片");
         o.inJustDecodeBounds = false;
         o.inSampleSize = 1;
         int side = longSide ? Math.max(o.outWidth, o.outHeight) : Math.min(o.outWidth, o.outHeight);
         while (side / (o.inSampleSize * 2) >= max) o.inSampleSize *= 2;
         Bitmap b = BitmapFactory.decodeByteArray(data, 0, data.length, o);
-        if (b == null) throw new IOException("not a picture");
+        if (b == null) throw new IOException("不是图片");
         return b;
     }
 

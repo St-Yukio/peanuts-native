@@ -102,7 +102,7 @@ final class PadMap {
     /** A game's Button mapping row: its own mapping's summary, or for a game without one Settings' mapping named as such ("As in Settings: no buttons moved"), so the row never reads "Default · Default" */
     static String gameLabel(boolean own, String spec) {
         String s = summary(spec);
-        return own ? s : "As in Settings: " + (s.equals("Default") ? "no buttons moved" : s);
+        return own ? s : "与设置相同：" + (s.equals("默认") ? "未改动按键" : s);   // fork-i18n-ok: localized PadMap summary value
     }
 
     /** How many buttons a spec moves from the default */
@@ -115,8 +115,8 @@ final class PadMap {
 
     /** A spec as the settings row shows it */
     static String summary(String spec) {
-        if (spec == null || spec.isEmpty()) return "Default";
+        if (spec == null || spec.isEmpty()) return "默认";
         int changed = moved(spec);
-        return changed == 0 ? "Custom (as the default)" : "Custom (" + changed + " button" + (changed == 1 ? "" : "s") + " moved)";
+        return changed == 0 ? "自定义（与默认相同）" : "自定义（已调整 " + changed + " 个按键）";
     }
 }

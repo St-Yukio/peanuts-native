@@ -526,11 +526,11 @@ public final class PeanutsTab extends LinearLayout {
     private static String guardText(Host h) {
         String why = h.guardNote();
         if (h.guardOn() && why != null) return "开。上次备份没有完成：" + why;
-        if (!h.guardOn()) return "关。开启后会保留最近 10 份，以及你永久保留的存档。";
+        if (!h.guardOn()) return "关。会保留最近 10 份自己的备份。可在游戏页用「恢复存档」找回。";
         int n = h.guardCount();
-        if (n == 0) return "等待游戏存档。";
+        if (n == 0) return "开。还没有备份过：游戏之后一直没存档。";
         long min = (android.os.SystemClock.elapsedRealtime() - h.guardLast()) / 60000;
-        return "本次会话已保留 " + n + " 份存档，最近一次在 " + (min < 1 ? "刚刚" : min + " 分钟前") + "。";
+        return "开。本次会话已保留 " + n + " 份备份，最近一次在 " + (min < 1 ? "刚刚" : min + " 分钟前") + "。";
     }
 
     private static String learnText(Context c, String tid) {

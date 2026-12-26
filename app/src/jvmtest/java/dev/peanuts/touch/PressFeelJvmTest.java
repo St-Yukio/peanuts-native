@@ -20,7 +20,7 @@ public final class PressFeelJvmTest {
         check(own.get(0).wait == 0, "the first step waits for nothing");
         check(own.get(1).strength == 100 && own.get(1).wait == PressFeel.MAX_WAIT, "kept inside the limits");
         check(PressFeel.parse(PressFeel.write(own)).size() == 4 && PressFeel.write(PressFeel.parse(PressFeel.write(own))).equals(PressFeel.write(own)), "written and read back");
-        check(PressFeel.describe(PressFeel.parse("click:100:0,tick:50:60")).equals("Click, then tick 50 % after 60 ms"), "the line under the row");
+        check(PressFeel.describe(PressFeel.parse("click:100:0,tick:50:60")).equals("点击，然后轻响 50 %，等待 60 ms"), "the line under the row");
 
         PressFeel.Step s = new PressFeel.Step(2, 50, 0);
         check(Math.abs(s.scale(1f) - 0.5f) < 1e-6 && Math.abs(s.scale(0.5f) - 0.25f) < 1e-6 && s.scale(0f) > 0, "Vibration strength scales each step");
@@ -36,7 +36,7 @@ public final class PressFeelJvmTest {
                 && PressFeel.publicEffect(PressFeel.EFFECT_TICK) == PressFeel.EFFECT_TICK, "a public one where Android refuses thud or pop");
         long[] st = PressFeel.starts(PressFeel.parse("click:100:0,tick:100:60,thud:100:0"));
         check(st[0] == 0 && st[1] == PressFeel.PREDEFINED_MS + 60 && st[2] == st[1] + PressFeel.PREDEFINED_MS, "each step after the one before and its wait");
-        check(PressFeel.name("heavy").equals("Heavy thud") && PressFeel.name(null).startsWith("The phone's key tap"), "names");
+        check(PressFeel.name("heavy").equals("重响") && PressFeel.name(null).startsWith("手机的按键手感"), "names");
         System.out.println("ok");
     }
 }

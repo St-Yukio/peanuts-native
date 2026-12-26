@@ -129,7 +129,7 @@ final class SignInPage {
             Feel.picked(x);
             Nextendo.country(a, uid, w == 0 ? null : all.get(w - 1)[0]);
             picked.run();
-        }).setNegativeButton("Cancel", null).create();
+        }).setNegativeButton(dev.peanuts.online.NextendoText.CANCEL, null).create();
         Feel.dialog(d);
         d.show();
         if (d.getWindow() != null) dev.peanuts.app.PadFocus.watch(d.getWindow());

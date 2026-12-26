@@ -20,7 +20,7 @@ APP = REPO / 'app/src'
 UI = APP / 'main/java/dev/peanuts/ui'
 SRC = [UI / 'PopupQueue.java']
 TEST = APP / 'jvmtest/java/dev/peanuts/ui/PopupQueueJvmTest.java'
-ROWS = ['Pop-ups', 'Place in games', 'Pop-up time', 'Pop-up size', 'Pop-ups at once', 'Pop-up sound']
+ROWS = ['弹窗', '在游戏中的位置', '弹窗时长', '弹窗大小', '同时弹窗数', '弹窗音效']
 
 
 def read(p):
@@ -86,7 +86,7 @@ class Wiring(unittest.TestCase):
         self.assertNotIn('mark.h + gap', p, 'the pop-ups do not make room for the mark')
         mark = p[p.index('private static final class Mark'):]
         self.assertNotIn('frame(', mark, 'the mark has no line')
-        self.assertIn('setContentDescription("Weak connection")', p, 'TalkBack says the mark once')
+        self.assertIn('setContentDescription("网络不佳")', p, 'TalkBack says the mark once')
 
     def test_launcher_look(self):
         # in the launcher Peanuts' own look (David 2026-12-05: look A, pills that join into one shape, a top size per device; E2-E4 as recommended)
@@ -110,16 +110,16 @@ class Wiring(unittest.TestCase):
         self.assertIn('int n = PopupQueue.samples(p == null ? 1 : p.max, SAMPLE_TEXT.length);', p,
                       "the sample: one at a time plays one, more at once plays as many as come at once here and one that waits")
         self.assertIn('"sample" + i, false, false);', p, "the samples are the launcher's pills, each its own")
-        self.assertIn('"This one waited its turn"', p)
+        self.assertIn('"这一条在排队等着"', p)
         self.assertIn('margin = side;', p, 'over the game as near the top or bottom edge as the sides')
         self.assertIn('wi.getInsets(WindowInsets.Type.systemBars())', p, 'clear of the system bars where they show')
-        self.assertIn('In the app they always show at the top center', read(UI / 'SettingsHelp.java'))
+        self.assertIn('在应用内则始终在顶部居中', read(UI / 'SettingsHelp.java'))
 
     def test_settings(self):
         p = read(UI / 'Popups.java')
         sec = read(UI / 'SettingsSections.java')
         helps = read(UI / 'SettingsHelp.java')
-        self.assertIn('new Group("Pop-ups", ', sec, 'a group of its own in App')
+        self.assertIn('new Group("弹窗", ', sec, 'a group of its own in App')
         for r in ROWS:
             self.assertIn('"%s"' % r, p, r)
             self.assertIn('r("%s", ' % r, sec, r)

@@ -137,7 +137,7 @@ public final class HudSettings {
     /** The lines Custom chooses from in the style that is on */
     public static String[][] lines(Context c) { int s = style(c); return s == 0 ? PILL_LINES : s == 1 ? TABLE_LINES : CLASSIC_LINES; }
     /** How many are on, "9 of 14" */
-    public static String count(Context c) { int on = 0; for (String[] l : lines(c)) if (line(c, l[0])) on++; return on + " of " + lines(c).length; }
+    public static String count(Context c) { int on = 0; for (String[] l : lines(c)) if (line(c, l[0])) on++; return on + " / 共 " + lines(c).length; }
     public static boolean line(Context c, String key) { return "tag".equals(key) ? Hud.tagOn(c) : Hud.item(c, key); }
     public static void line(Context c, String key, boolean on) {
         SharedPreferences.Editor e = prefs(c).edit();

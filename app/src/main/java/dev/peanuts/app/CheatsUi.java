@@ -73,7 +73,7 @@ final class CheatsUi {
                 new dev.peanuts.ui.Sheet(a).setTitle(a.getString(R.string.cheats_remove) + " " + f.getName() + "?")
                         .setMessage("从下次启动起，其金手指将移出游戏内面板。游戏自带文件会保留。")
                         .setPositiveButton(a.getString(R.string.cheats_remove), (x, y) -> { Cheats.remove(folder, f.getName()); again.run(); })
-                        .setNegativeButton("Cancel", null).show();
+                        .setNegativeButton(dev.peanuts.online.NextendoText.CANCEL, null).show();
                 return;
             }
             int k = w - imported.size();
@@ -82,7 +82,7 @@ final class CheatsUi {
             else if (k == 2) a.startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip")
                     .putExtra(Intent.EXTRA_TITLE, Cheats.zipName(g.titleId, new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(new Date()))), CREATE_ZIP);
             else a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), PICK_ZIP);
-        }).setNegativeButton("Close", null).show();
+        }).setNegativeButton(dev.peanuts.local.LocalText.CLOSE, null).show();
     }
 
     /** MainActivity.onActivityResult: the documents of Import cheat file…, Export cheats… and Import cheats… */

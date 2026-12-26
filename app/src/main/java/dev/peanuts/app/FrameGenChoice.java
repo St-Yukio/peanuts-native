@@ -23,10 +23,10 @@ final class FrameGenChoice {
     static int[] offered(boolean zerofgBuilt) { return zerofgBuilt ? new int[]{OFF, ZEROFG, LSFG} : new int[]{OFF, LSFG}; }
 
     /** The short name (Settings' row, the overlay) */
-    static String name(int v) { return v == ZEROFG ? "ZeroFG" : v == LSFG ? "LSFG" : "Off"; }
+    static String name(int v) { return v == ZEROFG ? "ZeroFG" : v == LSFG ? "LSFG" : dev.peanuts.online.NextendoText.OFF; }
 
     /** The words in a list of choices */
-    static String label(int v) { return v == ZEROFG ? "ZeroFG（内置）" : v == LSFG ? "LSFG（需要你的 Lossless.dll）" : "Off"; }
+    static String label(int v) { return v == ZEROFG ? "ZeroFG（内置）" : v == LSFG ? "LSFG（需要你的 Lossless.dll）" : dev.peanuts.online.NextendoText.OFF; }
 
     static String[] labels(boolean zerofgBuilt) {
         int[] o = offered(zerofgBuilt);

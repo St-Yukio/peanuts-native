@@ -408,10 +408,10 @@ public final class Profile {
         String r = scalePick(choice);
         if (r == null || r.startsWith(choice + "=")) return name;
         String c = r.substring(0, r.indexOf('='));
-        return size(c) == null ? name : name + " \u00b7 draws " + c + " here";
+        return size(c) == null ? name : name + " · 本机实际绘制 " + c;
     }
 
-    static final String[] MODE_NAMES = {"Docked", "Handheld"};
+    static final String[] MODE_NAMES = {"主机", "掌机"};
 
     /**
      * The two-choice form of Game resolution: a game whose graphics_scale rows are one console row and one handheld row, both sizes (the game's docked and handheld
@@ -633,10 +633,9 @@ public final class Profile {
             if (titleId != null && titleId.startsWith("01") && p.titleId.startsWith("04")) { other = p; break; }   // only a Switch 2 Edition (04... beside 01...) asks for an Edition upgrade re-dump; a Switch 1 multi-program application's other program does not
         }
         if (other != null)   // a dump of the game alone, whose other program (a Switch 2 Edition) this APK runs: say what the dump lacks (Pack.playableIdOf)
-            return "These game files hold only the Switch game. This app version runs " + other.name + ", which they do not hold. Dump the game again with its "   // build text in the player's words (0.1.8)
-                    + "Nintendo Switch 2 Edition upgrade, then add the new game files.";
+            return "这些游戏文件只包含 Switch 版游戏。本应用版本运行的是" + other.name + "，但这些文件中并未包含它。请连同其Nintendo Switch 2 Edition 升级内容重新转储游戏，然后添加新的游戏文件。";
         String notAdded = kitNotAdded(titleId);   // a game the build kit index names and does not add (a profile with code): say why
-        if (notAdded != null) return "This app version does not include " + (name == null || name.isEmpty() || name.equals(titleId) ? "this game, " + titleId : name) + ": " + notAdded + ".";
+        if (notAdded != null) return "此应用版本不包含 " + (name == null || name.isEmpty() || name.equals(titleId) ? "这款游戏 " + titleId : name) + "：" + notAdded + "。";
         return notIncluded(titleId, name);
     }
 

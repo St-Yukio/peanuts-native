@@ -216,7 +216,7 @@ final class Pack {
             }
             if (bank.length != 5 || !pack.titleId.equals(prof.titleId) || !java.util.Arrays.asList(pack.modules).contains("main")
                     || !bank[1].equals(BuildCheck.builds(pack).get("main")) || pack.program != Profile.program(prof.titleId))
-                return "This pack is not for the registered guest Vulkan shader build.";
+                return "此游戏包与已登记的 guest Vulkan 着色器构建不匹配。";
             try (RandomAccessFile f = new RandomAccessFile(new File(dir, "main.patched.bin"), "r")) {
                 long at = Long.parseLong(bank[2], 16), left = Long.parseLong(bank[3], 16);
                 if (at < 0 || left <= 0 || at > f.length() - left) return "guest Vulkan 着色器区块不在重写后的 main 范围内。";
@@ -299,7 +299,7 @@ final class Pack {
                     r.readFully(h);
                     st.put("inputs", new String(h, 56, 16, StandardCharsets.US_ASCII).replace("\0", "").trim());
                 } catch (IOException e2) {
-                    return "The pack's shader library (" + lib + ") cannot be read: " + e2.getMessage();
+                    return "该游戏包的着色器库（" + lib + "）无法读取：" + e2.getMessage();
                 }
             }
             if (inputs.equals(st.get("inputs"))) return null;
@@ -351,7 +351,7 @@ final class Pack {
 
     static Pack read(File dir) throws IOException {
         File f = new File(dir, "pack.tsv");
-        if (!f.isFile()) throw new IOException(dir + " has no pack.tsv");
+        if (!f.isFile()) throw new IOException(dir + " 没有 pack.tsv");   // fork-i18n-ok: names pack.tsv
         Map<String, List<String>> rows = new LinkedHashMap<>();
         for (String line : Files.readAllLines(f.toPath(), StandardCharsets.UTF_8)) {
             int t = line.indexOf('\t');

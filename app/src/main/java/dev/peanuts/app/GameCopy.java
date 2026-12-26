@@ -86,9 +86,9 @@ final class GameCopy {
                 }
                 File dest = new File(games, name), part = CopyPlan.partOf(dest);
                 partF = part;
-                if (dest.exists()) throw new IOException("a copy named " + name + " is already in the app (" + dest + "): remove that game with its copy first, or pick it there");
+                if (dest.exists()) throw new IOException("已有名为 " + name + " 的副本（" + dest + "）：请先移除该游戏及其副本，或直接在该游戏处选用");
                 long total = 0; for (Item i : items) total += Math.max(0, i.size);
-                if (!games.isDirectory() && !games.mkdirs()) throw new IOException("cannot make " + games);
+                if (!games.isDirectory() && !games.mkdirs()) throw new IOException("无法创建 " + games);
                 String fit = CopyPlan.fits(total, games.getUsableSpace());
                 if (fit != null) throw new IOException(fit);
                 deleteTree(part);   // a copy of this name cut before
@@ -96,18 +96,18 @@ final class GameCopy {
                 for (Item i : items) {
                     File out = tree ? new File(part, i.rel) : part;
                     File parent = out.getParentFile();
-                    if (parent != null && !parent.isDirectory() && !parent.mkdirs()) throw new IOException("cannot make " + parent);
+                    if (parent != null && !parent.isDirectory() && !parent.mkdirs()) throw new IOException("无法创建 " + parent);
                     try (InputStream in = cr.openInputStream(i.uri); OutputStream o = new FileOutputStream(out)) {
-                        if (in == null) throw new IOException("cannot open " + i.rel);
+                        if (in == null) throw new IOException("无法打开 " + i.rel);
                         for (int n; (n = in.read(buf)) > 0;) {
-                            if (cancel[0]) throw new IOException("stopped");
+                            if (cancel[0]) throw new IOException("已停止");
                             o.write(buf, 0, n);
                             copied += n;
                             if (copied - shown > (64L << 20)) { shown = copied; String s = progress(name, copied, total, i.rel); a.runOnUiThread(() -> t.setText(s)); }
                         }
                     }
                 }
-                if (!part.renameTo(dest)) throw new IOException("cannot rename " + part + " to " + dest);
+                if (!part.renameTo(dest)) throw new IOException("无法重命名 " + part + " 至 " + dest);
                 done = dest;
                 Prefs.of(a).edit().putString("copied_from_" + dest.getName(), u.toString()).commit();   // where the copy came from (a later copy can read it again)
             } catch (IOException | RuntimeException e) {
@@ -141,7 +141,7 @@ final class GameCopy {
         try (Cursor c = cr.query(kids, cols, null, null, null)) {
             if (c == null) throw new IOException("该文件夹" + (rel.isEmpty() ? "无法列出 " : rel));
             while (c.moveToNext()) {
-                if (cancel[0]) throw new IOException("stopped");
+                if (cancel[0]) throw new IOException("已停止");
                 String id = c.getString(0), n = CopyPlan.safeName(c.getString(1)), mime = c.getString(2);
                 if (n == null) throw new IOException("已停止" + (rel.isEmpty() ? "位于 " : rel) + " 的某个文件，其名称应用无法使用：" + c.getString(1));
                 String r = rel.isEmpty() ? n : rel + "/" + n;

@@ -149,13 +149,13 @@ final class SessionCard {
                 n.setClassName("android.widget.Switch");
                 n.setCheckable(true);
                 n.setChecked(device[0]);
-                n.setContentDescription("Show my device");
+                n.setContentDescription("显示我的设备");
             }
         });
         who.setOnClickListener(x -> { MenuFeel.select(x); device[0] = !device[0]; on.set(device[0]); draw.run(); });
         foot.addView(who, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Look.dp(a, 42)));
         foot.addView(new android.widget.Space(a), new LinearLayout.LayoutParams(0, 1, 1));
-        TextView close = pill(a, "Close", false), save = pill(a, "Save picture", false), share = pill(a, "Share", true);
+        TextView close = pill(a, "关闭", false), save = pill(a, "保存图片", false), share = pill(a, "分享", true);
         Drawable icon = Look.line(a, "share");
         if (icon != null) {
             icon.setTint(Look.ON_YELLOW);
@@ -184,7 +184,7 @@ final class SessionCard {
                 boolean ok;
                 try (FileOutputStream o = new FileOutputStream(to)) { ok = b.compress(Bitmap.CompressFormat.PNG, 100, o); } catch (IOException e) { ok = false; }
                 boolean done = ok;
-                x.post(() -> { if (done) PeanutsTab.send(a, to, "image/png", "Share the session card"); else share.setText("Not shared"); });
+                x.post(() -> { if (done) PeanutsTab.send(a, to, "image/png", "分享会话卡片"); else share.setText("未分享"); });
             }, "peanuts-session-card").start();
         });
         android.app.Dialog d = Pop.bare(a, all, share);

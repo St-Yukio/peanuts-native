@@ -529,7 +529,7 @@ public final class MainActivity extends Activity {
         boolean ov = Prefs.overlay(this);
         if (overlayRow.toggle.isChecked() != ov) overlayRow.toggle.setChecked(ov);
         int level = dev.peanuts.overlay.HudSettings.level(this);
-        overlayRow.value(ov ? "开 · " + dev.peanuts.overlay.HudSettings.count(this).replace(" of ", " / 共 ") + " 项" : "关");
+        overlayRow.value(ov ? "开 · " + dev.peanuts.overlay.HudSettings.count(this) + " 项" : "关");
         resRow.value(resLabel());
         capRow.value(capLabel(Prefs.fpsCap(this)));
         upsRow.value(GameUpscaler.MODES[GameUpscaler.mode(this)]);

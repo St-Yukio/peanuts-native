@@ -90,7 +90,7 @@ public final class LayoutChoice {
         ScrollView list = new ScrollView(a);   // a short screen: the cards scroll between the title and Later
         list.addView(cards);
         box.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));   // the one to shrink
-        TextView later = PUi.text(a, "Later", 15, R.color.pn_accent, 700);
+        TextView later = PUi.text(a, dev.peanuts.online.NextendoText.LATER, 15, R.color.pn_accent, 700);
         int lh = Math.round(16 * dp), lv = Math.round(10 * dp);
         later.setPadding(lh, lv, lh, lv);
         later.setBackground(PUi.ripple(a, PUi.round(android.graphics.Color.TRANSPARENT, 99 * dp, 0, 0)));

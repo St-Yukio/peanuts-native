@@ -247,7 +247,7 @@ final class ShaderLibs {
      */
     static String updatingText(Locale l, long done, long total, String eta, boolean paused) {
         String count = total > 0 ? String.format(l, " %,d / %,d", Math.min(done, total), total) : "";
-        return (paused ? "Ready · shader update paused" : "Ready · updating shaders") + count + (!paused && eta != null && !eta.isEmpty() ? " · " + eta : "");
+        return (paused ? "已就绪 · 着色器更新已暂停" : "就绪 · 正在更新着色器") + count + (!paused && eta != null && !eta.isEmpty() ? " · " + eta : "");
     }
 
     /** What a time says while the count of shaders is not known: 0 is Profile.shaderTotal of a game a .pnk kit adds (PnkStore.overlayIndex), not a game without shaders */

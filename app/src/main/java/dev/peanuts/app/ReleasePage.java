@@ -54,23 +54,23 @@ final class ReleasePage {
         LinearLayout head = Ui.add(content, Ui.card(a), 8);
         head.addView(Ui.heading(a, "版本 " + UpdateCheck.text(u.version) + " 现已可用"));
         Ui.add(head, Ui.body(a, "你目前的版本是 " + have + "。覆盖安装即可：存档、游戏包和设置都会保留。"), 4);
-        Ui.add(head, Ui.small(a, u.apk.name + " · " + UpdateCheck.mb(u.apk.size) + " · from " + u.release.source.name), 8);
+        Ui.add(head, Ui.small(a, u.apk.name + " · " + UpdateCheck.mb(u.apk.size) + " · 来自 " + u.release.source.name), 8);
 
         List<ReleaseNotes.Block> blocks = ReleaseNotes.parse(u.release.body);
-        Ui.add(content, Ui.section(a, "What's new"), Ui.SECTION_GAP);
+        Ui.add(content, Ui.section(a, "更新内容"), Ui.SECTION_GAP);
         LinearLayout notes = Ui.add(content, Ui.card(a), 8);
         fill(a, notes, blocks, u.release.source);
-        if (notes.getChildCount() == 0) notes.addView(Ui.small(a, "This release has no notes."));
+        if (notes.getChildCount() == 0) notes.addView(Ui.small(a, "此版本没有更新说明。"));
 
         View line = new View(a);
         line.setBackgroundColor(Ui.col(a, R.color.pn_card_stroke));
         root.addView(line, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(a, 1)));
         LinearLayout bar = Ui.row(a);
         bar.setBackgroundColor(Ui.col(a, R.color.pn_bg));
-        bar.addView(Ui.button(a, "Later", Ui.Kind.TONAL, v -> close.run()), Ui.weight());
+        bar.addView(Ui.button(a, dev.peanuts.online.NextendoText.LATER, Ui.Kind.TONAL, v -> close.run()), Ui.weight());
         View gap = new View(a);
         bar.addView(gap, new LinearLayout.LayoutParams(Ui.dp(a, 12), 1));
-        bar.addView(Ui.button(a, "Update", Ui.Kind.PRIMARY, v -> { close.run(); onUpdate.run(); }), Ui.weight());
+        bar.addView(Ui.button(a, "更新", Ui.Kind.PRIMARY, v -> { close.run(); onUpdate.run(); }), Ui.weight());
         bar.setOnApplyWindowInsetsListener((v, in) -> {
             android.graphics.Insets i = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
             int w = a.getResources().getDisplayMetrics().widthPixels;
@@ -119,7 +119,7 @@ final class ReleasePage {
 
     private static void picture(Activity a, LinearLayout card, ReleaseNotes.Block b, UpdateCheck.Source source) {
         String alt = b.text.isEmpty() ? null : b.text;
-        TextView hold = Ui.small(a, alt != null ? alt : "Loading picture…");
+        TextView hold = Ui.small(a, alt != null ? alt : "图片加载中…");
         hold.setGravity(Gravity.CENTER);
         hold.setMinHeight(Ui.dp(a, 96));
         hold.setPadding(Ui.dp(a, 12), Ui.dp(a, 12), Ui.dp(a, 12), Ui.dp(a, 12));
@@ -156,7 +156,7 @@ final class ReleasePage {
         ImageView v = new ImageView(a);
         v.setImageBitmap(pic.bitmap);
         v.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        v.setContentDescription(alt != null ? alt : "Picture from the release notes");
+        v.setContentDescription(alt != null ? alt : "更新说明中的图片");
         float r = Ui.dp(a, 12);
         v.setOutlineProvider(new ViewOutlineProvider() {
             @Override public void getOutline(View view, Outline o) { o.setRoundRect(0, 0, view.getWidth(), view.getHeight(), r); }

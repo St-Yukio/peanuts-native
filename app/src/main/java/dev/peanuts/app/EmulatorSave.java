@@ -141,13 +141,13 @@ final class EmulatorSave {
         if (l != null) for (File f : l) if (f.isFile()) return null;
         String pick = "：请选择模拟器对应用户目录中名为 " + titleId + " 的文件夹";
         if (look.unoffered > 0) return "该文件夹中的本游戏目录（" + titleId + "）仅含设备存档或为空，没有用户存档" + pick;
-        return "该文件夹包含另外 " + look.others + " 款游戏的存档，但没有本游戏（" + (look.others == 1 ? "" : "s") + "）的存档" + titleId + ")" + pick;
+        return "该文件夹包含另外 " + look.others + " 款游戏的存档，但没有本游戏（" + titleId + "）的存档" + pick;
     }
 
     /** A row of the list the player picks from */
     static String label(Found f) {
         String who = f.user.isEmpty() ? "存档" : "用户 " + f.user.substring(0, 8).toUpperCase(Locale.ROOT) + "…";
-        return who + "\n" + f.files + (f.files == 1 ? " file, " : " files, ") + SaveStore.size(f.bytes)
-                + (f.newest > 0 ? ", last saved " + new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT).format(new Date(f.newest)) : "");
+        return who + "\n" + f.files + " 个文件，" + SaveStore.size(f.bytes)
+                + (f.newest > 0 ? "，最近保存于 " + new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT).format(new Date(f.newest)) : "");
     }
 }

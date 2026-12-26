@@ -100,7 +100,7 @@ public final class EmulatorSaveJvmTest {
         }
         l = EmulatorSave.look(new File(t, "tree"), BOTW);
         check(l.found.size() == 1 && l.found.get(0).user.equals(A), "an empty folder of the game is not offered");
-        check(EmulatorSave.label(l.found.get(0)).startsWith("User F255133E…\n1 file, ") && EmulatorSave.label(l.found.get(0)).contains("last saved 1970-01-1"), "label: " + EmulatorSave.label(l.found.get(0)));
+        check(EmulatorSave.label(l.found.get(0)).startsWith("用户 F255133E…\n1 个文件，") && EmulatorSave.label(l.found.get(0)).contains("最近保存于 1970-01-1"), "label: " + EmulatorSave.label(l.found.get(0)));
         File nand = new File(t, "nand");
         write(new File(nand, "nand/user/save/0000000000000000/" + A + "/" + TOTK + "/option.sav"), "n", 0);
         check(EmulatorSave.look(nand, TOTK).found.size() == 1, "under nand/ too");
@@ -108,7 +108,7 @@ public final class EmulatorSaveJvmTest {
         // a user's folder without this game: refused, with the folder to pick; a folder with files of its own is not
         l = EmulatorSave.look(user, "0100000000010000");
         String why = EmulatorSave.refuse(user, l, "0100000000010000");
-        check(l.found.isEmpty() && why != null && why.contains("3 other games") && why.contains("0100000000010000"), "other games only: refused: " + why);
+        check(l.found.isEmpty() && why != null && why.contains("另外 3 款游戏") && why.contains("0100000000010000"), "other games only: refused: " + why);
         write(new File(own, "0100152000022000/x"), "x", 0);
         l = EmulatorSave.look(own, TOTK);
         check(EmulatorSave.refuse(own, l, TOTK) == null, "a save with a folder that looks like a title ID, and files of its own, is still taken");
@@ -140,7 +140,7 @@ public final class EmulatorSaveJvmTest {
         for (File from : new File[] {new File(t, "devonly"), dev}) {
             l = EmulatorSave.look(from, BOTW);
             why = EmulatorSave.refuse(from, l, BOTW);
-            check(l.found.isEmpty() && l.unoffered == 1 && why != null && why.contains("device save") && why.contains(BOTW), "the device save alone is refused, from " + from.getName() + ": " + why);
+            check(l.found.isEmpty() && l.unoffered == 1 && why != null && why.contains("仅含设备存档") && why.contains(BOTW), "the device save alone is refused, from " + from.getName() + ": " + why);
         }
         sc = EmulatorSave.scan(new FileNode(new File(t, "devonly")), BOTW);
         check(sc.narrow(), "the device save alone: the narrow copy");

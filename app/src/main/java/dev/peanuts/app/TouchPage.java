@@ -421,7 +421,7 @@ public final class TouchPage extends Activity {
         Runnable[] build = new Runnable[1];
         build[0] = () -> {
             box.removeAllViews();
-            box.text("最多 " + PressFeel.MAX_STEPS + " 步，每次按下依次播放。每一种手感如何由手机的振动马达决定。");
+            box.text("最多 4 步，每次按下依次播放。每一种手感如何由手机的振动马达决定。");
             for (int i = 0; i < steps.size(); i++) {
                 int[] s = steps.get(i);
                 int at = i;

@@ -452,8 +452,8 @@ public final class GameMenu extends FrameLayout {
         long t = startedAt.getAsLong();
         if (t <= 0) return "";
         long min = (android.os.SystemClock.elapsedRealtime() - t) / 60000;
-        if (min < 1) return "Just started";
-        if (min < 60) return "Playing for " + min + " min";
-        return "Playing for " + (min / 60) + " h" + (min % 60 > 0 ? " " + (min % 60) + " min" : "");
+        if (min < 1) return "刚开始玩";
+        if (min < 60) return "已玩 " + min + " 分钟";
+        return "已玩 " + (min / 60) + " 小时" + (min % 60 > 0 ? " " + (min % 60) + " 分钟" : "");
     }
 }

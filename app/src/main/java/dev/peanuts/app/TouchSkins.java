@@ -97,7 +97,7 @@ public final class TouchSkins extends Activity {
             thumb(row, s);
             list.addView(row.view);
         }
-        LinearLayout add = TouchPage.card(this, rows, "Add");
+        LinearLayout add = TouchPage.card(this, rows, "添加");
         add.addView(TouchPage.row(this, "download", "导入皮肤（.zip）", "从本机选择包含 skin.json 和按钮图片的 .zip 皮肤包", v -> startActivityForResult(
                 new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), IMPORT)).view);
         preview.reload();
@@ -119,10 +119,10 @@ public final class TouchSkins extends Activity {
 
     private void sheet(SkinZip.Skin s) {
         new dev.peanuts.ui.Sheet(this).setTitle(s.name).setMessage(PUi.joined(s.parts()))
-                .setPositiveButton("Use", (d, b) -> use(s.folder))
-                .setNeutralButton("Delete", (d, b) -> Ui.confirmDanger(this, "Delete " + s.name + "?",
-                        "The skin goes from this device. Where it was in use, the controls get the default look again, and a game the skin for all games.", "Delete", () -> delete(s)))
-                .setNegativeButton("Cancel", null).show();
+                .setPositiveButton("使用", (d, b) -> use(s.folder))
+                .setNeutralButton("删除", (d, b) -> Ui.confirmDanger(this, "删除 " + s.name + "？",
+                        "将从本机删除此皮肤。正在使用它的位置会恢复默认样式，单个游戏会改回沿用全局皮肤。", "删除", () -> delete(s)))
+                .setNegativeButton("取消", null).show();
     }
 
     /** A skin's folder in use here ("" the default look; null on a game's page: as for all games) */
@@ -202,14 +202,14 @@ public final class TouchSkins extends Activity {
         catch (IOException e) {
             android.util.Log.w("nxnative", "on-screen controls: skin not kept: " + e);
             SkinZip.discard(root);
-            failed("It could not be kept on this device (" + e.getMessage() + ").");
+            failed("无法保存到本机（" + e.getMessage() + "）。");
             return;
         }
         use(s.folder);
-        dev.peanuts.ui.Toasts.makeText(this, s.name + " imported and in use", android.widget.Toast.LENGTH_SHORT).show();
+        dev.peanuts.ui.Toasts.makeText(this, "已导入并启用皮肤：" + s.name, android.widget.Toast.LENGTH_SHORT).show();
     }
 
     private void failed(String why) {
-        new dev.peanuts.ui.Sheet(this).setTitle("The skin was not imported").setMessage(why + " Nothing was changed.").setPositiveButton("OK", null).show();
+        new dev.peanuts.ui.Sheet(this).setTitle("未能导入皮肤").setMessage(why + " 未作任何更改。").setPositiveButton("确定", null).show();
     }
 }

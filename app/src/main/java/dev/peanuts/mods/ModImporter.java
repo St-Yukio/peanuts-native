@@ -112,7 +112,7 @@ public final class ModImporter {
                     : displayName != null && !displayName.isBlank() ? displayName : staging.getName();
             String name = ModStore.freeName(modsRoot, titleId, preferred);
             File made = new File(ModStore.gameDir(modsRoot, titleId), name);
-            if (!made.mkdirs()) throw new IOException("could not create " + made);
+            if (!made.mkdirs()) throw new IOException("无法创建 " + made);
             dest = made;
             // Marked until it is complete: a process that ends in the middle of the copy (GBs, minutes) leaves a folder no list shows (it has no mod.json yet),
             // and ModStore.sweepDeleted knows it by this file
@@ -396,8 +396,8 @@ public final class ModImporter {
             for (String n : named) if (n.length() == 16 ? game.startsWith(n) : build32(n).equals(game)) return null;
         }
         String main = gameBuilds.containsKey("main") ? gameBuilds.get("main") : gameBuilds.values().iterator().next();
-        return "这个 mod 是另一个游戏或另一个版本的：它的补丁对应构建 " + build32(named.get(0)).substring(0, 16)
-                + "，而本游戏的构建是 " + build32(main).substring(0, 16) + "。未安装。请使用为本游戏和版本制作的 Mod。";
+        return "此 Mod 属于其他游戏或本游戏的其他版本：其补丁针对构建版本 " + build32(named.get(0)).substring(0, 16)
+                + "，而本游戏的构建版本为 " + build32(main).substring(0, 16) + "。未安装。请使用为本游戏和版本制作的 Mod。";
     }
 
     private static void addIpsBuilds(File dir, List<String> out) {

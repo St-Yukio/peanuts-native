@@ -62,7 +62,7 @@ public final class PlayersTab extends LinearLayout {
     }
 
     /** The online players' heading (the card's own words would need Nextendo's classes here) */
-    static final String PLAYING_WITH = "Playing with you";
+    static final String PLAYING_WITH = "与你同玩";
 
     private final Consumer<View> style;
     private final Card card;
@@ -321,7 +321,7 @@ public final class PlayersTab extends LinearLayout {
                 .setTitle(LocalText.CODE_BUTTON)
                 .setView(pad)
                 .setPositiveButton(LocalText.JOIN_BUTTON, (x, w) -> typed(in.getText().toString()))
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(dev.peanuts.online.NextendoText.CANCEL, null)
                 .create();
         in.setOnEditorActionListener((v, action, e) -> {
             if (action != EditorInfo.IME_ACTION_GO) return false;
@@ -430,7 +430,7 @@ public final class PlayersTab extends LinearLayout {
         LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
         hl.leftMargin = Look.dp(c, 12);
         card.addView(hint, hl);
-        StringBuilder spelled = new StringBuilder("Room code");
+        StringBuilder spelled = new StringBuilder("房间码");
         for (char ch : code.toCharArray()) spelled.append(' ').append(ch);   // read out one character at a time
         card.setContentDescription(spelled + ". " + LocalText.CODE_FOR);
         card.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
@@ -551,8 +551,8 @@ public final class PlayersTab extends LinearLayout {
             }
         };
         b.setOrientation(HORIZONTAL);
-        TextView cancel = button(c, "Cancel", Look.TEXT, v -> cancel());
-        TextView remove = button(c, "Remove", Look.BAD, v -> remove(w));
+        TextView cancel = button(c, "取消", Look.TEXT, v -> cancel());
+        TextView remove = button(c, "移除", Look.BAD, v -> remove(w));
         cancel.setTag("cancel");
         remove.setTag("remove");
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(0, Look.dp(c, 40), 1);

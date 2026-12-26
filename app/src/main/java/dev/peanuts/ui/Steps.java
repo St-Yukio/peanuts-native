@@ -54,7 +54,7 @@ final class Steps {
         if (note != null) box.add(PUi.small(a, note), 12);
         Sheet s = new Sheet(a).icon(icon).setTitle(title).setView(box);
         s.setCancelable(false);
-        if (cancel != null) s.setNegativeButton("Cancel", (d, w) -> { closed = true; cancel.run(); });
+        if (cancel != null) s.setNegativeButton(dev.peanuts.online.NextendoText.CANCEL, (d, w) -> { closed = true; cancel.run(); });
         dialog = s.show();
         to(0);
     }

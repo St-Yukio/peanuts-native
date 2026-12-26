@@ -85,7 +85,7 @@ public final class InGamePanel {
         if (dev.peanuts.companion.Companion.inMenu(a)) {
             companionRow = new GameMenu.Item("display", "双屏伴侣", false, () -> {
                 String why = dev.peanuts.companion.Companion.notHere(a);
-                companionRow.value(why, "Did not load".equals(why));   // on the TV or still loading is no fault
+                companionRow.value(why, "未加载".equals(why));   // on the TV or still loading is no fault   // fork-i18n-ok: display label from Companion.notHere
                 if (why != null) return;
                 SidePanel open = one();
                 if (open != null) open.close();   // one menu at the right: Game's rows show this row as it is
@@ -561,7 +561,7 @@ public final class InGamePanel {
                 try { b = SaveStore.backupRunning(save, to, SaveUi.stamp()); err = null; }
                 catch (IOException | RuntimeException e) {
                     err = String.valueOf(e.getMessage());
-                    if (err.contains("no save folder")) break;   // else a Commit may have met the copy part way (a file it moved away): the copy only reads, so again
+                    if (err.contains("没有含文件的存档文件夹")) break;   // else a Commit may have met the copy part way (a file it moved away): the copy only reads, so again   // fork-i18n-ok: matches SaveStore message
                     try { Thread.sleep(400); } catch (InterruptedException ie) { break; }
                 }
             }
@@ -573,8 +573,8 @@ public final class InGamePanel {
                 backingUp = false;
                 if (done != null) { backupRow.value("刚刚", false); return; }
                 backupRow.value("尚未备份", true);
-                menu.note(why.contains("no save folder") ? "此游戏还没有存档。"
-                        : why.contains("changed while") ? "复制过程中游戏仍在写入存档。请稍后重试。"
+                menu.note(why.contains("没有含文件的存档文件夹") ? "此游戏还没有存档。"   // fork-i18n-ok: matches SaveStore message
+                        : why.contains("复制期间存档") ? "复制过程中游戏仍在写入存档。请稍后重试。"   // fork-i18n-ok: matches SaveStore message
                         : "备份未完成。过程中只读取了存档，未做任何改动。", true);
             });
         }, "peanuts-menu-backup").start();

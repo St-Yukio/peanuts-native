@@ -81,8 +81,8 @@ public final class TouchColors extends Activity {
         LinearLayout mine = TouchPage.card(this, rows, "我的配色");
         for (Map.Entry<String, ControlsDoc.Look> e : designs().entrySet())
             mine.addView(TouchPage.row(this, "prism", e.getKey(), null, v -> new dev.peanuts.ui.Sheet(this).setTitle(e.getKey())
-                    .setPositiveButton("Use", (d, b) -> use(e.getValue()))
-                    .setNeutralButton("Delete", (d, b) -> Ui.confirmDanger(this, "Delete " + e.getKey() + "?", "The design goes. The colors in use stay.", "Delete", () -> {
+                    .setPositiveButton("使用", (d, b) -> use(e.getValue()))
+                    .setNeutralButton("删除", (d, b) -> Ui.confirmDanger(this, "删除 " + e.getKey() + "?", "这套配色会被删除，正在使用的颜色保留。", "删除", () -> {
                         LinkedHashMap<String, ControlsDoc.Look> ds = designs();
                         ds.remove(e.getKey());
                         prefs().edit().putString("designs", Colors.writeDesigns(ds)).commit();

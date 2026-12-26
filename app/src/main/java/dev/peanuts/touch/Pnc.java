@@ -387,7 +387,7 @@ public final class Pnc {
             if (n.toLowerCase(Locale.ROOT).endsWith(".touch.json")) profiles.put(n, text(e.getValue()));
             else if (e.getKey().startsWith("prefs/")) prefs.append(text(e.getValue()));
         }
-        if (profiles.isEmpty()) throw new IllegalArgumentException("This ARMSX2 backup has no touch profile.");
+        if (profiles.isEmpty()) throw new IllegalArgumentException("这个 ARMSX2 备份里没有触控配置。");
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("<string name=\"touch\\.active\">([^<]*)</string>").matcher(prefs);
         String active = m.find() ? xml(m.group(1)) : null, pick = null;
         Map<String, String> named = new LinkedHashMap<>();
@@ -418,7 +418,7 @@ public final class Pnc {
     private static void version2(Bundle b, Map<String, byte[]> entries) {
         if (b.layout != null || b.whole) throw twoLayouts();
         Object root;
-        try { root = Json.read(text(entries.get(ENTRY))); } catch (IllegalArgumentException e) { throw damaged("its controls.json is not readable"); }
+        try { root = Json.read(text(entries.get(ENTRY))); } catch (IllegalArgumentException e) { throw damaged("它的 controls.json 读不出来"); }
         if (!(root instanceof Map) || !ControlsDoc.FORMAT.equals(((Map<?, ?>) root).get("format"))) throw new IllegalArgumentException("这个文件不是屏幕控制器布局。");
         Map<?, ?> m = (Map<?, ?>) root;
         Object v = m.get("version");

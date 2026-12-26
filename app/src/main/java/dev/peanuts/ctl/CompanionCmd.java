@@ -113,7 +113,7 @@ final class CompanionCmd {
             return;
         }
         Installer.install(it, root, c.getCacheDir(), (what, done, total) -> { }, null, c);   // downloads, checks the digest and the runtime version; refuses while a game runs
-        res.ok((have == null ? "已安装 " : "Updated ") + it.packageName + (have == null ? " " : " " + have + " to ") + it.version + ".")
+        res.ok((have == null ? "已安装 " : "Updated ") + it.packageName + (have == null ? " " : " " + have + " 至 ") + it.version + ".")
                 .put("package", it.packageName).put("version", it.version).put("was", have).put("changed", true);
     }
 }

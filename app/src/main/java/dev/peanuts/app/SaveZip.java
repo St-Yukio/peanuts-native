@@ -112,9 +112,9 @@ final class SaveZip {
         for (Map.Entry<String, String> e : want.entries.entrySet()) {
             String v = got.get(e.getKey());
             if (v == null) return e.getKey() + " 缺失";
-            if (!v.equals(e.getValue())) return e.getKey() + " differs";
+            if (!v.equals(e.getValue())) return e.getKey() + " 不一致";
         }
-        for (String k : got.keySet()) if (!want.entries.containsKey(k)) return k + " is extra";
+        for (String k : got.keySet()) if (!want.entries.containsKey(k)) return k + " 多余";
         return null;
     }
 
@@ -137,7 +137,7 @@ final class SaveZip {
 
     /** Unpacks a zip into stage (made, empty); refuses zip slip and more than MAX_FILES files or MAX_BYTES bytes. Returns the number of files */
     static int unpack(InputStream zip, File stage) throws IOException {
-        if (!stage.isDirectory() && !stage.mkdirs()) throw new IOException("cannot make " + stage);
+        if (!stage.isDirectory() && !stage.mkdirs()) throw new IOException("无法创建 " + stage);
         String root = stage.getCanonicalPath() + File.separator;
         ZipInputStream z = new ZipInputStream(zip);
         byte[] buf = new byte[1 << 16];
@@ -146,24 +146,24 @@ final class SaveZip {
         for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
             String rel = safeName(e.getName());
             File f = new File(stage, rel);
-            if (!f.getCanonicalPath().startsWith(root)) throw new IOException("the zip has an entry outside its folder (" + e.getName() + "), so nothing of it is imported");
+            if (!f.getCanonicalPath().startsWith(root)) throw new IOException("该 zip 中有条目位于其文件夹之外（" + e.getName() + "），因此不会导入任何内容");
             if (e.isDirectory()) {
-                if (!f.isDirectory() && !f.mkdirs()) throw new IOException("cannot make " + f);
+                if (!f.isDirectory() && !f.mkdirs()) throw new IOException("无法创建 " + f);
                 continue;
             }
-            if (++files > MAX_FILES) throw new IOException("the zip has more than " + MAX_FILES + " files: it is not a save");
+            if (++files > MAX_FILES) throw new IOException("该 zip 包含的文件超过 100000 个文件：这不是存档");
             File p = f.getParentFile();
-            if (!p.isDirectory() && !p.mkdirs()) throw new IOException("cannot make " + p);
-            if (f.exists()) throw new IOException("the zip has " + rel + " twice");
+            if (!p.isDirectory() && !p.mkdirs()) throw new IOException("无法创建 " + p);
+            if (f.exists()) throw new IOException("该 zip 中有 " + rel + " 两次");
             try (OutputStream o = new FileOutputStream(f)) {
                 for (int n; (n = z.read(buf)) > 0; ) {
                     bytes += n;
-                    if (bytes > MAX_BYTES) throw new IOException("the zip unpacks to more than " + (MAX_BYTES >> 30) + " GiB: it is not a save");
+                    if (bytes > MAX_BYTES) throw new IOException("该 zip 解压后超过 4 GiB：这不是存档");
                     o.write(buf, 0, n);
                 }
             }
         }
-        if (files == 0 && list(stage).isEmpty()) throw new IOException("the zip is empty");
+        if (files == 0 && list(stage).isEmpty()) throw new IOException("该 zip 为空");
         return files;
     }
 

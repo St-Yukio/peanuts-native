@@ -398,7 +398,7 @@ public final class PnkFeedClient {
     public static synchronized FeedSnapshot syncFeed(Context c, Progress progress) {
         if (!feedAllowed(c)) {
             return new FeedSnapshot(false, "", "", 0L, 0L, Collections.emptyList(),
-                    "Remote feed downloads are turned off.");
+                    "远程套件源下载已关闭。");
         }
         return syncFeedInternal(c, progress);
     }
@@ -419,7 +419,7 @@ public final class PnkFeedClient {
             base = baseUrl(c);
             requireHttpsUrl(base);
         } catch (IllegalArgumentException e) {
-            return storeError(c, "Invalid feed URL: " + e.getMessage());
+            return storeError(c, "套件源地址无效：" + e.getMessage());
         }
 
         PnkTrust.ensure(c);
@@ -430,12 +430,12 @@ public final class PnkFeedClient {
         try {
             remoteDel = fetchOptional(base + FILE_DELEGATIONS, MAX_TRUST_BYTES, p);
         } catch (IOException e) {
-            trustNote = "delegations.toml fetch failed: " + e.getMessage();
+            trustNote = "delegations.toml 获取失败：" + e.getMessage();
         }
         try {
             remoteRev = fetchOptional(base + FILE_REVOCATIONS, MAX_TRUST_BYTES, p);
         } catch (IOException e) {
-            trustNote = (trustNote == null ? "" : trustNote + "; ") + "delegations.toml 获取失败：" + e.getMessage();
+            trustNote = (trustNote == null ? "" : trustNote + "；") + "revocations.toml 获取失败：" + e.getMessage();
         }
         if (remoteDel != null || remoteRev != null) {
             String applyErr = PnkTrust.applyRemote(c, remoteDel, remoteRev);
@@ -475,7 +475,7 @@ public final class PnkFeedClient {
                     fetchedAtMs,
                     cacheDir(c));
             if (!snap.signatureVerified || snap.error != null) {
-                return storeError(c, snap.error != null ? snap.error : "Feed verification failed.");
+                return storeError(c, snap.error != null ? snap.error : "套件源校验失败。");
             }
             prefs.edit()
                     .putLong(KEY_LAST_SERIAL, Math.max(watermark.lastSerial, snap.feedSerial))
@@ -511,7 +511,7 @@ public final class PnkFeedClient {
 
     /** One version of a kit the player chose, as fetchKitToStage: it must be one this app can use */
     public static File fetchVersionToStage(Context c, String titleId, KitVersion v, Progress progress) throws IOException {
-        if (!v.usable) throw new IOException("This version needs a newer app.");
+        if (!v.usable) throw new IOException("这个版本需要更新版本的应用。");
         File ahead = aheadFile(c, titleId, v.sha256);
         if (isKit(ahead, v.sha256)) return stageAhead(c, ahead);
         return fetchTo(PnkStore.stagingDir(c), titleId, v.downloadUrl, v.sha256, progress, PnkFeedClient::fetchHttpsToFile);
@@ -580,13 +580,13 @@ public final class PnkFeedClient {
             eval = new JSONObject(evalJson);
         } catch (JSONException e) {
             return new FeedSnapshot(false, "", "", watermark.lastSerial, fetchedAtMs,
-                    Collections.emptyList(), "Unreadable feed verification response.");
+                    Collections.emptyList(), "套件源的校验响应无法读取。");
         }
         boolean verified = eval.optBoolean("signature_verified", false);
         boolean ok = eval.optBoolean("ok", false);
         if (!verified || !ok) {
             return new FeedSnapshot(false, "", "", watermark.lastSerial, fetchedAtMs,
-                    Collections.emptyList(), eval.optString("error", "Feed signature verification failed."));
+                    Collections.emptyList(), eval.optString("error", "套件源签名校验失败。"));
         }
 
         String generatedAt = eval.optString("generated_at", "").trim();
@@ -669,13 +669,13 @@ public final class PnkFeedClient {
 
     static String checkAntiRollback(FeedWatermark watermark, long incomingSerial, String incomingGeneratedAt) {
         if (incomingSerial <= 0L) {
-            return "Feed serial must be a positive integer.";
+            return "套件源序号必须是正整数。";
         }
         Instant incomingTs;
         try {
             incomingTs = OffsetDateTime.parse(incomingGeneratedAt).toInstant();
         } catch (RuntimeException e) {
-            return "Feed timestamp is not valid RFC 3339 timestamp.";
+            return "套件源的时间戳不是有效的 RFC 3339 格式。";
         }
         if (watermark == null) return null;
         if (incomingSerial < watermark.lastSerial) {
@@ -1149,7 +1149,7 @@ public final class PnkFeedClient {
         try (InputStream in = conn.getInputStream(); OutputStream out = new FileOutputStream(dest)) {
             long contentLen = conn.getContentLengthLong();
             if (contentLen > maxBytes) {
-                throw new IOException("Archive exceeds size limit.");
+                throw new IOException("压缩包超过了大小上限。");
             }
             byte[] buf = new byte[1 << 16];
             long total = 0;
@@ -1158,13 +1158,13 @@ public final class PnkFeedClient {
                 if (progress.stopped()) throw new IOException("Download cancelled.");
                 total += n;
                 if (total > maxBytes) {
-                    throw new IOException("Archive exceeds size limit.");
+                    throw new IOException("压缩包超过了大小上限。");
                 }
                 out.write(buf, 0, n);
                 progress.at(total, contentLen);
             }
             if (total == 0) {
-                throw new IOException("Downloaded archive is empty.");
+                throw new IOException("下载到的压缩包是空的。");
             }
         } finally {
             conn.disconnect();

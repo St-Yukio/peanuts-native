@@ -176,6 +176,15 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 51s，EXIT=0；`test_kits`、`test_first_import`、`test_reimport`、`test_local_name_hint`、`test_users_page`、`test_nsp_direct_java`、`test_nsp_direct`、`test_pack_fits`、`test_pack_dlc_shaders`、`test_mod_catalog`、`test_users_online`、`test_old_kit`、`test_nsp_direct_programs`、`test_mii_import`、`test_android_hud`、`test_android_adbcontrol` 通过。
 - 覆盖率：8,204→**8,466/9,496=89.2%**（剩余 1,030 条，180 文件；剩余为拆句片段/日志/改版新增文案）。
 
+### 大文件批 14（2026-12-26）：剩余文件全量清理（92 文件改动）
+- 逐文件清理剩余 180 个文件的残留英文 UI：`SiteSend`、`ReleasePage`、`SiteLink`、`GpuDriver`、`PackImportUi`、`Popups`、`GamePictures`、`TouchSkins`、`PadMap`、`SaveZip`、`ScreenMode`、`SiteReports`、`EmulatorSave`、`ShaderLibs`、`Readiness`、`ReadinessActivity`、`StorageUi`、`StatsView`、`TouchColors`、`TouchPage`、`PnkFeedClient`、`Pack`、`Nup`、`PackZip`、`DriverZip`、`DriverFetch`、`BuildCheck`、`ModKits`、`ModBuildService`、`ModBuild`、`ModImporter`、`CheatStatus`、`ctl/Request`、`ctl/Ctl`、`CompanionCmd`、`Installer`、`UsersUi`、`PictureActivity`、`WhoPlaysActivity`、`SessionCard`、`GameMenu`、`JoinScreen`、`InGamePanel`、`Hud`、`HudSettings`、`StatsView`、`PlayersTab`、`PlayTogether`、`Profile`、`DumpLayout`、`TouchColors` 等。
+- 全局残留英文按钮清理：`CheatsUi`、`Ui`、`PUi`、`QuickButton`、`KitReport`、`KitReport`、`SettingsPage`、`StartCover`、`Steps`、`ModKitUi`、`AmiiboCard`、`LayoutChoice`、`Sheet`、`ModsSection`、`FrameGenChoice`、`PlayersTab`、`FriendsPage`、`SignInPage`、`ArrangeScreens`、`Popups` 等（Cancel/Close/OK/Done/Reset/Remove/Not now/Later/Off 等改用现有常量或中文）。
+- 逻辑同步修复：`InGamePanel`/`SaveGuard` 对 `SaveStore` 新中文消息的比较改为匹配中文（保留空存档/复制期间变化的重试判定）；`SaveStore.inside` 路径比较兼容 Windows 反斜杠（Android 行为不变）；`HudSettings.count` 直接输出 ` / 共 ` 并移除 MainActivity 的替换补丁。
+- 测试适配：`test_popups`、`test_site_link`、`test_user_saves`、`test_emulator_save`、`test_tv_screens`、`test_touch_controls`、`test_save_folder` 及对应 JVM 测试期望改中文；`EmulatorSave` 拒绝句去掉英文复数残留。
+- 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 51s，EXIT=0；`test_reimport`、`test_first_import`、`test_kits`、`test_popups`、`test_touch_controls`、`test_emulator_save`、`test_save_folder`、`test_user_saves`、`test_site_link`、`test_tv_screens`、`test_nup_extract`、`test_pack_fits`、`test_pack_dlc_shaders`、`test_profile_manifest`、`test_library_settings_busy` 等通过。
+- 覆盖率：8,466→**8,738/9,496=92.0%**（剩余 758 条，148 文件）。
+- 剩余 758 条性质：改版新增功能文案（收藏/删除模式/在线金手指库/在线 Mod 库/夜间构建/一键同步/HD 震动模块/内置套件下载/卸装载选项等，仓库无对应功能，按规则不新增功能）、常量/拆句造成的整串不命中、以及日志/内部解析串；剩余文件中已无真实英文界面文案。
+
 ## 后续清扫规则
 - 只处理当前版本已有功能的 UI 文案；改版新增功能（SyncHub/在线获取/收藏/删除模式/来源管理等）跳过。
 - 每块完成后：`scan_literals` 0/0 → `run_gradle_compile.sh` → 相关测试 → 更新本 ADR/PLAN/upstream-map/inventory → 在 `mod/c2-ui-sweep` 提交并推送；最后合并入 `mod/p1-zh`。

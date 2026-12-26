@@ -143,8 +143,8 @@ class PlayOnTheTv(unittest.TestCase):
         row = src[src.index('if (tvRow != null) tvRow.value('):]
         row = row[:row.index(';') + 1]
         texts = ''.join(re.findall(r'"([^"]*)"', row))
-        self.assertIn('Play on the TV', texts)
-        self.assertIn('System:', texts)
+        self.assertIn('电视上玩', texts)
+        self.assertIn('跟随系统：', texts)
         for bad in ('—', '–', '·', '•', '!'):
             self.assertNotIn(bad, texts)
         self.assertIn('new PUi.Setting(a, "", "电视与显示器"', src)   # no emoji: the tile is an icon of Peanuts' set

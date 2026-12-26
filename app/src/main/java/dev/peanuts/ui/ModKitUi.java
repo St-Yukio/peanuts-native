@@ -127,7 +127,7 @@ public final class ModKitUi {
                     notes.subList(from, to), true));
         }
         if (notes.isEmpty()) wrap.text("这个 Mod 套件还没有说明。");
-        android.app.AlertDialog.Builder d = PUi.sheet(a, "新内容：" + name, wrap).setNegativeButton(s.update != null ? "Later" : "Close", null);
+        android.app.AlertDialog.Builder d = PUi.sheet(a, "新内容：" + name, wrap).setNegativeButton(s.update != null ? dev.peanuts.online.NextendoText.LATER : dev.peanuts.local.LocalText.CLOSE, null);
         if (s.update != null) d.setPositiveButton("更新到 " + s.update.version, Feel.confirm((x, w) -> change.accept(s.update)));
         if (s.back != null) d.setNeutralButton("回到版本 " + s.back.version, Feel.confirm((x, w) -> change.accept(s.back)));
         d.show();

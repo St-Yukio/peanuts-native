@@ -59,7 +59,7 @@ public final class ModBuildService extends Service {
     @Override public void onCreate() {
         super.onCreate();
         nm = getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Building games with mods", NotificationManager.IMPORTANCE_LOW));
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "正在构建含 Mod 的游戏", NotificationManager.IMPORTANCE_LOW));
     }
 
     @Override public IBinder onBind(Intent intent) { return null; }
@@ -78,17 +78,17 @@ public final class ModBuildService extends Service {
         ModBuildRequest r = request(intent);
         int reqId = intent.getIntExtra(EXTRA_ID, 0);
         if (worker != null && worker.isAlive()) {
-            ModBuildPipeline.finish(reqId, false, name + " is being built with mods now. Wait for it to finish.", BuildListener.OTHER);
+            ModBuildPipeline.finish(reqId, false, name + " 正在构建含 Mod 版本，请等待其完成。", BuildListener.OTHER);
             return START_NOT_STICKY;
         }
         id = reqId;
         name = r.name == null || r.name.isEmpty() ? r.titleId : r.name;
         cancelled = false;
         try {
-            startForeground(NOTE, note(0, "Starting"), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+            startForeground(NOTE, note(0, "正在启动"), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
         } catch (RuntimeException e) {
             Log.w(TAG, "startForeground refused (modded): " + e);
-            ModBuildPipeline.finish(id, false, "Android did not let the build with mods start in the background. Open the app and try again.", BuildListener.OTHER);
+            ModBuildPipeline.finish(id, false, "Android 阻止了后台含 Mod 构建，请打开应用后重试。", BuildListener.OTHER);
             stopSelf(startId);
             return START_NOT_STICKY;
         }
@@ -113,7 +113,7 @@ public final class ModBuildService extends Service {
                 BuildLogShare.line(this, r.titleId, "build kit: " + r.titleId + " is not in the remote manifest; the installed .pnk kit builds the game");
             } else {
                 try {
-                    Kits.fetch(this, r.titleId, name, (done, total) -> progress(0, "Getting the build kit"), line -> BuildLogShare.line(this, r.titleId, line));
+                    Kits.fetch(this, r.titleId, name, (done, total) -> progress(0, "正在获取构建套件"), line -> BuildLogShare.line(this, r.titleId, line));
                 } catch (IOException e) {
                     if (!hasPnk) throw e;
                     BuildLogShare.line(this, r.titleId, "build kit: none downloaded (" + e.getMessage() + "): the installed .pnk kit of " + r.titleId + " builds the game");
@@ -140,7 +140,7 @@ public final class ModBuildService extends Service {
             if (e instanceof BuildListener.Failure) code = ((BuildListener.Failure) e).code;
             Log.w(TAG, "modded build " + name + ": " + message);
         } catch (RuntimeException e) {
-            message = "The build with mods stopped because of a problem in the app. Try again from the game's Mods section. If it stops again, share the build log with a bug report.\n" + e;
+            message = "因应用内部异常，含 Mod 构建已停止。请到游戏的「Mod 与金手指」区域重试；如再次停止，请将构建日志附在问题反馈中。\n" + e;
             Log.e(TAG, "modded build " + name, e);
         }
         long took = (System.currentTimeMillis() - started) / 1000;
@@ -165,9 +165,9 @@ public final class ModBuildService extends Service {
 
     private Notification note(int percent, String detail) {
         Intent cancel = new Intent(this, ModBuildService.class).setAction(ACTION_CANCEL);
-        Notification.Builder b = new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("Building " + name + " with mods")
+        Notification.Builder b = new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("正在构建 " + name + "（含 Mod）")
                 .setContentText(detail).setOnlyAlertOnce(true).setOngoing(true).setProgress(100, Math.max(0, Math.min(100, percent)), false)
-                .addAction(new Notification.Action.Builder(null, "Cancel", PendingIntent.getService(this, 1, cancel, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build());
+                .addAction(new Notification.Action.Builder(null, dev.peanuts.online.NextendoText.CANCEL, PendingIntent.getService(this, 1, cancel, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build());
         Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
         if (open != null) b.setContentIntent(PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         return b.build();
@@ -175,7 +175,7 @@ public final class ModBuildService extends Service {
 
     private Notification done(boolean ok, String message) {
         Notification.Builder b = new Notification.Builder(this, BuildPipeline.endChannel(nm, CHANNEL, !ok && cancelled)).setSmallIcon(ok ? android.R.drawable.stat_sys_download_done : android.R.drawable.stat_notify_error)
-                .setContentTitle(ok ? name + " is ready to play with mods" : "Building " + name + " with mods stopped").setContentText(message.split("\n")[0])
+                .setContentTitle(ok ? name + "（含 Mod）已可游玩" : "构建 " + name + "（含 Mod）已停止").setContentText(message.split("\n")[0])
                 .setStyle(new Notification.BigTextStyle().bigText(message.split("\n")[0])).setAutoCancel(true);
         Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
         if (open != null) b.setContentIntent(PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));

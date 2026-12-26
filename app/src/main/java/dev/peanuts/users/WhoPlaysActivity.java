@@ -260,11 +260,11 @@ public final class WhoPlaysActivity extends Activity {
         text.addView(n);
         LinearLayout chips = new LinearLayout(c);
         chips.setPadding(0, PUi.dp(c, 6), 0, 0);
-        chips.addView(PUi.chip(c, hasSave(u.uid) ? u.name + " has a save" : "A new save for " + u.name));
+        chips.addView(PUi.chip(c, hasSave(u.uid) ? u.name + " 已有存档" : "新建存档： " + u.name));
         text.addView(chips);
         card.addView(text, PUi.weight());
         col.addView(card, PUi.fill());
-        PUi.Action play = PUi.action(c, R.drawable.ic_play, "Play as " + u.name, PUi.Kind.PRIMARY, Feel.launch(v -> play()));
+        PUi.Action play = PUi.action(c, R.drawable.ic_play, "以此身份游玩： " + u.name, PUi.Kind.PRIMARY, Feel.launch(v -> play()));
         PUi.add(col, play, 12);
         return col;
     }
@@ -294,7 +294,7 @@ public final class WhoPlaysActivity extends Activity {
         text.addView(chips);
         card.addView(text, PUi.weight());
         col.addView(card, PUi.fill());
-        PUi.add(col, PUi.button(c, "Continue as " + u.name, PUi.Kind.PRIMARY, Feel.launch(v -> play())), 12);
+        PUi.add(col, PUi.button(c, "以此身份继续： " + u.name, PUi.Kind.PRIMARY, Feel.launch(v -> play())), 12);
         return col;
     }
 

@@ -268,7 +268,7 @@ final class Nup {
         {
             long len = r.size;
             boolean nsp = f.getName().endsWith(EXT_NSP);
-            if (len < 0x80) throw nsp ? new Nsp.Refused(Nsp.NOT_NSP, f.getName() + " is too short for an NSP") : new IOException(f.getName() + " is too short for a .nup");
+            if (len < 0x80) throw nsp ? new Nsp.Refused(Nsp.NOT_NSP, f.getName() + " 太短，不是有效的 NSP") : new IOException(f.getName() + " is too short for a .nup");
             byte[] sb = new byte[0x80];
             r.read(0, sb, 0, sb.length);
             if (sb[0] == 'P' && sb[1] == 'F' && sb[2] == 'S' && sb[3] == '0') {   // a plaintext NSP (Nsp): its TOC is made from it and kept in memory
@@ -278,7 +278,7 @@ final class Nup {
                 return n;
             }
             if (sb[0] != 'N' || sb[1] != 'U' || sb[2] != 'P')
-                throw nsp ? new Nsp.Refused(Nsp.NOT_NSP, f.getName() + " is not an NSP (no PFS0 header)") : new IOException(f.getName() + " is not a .nup (no NUP magic)");
+                throw nsp ? new Nsp.Refused(Nsp.NOT_NSP, f.getName() + " 不是 NSP（没有 PFS0 头）") : new IOException(f.getName() + " is not a .nup (no NUP magic)");
             if (sb[3] != 1) throw new IOException(f.getName() + " is .nup format " + (sb[3] & 0xff) + "；本应用只读取格式 1");
             int headerSize = u16(sb, 4);
             long tocOff = u64(sb, 8), tocSize = u64(sb, 0x10), blob = u64(sb, 0x38), size = u64(sb, 0x40);
@@ -462,7 +462,7 @@ final class Nup {
     }
 
     private String name(Source r, long off, long len) throws IOException {
-        if (off + len > poolSize || len > 4096) throw new IOException(file.getName() + ": a name outside the string pool");
+        if (off + len > poolSize || len > 4096) throw new IOException(file.getName() + "：名称超出字符串池范围");
         return new String(toc(r, poolOff + off, (int) len), StandardCharsets.UTF_8);
     }
 
@@ -514,13 +514,13 @@ final class Nup {
 
     /** A file's bytes: max &lt; 0 all of them (checked against its SHA-256), else at least its first max bytes (fewer when it is shorter) */
     byte[] read(Node f, long max) throws IOException {
-        if (f.dir) throw new IOException(f.name + " is a directory");
+        if (f.dir) throw new IOException(f.name + " 是文件夹");
         if (f.size == 0) return new byte[0];
-        if (f.extentSize > Integer.MAX_VALUE - 16 || (max < 0 && f.size > Integer.MAX_VALUE - 16)) throw new IOException(f.name + " is too large to read into memory");
+        if (f.extentSize > Integer.MAX_VALUE - 16 || (max < 0 && f.size > Integer.MAX_VALUE - 16)) throw new IOException(f.name + " 太大，无法读入内存");
         byte[] out;
         try (Source r = source(file)) {
             if (f.codec == 0) {
-                if (f.extentSize != f.size) throw new IOException(f.name + ": a raw extent of another size than the file");
+                if (f.extentSize != f.size) throw new IOException(f.name + "：原始数据块大小与文件大小不符");
                 int n = (int) (max < 0 ? f.size : Math.min(f.size, max));
                 out = new byte[n];
                 r.read(f.extentOffset, out, 0, n);
@@ -561,14 +561,14 @@ final class Nup {
      * big part, is not kept. A frame with a window above STREAM_WINDOW falls back to read.
      */
     void hashTo(Node f, MessageDigest h) throws IOException {
-        if (f.dir) throw new IOException(f.name + " is a directory");
+        if (f.dir) throw new IOException(f.name + " 是文件夹");
         if (f.size == 0) return;
         MessageDigest own = sha256();
         long[] n = {0};
         Zstd.Sink sink = (b, off, len) -> { own.update(b, off, len); h.update(b, off, len); n[0] += len; };
         try (Source r = source(file)) {
             if (f.codec == 0) {
-                if (f.extentSize != f.size) throw new IOException(f.name + ": a raw extent of another size than the file");
+                if (f.extentSize != f.size) throw new IOException(f.name + "：原始数据块大小与文件大小不符");
                 byte[] buf = new byte[1 << 20];
                 for (long at = 0; at < f.size; at += buf.length) {
                     int k = (int) Math.min(buf.length, f.size - at);
@@ -576,7 +576,7 @@ final class Nup {
                     sink.accept(buf, 0, k);
                 }
             } else {
-                if (f.extentSize > Integer.MAX_VALUE - 16) throw new IOException(f.name + " is too large to read into memory");
+                if (f.extentSize > Integer.MAX_VALUE - 16) throw new IOException(f.name + " 太大，无法读入内存");
                 byte[] z = new byte[(int) f.extentSize];
                 r.read(f.extentOffset, z, 0, z.length);
                 try {
@@ -586,7 +586,7 @@ final class Nup {
                     h.update(read(f, -1));   // nothing was given out yet: the whole-file way (the SHA-256 is checked in it)
                     return;
                 }
-                if (n[0] != f.size) throw new IOException(f.name + ": decompressed to " + n[0] + " bytes, the TOC says " + f.size);
+                if (n[0] != f.size) throw new IOException(f.name + "：解压后为 " + n[0] + " 字节，而目录表记录为 " + f.size);
             }
         } catch (IOException e) {
             throw new IOException(file.getName() + ": " + f.name + ": " + e.getMessage(), e);

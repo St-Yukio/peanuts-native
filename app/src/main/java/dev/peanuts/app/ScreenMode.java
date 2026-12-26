@@ -90,26 +90,26 @@ final class ScreenMode {
         if (fx != null && fx.isEmpty()) return null;
         if (fx != null) return new Ui.Setting(a, "📺", "主机模式", null).value(fx);
         Ui.Setting s = new Ui.Setting(a, "📺", "主机模式", v -> {
-            String[] labels = {"Default (" + (global(a) < 0 ? "this game: " + SHORT[ownMode(a, id)] /* ownMode */ : "Settings: " + SHORT[global(a)]) + ")", NAMES[0], NAMES[1]};
-            new dev.peanuts.ui.Sheet(a).setTitle("Console mode \u00b7 " + g.name).setSingleChoiceItems(labels, own(a, id) ? mode(a, id) + 1 : 0, (x, w) -> {
+            String[] labels = {"默认（" + (global(a) < 0 ? "本游戏：" + SHORT[ownMode(a, id)] /* ownMode */ : "设置：" + SHORT[global(a)]) + "）", NAMES[0], NAMES[1]};
+            new dev.peanuts.ui.Sheet(a).setTitle("主机模式 · " + g.name).setSingleChoiceItems(labels, own(a, id) ? mode(a, id) + 1 : 0, (x, w) -> {
                 set(a, id, w == 0 ? null : w - 1);
                 x.dismiss();
                 done.run();
-            }).setNegativeButton("Cancel", null).show();
+            }).setNegativeButton("取消", null).show();
         }).value(SHORT[mode(a, id)] + (own(a, id) ? "" : "（默认）")).chevron(a);
         String n = note(id);
-        return s.note((n != null ? n + " " : "The picture size the game draws at, as on a Switch. Handheld also turns on the game's touch screen. ") + "From the next start; while the game runs, its in-game panel changes it at once.");
+        return s.note((n != null ? n + " " : "游戏绘制画面的尺寸，与 Switch 上一致。掌机模式还会开启游戏的触屏。 ") + "下次启动生效；游戏运行中时，其游戏内面板可立即更改。");
     }
 
     /** Settings › Performance and picture */
     static Ui.Setting defaultRow(MainActivity a) {
         Ui.Setting[] s = new Ui.Setting[1];
         s[0] = new Ui.Setting(a, "📺", "主机模式", v -> new dev.peanuts.ui.Sheet(a).setTitle("主机模式")
-                .setSingleChoiceItems(new String[] {"Each game's own", NAMES[0], NAMES[1]}, global(a) + 1, (d, w) -> {
+                .setSingleChoiceItems(new String[] {"各游戏单独设置", NAMES[0], NAMES[1]}, global(a) + 1, (d, w) -> {
                     global(a, w - 1);
                     s[0].value(globalLabel(a));
                     d.dismiss();
-                }).setNegativeButton("Cancel", null).show()).chevron(a);
+                }).setNegativeButton(dev.peanuts.online.NextendoText.CANCEL, null).show()).chevron(a);
         return s[0].value(globalLabel(a));
     }
 }

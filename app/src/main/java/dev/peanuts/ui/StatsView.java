@@ -967,7 +967,7 @@ public final class StatsView extends FrameLayout {
             int cur = h.consoleMode();
             PUi.add(box, choices(c, new String[] {"主机模式", "掌机模式"}, cur, new boolean[] {cur >= 0, cur >= 0},
                     m -> { h.consoleMode(m); modeText.setText((m == 0 ? "主机模式" : "掌机模式") + " \u25BE"); closeControl(); }), 8);
-            if (cur < 0) { TextView n = PUi.small(c, "模式由本游戏的「分辨率」设置决定（游戏设置）。"); n.setTextColor(labelCol); PUi.add(box, n, 8); }
+            if (cur < 0) { TextView n = PUi.small(c, "模式由本游戏的“分辨率”设置决定（游戏设置）。"); n.setTextColor(labelCol); PUi.add(box, n, 8); }
         } else {
             box.addView(section(c, "帧率上限"));
             int[] caps = h.caps();

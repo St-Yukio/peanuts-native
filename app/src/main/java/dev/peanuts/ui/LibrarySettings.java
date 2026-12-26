@@ -533,10 +533,10 @@ public final class LibrarySettings {
         // the read too: a provider (a cloud one) can take seconds for the file, on the UI thread an ANR
         new Thread(() -> {
             try (InputStream in = a.getContentResolver().openInputStream(u); OutputStream o = new FileOutputStream(tmp)) {
-                if (in == null) throw new IOException("the picker gave no file");
+                if (in == null) throw new IOException("文件选择器未返回文件");
                 byte[] buf = new byte[65536]; int n; long total = 0;
-                while ((n = in.read(buf)) > 0) { o.write(buf, 0, n); total += n; if (total > 1 << 20) throw new IOException("that file is too large for a prod.keys"); }
-            } catch (IOException | SecurityException e) { tmp.delete(); String why = "keys: " + e.getMessage(); UI.post(() -> keysRefused(a, why)); return; }   // SecurityException: a grant the provider refused
+                while ((n = in.read(buf)) > 0) { o.write(buf, 0, n); total += n; if (total > 1 << 20) throw new IOException("该文件对 prod.keys 来说过大"); }
+            } catch (IOException | SecurityException e) { tmp.delete(); String why = "密钥：" + e.getMessage(); UI.post(() -> keysRefused(a, why)); return; }   // SecurityException: a grant the provider refused
             if (!imp.available()) {
                 boolean moved = tmp.renameTo(out);
                 if (!moved) tmp.delete();
@@ -556,7 +556,7 @@ public final class LibrarySettings {
                 ImporterPort.ensureKeys(a);
             } else ImporterPort.Holder.KEYS_OK = true;
             UI.post(() -> {
-                if (!placed) { keysRefused(a, "keys refused by the importer: " + err); return; }
+                if (!placed) { keysRefused(a, "导入器拒绝了这些密钥：" + err); return; }
                 SetupPage.keysRejected = false;
                 Haptics.play(a.getWindow().getDecorView(), Haptics.Word.CLICK);
                 Toasts.makeText(a, "密钥已载入", Toast.LENGTH_LONG).show();

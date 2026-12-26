@@ -82,8 +82,8 @@ public final class CheatsPage {
         dev.peanuts.settings.SectionUi ui = new dev.peanuts.settings.SectionUi(a);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = PUi.dp(a, 12);
-        box.addView(ui.section("Mods & Cheats"), lp);
-        View row = ui.setting("", "Mods & Cheats", summary(a, g), Feel.row(v -> { gameScroll = scrollY(a); open(a, g, CHEATS, again); }));
+        box.addView(ui.section("Mod 与金手指"), lp);
+        View row = ui.setting("", "Mod 与金手指", summary(a, g), Feel.row(v -> { gameScroll = scrollY(a); open(a, g, CHEATS, again); }));
         if (row instanceof LinearLayout && ((LinearLayout) row).getChildAt(0) instanceof TextView) Icons.tile((TextView) ((LinearLayout) row).getChildAt(0), "mods");
         box.addView(row);
         return box;

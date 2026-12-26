@@ -94,11 +94,11 @@ public final class CheatStatus {
         if (c.reason != null) return MncfWords.reason(c.reason);   // a cheat of a source's check data that does not run on this build: why, before the game ran
         String token = reason == null ? "" : reason.contains(":") ? reason.substring(0, reason.indexOf(':')) : reason;
         switch (token) {
-            case "rewritten": return "Peanuts rewrote this place of the game's code while building it, so this cheat cannot change it.";
+            case "rewritten": return "构建时 Peanuts 重写了游戏代码的这一位置，因此该金手指无法改动它。";
             case "nolist": return "此游戏构建未列出 Peanuts 重写过的位置。请重新构建游戏以使用代码类金手指。";
             case "region": return "它要写入的游戏内存区域是本宿主未开放的。";
             case "unsupported": return "它用到了 Peanuts 不支持的金手指格式部分" + (c.why != null ? " (" + c.why + ")" : "") + ".";
-            default: return "The game stopped this cheat. The others go on.";
+            default: return "游戏停止了这个金手指，其余继续运行。";
         }
     }
 }

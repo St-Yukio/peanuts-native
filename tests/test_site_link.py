@@ -77,7 +77,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('if (can(a, d.uid)) sheet(a, d);', send, 'a linked user gets the sheet as before')
         self.assertIn('else SiteLink.link(a, d.uid, LINK_FIRST, () -> { if (!a.isFinishing() && !a.isDestroyed()) sheet(a, d); });', send,
                       'an unlinked one links, then the sheet opens for the same draft')
-        self.assertIn('"Link this user to peanuts-native.dev to send reports. It takes one sign-in."', send)
+        self.assertIn('"先把这个用户关联到 peanuts-native.dev 才能发送报告，只需要登录一次。"', send)
         self.assertIn('static void link(Activity a, String uid, String intro, Runnable done)', link)
         self.assertIn('UI.post(() -> { d.dismiss(); done.run();', link, 'done runs only when the token came')
         self.assertNotIn('Link this user to peanuts-native.dev first', main, 'no dead end in Send log')

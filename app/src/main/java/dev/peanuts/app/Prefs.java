@@ -155,13 +155,13 @@ public final class Prefs {
     static String screenNote(Context c, String titleId) {
         if (!limited(titleId)) return null;
         int hz = displayMaxHz(c);
-        return FrameRateCaps.hidesAbove(paceCaps(titleId), hz) ? "This screen shows up to " + FrameRateCaps.screenMax(hz) + " fps." : null;
+        return FrameRateCaps.hidesAbove(paceCaps(titleId), hz) ? "此屏幕最高只能显示 " + FrameRateCaps.screenMax(hz) + " fps。" : null;
     }
     /** A stored limit above what the display shows is kept, and the game runs at the display's highest rate: the line that says so, or null */
     static String screenRunsNote(Context c, String titleId) {
         if (!limited(titleId)) return null;
         int v = paceCap(c, titleId), hz = displayMaxHz(c), run = FrameRateCaps.onScreen(v, hz);
-        return run != v ? (v <= 0 ? 60 : v) + " fps runs at " + FrameRateCaps.limitRate(v, hz) + " fps on this screen." : null;
+        return run != v ? (v <= 0 ? 60 : v) + " 帧实际以 " + FrameRateCaps.limitRate(v, hz) + " fps（受此屏幕刷新率所限）。" : null;
     }
     /**
      * The caps the game's Frame rate cap row enables, as stored values: a limited game's paceOffered, else the fps_target list's (FrameRateCaps.targetCaps) from the rates the
@@ -223,17 +223,17 @@ public final class Prefs {
     }
     static boolean hold60(Context c, String titleId) { return of(c).getBoolean(gameKey("hold60", titleId), Recommend.bool(rec(c, titleId, Recommend.HOLD60), false)); }
     static void hold60(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("hold60", titleId), on).commit(); }
-    static final String HOLD60_TEXT = "Off: the game drops to 30 fps when it cannot keep 60, as on the console. On: the game always runs its 60 fps mode and the app does not hold frames, so it never drops to 30; the frame rate is less even and the game runs a little slower while under 60. Only with the 60 fps cap";
+    static final String HOLD60_TEXT = "关：无法稳定 60 帧时回落到 30 帧（与主机一致）。开：始终保持 60 帧模式且不锁帧，不会掉到 30 帧；但低于 60 帧时帧率较不稳且游戏速度会略慢。仅在 60 帧上限下生效";
     // Include opt-in presentation caps in the game settings.
     static boolean limited(String titleId) { return FrameRateCaps.limited(Profile.of(titleId)); }
     /** the in-game panel's and the stats page's line while the thermal cap holds (Native.fpsCapStatus' fifth: a profile's thermal_cap) */
-    static final String HEAT_TEXT = "Held at 30 fps while the phone is hot; the chosen rate comes back 30 s after it has cooled.";
+    static final String HEAT_TEXT = "设备过热时暂限制在 30 帧；降温 30 秒后自动恢复所选帧率。";
     /** The profile's default frame limit (game.tsv fps_limit), 0 without one */
     static int profileLimit(String titleId) { Profile p = Profile.of(titleId); return p == null ? 0 : p.fpsLimit; }
     /** A saved cap as one of PACE_CAPS: the highest at or below it, 20 below that (the main screen's 15 for the other games). Since 20 was added a saved 20 or 15 (only the main
      *  screen's default can be one) is 20 fps here, where it was 30 */
     static int paceOf(int v) { return v <= 0 || v >= 60 ? 0 : v >= 45 ? 45 : v >= 40 ? 40 : v >= 30 ? 30 : 20; }
-    static String paceLabel(int v) { return v == FrameRateCaps.GAME_OWNED ? "Game owned" : (v <= 0 ? 60 : v) + " fps" + (v > 60 ? " (experimental)" : ""); }   // saved 0 remains 60
+    static String paceLabel(int v) { return v == FrameRateCaps.GAME_OWNED ? "游戏自带" : (v <= 0 ? 60 : v) + " fps" + (v > 60 ? "（实验性）" : ""); }   // saved 0 remains 60
     /** A limited game's cap as saved, without capOf (which turns 45 and 40 into 30 for the other games): its own, else its profile's fps_limit, else the main screen's default, as one of PACE_CAPS */
     static int paceCap(Context c, String titleId) {
         migrateFpsCap(c, titleId);

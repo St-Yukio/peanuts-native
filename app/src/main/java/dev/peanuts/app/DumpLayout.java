@@ -80,7 +80,7 @@ public final class DumpLayout {   // the library previews the same snapshot as P
                     if (p.kind == Nup.BASE) out.add(new Item("base", "本体游戏", p.exefsDir == Nup.NONE ? "自身没有游戏代码" : null));
                     else if (p.kind == Nup.UPDATE)
                         out.add(new Item("update", "更新 " + versionLabel(prof, p.version), "version " + p.version + (supported.contains(p.version) ? "，此应用支持该构建" : "")
-                                + (p.flags != 0 ? "，完整游戏（由更新转储打包）" : "")));
+                                + (p.flags != 0 ? "，是完整游戏（由更新版转储打包而成）" : "")));
                     else if (p.kind == Nup.ADDON) {
                         String name = null;
                         try { byte[] m = n.metaBlock(p); if (m != null) name = Nup.Meta.parse(m).title; } catch (IOException e) { /* no name */ }
@@ -95,7 +95,7 @@ public final class DumpLayout {   // the library previews the same snapshot as P
                     out.add(new Item("update", "更新 " + versionLabel(prof, m.version),
                             "version " + m.version + (m.update != null ? "，" + m.update.getName() : "") + (supported.contains(m.version) ? "，此应用支持该构建" : "")));
                 for (Direct.Aoc a : m.aoc.values())
-                    out.add(new Item("dlc", "DLC " + a.titleId, a.file.getName() + "（附加内容 " + a.index + "）"));
+                    out.add(new Item("dlc", "DLC " + a.titleId, a.file.getName() + " (附加内容 " + a.index + ")"));
 
             } else {
                 for (long v : versions(dump))

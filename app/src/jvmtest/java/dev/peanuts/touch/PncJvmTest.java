@@ -270,8 +270,7 @@ public final class PncJvmTest {
             refused("这个布局是更新版本的 Peanuts 做出来的。请更新应用后再用。", "New.pnc", zip("controls.json", "{\"format\":\"peanuts-controls\",\"version\":3}"));
             refused("这个文件不是屏幕控制器布局。", "x.json", "{\"hello\":1}");
             refused("这个文件不是屏幕控制器布局。", "broken.pnc", new byte[] {'P', 'K', 3, 4, 1, 2});
-            refused("It has no pictures for the controls. A skin's pictures are named after the control (a.png, dpad.png, stick_knob.png), "
-                    + "as an ARMSX2 skin's are (ic_controller_cross_button.png), or listed in its skin.json.", "Junk.zip", zip("cat.png", PNG));
+            refused("它没有控件的图片。皮肤的图片按控件命名（a.png、dpad.png、stick_knob.png），或者像 ARMSX2 皮肤那样命名（ic_controller_cross_button.png），也可以在 skin.json 里列出。", "Junk.zip", zip("cat.png", PNG));
             check(Pnc.turned("20x11").equals("11x20") && Pnc.stem("C:\\x/Thumbs.touch.json").equals("Thumbs") && Pnc.stem(".zip").equals("Skin"), "helpers");
         } finally {
             deleteTree(tmp);

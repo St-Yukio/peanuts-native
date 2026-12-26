@@ -236,16 +236,16 @@ public final class ModKits {
         try (ZipInputStream z = new ZipInputStream(new ByteArrayInputStream(zip))) {
             for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
                 String n = e.getName();
-                if (!n.equals("kit.tsv") && !n.equals(entry)) throw new IOException("it holds more than its recipe (" + n + ")");
+                if (!n.equals("kit.tsv") && !n.equals(entry)) throw new IOException("里面除了配方还多了东西（" + n + "）");
                 byte[] b = read(z, MAX_KIT);
-                if (b == null) throw new IOException("its " + n + " is too large");
-                if (files.put(n, b) != null) throw new IOException("it holds " + n + " twice");
+                if (b == null) throw new IOException("它的 " + n + " 太大了");
+                if (files.put(n, b) != null) throw new IOException("里面 " + n + " 出现了两次");
             }
-        } catch (IllegalArgumentException e) { throw new IOException("it is not a zip this app reads", e); }
+        } catch (IllegalArgumentException e) { throw new IOException("它不是本应用能读取的 zip", e); }
         byte[] tsv = files.get("kit.tsv"), recipe = files.get(entry);
-        if (tsv == null || recipe == null) throw new IOException("it is not a mod kit");
+        if (tsv == null || recipe == null) throw new IOException("它不是 Mod 套件");
         String want = "format\t1\nkind\tmod\ntitle_id\t" + k.titleId + "\nport\t" + k.port + "\nversion\t" + k.version + "\nneeds\t" + k.needs + "\nfile\t" + entry + "\t" + sha(recipe) + "\n";
-        if (!want.equals(new String(tsv, StandardCharsets.UTF_8))) throw new IOException("its kit.tsv is not of " + k);
+        if (!want.equals(new String(tsv, StandardCharsets.UTF_8))) throw new IOException("它的 kit.tsv 与 " + k + " 不符");
         ModPort p = ModPort.parse(k.port + ".tsv", new String(recipe, StandardCharsets.UTF_8));
         p.version = k.version;
         p.sha256 = k.sha256;

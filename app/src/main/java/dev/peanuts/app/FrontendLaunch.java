@@ -46,7 +46,7 @@ public final class FrontendLaunch extends Activity {
         File game = new File(Frontend.normal(path));
         if (Nup.wrongCase(game)) { fail(game.getName() + "：请重命名，使扩展名为小写的 \".nup\" 或 \".nsp\"；游戏和工具仅识别小写扩展名。"); return; }
         if (!game.exists()) { fail(game + " 不存在（前端发送的是 " + path + ")."); return; }
-        if (!game.canRead()) { fail(game + " cannot be read. Check that All files access is on."); return; }
+        if (!game.canRead()) { fail(game + " 无法读取。请检查是否已开启所有文件访问。"); return; }
         new Thread(() -> {
             String id = null, err = null;
             try { id = Pack.playableIdOf(game); } catch (IOException e) { err = e.getMessage(); }   // a .nup's TOC is hashed: off the main thread

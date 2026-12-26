@@ -55,21 +55,21 @@ final class Readiness {
     /** What the host needs or uses whatever the game: vka_dev.c stops without the first ones (Vulkan 1.3, the queue, timeline semaphores, dynamic rendering), and without
      *  placed memory maps, update-after-bind texture tables or a swapchain it runs but draws or shows nothing (its [RED] lines say so) */
     static final List<Req> HOST = Collections.unmodifiableList(List.of(
-            new Req(true, "android.sdk", "33", "Android 13 or newer: games need it (the app itself runs on Android 12)"),   // Android 12 (the reason shows only when the row fails, below API 33)
-            new Req(true, "vk.instance", "1.3", "Vulkan 1.3 loader: the graphics replay is written for Vulkan 1.3"),
-            new Req(true, "vk.api", "1.3", "Vulkan 1.3 GPU driver: the graphics replay is written for Vulkan 1.3"),
-            new Req(true, "queue.graphicsCompute", "1", "A graphics and compute queue: everything is submitted to one such queue"),
-            new Req(true, "feature.timelineSemaphore", "1", "Timeline semaphores: the game's fences are built on them"),
-            new Req(true, "feature.dynamicRendering", "1", "Dynamic rendering: every render pass is recorded with it"),
-            new Req(true, "ext.VK_KHR_swapchain", "1", "Swapchain: without it no picture reaches the screen"),
-            new Req(true, "ext.VK_KHR_map_memory2", "1", "Memory map 2: placed memory maps need it"),
-            new Req(true, "ext.VK_EXT_map_memory_placed", "1", "Placed memory maps: the game's GPU memory is mapped at the game's own addresses; without them nothing is drawn"),
-            new Req(true, "feature.memoryMapPlaced", "1", "Placed memory maps: the game's GPU memory is mapped at the game's own addresses; without them nothing is drawn"),
-            new Req(true, "feature.descriptorBindingSampledImageUpdateAfterBind", "1", "Texture tables (update after bind): the game's texture pools live in them"),
-            new Req(true, "feature.descriptorBindingPartiallyBound", "1", "Texture tables (partially bound): the game's texture pools live in them"),
-            new Req(true, "feature.runtimeDescriptorArray", "1", "Texture tables (runtime arrays): the game's texture pools live in them"),
+            new Req(true, "android.sdk", "33", "Android 13 或更高版本: 游戏需要它（应用本身可在 Android 12 上运行）"),   // Android 12 (the reason shows only when the row fails, below API 33)
+            new Req(true, "vk.instance", "1.3", "Vulkan 1.3 加载器: 图形回放按 Vulkan 1.3 编写"),
+            new Req(true, "vk.api", "1.3", "Vulkan 1.3 GPU 驱动: 图形回放按 Vulkan 1.3 编写"),
+            new Req(true, "queue.graphicsCompute", "1", "图形与计算队列: 所有任务都提交到同一个队列"),
+            new Req(true, "feature.timelineSemaphore", "1", "时间线信号量: 游戏的同步栅栏建立在它们之上"),
+            new Req(true, "feature.dynamicRendering", "1", "动态渲染: 每个渲染通道都用它录制"),
+            new Req(true, "ext.VK_KHR_swapchain", "1", "交换链: 没有它画面就无法上屏"),
+            new Req(true, "ext.VK_KHR_map_memory2", "1", "内存映射 2: 定点内存映射依赖它"),
+            new Req(true, "ext.VK_EXT_map_memory_placed", "1", "放置内存映射: 游戏的 GPU 内存会映射到游戏自身的地址；没有它们，画面将无法渲染"),
+            new Req(true, "feature.memoryMapPlaced", "1", "放置内存映射: 游戏的 GPU 内存会映射到游戏自身的地址；没有它们，画面将无法渲染"),
+            new Req(true, "feature.descriptorBindingSampledImageUpdateAfterBind", "1", "贴图表（绑定后更新）: 游戏的贴图池存放在其中"),
+            new Req(true, "feature.descriptorBindingPartiallyBound", "1", "贴图表（部分绑定）: 游戏的贴图池存放在其中"),
+            new Req(true, "feature.runtimeDescriptorArray", "1", "贴图表（运行时数组）: 游戏的贴图池存放在其中"),
             // degraded: the game still starts and plays (GitHub #3330, #3365: a PowerVR BXM-8-256, which has none of them, was called ready)
-            new Req(false, "feature.textureCompressionBC", "1", "BC textures: most games keep their pictures in BC1 to BC7 formats, which are read as they are; without them those pictures are missing or black")));
+            new Req(false, "feature.textureCompressionBC", "1", "BC 贴图: 多数游戏的图片以 BC1 至 BC7 格式存储并直接采样；缺少时这些图片会不显示或变黑")));
 
     /** A profile's req rows as build.gradle hands them over (Profile.reqs): "level|fact|min|what" rows, ';' between them; a malformed row is skipped */
     static List<Req> parseReqs(String table) {
@@ -329,7 +329,7 @@ final class Readiness {
         s.append("\n内存：").append(gpu(f)).append('\n');
         s.append("内存：").append(f.get("ram_gib")).append(" GiB; Android SDK ").append(f.get("android.sdk")).append('\n');
         for (Check c : l) s.append(c).append('\n');
-        s.append("-- facts --\n");
+        s.append("-- 详细参数 --\n");
         for (Map.Entry<String, String> e : f.entrySet()) s.append(e.getKey()).append('=').append(e.getValue()).append('\n');
         return s.toString();
     }

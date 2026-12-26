@@ -774,7 +774,7 @@ final class SaveStore {
 
     /** Whether f is dir or inside it, by canonical paths */
     static boolean inside(File f, File dir) {
-        String fp = canon(f) + "/", dp = canon(dir) + "/";
+        String fp = canon(f).replace('\\', '/') + "/", dp = canon(dir).replace('\\', '/') + "/";
         return fp.startsWith(dp);
     }
 

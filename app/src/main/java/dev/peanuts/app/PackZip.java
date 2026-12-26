@@ -166,7 +166,7 @@ final class PackZip {
         byte[] tsv;
         if (source.isDirectory()) {
             File f = new File(source, "pack.tsv");
-            if (!f.isFile()) throw new IOException(source + " has no pack.tsv: not a pack folder");
+            if (!f.isFile()) throw new IOException(source + " 没有 pack.tsv：不是游戏包文件夹");
             tsv = Files.readAllBytes(f.toPath());
         } else {
             try (ZipFile zf = new ZipFile(source)) {
@@ -179,7 +179,7 @@ final class PackZip {
         for (String l : new String(tsv, StandardCharsets.UTF_8).split("\n")) {
             if (l.startsWith("title_id\t")) return l.substring(9).trim().toUpperCase(Locale.ROOT);
         }
-        throw new IOException("pack.tsv has no title_id");
+        throw new IOException("pack.tsv 里没有 title_id");
     }
 
     /** Unpacks a zip into to (which must not exist), every entry checked by safeName */
@@ -189,18 +189,18 @@ final class PackZip {
             List<ZipEntry> all = new ArrayList<>();
             for (Enumeration<? extends ZipEntry> en = zf.entries(); en.hasMoreElements(); ) all.add(en.nextElement());
             for (ZipEntry e : all) safeName(e.getName(), prefix);   // the whole zip first: nothing is written from a zip with one bad name
-            if (!to.mkdirs()) throw new IOException("cannot create " + to);
+            if (!to.mkdirs()) throw new IOException("无法创建 " + to);
             String root = to.getCanonicalPath() + File.separator;
             byte[] b = new byte[1 << 16];
             for (ZipEntry e : all) {
                 String n = safeName(e.getName(), prefix);
                 if (n == null) continue;
                 File f = new File(to, n);
-                if (!f.getCanonicalPath().startsWith(root)) throw new IOException("the zip has an entry outside the pack (" + e.getName() + "): it is not imported");
-                if (e.isDirectory()) { if (!f.isDirectory() && !f.mkdirs()) throw new IOException("cannot create " + f); continue; }
+                if (!f.getCanonicalPath().startsWith(root)) throw new IOException("该 zip 中有条目位于游戏包之外（" + e.getName() + "）：不会导入");
+                if (e.isDirectory()) { if (!f.isDirectory() && !f.mkdirs()) throw new IOException("无法创建 " + f); continue; }
                 File parent = f.getParentFile();
-                if (!parent.isDirectory() && !parent.mkdirs()) throw new IOException("cannot create " + parent);
-                if (f.exists()) throw new IOException("the zip has " + n + " twice");
+                if (!parent.isDirectory() && !parent.mkdirs()) throw new IOException("无法创建 " + parent);
+                if (f.exists()) throw new IOException("该 zip 中有 " + n + " 两次");
                 try (InputStream in = zf.getInputStream(e); OutputStream out = new FileOutputStream(f)) {   // ZipFile checks each entry's CRC as it reads
                     int k;
                     while ((k = in.read(b)) > 0) out.write(b, 0, k);
@@ -208,7 +208,7 @@ final class PackZip {
                 }
             }
         } catch (java.util.zip.ZipException e) {
-            throw new IOException(zip.getName() + " is not a whole zip file (" + e.getMessage() + ")");
+            throw new IOException(zip.getName() + " 不是完整的 zip 文件（" + e.getMessage() + "）");
         }
     }
 

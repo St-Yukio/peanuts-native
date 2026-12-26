@@ -104,7 +104,7 @@ public final class QuickButton {
                     if (w == 0) setUp(a, done);
                     else { PeanutsPrefs.quickKey(a, 0); if (done != null) done.run(); }
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(dev.peanuts.online.NextendoText.CANCEL, null)
                 .show();
     }
 
@@ -113,7 +113,7 @@ public final class QuickButton {
         AlertDialog d = new Sheet(a)
                 .setTitle("按下按钮")
                 .setMessage("按下你希望在游戏中用于打开快捷菜单的手柄按钮。按返回键取消。")
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(dev.peanuts.online.NextendoText.CANCEL, null)
                 .create();
         d.setOnKeyListener((dlg, k, e) -> {
             if (k == KeyEvent.KEYCODE_BACK || !fromController(e)) return false;   // Back cancels; a keyboard's keys and the screen's work the dialog

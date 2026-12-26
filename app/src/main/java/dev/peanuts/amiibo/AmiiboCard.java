@@ -162,7 +162,7 @@ final class AmiiboCard extends FrameLayout {
         b.setGravity(Gravity.CENTER_VERTICAL);
         View ok = button("A", yes, true, v -> { if (own.isEmpty()) act.choose(); else act.place(own.get(at)); });
         b.addView(ok);
-        View no = button("B", "Not now", false, v -> act.notNow());
+        View no = button("B", dev.peanuts.online.NextendoText.NOT_NOW, false, v -> act.notNow());
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.setMarginStart(Look.dp(a, 8));
         b.addView(no, lp);

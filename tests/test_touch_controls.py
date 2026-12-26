@@ -225,7 +225,7 @@ class Wiring(unittest.TestCase):
         self.assertLess(page.index("if (titleId == null) {   // the editor's grid"), page.index('card(content, "分享")'))
         self.assertLess(page.index('card(content, "分享")'), page.index('card(content, "显示")'))
         self.assertIn('"屏幕控制器", "适用于所有游戏", null)', page)
-        self.assertIn('"Colors", "For all games", null)', colors)
+        self.assertIn('"配色", "适用于所有游戏", null)', colors)
         # an import (Pnc: a .pnc, an ARMSX2 profile or skin, a RetroArch overlay, a skin) is read and its skins checked before the question, the prefs are
         # written only after yes, and the rows read their values again after it
         read, ask, keep = page.index('b = Pnc.read(in, screen, wh[0], wh[1]);'), page.index('Ui.confirmDanger(this, title, m.toString(), yes, () -> keep(b));'), page.index('Pnc.edits(b, now, all, folders)')
@@ -275,7 +275,7 @@ class Wiring(unittest.TestCase):
         # checked before anything is kept, and a skin of the same name replaced only after a question
         self.assertLess(page.index('s = SkinZip.unpack(in, root, file);'), page.index('Skins.check(new File(root, SkinZip.INSTALLING), s);'))
         self.assertIn('SkinZip.Skin old = SkinZip.installed(root, s.folder) ? SkinZip.load(root, s.folder) : null;', page)
-        self.assertIn('.setPositiveButton("Replace", (d, b) -> keep(s))', page)
+        self.assertIn('.setPositiveButton("替换", (d, b) -> keep(s))', page)
         # the row on the page for all games and on a game's page, and the page itself
         self.assertIn('skinRow = row("picture", "皮肤", null, v -> TouchSkins.open(this, titleId, name))', (android / 'TouchPage.java').read_text(encoding='utf-8'))
         self.assertIn('android:name=".TouchSkins"', (ROOT / 'app/src/main/AndroidManifest.xml').read_text(encoding='utf-8'))

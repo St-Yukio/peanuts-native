@@ -226,8 +226,8 @@ public final class PictureActivity extends Activity {
             swatches.add(s);
         }
         PUi.add(card, row, 8);
-        edit = PUi.button(this, "Edit this Mii", PUi.Kind.TONAL, Feel.button(v -> { if (pick.mii() != null) MiiEditor.edit(this, EDIT, pick.mii()); }));
-        use = PUi.button(this, "Use this picture", PUi.Kind.PRIMARY, Feel.heavy(v -> use()));
+        edit = PUi.button(this, "编辑这个 Mii", PUi.Kind.TONAL, Feel.button(v -> { if (pick.mii() != null) MiiEditor.edit(this, EDIT, pick.mii()); }));
+        use = PUi.button(this, "使用这张图片", PUi.Kind.PRIMARY, Feel.heavy(v -> use()));
         if (wide) {   // a column at the panel's foot: Use this picture last
             PUi.add(card, edit, 12);
             PUi.add(card, use, 8);
@@ -251,7 +251,7 @@ public final class PictureActivity extends Activity {
     /** The bar for the pick as it is now: its background ringed and named, Edit this Mii only for a Mii, Use this picture once there is one */
     private void markBar() {
         if (barLabel == null) return;
-        barLabel.setText("Background: " + UserPictures.BACKGROUND_NAMES[pick.background]);
+        barLabel.setText("背景：" + UserPictures.BACKGROUND_NAMES[pick.background]);
         for (int k = 0; k < swatches.size(); k++) {
             boolean on = k == pick.background;
             swatches.get(k).setBackground(PUi.ripple(this, PUi.round(0xff000000 | UserPictures.BACKGROUNDS[k], PUi.dp(this, 11), PUi.col(this, on ? R.color.pn_primary : R.color.pn_card_stroke), PUi.dp(this, on ? 3 : 1))));
@@ -294,7 +294,7 @@ public final class PictureActivity extends Activity {
         n.setGravity(Gravity.CENTER);
         PUi.add(col, n, 12, PUi.wrap());
         String bg = UserPictures.BACKGROUND_NAMES[pick.background].toLowerCase(java.util.Locale.ROOT);
-        PUi.add(col, PUi.small(c, pick.mii() != null ? "For " + name + ", on " + bg : "On " + bg), 4, PUi.wrap());   // the title names the user already when it is not a Mii
+        PUi.add(col, PUi.small(c, pick.mii() != null ? name + " 的头像：" + bg : bg + "背景"), 4, PUi.wrap());   // the title names the user already when it is not a Mii
         return col;
     }
 
@@ -307,7 +307,7 @@ public final class PictureActivity extends Activity {
 
     private void use() {
         try { UserPictures.set(getFilesDir(), uid, pick); }
-        catch (IOException e) { dev.peanuts.ui.Toasts.makeText(this, "The picture was not saved: the app could not write its files. Try again.", Toast.LENGTH_LONG).show(); return; }
+        catch (IOException e) { dev.peanuts.ui.Toasts.makeText(this, "图片未能保存：应用无法写入自己的文件。请重试。", Toast.LENGTH_LONG).show(); return; }
         UserImages.write(this, uid, pick);   // the picture a game asks the console for
         Feel.done(this);
         setResult(RESULT_OK);

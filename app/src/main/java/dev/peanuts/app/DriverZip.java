@@ -79,7 +79,7 @@ final class DriverZip {
                 if (e.getMessage() != null && !e.getMessage().isEmpty()) throw e;
                 throw new IOException("压缩包无法读取（已损坏或被截断：" + e.getClass().getSimpleName() + ")", e);   // EOFException has no message
             } catch (RuntimeException e) {   // the zip reader's IllegalArgumentException ("MALFORMED" names), a damaged zip's other surprises
-                throw new IOException("the zip cannot be read (damaged, or a file name in it is not UTF-8): " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()), e);
+                throw new IOException("压缩包无法读取（已损坏，或其中的文件名不是 UTF-8）：" + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()), e);
             } finally { deleteTree(tmp); }
         }
     }
@@ -91,11 +91,11 @@ final class DriverZip {
                 if (e.isDirectory()) continue;
                 String n = new File(e.getName().replace('\\', '/')).getName();   // drivers are flat; a folder in the zip is dropped, and no entry can leave the target folder
                 if (n.isEmpty() || n.startsWith(".")) continue;
-                if (++files > MAX_FILES) throw new IOException("more than " + MAX_FILES + " files: not a driver zip");
+                if (++files > MAX_FILES) throw new IOException("超过 256 个文件：不是驱动压缩包");
                 try (OutputStream out = new FileOutputStream(new File(tmp, n))) {
                     int k;
                     while ((k = z.read(b)) > 0) {
-                        if ((total += k) > MAX_BYTES) throw new IOException("more than 512 MB unpacked: not a driver zip");
+                        if ((total += k) > MAX_BYTES) throw new IOException("解压后超过 512 MB：不是驱动压缩包");
                         out.write(b, 0, k);
                     }
                 }
@@ -112,10 +112,10 @@ final class DriverZip {
         if (name.isEmpty()) name = "driver";
         File dir = new File(root, name), old = new File(root, REPLACED + name);
         deleteTree(old);
-        if (dir.exists() && !dir.renameTo(old)) throw new IOException("cannot replace the installed " + name);
+        if (dir.exists() && !dir.renameTo(old)) throw new IOException("无法替换已安装的 " + name);
         if (!tmp.renameTo(dir)) {
-            if (old.exists() && !old.renameTo(dir)) throw new IOException("cannot move the driver to " + dir + " (the earlier one is kept as " + old + ")");
-            throw new IOException("cannot move the driver to " + dir);
+            if (old.exists() && !old.renameTo(dir)) throw new IOException("无法将驱动移动到 " + dir + " （旧驱动保留在 " + old + ")");
+            throw new IOException("无法将驱动移动到 " + dir);
         }
         deleteTree(old);
         return dir;

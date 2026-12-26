@@ -139,7 +139,7 @@ final class SiteLink {
             return false;   // not known: the link stays for the next look
         }
         forget(c, uid);
-        SiteUpload.tell(c, "Link again to send reports", "This phone lost the key of its peanuts-native.dev link. Link again in Settings, App, Account.");
+        SiteUpload.tell(c, "请重新关联以发送报告", "这台手机丢失了 peanuts-native.dev 关联的密钥。请在 设置 › 应用 › 账号 中重新关联。");
         return false;
     }
 
@@ -297,7 +297,7 @@ final class SiteLink {
                     Map<String, Object> proof = attest(a, uid, s.str("device_code"), s.str("nonce"));
                     byte[] body = SiteRules.json(proof).getBytes(StandardCharsets.UTF_8);
                     SiteApi.Reply at = api.call("POST", "/api/v1/device/attest", null, null, body, "application/json", null);
-                    if (at.code != 200) { forget(a, uid); err = SiteRules.selfRefused(proof.containsKey("self"), at.code, at.error()) ? SiteRules.SELF_REFUSED : why(at); }
+                    if (at.code != 200) { forget(a, uid); err = SiteRules.selfRefused(proof.containsKey("self"), at.code, at.error()) ? "这台手机无法证明自己是官方应用，所以暂时不能关联到 peanuts-native.dev。你仍然可以在「帮助」中分享日志。" : why(at); }
                     else { UI.post(() -> { wait.dismiss(); code(a, uid, s, intro, done); }); return; }
                 }
             } catch (Exception e) {
@@ -305,7 +305,7 @@ final class SiteLink {
                 err = SiteRules.linkFailed(e);
             }
             String msg = err;
-            UI.post(() -> { wait.dismiss(); new dev.peanuts.ui.Sheet(a).setTitle("关联").setMessage(msg).setPositiveButton("OK", null).show(); });
+            UI.post(() -> { wait.dismiss(); new dev.peanuts.ui.Sheet(a).setTitle("关联").setMessage(msg).setPositiveButton("确定", null).show(); });
         }, "site-link").start();
     }
 

@@ -75,9 +75,9 @@ public final class Armsx2ImportJvmTest {
         Armsx2Import.Result plain = Armsx2Import.read("{\"layout\":{\"buttons\":[" + button("CROSS", 0.5, 0.5, 64, "") + "]}}");
         check("ARMSX2 profile".equals(plain.name) && plain.portrait == null && plain.taken == 1, "no name and no portrait layout");
 
-        refused("{\"name\":\"x\"}", "This file is not an ARMSX2 touch profile.");
-        refused("not json", "This file is not an ARMSX2 touch profile.");
-        refused("{\"layout\":{\"buttons\":[" + button("PAUSE", 0.5, 0.5, 48, "") + "]}}", "This ARMSX2 touch profile has no buttons of a controller.");
+        refused("{\"name\":\"x\"}", "这个文件不是 ARMSX2 的触屏配置。");
+        refused("not json", "这个文件不是 ARMSX2 的触屏配置。");
+        refused("{\"layout\":{\"buttons\":[" + button("PAUSE", 0.5, 0.5, 48, "") + "]}}", "这个 ARMSX2 触屏配置里没有手柄按键。");
         check(Armsx2Import.looksLike(dev.peanuts.ctl.Json.read(PROFILE)) && !Armsx2Import.looksLike(dev.peanuts.ctl.Json.read("{\"format\":\"peanuts-controls\"}")),
                 "told apart from our document");
         System.out.println("ok");

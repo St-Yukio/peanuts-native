@@ -119,11 +119,11 @@ final class SaveGuard {
                     try { b = SaveStore.backupRunning(save, to, SaveUi.stamp() + SUFFIX); err = null; }
                     catch (IOException | RuntimeException e) {
                         err = String.valueOf(e.getMessage());
-                        if (err.contains("no save folder")) break;
+                        if (err.contains("没有含文件的存档文件夹")) break;   // fork-i18n-ok: matches SaveStore message
                         try { Thread.sleep(400); } catch (InterruptedException ie) { break; }   // the game saved again during the copy (it only reads): again
                     }
                 }
-                if (b == null) why = err != null && err.contains("changed while") ? "复制期间游戏仍在保存，将在下次存档时重试。" : "存档仅被读取，未做任何改动。";
+                if (b == null) why = err != null && err.contains("复制期间存档") ? "复制期间游戏仍在保存，将在下次存档时重试。" : "存档仅被读取，未做任何改动。";   // fork-i18n-ok: matches SaveStore message
             }
             if (b != null) {
                 SaveBack.picture(a, id, b.name, picture);

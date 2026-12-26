@@ -137,13 +137,13 @@ public final class Request {
                 titleId(true);
                 String local = word("local", Arrays.asList("host", "join"));
                 if ("join".equals(local)) need("room");
-                else if (str("room") != null) throw new Bad("bad_args", "room is for -e local join only");
+                else if (str("room") != null) throw new Bad("bad_args", "room 仅用于 -e local join");
                 break;
             }
             case "rooms": {   // Peanuts Local: what Rooms nearby lists for a game, browsed for -e secs (1 to 60, default 5)
                 titleId(true);
                 String secs = str("secs");
-                if (secs != null && !secs.matches("[0-9]{1,2}")) throw new Bad("bad_args", "secs is 1 to 60");
+                if (secs != null && !secs.matches("[0-9]{1,2}")) throw new Bad("bad_args", "secs 只能是 1 到 60");
                 break;
             }
             case "reimport": titleId(true); flag("confirm"); flag("delete_first"); break;   // the question itself is answered where the plan is known (CtlPort.reimport: needs_confirm)
@@ -153,21 +153,21 @@ public final class Request {
                 String a = action();
                 if (a.equals("ctl")) {
                     String line = need("line");
-                    if (line.indexOf('\n') >= 0 || line.indexOf('\r') >= 0) throw new Bad("bad_args", "line is one line");
+                    if (line.indexOf('\n') >= 0 || line.indexOf('\r') >= 0) throw new Bad("bad_args", "line 只能是单行内容");
                 } else if (a.equals("stop")) {
-                    if (!on("confirm")) throw new Bad("needs_confirm", "game stop ends the game and unsaved progress is lost: add -e confirm true");
+                    if (!on("confirm")) throw new Bad("needs_confirm", "game stop 会结束游戏，未保存的进度将丢失：请附加 -e confirm true");
                 } else GameLive.check(this, a);
                 titleId(false);   // the live controls: refused when another game runs
                 break;
             }
-            case "screens_off": if (flag("on") == null) throw new Bad("bad_args", "screens_off needs -e on true or -e on false"); break;
+            case "screens_off": if (flag("on") == null) throw new Bad("bad_args", "screens_off 需要 -e on true 或 -e on false"); break;
             case "set": need("key"); need("value"); titleId(false); break;
             case "companion": {
                 String a = action();
-                if (str("path") != null && !a.equals("install")) throw new Bad("bad_args", "path is for do=install only: a companion from a file on the device");
+                if (str("path") != null && !a.equals("install")) throw new Bad("bad_args", "path 仅用于 do=install：用于安装设备上文件中的双屏伴侣");
                 titleId(!a.equals("list") && str("path") == null);   // a file names its game; title_id with it must be that game
                 if (str("path") != null) flag("confirm");   // an older version than the installed one wants confirm (CompanionCmd: needs_confirm)
-                if (a.equals("remove") && !on("confirm")) throw new Bad("needs_confirm", "companion remove deletes the game's companion package: add -e confirm true");
+                if (a.equals("remove") && !on("confirm")) throw new Bad("needs_confirm", "companion remove 会删除游戏的双屏伴侣包：请附加 -e confirm true");
                 break;
             }
             default: break;

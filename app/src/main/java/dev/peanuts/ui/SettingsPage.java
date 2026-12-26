@@ -1174,7 +1174,7 @@ public final class SettingsPage {
         });
         box.group(q);
         Sheet.Body results = box.group(new Sheet.Body(a));
-        android.app.AlertDialog d = PUi.sheet(a, "搜索设置", box).setNegativeButton("Close", null).create();
+        android.app.AlertDialog d = PUi.sheet(a, "搜索设置", box).setNegativeButton(dev.peanuts.local.LocalText.CLOSE, null).create();
         q.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence x, int st, int c, int af) {}
             @Override public void onTextChanged(CharSequence x, int st, int b, int c) {}

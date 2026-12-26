@@ -159,17 +159,17 @@ public final class Hud {
         String gen = generator;
         if (has.test("fg") && gen != null && (rate[3] == 1 || rate[3] == 2)) rows.add(row(0, "FG", gen, -1, 0));   // the generator under the frame rate (Overlay.tick sets it)
         float low = n >= 10 ? FrameStats.onePercentLowFps(frames, n) : Float.NaN;
-        if (low1 && !Float.isNaN(low)) rows.add(row(0, "1% low", fmt("%.0f", low), -1, FrameStats.lowLevel(low, target)));
+        if (low1 && !Float.isNaN(low)) rows.add(row(0, "1%low帧", fmt("%.0f", low), -1, FrameStats.lowLevel(low, target)));
         if (ft) rows.add(row(0, "帧时间", fmt("%.1f ms", rate[2]), -1, pace));
         if (has.test("gpu")) {
             String gpuVal = gpuText(rate[5], fresh);
             if (!gpuVal.isEmpty()) rows.add(row(0, "GPU", gpuVal, -1, 0));
         }
         // the main cluster's clock cap (Overlay.mainCap), not its load: never coloured, as a cap is not a fault (the fps, frame and graph show when it slows the game)
-        if (has.test("cpu") && !Float.isNaN(cap)) rows.add(row(0, "CPU clock", fmt("%.0f%%", cap * 100f), -1, 0));
+        if (has.test("cpu") && !Float.isNaN(cap)) rows.add(row(0, "CPU 上限", fmt("%.0f%%", cap * 100f), -1, 0));
         if (has.test("soc")) {
             int t = SocTemp.celsius();
-            if (t != SocZones.NONE) rows.add(row(1, "Temp", t + "°", IconSpan.TEMP, t >= SocTemp.HOT ? 2 : t >= 70 ? 1 : 0));
+            if (t != SocZones.NONE) rows.add(row(1, "温度", t + "°", IconSpan.TEMP, t >= SocTemp.HOT ? 2 : t >= 70 ? 1 : 0));
         }
         if (has.test("power")) {
             float w = power(c, charging);
@@ -180,7 +180,7 @@ public final class Hud {
         // Game: the app's own resident memory; RAM: the phone's used / total (" low" when it runs short)
         if (has.test("gamemem") && rss >= 0) rows.add(row(1, "游戏内存", fmt("%.1f GB", rss / GIB), IconSpan.GAME, 0));
         if (has.test("ram")) {
-            if (memTotal > 0) rows.add(row(1, "RAM", fmt("%.1f / %.1f GB", (memTotal - memAvail) / GIB, memTotal / GIB) + (memLow ? " 偏低" : ""), IconSpan.RAM,
+            if (memTotal > 0) rows.add(row(1, "整机内存", fmt("%.1f / %.1f GB", (memTotal - memAvail) / GIB, memTotal / GIB) + (memLow ? " 偏低" : ""), IconSpan.RAM,
                     FrameStats.ramLevel(memTotal - memAvail, memTotal, memLow)));
         }
         String drv = driver;

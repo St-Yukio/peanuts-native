@@ -572,7 +572,7 @@ final class AboutPage {
         v.addView(n, lp);
         v.setClickable(true);
         v.setFocusable(true);
-        v.setContentDescription(name + ", GitHub");
+        v.setContentDescription(name + "，GitHub");
         v.setOnClickListener(x -> { Haptics.play(x, Haptics.Word.TICK); open(a, "https://github.com/" + name); });
         return v;
     }

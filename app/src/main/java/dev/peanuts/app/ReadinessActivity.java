@@ -378,7 +378,7 @@ public final class ReadinessActivity extends Activity {
             try {
                 String t = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
                 String first = t.contains("\n[") ? t.substring(t.indexOf("\n[") + 1) : t;
-                int end = first.indexOf("-- facts --");
+                int end = first.indexOf("-- 详细参数 --");   // fork-i18n-ok: matches Readiness section header
                 s.append("-- 上次启动：").append(p.titleId).append(" (").append(DateUtils.getRelativeTimeSpanString(f.lastModified())).append(") --\n")
                         .append(end >= 0 ? first.substring(0, end) : first);
             } catch (IOException ignored) { /* left out */ }

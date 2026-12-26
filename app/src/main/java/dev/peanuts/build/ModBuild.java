@@ -88,8 +88,8 @@ public final class ModBuild {
                 if (source.containsKey(name)) continue;   // an earlier (higher-priority) mod already claimed this module
                 boolean adds = !modules.contains(name);
                 if (adds) {
-                    if (!genericHost) return refuse(mod.name + " adds a part of the game's code that this app version cannot load for this game, so it cannot "
-                            + "be built with that mod. Turn " + mod.name + " off, or remove " + name + " from its exefs folder.\n"
+                    if (!genericHost) return refuse(mod.name + " 新增了当前应用版本无法为此游戏加载的代码模块，因此无法带该 Mod 构建。请关闭 "
+                            + mod.name + "，或从其 exefs 文件夹中移除 " + name + "。\n"
                             + "Technical: " + name + " has no module slot in this game's build, which was not made with the generic host.");
                     insertInConsoleOrder(modules, name);
                 }
@@ -97,8 +97,8 @@ public final class ModBuild {
             }
         }
         if (modules.size() > MODULES_CAP)
-            return refuse("The mods that are on add too many parts of the game's code: " + modules.size() + ", and the app can load " + MODULES_CAP
-                    + ". Turn a mod off, then build again.\nTechnical: modules " + String.join(" ", modules) + ", the generic host's limit is DM_PROFILE_MODULES_CAP "
+            return refuse("已启用的 Mod 新增了过多游戏代码模块（共 " + modules.size() + " 个，应用最多支持 " + MODULES_CAP
+                    + " 个）。请关闭部分 Mod 后再重新构建。\nTechnical: modules " + String.join(" ", modules) + ", the generic host's limit is DM_PROFILE_MODULES_CAP "
                     + "in engine/peanuts/profile/profile_rt.h.");
         Plan plan = new Plan(modules, source, patchSets, null);
         for (ModStore.Mod mod : codeMods) plan.nros.addAll(mod.nros());
@@ -140,7 +140,7 @@ public final class ModBuild {
      */
     public static String checkMainBuildId(String moddedMainBuildId16, List<String> registeredBuildIds16) {
         for (String id : registeredBuildIds16) if (id.equalsIgnoreCase(moddedMainBuildId16)) return null;
-        return "该 Mod 将游戏代码替换为应用尚未测试的版本，启用后游戏可能无法正常运行，已停止构建。\n"
-                + "Technical: the mod's main is build " + moddedMainBuildId16 + ", the app's list for this game has " + String.join(", ", registeredBuildIds16) + ".";
+        return "该 Mod 将游戏代码替换为应用尚未测试的版本，启用后游戏可能无法正常运行，已停止构建。\nTechnical: the mod's main is build "
+                + moddedMainBuildId16 + ", the app's list for this game has " + String.join(", ", registeredBuildIds16) + ".";
     }
 }

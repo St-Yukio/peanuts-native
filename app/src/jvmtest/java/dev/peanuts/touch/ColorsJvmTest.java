@@ -25,12 +25,12 @@ public final class ColorsJvmTest {
                 && Colors.fill(rb, "stick_r", accent) == Colors.RED && Colors.fill(rb, "extra1", accent) == Colors.NONE, "red and blue: left blue, right red");
         ControlsDoc.Look four = Colors.preset(Colors.FOUR);
         check(Colors.fill(four, "a", accent) == 0xCD2D2D && Colors.fill(four, "y", accent) == 0x23964B && Colors.fill(four, "l", accent) == Colors.NONE, "four colors: A B X Y only");
-        check(Colors.preset("nonsense").preset.equals(Colors.DEFAULT) && Colors.name(Colors.preset("nonsense")).equals("Default"), "an unknown preset is the default");
-        check(Colors.name(four).equals("Four colors"), "names");
+        check(Colors.preset("nonsense").preset.equals(Colors.DEFAULT) && Colors.name(Colors.preset("nonsense")).equals("默认"), "an unknown preset is the default");
+        check(Colors.name(four).equals("四色"), "names");
 
         // ---- custom: own colour, else base, else the dark default
         ControlsDoc.Look c = Colors.custom(def, accent);
-        check(c.preset.equals(Colors.CUSTOM) && c.base == null && c.colors.isEmpty() && Colors.name(c).equals("Custom"), "custom from the default: nothing set");
+        check(c.preset.equals(Colors.CUSTOM) && c.base == null && c.colors.isEmpty() && Colors.name(c).equals("自定义"), "custom from the default: nothing set");
         c.base = "#336699";
         c.colors.put("a", "#F08C14");
         check(Colors.fill(c, "a", accent) == 0xF08C14 && Colors.fill(c, "b", accent) == 0x336699, "own colour, then base");

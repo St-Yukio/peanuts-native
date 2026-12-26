@@ -271,7 +271,7 @@ public final class Installer {
     /** Refuses before anything is touched (pkgDir is still just a staging/archived folder, safe to abandon) when the package needs a newer runtime than this app has */
     private static void refuseIfIncompatible(File pkgDir) throws IOException {
         int min = minRuntimeOf(pkgDir);
-        if (min > RUNTIME_VERSION) throw new IOException("this version needs a newer app (companion runtime " + min + ", this app has " + RUNTIME_VERSION + "). Update the app first.");
+        if (min > RUNTIME_VERSION) throw new IOException("此版本需要更新版本的应用（双屏伴侣运行时 " + min + "，本应用为 " + RUNTIME_VERSION + ")。请先更新应用。");
     }
 
     /** Null when ok, unknown (knownBuildId null), or the package declares no native module (asset-only, nothing to check); else a warning the caller should

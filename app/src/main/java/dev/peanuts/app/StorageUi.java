@@ -89,7 +89,7 @@ final class StorageUi {
         Runnable sum = () -> {
             long n = 0;
             for (int i = 0; i < boxes.size(); i++) if (boxes.get(i).isChecked()) n += order.get(i).bytes;
-            total.setText("Found " + StorageScan.bytes(StorageScan.total(items)) + " that can go; " + StorageScan.bytes(n) + " ticked. Saves are never listed or removed.");
+            total.setText("找到 " + StorageScan.bytes(StorageScan.total(items)) + " 可清理；已勾选 " + StorageScan.bytes(n) + "。存档永远不会被列出或移除。");
         };
         if (items.isEmpty()) box.note("没有可清理的内容。");
         for (Map.Entry<StorageScan.Kind, List<StorageScan.Item>> e : StorageScan.byKind(items).entrySet()) {
@@ -118,7 +118,7 @@ final class StorageUi {
             List<StorageScan.Item> pick = new ArrayList<>();
             for (int i = 0; i < boxes.size(); i++) if (boxes.get(i).isChecked()) pick.add(order.get(i));
             if (pick.isEmpty()) return;
-            confirm(a, r, "删除 " + pick.size() + " 项" + (pick.size() == 1 ? "" : "s") + "?", pick, null);
+            confirm(a, r, "删除 " + pick.size() + " 项？", pick, null);
         });
         d[0] = b.show();
     }
@@ -126,7 +126,7 @@ final class StorageUi {
     private static void gameData(MainActivity a, StorageScan.Roots r, List<Game> games, Game g) {
         List<StorageScan.Item> l = StorageScan.gameData(r, listed(List.of(g)).get(0), listed(games));
         if (l.isEmpty()) { a.error(g.name + " 在应用存储中没有可移除的数据（游戏包位于别处或尚未构建）。存档不会被移除。"); return; }
-        confirm(a, r, "删除 " + g.name + " data?", l, "游戏仍会留在列表中；要游玩需要重新「准备」（或「导入游戏包…」）。存档会保留。");
+        confirm(a, r, "删除 " + g.name + " 的数据？", l, "游戏仍会留在列表中；要游玩需要重新「准备」（或「导入游戏包…」）。存档会保留。");
     }
 
     /** Names exactly what goes, then removes it off the UI thread (each item checked by the guard again) */

@@ -153,7 +153,7 @@ final class PackImportUi {
         }
         FirstImport.Game g = game(a, t, GameSheet.storedUpdate(a, t));   // the sheet's Update row is the stored choice (GameSheet.picked keeps it there)
         if (!p.asked(g.target) && new File(g.target, "pack.tsv").isFile())
-            PUi.confirmDanger(a, "Replace the pack?", FirstImport.replaces(g), "Replace it", () -> start(a, g, source, null));
+            PUi.confirmDanger(a, "替换游戏包？", FirstImport.replaces(g), "替换", () -> start(a, g, source, null));
         else start(a, g, source, null);
     }
 
@@ -176,12 +176,12 @@ final class PackImportUi {
             return;
         }
         Sheet.Body box = new Sheet.Body(a);
-        box.text("Importing " + g.name + "'s pack…");
-        box.note("It is checked before it replaces anything.");
+        box.text("正在导入 " + g.name + " 的游戏包…");
+        box.note("在替换任何内容之前会先检查。");
         ProgressBar bar = PUi.progress(a);
         bar.setIndeterminate(true);
         box.group(bar);
-        AlertDialog wait = PUi.sheet(a, "Import pack", box).setCancelable(false).create();
+        AlertDialog wait = PUi.sheet(a, "导入游戏包", box).setCancelable(false).create();
         wait.show();
         PackImport.Titles titles = titles();
         if (!PackImport.take(g.titleId)) {   // refusal asked PackImport.busy on this thread just now, and only this thread takes: kept so two imports never run
@@ -207,7 +207,7 @@ final class PackImportUi {
                 Library.rescan(now);
                 if (!now.isFinishing() && !now.isDestroyed()) {
                     Haptics.play(now.getWindow().getDecorView(), Haptics.Word.DONE);
-                    PUi.explain(now, "Pack imported", fd.text, fd.detail).setPositiveButton("OK", null).show();
+                    PUi.explain(now, "游戏包已导入", fd.text, fd.detail).setPositiveButton("确定", null).show();
                 }
                 if (answer != null) answer.answer(new String[] {null, fd.text});
             });
@@ -216,7 +216,7 @@ final class PackImportUi {
 
     /** The import did not start: why, in the "Pack not imported" dialog and to answer */
     private static void notStarted(Activity a, FirstImport.Game g, String[] no, Answer answer) {
-        refused(front(a), FirstImport.refusal(no[1]), "Pack folder: " + g.target);
+        refused(front(a), FirstImport.refusal(no[1]), "游戏包文件夹：" + g.target);
         if (answer != null) answer.answer(no);
     }
 
@@ -230,7 +230,7 @@ final class PackImportUi {
     private static void refused(Activity a, String why, String detail) {
         if (a.isFinishing() || a.isDestroyed()) return;
         Haptics.play(a.getWindow().getDecorView(), Haptics.Word.REJECT);
-        PUi.explain(a, "Pack not imported", why, detail).setPositiveButton("OK", null).show();
+        PUi.explain(a, "游戏包未导入", why, detail).setPositiveButton("确定", null).show();
     }
 
     /** The other titles a pack may name, as the library and the APK's profiles know them now (read on the main thread, asked on the import's) */

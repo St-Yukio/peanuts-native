@@ -164,15 +164,15 @@ public final class Popups {
                     d.dismiss();
                     sample(a);
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(dev.peanuts.online.NextendoText.CANCEL, null)
                 .show()));
         card.addView(r.view);
     }
 
     // the samples: each kind once, one with a second line, and the one that waits its turn
     private static final PopupQueue.Kind[] SAMPLE_KIND = {PopupQueue.Kind.INFO, PopupQueue.Kind.SUCCESS, PopupQueue.Kind.WARNING, PopupQueue.Kind.INFO};
-    private static final String[] SAMPLE_TEXT = {"Pop-ups look like this", "Something worked", "A warning stays longer", "A pop-up can have a second line"};
-    private static final String[] SAMPLE_LINE = {null, null, null, "Quieter, under it"};
+    private static final String[] SAMPLE_TEXT = {"弹窗就是这个样子", "操作成功时会这样", "警告会停留更久", "弹窗可以有第二行"};
+    private static final String[] SAMPLE_LINE = {null, null, null, "更低调，就在下面一行"};
 
     /**
      * Pop-ups as the settings make them now, after one changed: the launcher's own, as every screen of the app shows them. One at a time shows one; more

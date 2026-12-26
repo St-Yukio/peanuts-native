@@ -101,13 +101,13 @@ public final class PackImport {
             long need = size(source), free = freeSpace(g.target);
             if (!FirstImport.fits(need, free)) throw new Refused(FirstImport.lowSpace(need, free), where);
         } catch (IOException e) {
-            throw new Refused(e.getMessage(), "Source: " + source + "\n" + where);
+            throw new Refused(e.getMessage(), "来源：" + source + "\n" + where);
         }
         Object pack;
         try {
             pack = Upstream.stage(source, g.target.getParentFile(), g.titleId);   // beside the pack folder: the rename stays on its storage
         } catch (IOException e) {
-            throw new Refused(e.getMessage(), "Source: " + source + "\n" + where);
+            throw new Refused(e.getMessage(), "来源：" + source + "\n" + where);
         }
         File part = Upstream.packDir(pack);
         try {

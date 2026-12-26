@@ -32,7 +32,7 @@ public final class KitReport {
                 String text = text(c, titleId, name, KitTestReport.ANSWERS[k][1]);
                 a.runOnUiThread(() -> { if (!a.isFinishing() && !a.isDestroyed()) show(a, name, text); });
             }, "kit-report").start();
-        }).setNegativeButton("Cancel", null).show();
+        }).setNegativeButton(dev.peanuts.online.NextendoText.CANCEL, null).show();
     }
 
     private static String text(Context c, String titleId, String name, String status) {
@@ -54,7 +54,7 @@ public final class KitReport {
                     catch (android.content.ActivityNotFoundException e) { Toasts.makeText(a, "这里没有浏览器。报告已复制。", Toast.LENGTH_LONG).show(); }
                 })
                 .setNeutralButton("复制", (d, w) -> { copy(a, text); Toasts.makeText(a, "已复制", Toast.LENGTH_SHORT).show(); })
-                .setNegativeButton("Close", null).show();
+                .setNegativeButton(dev.peanuts.local.LocalText.CLOSE, null).show();
     }
 
     private static void copy(Context c, String text) { c.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("测试报告", text)); }

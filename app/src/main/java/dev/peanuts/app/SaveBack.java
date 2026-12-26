@@ -78,7 +78,7 @@ final class SaveBack {
             if (!tmp.renameTo(to)) throw new IOException("not renamed");
         } catch (IOException e) {
             tmp.delete();
-            return "The game could not be started again. Your save is as it was.";
+            return "无法重新启动游戏，你的存档保持原样。";
         }
         Native.note("save timeline: starts again from " + name);
         dev.peanuts.ingame.Session.save();

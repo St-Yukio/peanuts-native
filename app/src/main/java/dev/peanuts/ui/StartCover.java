@@ -351,7 +351,7 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
         l.setGravity(Gravity.CENTER);
         PUi.add(card, l, 6, PUi.wrap());
         View share = PUi.button(a, "分享日志", PUi.Kind.PRIMARY, Feel.button(v -> share(a)));
-        View shut = PUi.button(a, "Close", PUi.Kind.TONAL, Feel.button(v -> { if (close != null) close.run(); }));
+        View shut = PUi.button(a, dev.peanuts.local.LocalText.CLOSE, PUi.Kind.TONAL, Feel.button(v -> { if (close != null) close.run(); }));
         focusLook(share);
         focusLook(shut);
         LinearLayout row = PUi.pair(a, share, shut);

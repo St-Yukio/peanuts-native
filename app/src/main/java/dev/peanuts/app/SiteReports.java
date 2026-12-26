@@ -115,7 +115,7 @@ public final class SiteReports extends JobService {
         String text = String.join("\n", news.subList(0, Math.min(news.size(), 8))) + (news.size() > 8 ? "\n以及另外 " + (news.size() - 8) + " 条" : "");
         android.content.Intent open = new android.content.Intent(c, MainActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
         nm.notify(CHANNEL, uid.hashCode(), new Notification.Builder(c, CHANNEL).setSmallIcon(android.R.drawable.stat_notify_chat)
-                .setContentTitle("Your reports on peanuts-native.dev").setContentText(news.get(0)).setStyle(new Notification.BigTextStyle().bigText(text))
+                .setContentTitle("你在 peanuts-native.dev 上的报告").setContentText(news.get(0)).setStyle(new Notification.BigTextStyle().bigText(text))
                 .setContentIntent(android.app.PendingIntent.getActivity(c, 0, open, android.app.PendingIntent.FLAG_IMMUTABLE)).setAutoCancel(true).build());
     }
 
@@ -216,8 +216,8 @@ public final class SiteReports extends JobService {
             return;
         }
         if (after != null) after.run();
-        if (fixed) { dev.peanuts.ui.Toasts.makeText(a, "谢谢。手机联网后，peanuts-native.dev 会收到你的回答。", Toast.LENGTH_LONG).show(); return; }
-        new dev.peanuts.ui.Sheet(a).setTitle("仍然有问题").setMessage("谢谢。你的回答会发送到 peanuts-native.dev。附带此游戏最新日志的新报告最有帮助。")
+        if (fixed) { dev.peanuts.ui.Toasts.makeText(a, "谢谢。手机联网后 peanuts-native.dev 就会收到你的回答。", Toast.LENGTH_LONG).show(); return; }
+        new dev.peanuts.ui.Sheet(a).setTitle("仍然有问题").setMessage("谢谢。你的回答会发送到 peanuts-native.dev。附带该游戏最新日志的新报告最有帮助。")
                 .setPositiveButton("发送报告", (d, w) -> {
                     SiteSend.Draft sd = new SiteSend.Draft();
                     sd.uid = uid;
@@ -290,7 +290,7 @@ public final class SiteReports extends JobService {
         Object answer = cached(a, uid, "reports");
         Object list = answer instanceof Map ? ((Map<?, ?>) answer).get("reports") : null;
         if (!(list instanceof List) || ((List<?>) list).isEmpty()) {
-            box.text(answer == null ? "No reports here yet." : "You have sent no reports yet. Send one from a game's Send, or from Settings, Help, Send log.");
+            box.text(answer == null ? "这里还没有报告。" : "你还没有发送过报告。可在游戏的「发送」里发送报告，或在 设置 › 帮助 › 发送日志 中发送。");
             return;
         }
         for (Object o : (List<?>) list) {

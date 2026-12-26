@@ -32,11 +32,11 @@ final class BuildCheck {
         /** The card's short state */
         String label() {
             switch (kind) {
-                case OTHER_BUILD: return "Pack is for another build";
-                case MISSING: return "Pack is for another update";
-                case UNREADABLE: return "Game file cannot be read";
-                case UNSUPPORTED: return "Untested game version";
-                case ROMFS: return "Game data of another version";
+                case OTHER_BUILD: return "游戏包属于另一构建版本";
+                case MISSING: return "游戏包对应另一更新版本";
+                case UNREADABLE: return "游戏文件无法读取";
+                case UNSUPPORTED: return "未测试的游戏版本";
+                case ROMFS: return "游戏数据属于另一版本";
                 default: return null;
             }
         }
@@ -197,7 +197,7 @@ final class BuildCheck {
             try {
                 id = nsoBuildId(nso.head(0x60), nso.label);
             } catch (IOException ex) {
-                return new Result(Kind.UNREADABLE, nso.label + " cannot be read: " + ex.getMessage(), nso.label + ": " + ex.getMessage());
+                return new Result(Kind.UNREADABLE, nso.label + " 无法读取：" + ex.getMessage(), nso.label + ": " + ex.getMessage());
             }
             if (!id.startsWith(e.getValue())) {
                 diff.append(diff.length() == 0 ? "" : "; ").append(e.getKey()).append("：游戏包 ").append(shortId(e.getValue())).append("，游戏 ").append(shortId(id))

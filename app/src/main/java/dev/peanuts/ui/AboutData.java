@@ -28,7 +28,7 @@ final class AboutData {
             {"Banana Native", "moceure", "GPL-3.0-or-later", "https://git.eden-emu.dev/moceure/BananaNative"},
             {"nxnative", "seedds", "MIT", "https://github.com/seedds/nxnative"},
             {"Eden Duo", "双屏伴侣的运行时", "其声明", "https://github.com/igawa6/eden-duo"},
-            {"All notices", "This app's license notice", "Read", REPO + "/blob/main/app/NOTICE.md"},
+            {"全部声明", "本应用的许可证声明", "阅读", REPO + "/blob/main/app/NOTICE.md"},
     };
 
     /** In the app: name, what it does here, its license, its notice */
