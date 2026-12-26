@@ -341,7 +341,7 @@ public final class CheatsPage {
         LinearLayout titles = new LinearLayout(a);
         titles.setOrientation(LinearLayout.VERTICAL);
         titles.setPadding(PUi.dp(a, 14), 0, PUi.dp(a, 8), 0);
-        TextView t = PUi.text(a, "Mods & Cheats", 22, R.color.pn_text, 800);
+        TextView t = PUi.text(a, "Mod 与金手指", 22, R.color.pn_text, 800);
         t.setAccessibilityHeading(true);
         titles.addView(t);
         TextView sub = PUi.text(a, PUi.joined(g.name, m.version), 13, R.color.pn_text_2, 400);

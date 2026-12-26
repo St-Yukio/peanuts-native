@@ -287,7 +287,7 @@ public final class JoinScreen extends FrameLayout {
     /** This handheld's name for its own controls ("AYN Thor") */
     private static String deviceName() {
         String maker = Build.MANUFACTURER == null ? "" : Build.MANUFACTURER.trim(), model = Build.MODEL == null ? "" : Build.MODEL.trim();
-        if (model.isEmpty()) return "This device";
+        if (model.isEmpty()) return "本机";
         return maker.isEmpty() || model.toLowerCase(java.util.Locale.ROOT).startsWith(maker.toLowerCase(java.util.Locale.ROOT)) ? model : maker + " " + model;
     }
 

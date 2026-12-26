@@ -326,7 +326,7 @@ public final class ModsSection {
             File root = ModRuntime.modsRoot(home);
             new Thread(() -> { ModStore.sweepDeleted(root, titleId); if (mergeCopies(app, root, titleId)) MAIN.post(() -> { renderCurrent(); if (listChanged != null) listChanged.run(); }); }, "peanuts-mod-sweep").start();
         }
-        if (importTitle == null && SWEPT.add("the app's cache")) ModImportUi.sweepStaging(a);
+        if (importTitle == null && SWEPT.add("应用的缓存")) ModImportUi.sweepStaging(a);
         if (mods.isEmpty() && !importing) body.addView(icon(ui.setting("🧩", "尚未安装 Mod", "点此从在线库或本设备导入文件、金手指或代码 Mod", null), "mods"), SectionUi.lp(0, 0));
         boolean built = false;   // the code mods that are on have their build (the chip of a code mod says so)
         if (ModStore.needsBuild(mods)) { try { Variant v = variant(mods); built = v.stopTitle == null && v.problem == null; } catch (RuntimeException e) { built = false; } }

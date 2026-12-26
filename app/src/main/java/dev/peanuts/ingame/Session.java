@@ -205,19 +205,19 @@ public final class Session {
         String settings = settingsNow(), driver = driverNow(), av = appVersion();
         ShaderWatch.Status sw = ShaderWatch.status(app, titleId);
         StringBuilder s = new StringBuilder();
-        s.append("Peanuts session report\n");
-        s.append("Game: ").append(name).append(" (").append(titleId).append(version != null ? ", " + version : "").append(")\n");
-        if (av != null) s.append("App: Peanuts Native ").append(av).append('\n');
-        s.append("Device: ").append(android.os.Build.MANUFACTURER).append(' ').append(android.os.Build.MODEL).append(", Android ").append(android.os.Build.VERSION.RELEASE).append('\n');
-        if (driver != null) s.append("GPU driver: ").append(driver).append('\n');
-        s.append("Played: ").append(GameStats.duration((int) (playedMs() / 60000))).append('\n');
+        s.append("Peanuts 会话报告\n");
+        s.append("游戏：").append(name).append(" (").append(titleId).append(version != null ? ", " + version : "").append(")\n");
+        if (av != null) s.append("应用：Peanuts Native ").append(av).append('\n');
+        s.append("设备：").append(android.os.Build.MANUFACTURER).append(' ').append(android.os.Build.MODEL).append("，Android ").append(android.os.Build.VERSION.RELEASE).append('\n');
+        if (driver != null) s.append("GPU 驱动：").append(driver).append('\n');
+        s.append("游玩时长：").append(GameStats.duration((int) (playedMs() / 60000))).append('\n');
         float f = fpsAverage(), l = low1Session(), w = wattsAverage();
-        if (!Float.isNaN(f)) s.append(String.format(Locale.ROOT, "Frame rate: %.1f fps on average, 1%% low %.0f fps%n", f, l));
-        s.append("Stutters: ").append(sw.stutters).append('\n');
-        if (!Float.isNaN(w)) s.append(String.format(Locale.ROOT, "Power: %.1f W on average, %.1f Wh used%n", w, whUsed()));
-        if (socPeak != Integer.MIN_VALUE) s.append("SoC: peak ").append(socPeak).append(" C\n");
-        if (settings != null && !settings.isEmpty()) s.append("Settings: ").append(settings).append('\n');
-        s.append("Written: ").append(new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT).format(new Date())).append('\n');
+        if (!Float.isNaN(f)) s.append(String.format(Locale.ROOT, "帧率：平均 %.1f fps，1%% 最低帧 %.0f fps%n", f, l));
+        s.append("卡顿次数：").append(sw.stutters).append('\n');
+        if (!Float.isNaN(w)) s.append(String.format(Locale.ROOT, "功耗：平均 %.1f W，耗电 %.1f Wh%n", w, whUsed()));
+        if (socPeak != Integer.MIN_VALUE) s.append("SoC 峰值温度：").append(socPeak).append(" °C\n");
+        if (settings != null && !settings.isEmpty()) s.append("设置：").append(settings).append('\n');
+        s.append("生成时间：").append(new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT).format(new Date())).append('\n');
         return s.toString();
     }
 

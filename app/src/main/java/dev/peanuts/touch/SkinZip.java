@@ -105,8 +105,8 @@ public final class SkinZip {
         if (manifest != null) {
             Object o;
             try { o = Json.read(manifest.startsWith("\uFEFF") ? manifest.substring(1) : manifest); }   // a byte order mark from a Windows editor
-            catch (IllegalArgumentException e) { throw new Refused("Its skin.json is not readable JSON (" + e.getMessage() + ")."); }
-            if (!(o instanceof Map)) throw new Refused("Its skin.json is not a skin's description.");
+            catch (IllegalArgumentException e) { throw new Refused("它的 skin.json 不是能读的 JSON（" + e.getMessage() + "）。"); }
+            if (!(o instanceof Map)) throw new Refused("它的 skin.json 不是皮肤说明。");
             m = (Map<?, ?>) o;
         }
         Object f = m.get("format");
@@ -140,8 +140,7 @@ public final class SkinZip {
         }
         for (String n : sorted) if (!s.images.containsValue(n)) s.unused.add(n);
         if (s.pictures() == 0)
-            throw new Refused("It has no pictures for the controls. A skin's pictures are named after the control (a.png, dpad.png, stick_knob.png), "
-                    + "as an ARMSX2 skin's are (ic_controller_cross_button.png), or listed in its skin.json.");
+            throw new Refused("它没有控件的图片。皮肤的图片按控件命名（a.png、dpad.png、stick_knob.png），或者像 ARMSX2 皮肤那样命名（ic_controller_cross_button.png），也可以在 skin.json 里列出。");
         s.folder = folder(s.name);
         return s;
     }
@@ -205,16 +204,16 @@ public final class SkinZip {
                     String n = new File(e.getName().replace('\\', '/')).getName(), lower = n.toLowerCase(Locale.ROOT);   // flat: the zip's folders are dropped
                     boolean man = lower.equals(MANIFEST);
                     if (n.isEmpty() || n.startsWith(".") || !man && !pictureName(lower) || man && manifest != null || files.contains(n)) continue;
-                    if (++count > MAX_FILES) throw new Refused("It has more than " + MAX_FILES + " pictures: not a skin.");
+                    if (++count > MAX_FILES) throw new Refused("它的图片超过 " + MAX_FILES + " 张：这不是皮肤。");
                     byte[] b = read(z, man ? MAX_MANIFEST : MAX_PICTURE, n);
-                    if ((total += b.length) > MAX_BYTES) throw new Refused("It unpacks to more than " + (MAX_BYTES >> 20) + " MB: not a skin.");
+                    if ((total += b.length) > MAX_BYTES) throw new Refused("它解压后超过 " + (MAX_BYTES >> 20) + " MB：这不是皮肤。");
                     if (man) { manifest = new String(b, StandardCharsets.UTF_8); continue; }
                     if (!picture(b)) continue;   // named like a picture but not one
                     try (OutputStream out = new FileOutputStream(new File(dir, n))) { out.write(b); }
                     files.add(n);
                 }
             }
-            if (manifest == null && files.isEmpty()) throw new Refused("This file is not a skin: a skin is a .zip with pictures of the controls.");
+            if (manifest == null && files.isEmpty()) throw new Refused("这个文件不是皮肤：皮肤是含控件图片的 .zip 包。");
             Skin s = read(manifest, files, fallbackName);
             for (String n : files) if (!s.images.containsValue(n)) Files.delete(new File(dir, n).toPath());   // only what it uses
             Files.write(new File(dir, MANIFEST).toPath(), Json.write(describe(s)).getBytes(StandardCharsets.UTF_8));
@@ -252,7 +251,7 @@ public final class SkinZip {
         byte[] buf = new byte[16384];
         for (int k; (k = in.read(buf)) > 0; ) {
             b.write(buf, 0, k);
-            if (b.size() > max) throw new Refused(name + " 超过了 " + (max >> 20 > 0 ? (max >> 20) + " MB" : (max >> 10) + " KB") + ": not a skin's.");
+            if (b.size() > max) throw new Refused(name + " 超过了 " + (max >> 20 > 0 ? (max >> 20) + " MB" : (max >> 10) + " KB") + "：这不是皮肤文件。");
         }
         return b.toByteArray();
     }
@@ -263,7 +262,7 @@ public final class SkinZip {
             private long n;
             @Override public int read() throws IOException { int c = super.read(); if (c >= 0) count(1); return c; }
             @Override public int read(byte[] b, int off, int len) throws IOException { int k = super.read(b, off, len); if (k > 0) count(k); return k; }
-            private void count(int k) { if ((n += k) > MAX_ZIP) throw new Refused("It is larger than " + (MAX_ZIP >> 20) + " MB: not a skin."); }
+            private void count(int k) { if ((n += k) > MAX_ZIP) throw new Refused("它超过了 " + (MAX_ZIP >> 20) + " MB：这不是皮肤。"); }
         };
     }
 
@@ -274,10 +273,10 @@ public final class SkinZip {
     public static void commit(File root, Skin s) throws IOException {
         File dir = new File(root, INSTALLING), to = new File(root, s.folder), old = new File(root, REPLACED + s.folder);
         deleteTree(old);
-        if (to.exists() && !to.renameTo(old)) throw new IOException("the installed skin cannot be moved aside");
+        if (to.exists() && !to.renameTo(old)) throw new IOException("已安装的皮肤没法先挪开");
         if (!dir.renameTo(to)) {
-            if (old.exists() && !old.renameTo(to)) throw new IOException("the skin cannot be put in place, and the one before stays as " + old.getName());
-            throw new IOException("the skin cannot be put in place");
+            if (old.exists() && !old.renameTo(to)) throw new IOException("新皮肤没能放到位，原来的皮肤仍是 " + old.getName());
+            throw new IOException("新皮肤没能放到位");
         }
         deleteTree(old);
     }

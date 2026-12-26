@@ -462,3 +462,4 @@ app/src/main/java/dev/peanuts/ui/ModKitGet.java	0030	ui-strings	low	1	upstream 1
 app/src/main/java/dev/peanuts/ui/PackImportUi.java	0030	ui-strings	low	1	upstream 1 commits/30d
 app/src/main/java/dev/peanuts/ui/PcBar.java	0030	ui-strings	low	1	upstream 1 commits/30d
 app/src/main/java/dev/peanuts/users/UsersPage.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/controllers/JoinScreen.java	0030	ui-strings	low	1	upstream 1 commits/30d

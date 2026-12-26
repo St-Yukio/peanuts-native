@@ -218,7 +218,7 @@ public final class SettingsSections {
 
     /** Upstream's headings of the one long page, and the section their rows belong to now (for a row the table does not know, and for Ctl's old names) */
     private static final String[][] HEADINGS = {
-            {"游戏库", "library"}, {"更新", "app"}, {"Display", "screens"}, {"控制", "controls"}, {"性能与画面", "graphics"},
+            {"游戏库", "library"}, {"更新", "app"}, {"显示", "screens"}, {"控制", "controls"}, {"性能与画面", "graphics"},
             {"游戏默认设置", "graphics"}, {"系统", "console"}, {"帮助", "help"}, {"关于", "about"},
             {"Library", "library"}, {"Updates", "app"}, {"Controls", "controls"}, {"Performance and picture", "graphics"},
             {"Game defaults", "graphics"}, {"System", "console"}, {"Help", "help"}, {"About", "about"}};   // the old English headings still lead to their sections

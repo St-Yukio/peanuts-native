@@ -261,7 +261,7 @@ public final class GameCatalogPage extends Activity {
     private View button() {
         Activity o = owner.get();
         boolean have = state != null;
-        primaryWord = have ? "Open game page" : "Add game files";
+        primaryWord = have ? "打开游戏页" : "添加游戏文件";
         primary = () -> {
             finish();
             if (o == null || o.isFinishing() || o.isDestroyed()) return;

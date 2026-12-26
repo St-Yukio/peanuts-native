@@ -113,6 +113,13 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 覆盖率：7,187→**7,615/9,496=80.2%**（剩余 1,785 条）。
 - 剩余待手工批：53 个文件中 180 个非对齐块（约 971 条改版字符串），文件包括 `Kits`、`Nsp`、`FirstImport`、`Reimport`、`PlayersList`、`UsersPage`、`ModShareActivity`、`PackUi`、`SaveStore`、`Updater`、`CheatsBridge`、`SavesFolder`、`Themes`、`ModCatalogUi` 等。
 
+### 大文件批 5（2026-12-26，手工批 1/2）：7 文件改码 + 6 文件核对
+- 改码：`ui/SettingsSections`（显示分组）、`ui/GameCatalogPage`（打开游戏页/添加游戏文件）、`mods/CheatsPage`（Mod 与金手指标题）、`controllers/JoinScreen`（本机）、`settings/ModsSection`（应用的缓存）、`ingame/Session`（会话报告全部标签与格式）、`touch/SkinZip`（皮肤解析/安装错误句）。
+- 核对无需改码：`app/MainActivity`（已引用已译 `ShaderLibs.LEGACY_WARNING`）、`app/LogDigest`（`ADV_TITLE` 已译，后缀 `: none` 与改版一致）、`build/BuildService`（日志串保持英文）、`ui/LibrarySettings`、`smooth/PlayerWords`（英文键保留用于映射）、`mods/ModsTab`（"Mod" 与改版一致）。
+- 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 47s，EXIT=0。
+- 覆盖率：7,615→**7,637/9,496=80.4%**（剩余 1,763 条）。
+- 手工批 2/2 剩余：40 个文件（约 900 条改版字符串），含 `LinkPlay`、`ModdedBuild`、`MncfWords`、`PadSetup`、`ModImporter`、`SiteSend`、`SiteLink`、`Overlay`、`HudSettings`、`GameActivity`、`ClearDataPage`、`Cheats`、`SiteReports`、`PnkStore`、`LibraryFolders`、`JoinState`、`GpuDriver`、`StorageUi`、`GamePictures`、`TouchColors`、`Popups`、`ModKitGet`、`CompanionImport`、`Pack`、`Lsfg`、`OrigFill`、`ModCatalogUi`、`Themes`、`CheatsBridge`、`SavesFolder`、`SaveStore`、`Updater`、`PackUi`、`ModShareActivity`、`UsersPage`、`PlayersList`、`Reimport`、`FirstImport`、`Kits`、`Nsp`。
+
 ## 后续清扫规则
 - 只处理当前版本已有功能的 UI 文案；改版新增功能（SyncHub/在线获取/收藏/删除模式/来源管理等）跳过。
 - 每块完成后：`scan_literals` 0/0 → `run_gradle_compile.sh` → 相关测试 → 更新本 ADR/PLAN/upstream-map/inventory → 在 `mod/c2-ui-sweep` 提交并推送；最后合并入 `mod/p1-zh`。
