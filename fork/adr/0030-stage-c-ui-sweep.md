@@ -138,6 +138,11 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 验证：scan 0/0；compile BUILD SUCCESSFUL in 50s。
 - 说明：剩余 24 手工文件中长句大量为「多条英文拼接 ↔ 单条中文」结构，自动对齐误配率高，已改回逐个手工，未在本批硬改。
 
+### 大文件批 9（2026-12-26）：手工逐句对齐 Lsfg / Pack
+- `app/Lsfg.java`：帧生成标题/摘要/目标帧率/固定选项、Lossless.dll 查找/复制/手动选择/恢复提示、200MB/非 DLL 校验句。
+- `app/Pack.java`：游戏包格式/着色器库版本与 inputs 校验、NSP 无本体/缺少 main.npdm/无法使用提示。
+- 验证：scan 0/0；compile BUILD SUCCESSFUL in 51s，EXIT=0。
+
 ## 后续清扫规则
 - 只处理当前版本已有功能的 UI 文案；改版新增功能（SyncHub/在线获取/收藏/删除模式/来源管理等）跳过。
 - 每块完成后：`scan_literals` 0/0 → `run_gradle_compile.sh` → 相关测试 → 更新本 ADR/PLAN/upstream-map/inventory → 在 `mod/c2-ui-sweep` 提交并推送；最后合并入 `mod/p1-zh`。

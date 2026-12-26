@@ -69,8 +69,8 @@ final class Lsfg {
     /** Settings' row and the game page's row: Off, ZeroFG with 2x, LSFG with 60 fps, or LSFG needing your Lossless.dll */
     static String summary(Context c, String titleId) {
         int v = choice(c, titleId);
-        if (v == FrameGenChoice.OFF) return "Off";
-        if (v == FrameGenChoice.LSFG && find(c) == null) return "LSFG \u00B7 needs your Lossless.dll";
+        if (v == FrameGenChoice.OFF) return "关";
+        if (v == FrameGenChoice.LSFG && find(c) == null) return "LSFG · 需要你的 Lossless.dll";   // fork-i18n-ok: message names Lossless.dll
         return FrameGenChoice.name(v) + " \u00B7 " + (target(c) > 0 ? target(c) + " fps" : multiplier(c) + "x");
     }
     static int multiplier(Context c) { return prefs(c).getInt("lsfg_mult", 2); }
@@ -99,7 +99,7 @@ final class Lsfg {
             byte[] b = new byte[1 << 16]; int n;
             while ((n = in.read(b)) > 0) out.write(b, 0, n);
         }
-        if (!tmp.renameTo(to)) throw new IOException("cannot replace " + to);
+        if (!tmp.renameTo(to)) throw new IOException("无法替换 " + to);
     }
 
     /** The DLL to use: the first known place that has one (copied into private files when the copy differs from it), else an earlier copy. Null = none. */
@@ -116,25 +116,25 @@ final class Lsfg {
                     try (InputStream in = new FileInputStream(f)) { copy(in, copy); }
                     copy.setLastModified(f.lastModified());
                 }
-                note = "Lossless.dll from " + p;
+                note = "Lossless.dll 来自 " + p;
                 return copy;
             } catch (IOException | SecurityException e) {
-                note = "Lossless.dll at " + p + " could not be copied: " + e.getMessage();
+                note = "Lossless.dll（" + p + "）无法复制：" + e.getMessage();
             }
         }
-        if (looksLikeDll(copy)) { note = "Lossless.dll: the copy picked earlier"; return copy; }
-        if (note.isEmpty() || !note.contains("could not")) note = "Lossless.dll not found (looked in Documents/Emulation/bios, Switch2, Download and the app's files)";
+        if (looksLikeDll(copy)) { note = "Lossless.dll：已就绪（内置或已选副本）"; return copy; }
+        if (note.isEmpty() || (!note.contains("无法复制") && !note.contains("could not"))) note = "未找到 Lossless.dll（已查找 Documents/Emulation/bios、Switch2、Download 和应用自己的文件目录）";   // fork-i18n-ok: check translated note prefix
         return null;
     }
 
     /** The manual pick (the fallback when it is in none of the known places): copied into private files. Null = done, else the error. */
     static String install(Context c, Uri uri) {
         try (InputStream in = c.getContentResolver().openInputStream(uri)) {
-            if (in == null) return "cannot open " + uri;
+            if (in == null) return "无法打开 " + uri;
             copy(in, privateCopy(c));
         } catch (IOException | SecurityException e) { return e.getMessage(); }
-        if (!looksLikeDll(privateCopy(c))) { privateCopy(c).delete(); return "that file is not a Windows DLL"; }
-        note = "Lossless.dll: picked by hand";
+        if (!looksLikeDll(privateCopy(c))) { privateCopy(c).delete(); return "那个文件不是 Windows 的 DLL（开头两个字节不是 MZ），原来的保持不变。"; }
+        note = "Lossless.dll：已手动选择";
         return null;
     }
 
@@ -172,7 +172,7 @@ final class Lsfg {
      *  null for Settings'. Returns the status line (null without frame generation in this build) */
     private static TextView rows(Context c, LinearLayout box, String status, String titleId, Runnable apply, boolean withChoice) {
         TextView head = new TextView(c);
-        head.setText("Frame generation");
+        head.setText("帧生成（Lossless Scaling，已内置 Lossless.dll）");
         head.setPadding(0, 24, 0, 0);
         box.addView(head);
         if (!BuildConfig.NX_LSFG) { TextView t = new TextView(c); t.setText(dev.peanuts.smooth.DevView.panel(c, "Not in this build (built with -PnxLsfg=false)."));   /* Developer view off: player words */ box.addView(t); return null; }
@@ -192,14 +192,14 @@ final class Lsfg {
             for (int i = 0; i < o.length; i++) { RadioButton b = new RadioButton(c); b.setText(FrameGenChoice.label(o[i])); b.setId(3400 + i); g.addView(b); if (o[i] == choice(c, titleId)) b.setChecked(true); }
             g.setOnCheckedChangeListener((gr, id) -> { choice(c, titleId, o[id - 3400]); vis.run(); apply.run(); });
             box.addView(g);
-            if (titleId != null) { TextView own = new TextView(c); own.setText("The generator is kept for this game. The other choices count for every game."); own.setTextSize(12); box.addView(own); }
+            if (titleId != null) { TextView own = new TextView(c); own.setText("生成器仅对当前游戏保存，其余选项对所有游戏生效。"); own.setTextSize(12); box.addView(own); }
         }
         TextView st = new TextView(c);
         st.setText(status);
         st.setTextSize(12);
         box.addView(st);
-        TextView l2 = new TextView(c); l2.setText("Target frame rate"); opts.addView(l2);
-        opts.addView(radios(c, TARGETS, target(c), new String[]{"Fixed", "60", "90", "120"}, v -> { target(c, v); vis.run(); apply.run(); }));
+        TextView l2 = new TextView(c); l2.setText("目标帧率"); opts.addView(l2);
+        opts.addView(radios(c, TARGETS, target(c), new String[]{"固定", "60", "90", "120"}, v -> { target(c, v); vis.run(); apply.run(); }));
         TextView l1 = new TextView(c); l1.setText("每个游戏帧生成的帧数"); fixed.addView(l1);
         fixed.addView(radios(c, MULTS, multiplier(c), new String[]{"2x", "3x", "4x"}, v -> { multiplier(c, v); apply.run(); }));
         opts.addView(fixed);

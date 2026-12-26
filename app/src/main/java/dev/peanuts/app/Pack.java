@@ -58,7 +58,7 @@ final class Pack {
     private Pack(File dir, Map<String, List<String>> rows) throws IOException {
         this.dir = dir;
         String format = one(rows, "format");
-        if (!String.valueOf(FORMAT).equals(format)) throw new IOException("pack format " + format + ", this launcher reads " + FORMAT + ": pack again with this commit's scripts/pack_android.py");
+        if (!String.valueOf(FORMAT).equals(format)) throw new IOException("游戏包格式为 " + format + "，而本启动器读取 " + FORMAT + ": pack again with this commit's scripts/pack_android.py");
         if (!"android".equals(one(rows, "target"))) throw new IOException("不是安卓游戏包（target 为 " + one(rows, "target") + ")");
         titleId = one(rows, "title_id").toUpperCase(Locale.ROOT);
         name = one(rows, "name");
@@ -233,11 +233,11 @@ final class Pack {
                 for (int i = 0; i < actual.length; i++)
                     if (Character.digit(bank[4].charAt(2 * i), 16) != (actual[i] & 255) >> 4
                             || Character.digit(bank[4].charAt(2 * i + 1), 16) != (actual[i] & 15))
-                        return "The rewritten main's guest Vulkan shader bank differs from the registered build.";
+                        return "重写后 main 的 guest Vulkan 着色器区块与已登记的构建不一致。";
                 return null;
             }
         } catch (IOException | java.security.NoSuchAlgorithmException | NumberFormatException e) {
-            return "Cannot verify this pack's embedded Vulkan shaders: " + e.getMessage();
+            return "无法校验此游戏包内嵌的 Vulkan 着色器：" + e.getMessage();
         }
     }
 
@@ -303,13 +303,12 @@ final class Pack {
                 }
             }
             if (inputs.equals(st.get("inputs"))) return null;
-            return "The pack's shader library was built from other shader tables (inputs " + st.get("inputs") + ") than " + (kit != null ? "its build kit's" : "this app's")
-                    + " (" + inputs + "): its shaders need making again.";
+            return "该游戏包的着色器库使用了与 " + (kit != null ? "构建套件" : "本应用") + " 不同的着色器表（inputs " + st.get("inputs") + "，需要 " + inputs + "）：其着色器需要重新生成。";
         }
         List<String> have = libraryVersions(dir);
         String need = BuildConfig.NX_DMSH_VK_CHAIN;
-        if (have.isEmpty()) return "The pack folder " + dir + " has no shader library: this app needs shaders/v-" + need + "/dmsh_vk.lib in it.";
-        return "The pack folder " + dir + " has the shader library version " + String.join(", ", have) + ", but this app needs version " + need + " (shaders/v-" + need + "/dmsh_vk.lib).";
+        if (have.isEmpty()) return "游戏包文件夹 " + dir + " 没有着色器库：本应用需要其中包含 shaders/v-" + need + "/dmsh_vk.lib。";
+        return "游戏包文件夹 " + dir + " 的着色器库版本为 " + String.join(", ", have) + "，而本应用需要版本 " + need + "（shaders/v-" + need + "/dmsh_vk.lib）。";
     }
 
     /**
@@ -402,16 +401,16 @@ final class Pack {
             try {
                 Nup n = Nup.open(game);
                 if (n.base() == null && n.newest() == null && game.getName().endsWith(Nup.EXT_NSP))
-                    throw new Nsp.Refused(Nsp.DLC_ONLY, game.getName() + " has neither a base package nor an update");
+                    throw new Nsp.Refused(Nsp.DLC_ONLY, game.getName() + " 既没有本体也没有更新");
                 return n.programId();
             } catch (Nsp.Refused e) {
-                throw new Nsp.Refused(e.plain, game.getName() + " cannot be used: " + e.getMessage(), e);
+                throw new Nsp.Refused(e.plain, game.getName() + " 无法使用：" + e.getMessage(), e);
             } catch (IOException e) {
-                throw new IOException(game.getName() + " cannot be used: " + e.getMessage(), e);
+                throw new IOException(game.getName() + " 无法使用：" + e.getMessage(), e);
             }
         }
         File npdm = npdmOf(game);
-        if (npdm == null) throw new IOException(game + " has no main.npdm (base/exefs/, updates/<version>/exefs/ or exefs/).");
+        if (npdm == null) throw new IOException(game + " 没有 main.npdm（base/exefs/、updates/<version>/exefs/ 或 exefs/）。");
         return programId(npdm);
     }
 
