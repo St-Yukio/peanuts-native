@@ -563,7 +563,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             String sf = dev.peanuts.PeanutsPrefs.saveDir(this);
             if (chosen == null && sf != null && !sf.isEmpty() && SaveStore.inside(dir, new File(sf)))
                 throw new IOException("存档文件夹 " + dir + " 无法使用（" + e.getMessage() + "）。 " + DefaultSaves.NOT_STARTED);
-            saveNote = "save folder " + dir + " unusable (" + e.getMessage() + "), using the app's private folder";
+            saveNote = "存档文件夹 " + dir + " 无法使用（" + e.getMessage() + "），改用应用自己的存档文件夹";
             saveHow = isEmpty(priv) ? "new" : "existing";
             return mkdirs(priv);
         }
@@ -628,7 +628,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
 
     private static void copyTree(File from, File to) throws IOException {
         if (from.isDirectory()) {
-            if (!to.isDirectory() && !to.mkdirs()) throw new IOException("cannot create " + to);
+            if (!to.isDirectory() && !to.mkdirs()) throw new IOException("无法创建 " + to);
             File[] l = from.listFiles();
             if (l != null) for (File f : l) copyTree(f, new File(to, f.getName()));
         } else Files.copy(from.toPath(), to.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
@@ -658,7 +658,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     /** Where a user line with this key came from, for the [RED] line: the last of env.txt, the game's settings, env-<id>.txt that has it */
     private String switchFrom(String key, File files, String id) {
         String from = "env.txt";
-        if (has(envLines(Prefs.gameEnv(this, id)), key)) from = "the game's settings";
+        if (has(envLines(Prefs.gameEnv(this, id)), key)) from = "游戏的设置";
         if (has(quietEnv(new File(files, "env-" + id + ".txt")), key)) from = "env-" + id + ".txt";
         return from;
     }
@@ -1246,7 +1246,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 String msg = "not taken: " + String.join(", ", refused) + ": the launcher sets the game's paths (DM_SAVE, DM_ROMFS, DM_TEMP, DM_ROOT, DM_AOC_DIR, HOME) and online play's keys (PN_ONLINE*, PN_NEXTENDO_*)"   // online play's keys (OnlineEnv)
                         + (testApp() ? "; DM_SAVE is taken from env-<title ID>.txt only" : "");
                 Native.note("[RED] env: " + msg);
-                if (!dev.peanuts.smooth.DevView.plain(this)) android.widget.Toast.makeText(this, "Environment lines " + msg, android.widget.Toast.LENGTH_LONG).show();   // Developer view off: the log only
+                if (!dev.peanuts.smooth.DevView.plain(this)) android.widget.Toast.makeText(this, "环境变量行 " + msg, android.widget.Toast.LENGTH_LONG).show();   // Developer view off: the log only
             }
             if (testSave != null) Native.note("[nxlaunch] test app: DM_SAVE from env-" + id + ".txt: " + testSave);
             Native.note("frame generation: " + (Lsfg.on(this, id) ? "on, " + Lsfg.backendOf(this, id) : "off") + "; " + Lsfg.note);

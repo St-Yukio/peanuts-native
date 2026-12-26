@@ -44,15 +44,15 @@ public final class CompanionImport {
             String what;
             switch (result.kind) {
                 case SAME: what = cap(info.label()) + " 版本 " + result.version + " 已安装于 " + game + "。未做任何更改。"; break;
-                case UPDATE: what = result.was == null || result.was.equals("?") ? "已为 " + info.label() + " 安装旧版本 " + result.version + "，适用于 " + game + "."
-                        : "已为 " + info.label() + " from version " + result.was + " to " + result.version + "，适用于 " + game + "."; break;
-                case OLDER: what = "Installed the older version " + result.version + " of " + info.label() + " for " + game + ". Version " + result.was + " stays on this device under Versions."; break;
-                default: what = "Installed " + info.label() + ", version " + result.version + "，适用于 " + game + "."; break;
+                case UPDATE: what = result.was == null || result.was.equals("?") ? "已将 " + info.label() + " 更新到版本 " + result.version + "，适用于 " + game + "。"
+                        : "已将 " + info.label() + " 从版本 " + result.was + " 更新至 " + result.version + "，适用于 " + game + "。"; break;
+                case OLDER: what = "已为 " + game + " 安装旧版本 " + info.label() + " " + result.version + "。版本 " + result.was + " 仍保留在本设备上（可在「版本」中查看）。"; break;
+                default: what = "已安装 " + info.label() + "，版本 " + result.version + "，适用于 " + game + "."; break;
             }
             if (!result.changed()) return what;
-            if (!target.inLibrary) return what + " That game is not in your library yet. The companion is used once you add and build it.";
-            if (!target.built) return what + " It is used once the game is built.";
-            return what + " It shows on the second screen the next time the game starts.";
+            if (!target.inLibrary) return what + " 该游戏尚未加入游戏库。添加并构建后即可使用双屏伴侣。";
+            if (!target.built) return what + " 游戏构建完成后即会启用。";
+            return what + " 下次启动游戏时会显示在第二屏上。";
         }
     }
 

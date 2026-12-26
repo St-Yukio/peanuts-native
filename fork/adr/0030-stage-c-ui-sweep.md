@@ -143,6 +143,11 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - `app/Pack.java`：游戏包格式/着色器库版本与 inputs 校验、NSP 无本体/缺少 main.npdm/无法使用提示。
 - 验证：scan 0/0；compile BUILD SUCCESSFUL in 51s，EXIT=0。
 
+### 大文件批 10（2026-12-26）：GameActivity / CompanionImport 收尾 + 7 文件核对
+- 改码：`app/GameActivity`（存档目录不可用/无法创建/游戏设置来源/环境变量提示）、`companion/CompanionImport`（SAME/UPDATE/OLDER/Installed 句式与三种后缀，修复上一轮误配）。
+- 核对无需改码：`LogDigest`、`LibrarySettings`、`ModsTab`、`PlayerWords`、`MainActivity`、`BuildService`、`SettingsSections`（英文别名/日志/映射键保留）。
+- 验证：scan 0/0；compile BUILD SUCCESSFUL in 52s。
+
 ## 后续清扫规则
 - 只处理当前版本已有功能的 UI 文案；改版新增功能（SyncHub/在线获取/收藏/删除模式/来源管理等）跳过。
 - 每块完成后：`scan_literals` 0/0 → `run_gradle_compile.sh` → 相关测试 → 更新本 ADR/PLAN/upstream-map/inventory → 在 `mod/c2-ui-sweep` 提交并推送；最后合并入 `mod/p1-zh`。
