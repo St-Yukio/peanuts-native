@@ -162,6 +162,20 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 50s，EXIT=0；`test_mod_share`、`test_save_folder`、`test_user_saves`、`test_android_saf`、`test_android_savepick` 通过；`test_android_saves` 的 `test_saves_and_profiles` 通过（Windows 下跨进程锁用例挂起待查）。
 - 覆盖率：8,102→**8,204/9,496=86.4%**（剩余 1,292 条，184 文件；含大量拆句片段与改版新增文案）。
 
+### 大文件批 13（2026-12-26）：8 个重手工文件收尾
+- `app/Updater`：更新检查/下载/安装、安装权限与安装器返回文案；新增 `noSource` 按包名区分汉化版说明；`Pack`/`Nsp`/`PackUi` 相关提示同步中文化。
+- `app/PackUi`：导出/导入游戏包、空间检查、结果弹窗与错误句中文化。
+- `app/Nsp`：NSP/PFS0/NCA/RomFS 解析错误句与六条常量中文化。
+- `build/Reimport`：重新导入缺失清单、确认句、空间不足与先删旧包说明中文化。
+- `users/UsersPage`：用户卡片、添加/移除/切换/改名、存档列表与“谁在玩”对话框中文化。
+- `pack/FirstImport`：版本/构建/标题冲突、占用与空间提示、导入结果说明中文化；新增 `zhName/shown` 显示中文游戏名。
+- `overlay/HudSettings`：预设、线条名、样式、位置、底部状态栏与尺寸标签中文化。
+- `build/Kits`：签名/未签名套件校验、导入/下载/构建错误句与拒绝原因中文化；`MARK/MARK_OFF` 中文化。
+- 测试适配：`test_kits.py`/`KitsJvmTest`、`test_first_import.py`/`FirstImportJvmTest`、`test_reimport.py`（含 Windows 路径分隔符）、`test_local_name_hint.py`、`test_users_page.py`、`test_nsp_direct_java.py`、`packer/tests/test_android_hud.py`。
+- 未改（合理保留）：`Updater` 日志删除句（日志英文）与包名专属长句（fork 实际包名动态生成）；`PackUi` 着色器链字面量（使用 `BuildConfig.NX_DMSH_VK_CHAIN`）；`HudSettings.LABELS`（改版新增数组，仓库无消费方）；`Kits` 内置套件 SHA 校验句（仓库无内置套件下载功能）。
+- 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 51s，EXIT=0；`test_kits`、`test_first_import`、`test_reimport`、`test_local_name_hint`、`test_users_page`、`test_nsp_direct_java`、`test_nsp_direct`、`test_pack_fits`、`test_pack_dlc_shaders`、`test_mod_catalog`、`test_users_online`、`test_old_kit`、`test_nsp_direct_programs`、`test_mii_import`、`test_android_hud`、`test_android_adbcontrol` 通过。
+- 覆盖率：8,204→**8,466/9,496=89.2%**（剩余 1,030 条，180 文件；剩余为拆句片段/日志/改版新增文案）。
+
 ## 后续清扫规则
 - 只处理当前版本已有功能的 UI 文案；改版新增功能（SyncHub/在线获取/收藏/删除模式/来源管理等）跳过。
 - 每块完成后：`scan_literals` 0/0 → `run_gradle_compile.sh` → 相关测试 → 更新本 ADR/PLAN/upstream-map/inventory → 在 `mod/c2-ui-sweep` 提交并推送；最后合并入 `mod/p1-zh`。

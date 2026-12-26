@@ -307,7 +307,7 @@ public final class NspDirectJvmTest {
             String why = "";
             dev.peanuts.importer.Native.err = "DM_NX_KEYS is not set and keys are not loaded";
             try { GameFilesBridge.romfsFile(direct, packDir, "UI/USen/message.sarc", keysOk); } catch (IOException e) { why = e.getMessage(); }
-            check(why.contains("could not be read") && why.endsWith("keys are not loaded"), "importer: a read that fails says why");
+            check(why.contains("无法从游戏的 NSP 或 XCI 文件读取") && why.endsWith("keys are not loaded"), "importer: a read that fails says why");
             boolean other = false;
             dev.peanuts.importer.Native.err = wantSpec + ": UI/Other/message.sarc not found";
             try { GameFilesBridge.romfsFile(direct, packDir, "UI/None/message.sarc", keysOk); } catch (IOException e) { other = true; }
@@ -332,7 +332,7 @@ public final class NspDirectJvmTest {
         DumpLayout.Found badFound = DumpLayout.find(direct);
         check(badFound.error != null && badFound.error.contains("NSP/XCI"), "DumpLayout.find reports missing NSP/XCI: " + badFound.error);
         boolean romfsThrew = false;
-        try { pack.romfsPath(direct); } catch (IOException e) { romfsThrew = e.getMessage().contains("missing NSP/XCI"); }
+        try { pack.romfsPath(direct); } catch (IOException e) { romfsThrew = e.getMessage().contains("缺少 NSP/XCI 文件"); }
         check(romfsThrew, "Pack.romfsPath throws clear IOException on missing update NSP");
 
         // 6. Renamed-NSZ .nsp and renamed-XCZ .xci detection (fallback to .nup)

@@ -256,31 +256,34 @@ final class Updater {
     /** Settings › Updates › Check for updates: the release page when a newer release exists, else "You're up to date" */
     static void checkNow(Activity a) {
         if (!available(a)) {
-            msg(a, "Updates", "Only the release app checks for updates. A test app checks when update.txt in its files folder names repo= or url=.");   // Peanuts' own words on its screens (0.1.8)
+            msg(a, "更新", noSource(a));
             return;
         }
         int[] cur = UpdateCheck.appVersion(version(a));
-        if (cur == null) { msg(a, "Updates", "This build's version (" + version(a) + ") is not a release version: nothing to compare."); return; }
+        if (cur == null) { msg(a, "更新", "此构建的版本（" + version(a) + "）不是发布版本：无从比较。"); return; }
         if (dev.peanuts.ui.UpdatePage.checkNow(a, peanuts(a))) return;
-        AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage("Checking for updates…").setCancelable(false).create();
+        AlertDialog wait = new dev.peanuts.ui.Sheet(a).setMessage("正在检查更新…").setCancelable(false).create();
         wait.show();
         Context app = a.getApplicationContext();
         new Thread(() -> {
             UpdateCheck.Update u = null; String err = null;
             try { u = UpdateCheck.pickAll(releases(app), cur); }
-            catch (Throwable e) { err = why(e, "the release sources"); Log.w(TAG, "update check failed: " + err); }
+            catch (Throwable e) {
+                err = why(e, "发布源");
+                Log.w(TAG, "update check failed: " + err);
+            }
             final UpdateCheck.Update got = u; final String fail = err;
             UI.post(() -> {
                 if (gone(a)) return;
                 wait.dismiss();
-                if (fail != null) dev.peanuts.ui.Toasts.makeText(a, "Update check failed: " + fail, Toast.LENGTH_LONG).show();
-                else if (got == null) dev.peanuts.ui.Toasts.makeText(a, "You're up to date (v" + UpdateCheck.text(cur) + ")", Toast.LENGTH_LONG).show();
+                if (fail != null) dev.peanuts.ui.Toasts.makeText(a, "检查更新失败： " + fail, Toast.LENGTH_LONG).show();
+                else if (got == null) dev.peanuts.ui.Toasts.makeText(a, "已是最新版本（v" + UpdateCheck.text(cur) + ")", Toast.LENGTH_LONG).show();
                 else popup(a, got);
             });
         }, "nx-update-check").start();
     }
 
-    private static void msg(Activity a, String title, String msg) { new dev.peanuts.ui.Sheet(a).setTitle(title).setMessage(msg).setPositiveButton("OK", null).show(); }
+    private static void msg(Activity a, String title, String msg) { new dev.peanuts.ui.Sheet(a).setTitle(title).setMessage(msg).setPositiveButton("确定", null).show(); }
 
     /** The release page (ReleasePage): version, the release notes with their pictures, size; Later, Update */
     static void popup(Activity a, UpdateCheck.Update u) {
@@ -411,20 +414,28 @@ final class Updater {
         for (File f : l) if (!f.equals(pending) && !f.delete()) Log.w(TAG, "could not delete " + f);
     }
 
+    private static String noSource(Context c) {
+        String pkg = c.getPackageName(), kind;
+        if ("dev.nxnative.android.peanuts.co".equals(pkg)) kind = "汉化共存版";
+        else if ("dev.nxnative.android.peanuts".equals(pkg)) kind = "汉化正式版";
+        else kind = "改包名的分享版";
+        return "这是" + kind + "（包名 " + pkg + "）。应用内不检查也不下载上游的更新：上游 APK 的签名不同，装不到这个版本上。\n\n新版请到发布页获取，用同一包名的 APK 覆盖安装（存档、游戏和设置都保留）。三个包名的 APK 各管各的，装错包名会变成并存的另一份应用；系统提示无法安装或签名不一致时，先不要卸载旧版。";
+    }
+
     private static void download(Activity a, UpdateCheck.Update u) {
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
-        TextView st = box.text("Starting…");
+        TextView st = box.text("正在启动…");
         ProgressBar bar = Ui.progress(a);
         bar.setMax(1000);
         box.under(bar);   // the bar under its state line
         final boolean[] cancel = {false};
-        AlertDialog d = Ui.sheet(a, "Downloading " + u.tag(), box).setCancelable(false).setNegativeButton("Cancel", (x, w) -> cancel[0] = true).show();
+        AlertDialog d = Ui.sheet(a, "正在下载 " + u.tag(), box).setCancelable(false).setNegativeButton(dev.peanuts.online.NextendoText.CANCEL, (x, w) -> cancel[0] = true).show();
         Context app = a.getApplicationContext();
         new Thread(() -> {
             File f = null; String err = null;
             try { f = fetch(app, u, cancel, (n, total) -> UI.post(() -> {
                     bar.setProgress(total > 0 ? (int) (n * 1000 / total) : 0);
-                    st.setText(UpdateCheck.mb(n) + " of " + UpdateCheck.mb(total));
+                    st.setText(UpdateCheck.mb(n) + " / 共 " + UpdateCheck.mb(total));
                 })); }
             catch (Throwable e) { err = why(e, u.release.source.name); Log.w(TAG, "download of " + u.apk.url + " failed: " + err); }
             final File got = f; final String fail = err;
@@ -432,7 +443,7 @@ final class Updater {
                 if (d.isShowing()) d.dismiss();
                 if (cancel[0]) return;
                 if (gone(a)) return;
-                if (fail != null) { msg(a, "Update not installed", fail); return; }
+                if (fail != null) { msg(a, "更新未安装", fail); return; }
                 install(a, got);
             });
         }, "nx-update-download").start();
@@ -481,16 +492,19 @@ final class Updater {
     private static void install(Activity a, File apk) {
         if (!a.getPackageManager().canRequestPackageInstalls()) {
             pending = apk;
-            new dev.peanuts.ui.Sheet(a).setTitle("Allow installs")
-                    .setMessage("To install the update, allow Peanuts Native to install apps (\"Install unknown apps\"), then come back.")   // rebrand
-                    .setPositiveButton("Open settings", (d, w) -> a.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.getPackageName()))))
-                    .setNegativeButton("Cancel", (d, w) -> { pending = null; apk.delete(); })
+            new dev.peanuts.ui.Sheet(a).setTitle("允许安装")
+                    .setMessage("要安装更新，请允许 Peanuts Native 安装应用（「安装未知应用」），然后返回。")
+                    .setPositiveButton("打开设置", (d, w) -> a.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.getPackageName()))))
+                    .setNegativeButton(dev.peanuts.online.NextendoText.CANCEL, (d, w) -> { pending = null; apk.delete(); })
                     .setCancelable(false).show();
             return;
         }
         pending = null;
         try { commit(a, apk); }
-        catch (IOException | RuntimeException e) { Log.w(TAG, "install failed: " + e); msg(a, "Update not installed", why(e, "the installer")); }
+        catch (IOException | RuntimeException e) {
+            Log.w(TAG, "install failed: " + e);
+            msg(a, "更新未安装", why(e, "安装器"));
+        }
     }
 
     /** MainActivity.onResume: back from "Install unknown apps" with a download waiting */
@@ -500,7 +514,7 @@ final class Updater {
         if (f == null) return;
         if (!f.isFile()) { pending = null; return; }
         if (a.getPackageManager().canRequestPackageInstalls()) install(a, f);
-        else { pending = null; f.delete(); dev.peanuts.ui.Toasts.makeText(a, "Installs from this app are not allowed: the update was not installed", Toast.LENGTH_LONG).show(); }
+        else { pending = null; f.delete(); dev.peanuts.ui.Toasts.makeText(a, "此应用未被允许安装应用：更新未安装", Toast.LENGTH_LONG).show(); }
     }
 
     private static void commit(Activity a, File apk) throws IOException {
@@ -557,7 +571,7 @@ final class Updater {
                 } else {
                     Log.w(TAG, "install failed: status " + st + (msg != null ? ": " + msg : ""));
                     if (st != PackageInstaller.STATUS_FAILURE_ABORTED && a != null && !gone(a))
-                        msg(a, "Update not installed", msg != null ? msg : "The installer answered status " + st + ".");
+                        msg(a, "更新未安装", msg != null ? msg : "安装器返回状态 " + st + ".");
                 }
             }
         };

@@ -2,6 +2,7 @@
 which failed job the build tries anyway by itself and which it stops and asks about; the pack folder's note (a pack whose game file was imported again is not
 up to date, a pack built without the DLC's shaders says how many); and the plan of an import again: which dumps go in, what is missing and where it was looked
 for, the free space for the new file beside the old one, and the words of its questions. The source checks say that the build keeps to them."""
+import os
 import shutil
 import subprocess
 import tempfile
@@ -49,7 +50,7 @@ public final class ReimportTest {
                 List<Reimport.Part> inside = new ArrayList<>(), found = new ArrayList<>();
                 for (int i = 5; i < a.length; i++) { Reimport.Part p = part(a[i]); (p.file == null ? inside : found).add(p); }
                 List<File> roots = new ArrayList<>();
-                for (String r : a[4].split(":")) if (!r.isEmpty()) roots.add(new File(r));
+                for (String r : a[4].split(File.pathSeparator)) if (!r.isEmpty()) roots.add(new File(r));
                 String[] c = a[3].split(";");
                 Reimport.Plan p = Reimport.plan(new File(a[1]), inside, found, c[0].equals("-") ? null : new File(c[0]), c.length > 1 ? FileChoice.parse(c[1]) : FileChoice.ALL, roots, Long.parseLong(a[2]));
                 System.out.println("missing=" + p.missing);
@@ -191,7 +192,7 @@ class Logic(unittest.TestCase):
         return d, out
 
     def plan(self, nup, free, chosen, roots, *parts):
-        out = self.java('plan', nup, free, chosen or '-', ':'.join(map(str, roots)), *parts)
+        out = self.java('plan', nup, free, chosen or '-', os.pathsep.join(map(str, roots)), *parts)
         return dict(l.split('=', 1) for l in out.split('\n'))
 
     def test_all_found(self):
@@ -204,10 +205,10 @@ class Logic(unittest.TestCase):
         self.assertEqual(p['update'], 'up4.nsp 262144', 'the newest update found')
         self.assertEqual(p['dlc'], 'dlc1.nsp,dlc2.nsp', 'the DLC found now, though the old .nup had none')
         self.assertEqual(p['old'], f'{40 * MB} need={53 * MB} low=false fits_without_old=true')
-        self.assertEqual(p['confirm'], 'This makes the .nup of Kart Game again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in '
-                         f'the background.||Deleted: the .nup that is there now (40 MB, {f["game_nup"]}). It is replaced only when the new one is complete: if the import '
-                         'fails or is stopped, the game stays as it is.||Kept: your saves, mods and settings, and the built game until the new build replaces it.||'
-                         'Found: the base game (base.nsp), update v4 (up4.nsp), 2 DLC. These files must stay in their folders until the import is done.')
+        self.assertEqual(p['confirm'], '这将使用你当前的游戏文件与已发现的 DLC 重新生成 Kart Game 的 .nup，并重新构建游戏。后台约需 25 分钟。||'
+                         f'将被替换：现有的 .nup（40 MB，{f["game_nup"]}）。只有在新文件完整生成后才会替换：若导入失败或被停止，现有游戏不受影响。||'
+                         '将被保留：你的存档、Mod、设置，以及新构建完成前的现有游戏包。||'
+                         '已找到：游戏本体（base.nsp）、更新 v4（up4.nsp）、2 个 DLC。在导入完成前请勿移动这些文件。')
 
     def test_the_chosen_update_wins(self):
         d, f = self.files('chosen', game_nup=1, base_nsp=1, up3_nsp=1, up4_nsp=1)
@@ -219,23 +220,22 @@ class Logic(unittest.TestCase):
         d, f = self.files('plain', game_nup=1, base_nsp=1)
         p = self.plan(f['game_nup'], 500 * MB, None, [d], 'b,0100152000022000,0,' + str(f['base_nsp']))
         self.assertEqual((p['missing'], p['update'], p['dlc']), ('null', 'null', ''))
-        self.assertIn('Found: the base game (base.nsp), no update, no DLC.', p['confirm'])
+        self.assertIn('已找到：游戏本体（base.nsp）、无更新、无 DLC。', p['confirm'])
 
     def test_missing_dumps_are_named_with_where_it_looked(self):
         d, f = self.files('gone', game_nup=1, up3_nsp=1)
         other = self.root / 'gone-dlc'
         p = self.plan(f['game_nup'], 500 * MB, None, [d, other], 'u,0100152000022800,262144,-', 'd,0100152000023001,0,-',
                       'b,0100152000022000,0,' + str(d / 'deleted.nsp'), 'u,0100152000022800,196608,' + str(f['up3_nsp']))
-        self.assertEqual(p['missing'], 'Import again makes the .nup from your game files, and not all of them were found. Missing: the base game\'s file (an .nsp, .nsz, .xci or .xcz '
-                         'file); an update as new as the one the .nup has (v4; up3.nsp is v3); 1 of the DLC the .nup has (0100152000023001). Looked in '
-                         f'{d}, {other}, two folders deep, and at the files added on the game page. Put the files back, or set their folders in Settings › Library, '
-                         'then tap Import again. Nothing was changed.')
+        self.assertEqual(p['missing'], '「重新导入」会从你的游戏文件重新生成 .nup，但未能找齐全部文件。缺少：游戏本体文件（.nsp、.nsz、.xci 或 .xcz）'
+                         '；不低于 .nup 原有版本的更新（v4；up3.nsp 为 v3）；.nup 中原有的 1 个 DLC（0100152000023001）。已查找位置：'
+                         f'{d}、{other}（向下 2 层）以及游戏页中添加的文件。请放回文件或在「设置 › 游戏库」中配置文件夹后，再点按「重新导入」。未做任何更改。')
         self.assertEqual(p['update'], 'null', 'an older update is not taken: the game would go back a version')
 
     def test_the_nup_s_update_must_be_found(self):
         d, f = self.files('noup', game_nup=1, base_nsp=1)
         p = self.plan(f['game_nup'], 500 * MB, None, [], 'u,0100152000022800,262144,-', 'b,0100152000022000,0,' + str(f['base_nsp']))
-        self.assertIn('Missing: the update the .nup has (v4). Looked in no folder (none is set in Settings › Library), two folders deep', p['missing'])
+        self.assertIn('缺少：.nup 中原有的更新（v4）。已查找位置：未设置文件夹（请在「设置 › 游戏库」中添加）（向下 2 层）', p['missing'])
 
     def test_a_file_named_for_its_title_only_counts_as_found(self):   # no importer probe: the version is 0, the file is taken
         d, f = self.files('unknown', game_nup=1, base_nsp=1, up_nsp=1)
@@ -248,15 +248,15 @@ class Logic(unittest.TestCase):
                  'u,0100152000022800,262144,' + str(f['up4_nsp']), 'u,0100152000022800,196608,' + str(f['up3_nsp']), 'd,0100152000023001,0,' + str(f['dlc1_nsp'])]
         p = self.plan(f['game_nup'], 500 * MB, '-;0:0100152000023001,0100152000023002', [d], *parts)
         self.assertEqual((p['missing'], p['update'], p['dlc'], p['take']), ('null', 'null', '', '0:0100152000023001,0100152000023002'), 'no update, no DLC: neither is missing')
-        self.assertIn('Left out, as you chose on the game page: the update the .nup has (v4), 2 of the DLC the .nup has.||Found: the base game (base.nsp), no update, no DLC.', p['confirm'])
+        self.assertIn('按你在游戏页的选择将略过：.nup 中原有的更新（v4）、.nup 中原有的 2 个 DLC。||已找到：游戏本体（base.nsp）、无更新、无 DLC。', p['confirm'])
         p = self.plan(f['game_nup'], 500 * MB, '-;196608:0100152000023002', [d], *parts)
         self.assertEqual((p['missing'], p['update'], p['dlc'], p['take']), ('null', 'up3.nsp 196608', 'dlc1.nsp', '196608:0100152000023002'), 'the older update that was picked')
-        self.assertIn('Left out, as you chose on the game page: the update the .nup has (v4), 1 of the DLC the .nup has.||', p['confirm'])
+        self.assertIn('按你在游戏页的选择将略过：.nup 中原有的更新（v4）、.nup 中原有的 1 个 DLC。||', p['confirm'])
         p = self.plan(f['game_nup'], 500 * MB, '-;131072:', [d], *parts)
-        self.assertIn('Missing: the update picked on the game page (v2); 1 of the DLC the .nup has (0100152000023002).', p['missing'])
+        self.assertIn('缺少：游戏页中选择的更新（v2）；.nup 中原有的 1 个 DLC（0100152000023002）。', p['missing'])
         p = self.plan(f['game_nup'], 500 * MB, '-;-1:0100152000023002', [d], *parts)
         self.assertEqual((p['missing'], p['update'], p['take']), ('null', 'up4.nsp 262144', '262144:0100152000023002'), 'no update picked: the newest found, and only it')
-        self.assertIn('Left out, as you chose on the game page: 1 of the DLC the .nup has.', p['confirm'])
+        self.assertIn('按你在游戏页的选择将略过：.nup 中原有的 1 个 DLC。', p['confirm'])
 
     def test_one_file_with_everything(self):   # a repack: the game, its update and its DLC in one file
         d, f = self.files('one', game_nup=1, all_nsp=9)
@@ -273,16 +273,15 @@ class Logic(unittest.TestCase):
         parts = ['b,0100152000022000,0,' + str(f['base_nsp']), 'd,0100152000023001,0,' + str(f['dlc1_nsp'])]
         p = self.plan(f['game_nup'], 20 * MB, None, [d], *parts)   # 50 needed, 20 free, 40 more without the old file
         self.assertEqual(p['old'], f'{40 * MB} need={50 * MB} low=true fits_without_old=true')
-        self.assertEqual(p['low_space'], 'Import again keeps the old .nup until the new one is complete, so both are on the storage for a while. The new one needs about '
-                         f'50 MB free in {d}, and 20 MB is free now. Free up 30 MB and tap Import again. Nothing was changed.||Or delete the old .nup first (40 MB): '
-                         'then there is room. The risk: if the import fails or is stopped, the game has no .nup and cannot be played until a build from its sheet has '
-                         'made one.')
-        self.assertEqual(p['delete_first'], f'{f["game_nup"]} (40 MB) is deleted before the new one is made. If the import fails or is stopped, Kart Game cannot be '
-                         'played until a build from its sheet has made the .nup again. Your saves, mods and settings are kept.')
+        self.assertEqual(p['low_space'], '「重新导入」会在新 .nup 完成前保留旧文件，因此期间两者会同时占用空间。新文件需要在 '
+                         f'{d} 中留出约 50 MB 可用空间，当前仅有 20 MB 可用。请腾出 30 MB 后再点按「重新导入」。未做任何更改。||'
+                         '或者先删除旧的 .nup（40 MB）以腾出空间。风险：若导入失败或中途停止，游戏将暂时没有 .nup，需要等重新构建完成后才能游玩。')
+        self.assertEqual(p['delete_first'], f'将在生成新文件前先删除 {f["game_nup"]}（40 MB）。如果导入失败或中途停止，Kart Game 将暂时无法游玩，'
+                         '直到重新从游戏页构建生成 .nup。你的存档、Mod 和设置都会保留。')
         p = self.plan(f['game_nup'], 5 * MB, None, [d], *parts)   # 45 with the old file gone: still short, so no second choice
         self.assertEqual(p['old'], f'{40 * MB} need={50 * MB} low=true fits_without_old=false')
-        self.assertNotIn('delete the old', p['low_space'])
-        self.assertIn('Free up 45 MB and tap Import again.', p['low_space'])
+        self.assertNotIn('先删除旧的', p['low_space'])
+        self.assertIn('请腾出 45 MB 后再点按「重新导入」。', p['low_space'])
         p = self.plan(f['game_nup'], 50 * MB, None, [d], *parts)   # exactly enough
         self.assertIn('low=false', p['old'])
 

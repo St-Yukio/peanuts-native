@@ -178,8 +178,8 @@ public final class FirstImportJvmTest {
         Map<Long, String> builds = new HashMap<>();
         builds.put(0L, "1.0.0");
         builds.put(V, "1.0.1");
-        check(FirstImport.label(0, builds).equals("the base game (1.0.0)") && FirstImport.label(0, new HashMap<>()).equals("the base game"), "the base's label");
-        check(FirstImport.label(V, builds).equals("update 1.0.1") && FirstImport.label(196608, builds).equals("update v3") && FirstImport.label(65537, builds).equals("update v65537"), "an update's label");
+        check(FirstImport.label(0, builds).equals("游戏本体 (1.0.0)") && FirstImport.label(0, new HashMap<>()).equals("本体游戏"), "the base's label");
+        check(FirstImport.label(V, builds).equals("更新 1.0.1") && FirstImport.label(196608, builds).equals("更新 v3") && FirstImport.label(65537, builds).equals("更新 v65537"), "an update's label");
         check(FirstImport.parse("458752") == V && FirstImport.parse(" 0 ") == 0 && FirstImport.parse("") == -1 && FirstImport.parse(null) == -1 && FirstImport.parse("1.0") == -1
                 && FirstImport.parse("-3") == -1, "pack.tsv versions");
         File target = new File("/x/packs/" + ID);
@@ -187,34 +187,34 @@ public final class FirstImportJvmTest {
         check(nsp.titleId.equals(ID) && nsp.name.equals(ID), "the title upper case, the ID as the name when there is none");
         check(FirstImport.versionProblem(nsp, "458752") == null && FirstImport.versionProblem(nsp, "") == null && FirstImport.versionProblem(nsp, "x") == null, "the version Build uses, or none to tell: in");
         String other = FirstImport.versionProblem(nsp, "196608");
-        check(other != null && other.startsWith("That pack was made from update v3 of " + ID + ", and Build uses update 1.0.1 here. Choose update v3 under Update"), "an update that was found: choose it: " + other);
+        check(other != null && other.startsWith("该游戏包制作自 " + ID + " 的 更新 v3，但当前构建使用的是 更新 1.0.1。在“更新”下选择 更新 v3"), "an update that was found: choose it: " + other);
         String unknown = FirstImport.versionProblem(nsp, "262144");
-        check(unknown != null && unknown.endsWith("Import a pack made from update 1.0.1, or add the file of update v4 to your update folder."), "an update not found: " + unknown);
+        check(unknown != null && unknown.endsWith("请导入由 更新 1.0.1 制作的游戏包，或将 更新 v4 的文件添加到你的更新文件夹。"), "an update not found: " + unknown);
         String base = FirstImport.versionProblem(nsp, "0");
-        check(base != null && base.endsWith("and Build uses update 1.0.1 here. Import a pack made from update 1.0.1."), "a pack of the base while an update is chosen: " + base);
+        check(base != null && base.endsWith("但当前构建使用的是 更新 1.0.1。请导入由 更新 1.0.1 制作的游戏包。"), "a pack of the base while an update is chosen: " + base);
         FirstImport.Game withFile = new FirstImport.Game(ID, "DK", new File("/g/dk.nup"), V, null, builds, target, null);
         check(FirstImport.versionProblem(withFile, "0") == null, "a game file: its build decides, not the number");
-        check(FirstImport.otherBuild(withFile, "0").equals("That pack was made from the base game (1.0.0) of DK, another build than the game file here. Import a pack made from this game file, or use Build."), "another build");
-        check(FirstImport.otherBuild(withFile, "?").startsWith("That pack was made from another build of DK than the game file here."), "another build, no version");
-        check(FirstImport.otherTitle(withFile, MKW, "Mario Kart World", FirstImport.Other.TO_BUILD).equals("That pack is for Mario Kart World, not DK. Import it from Mario Kart World's sheet."), "another game to build");
-        check(FirstImport.otherTitle(withFile, MKW, "Mario Kart World", FirstImport.Other.BUILT).equals("That pack is for Mario Kart World, not DK. Import it on Mario Kart World's page, on its Storage tab."), "another game that is built");
-        check(FirstImport.otherTitle(withFile, MKW, "Mario Kart World", FirstImport.Other.NOT_LISTED).endsWith("Add Mario Kart World's game file to your game folder, then import the pack from its sheet."), "another game not in the library");
-        check(FirstImport.otherTitle(withFile, "0100000000001000", null, FirstImport.Other.NOT_LISTED).equals("That pack is for a game this app version does not include (0100000000001000), not DK."), "a game this app does not have");
-        check(FirstImport.refusal("the zip has no pack.tsv").equals("The zip has no pack.tsv. Nothing was changed.") && FirstImport.refusal("Done.").equals("Done. Nothing was changed.")
-                && FirstImport.refusal(null).equals("The pack could not be read. Nothing was changed."), "a refusal's form");
+        check(FirstImport.otherBuild(withFile, "0").equals("该游戏包制作自 DK 的 游戏本体 (1.0.0)，与这里的游戏文件版本不同。 请导入由此游戏文件制作的游戏包，或使用「构建」。"), "another build");
+        check(FirstImport.otherBuild(withFile, "?").startsWith("该游戏包制作自 DK 的另一个版本，与这里的游戏文件不符。"), "another build, no version");
+        check(FirstImport.otherTitle(withFile, MKW, "Mario Kart World", FirstImport.Other.TO_BUILD).equals("该游戏包对应的是 Mario Kart World，而非 DK。请在 Mario Kart World 的详情页导入它。"), "another game to build");
+        check(FirstImport.otherTitle(withFile, MKW, "Mario Kart World", FirstImport.Other.BUILT).equals("该游戏包对应的是 Mario Kart World，而非 DK。请在 Mario Kart World 的页面（存储页签）导入它。"), "another game that is built");
+        check(FirstImport.otherTitle(withFile, MKW, "Mario Kart World", FirstImport.Other.NOT_LISTED).endsWith("请将 Mario Kart World 的游戏文件添加到你的游戏文件夹，然后在其详情页导入该游戏包。"), "another game not in the library");
+        check(FirstImport.otherTitle(withFile, "0100000000001000", null, FirstImport.Other.NOT_LISTED).equals("此游戏包对应的是本应用版本未包含的游戏（0100000000001000），而非 DK。"), "a game this app does not have");
+        check(FirstImport.refusal("the zip has no pack.tsv").equals("The zip has no pack.tsv。未做任何更改。") && FirstImport.refusal("Done.").equals("Done.未做任何更改。")
+                && FirstImport.refusal(null).equals("无法读取该游戏包。未做任何更改。"), "a refusal's form");
         check(FirstImport.fits(100, 100 + FirstImport.SPARE) && !FirstImport.fits(101, 100 + FirstImport.SPARE), "the spare room");
-        check(FirstImport.lowSpace(0, 1 << 20).equals("The pack needs 256.0 MB free, and its folder's storage has 1.0 MB."), "low space: " + FirstImport.lowSpace(0, 1 << 20));
-        check(FirstImport.size(512).equals("512 bytes") && FirstImport.size(3L << 30).equals("3.00 GB"), "sizes");
+        check(FirstImport.lowSpace(0, 1 << 20).equals("该游戏包需要 256.0 MB 可用空间，当前目录所在存储仅剩 1.0 MB。"), "low space: " + FirstImport.lowSpace(0, 1 << 20));
+        check(FirstImport.size(512).equals("512 B") && FirstImport.size(3L << 30).equals("3.00 GB"), "sizes");
         check(FirstImport.lists(withFile, null, false) && FirstImport.lists(withFile, "old", true) && !FirstImport.lists(withFile, "none", false) && !FirstImport.lists(nsp, null, false), "which games get a list entry");
-        check(FirstImport.imported(withFile, true, null, false).endsWith("ready to play."), "listed, this app's shaders");
-        check(FirstImport.imported(nsp, false, null, false).equals("Build makes the game's .nup from your files and uses this pack, so its shaders are not made again."), "an NSP: Build takes it");
-        check(FirstImport.imported(nsp, false, "Old.", true).endsWith("Build brings them up to date.") && FirstImport.imported(nsp, false, "Odd.", false).endsWith("Odd. Build makes them again for this app."), "shaders of another version");
+        check(FirstImport.imported(withFile, true, null, false).endsWith("可随时游玩。"), "listed, this app's shaders");
+        check(FirstImport.imported(nsp, false, null, false).equals("「构建」会根据你的文件生成该游戏的 .nup 并使用此游戏包，无需重新编译着色器。"), "an NSP: Build takes it");
+        check(FirstImport.imported(nsp, false, "Old.", true).endsWith("「构建」会自动将其升级到最新版。") && FirstImport.imported(nsp, false, "Odd.", false).endsWith("Odd.「构建」会为当前版本重新生成着色器。"), "shaders of another version");
         File nup = new File("/g/dk.nup"), build = new File("/b/" + ID), home = new File("/games/DK");
         check(FirstImport.buildFile(nup, build, home, ID) == nup, "a game file: Build prepares it where it is");
         check(FirstImport.buildFile(null, build, home, ID).getParentFile().equals(build), "an NSP with a build folder: the .nup and its job go there (BuildService.stepImport)");
         check(FirstImport.buildFile(null, null, home, ID).equals(new File(home, "DK.nup")), "an NSP without one: beside the game (GameSheet.state)");
         check(FirstImport.buildFile(null, null, null, ID) == null, "no folder for it at all");
-        check(FirstImport.replaces(nsp).endsWith("if it is refused, the one there stays."), "the replace question");
+        check(FirstImport.replaces(nsp).endsWith("若未通过校验，原有游戏包会保持不变。"), "the replace question");
         FirstImport.Pick asked = new FirstImport.Pick(ID.toLowerCase(), target), none = new FirstImport.Pick(ID, null);
         check(asked.titleId.equals(ID) && asked.asked(target) && !asked.asked(new File("/x/builds/" + ID + "/pack")) && !none.asked(target),
                 "the pick: asked about this pack folder only, none when no pack was there");
@@ -223,7 +223,7 @@ public final class FirstImportJvmTest {
                 "the pick as kept while the picker is open, and read back by a new process: " + asked.text());
         check(FirstImport.Pick.of(null) == null && FirstImport.Pick.of("") == null && FirstImport.Pick.of("0100\t/x") == null && FirstImport.Pick.of(ID) == null
                 && FirstImport.Pick.of("040074A01BF1200G\t") == null, "no pick from none or from a text that is not one");
-        check(FirstImport.swapFailed(nsp).contains("could not be put back") && !FirstImport.swapFailed(nsp).contains("Nothing was changed"), "a failed swap never says nothing changed");
+        check(FirstImport.swapFailed(nsp).contains("未能还原") && !FirstImport.swapFailed(nsp).contains("未做任何更改"), "a failed swap never says nothing changed");
         for (String s : new String[] {other, unknown, base, FirstImport.stoppedBuild(nsp, false), FirstImport.inUse(nsp), FirstImport.imported(withFile, true, "x", true), FirstImport.running(nsp),
                 FirstImport.replaces(nsp), FirstImport.swapFailed(nsp)})
             check(s.indexOf('·') < 0 && s.indexOf('—') < 0 && s.indexOf('–') < 0 && !s.contains("!"), "UI-RULES: no middle dot, no dashes, no exclamation: " + s);
@@ -236,7 +236,7 @@ public final class FirstImportJvmTest {
         File src = pack(new File(t, "pc/" + ID + "-work/android-pack"), ID, V, "new"), target = new File(t, "app/packs/" + ID);
         pack(target, ID, V, "old");
         PackImport.Done d = imp(game(null, V, target, new File(t, "games/DK/DK.nup")), src, TITLES);
-        check(!d.listed && d.text.startsWith("Build makes the game's .nup"), "an NSP game: in, not listed: " + d.text);
+        check(!d.listed && d.text.startsWith("「构建」会根据你的文件生成该游戏的 .nup"), "an NSP game: in, not listed: " + d.text);
         check(read(new File(target, "main.patched.bin")).equals("code new") && read(new File(target, "shaders/v-c0ffee/dmsh_vk.lib")).equals("library new"), "the new pack replaced the old");
         check(!leftovers(target.getParentFile()), "no .partial or .replaced left");
         check(read(new File(src, "main.patched.bin")).equals("code new"), "the source is only read");
@@ -262,8 +262,8 @@ public final class FirstImportJvmTest {
         File src = pack(new File(t, "src"), ID, V, "new"), target = new File(t, "app/packs/" + ID);
         pack(target, ID, V, "old");
         PackImport.Refused r = refused(() -> imp(game(null, 0, target, null), src, TITLES));
-        check(r != null && r.getMessage().startsWith("That pack was made from update 1.0.1 of Donkey Kong Bananza, and Build uses the base game here.")
-                && r.getMessage().endsWith("Nothing was changed."), "a pack of another version than Build uses: " + (r == null ? null : r.getMessage()));
+        check(r != null && r.getMessage().startsWith("该游戏包制作自 Donkey Kong Bananza 的 更新 1.0.1，但当前构建使用的是 本体游戏。")
+                && r.getMessage().endsWith("未做任何更改。"), "a pack of another version than Build uses: " + (r == null ? null : r.getMessage()));
         check(read(new File(target, "main.patched.bin")).equals("code old") && !leftovers(target.getParentFile()), "the old pack as it was, nothing left");
         check(r.detail.contains("游戏包的版本：" + V), "the details: the pack's version");
     }
@@ -328,7 +328,7 @@ public final class FirstImportJvmTest {
         reset();
         File src = pack(new File(t, "src"), MKW, 0, "mkw"), target = new File(t, "app/packs/" + ID);
         PackImport.Refused r = refused(() -> imp(game(null, V, target, null), src, TITLES));
-        check(r != null && r.getMessage().equals("That pack is for Mario Kart World, not Donkey Kong Bananza. Import it from Mario Kart World's sheet. Nothing was changed."), "another game: " + (r == null ? null : r.getMessage()));
+        check(r != null && r.getMessage().equals("该游戏包对应的是 Mario Kart World，而非 Donkey Kong Bananza。请在 Mario Kart World 的详情页导入它。未做任何更改。"), "another game: " + (r == null ? null : r.getMessage()));
         check(!target.exists() && !target.getParentFile().exists(), "nothing written for another game's pack");
         check(r.detail.contains(MKW) && r.detail.contains(ID), "the details: both title IDs");
     }
@@ -370,15 +370,15 @@ public final class FirstImportJvmTest {
         reset();
         set("PackUi", "BUSY", true);
         PackImport.Refused r = refused(() -> imp(g, src, TITLES));
-        check(r != null && r.getMessage().startsWith("An export or import of Donkey Kong Bananza's pack is still working."), "the Storage tab's import or export works");
+        check(r != null && r.getMessage().startsWith("正在导出或导入 Donkey Kong Bananza 的游戏包，请稍候。"), "the Storage tab's import or export works");
         reset();
         set("SaveUi", "RUNNING", true);
         r = refused(() -> imp(g, src, TITLES));
-        check(r != null && r.getMessage().startsWith("Donkey Kong Bananza is running: stop it first"), "a game of the title runs");
+        check(r != null && r.getMessage().startsWith("Donkey Kong Bananza 正在运行：请先在游戏菜单中停止游戏。"), "a game of the title runs");
         reset();
         listGame(new File(t, "elsewhere/DK.nup").getPath(), target.getPath());
         r = refused(() -> imp(g, src, TITLES));
-        check(r != null && r.getMessage().startsWith("Another copy of Donkey Kong Bananza in your list plays from this pack folder."), "another list entry plays from the pack folder");
+        check(r != null && r.getMessage().startsWith("列表中另一份 Donkey Kong Bananza 正在使用这个游戏包文件夹。"), "another list entry plays from the pack folder");
         check(r.detail.contains("The other copy: " + new File(t, "elsewhere/DK.nup")), "the details: the other copy");
         check(read(new File(target, "main.patched.bin")).equals("code old"), "its pack as it was");
         reset();
@@ -392,11 +392,11 @@ public final class FirstImportJvmTest {
         File job = new File(t, "games/DK/" + ID + "-work/ondevice/job.json");
         write(job, "failed\t" + new File(t, "elsewhere/pack"));
         PackImport.Refused r = refused(() -> imp(game(null, V, target, nup), src, TITLES));
-        check(r != null && r.getMessage().startsWith("A build of Donkey Kong Bananza stopped part way, and the next Build would go on with it"), "the game's own unfinished job: " + (r == null ? null : r.getMessage()));
+        check(r != null && r.getMessage().startsWith("Donkey Kong Bananza 上一次构建中途停止了"), "the game's own unfinished job: " + (r == null ? null : r.getMessage()));
         check(r.detail.contains("工作文件夹：" + new File(t, "games/DK/" + ID + "-work")) && !target.exists(), "the details: the working files; nothing written");
         write(job, "running\t" + target);
         r = refused(() -> imp(game(null, V, target, nup), src, TITLES));
-        check(r != null && r.getMessage().startsWith("Donkey Kong Bananza is being built now."), "a running job");
+        check(r != null && r.getMessage().startsWith("Donkey Kong Bananza 正在构建中。"), "a running job");
         write(job, "done\t" + target);
         check(refused(() -> imp(game(null, V, target, nup), src, TITLES)) == null, "a done job: in");
         reset();
@@ -404,7 +404,7 @@ public final class FirstImportJvmTest {
         write(other, "paused\t" + target);
         set("Job", "REMEMBERED", other);
         r = refused(() -> imp(game(null, V, target, null), src, TITLES));
-        check(r != null && r.getMessage().startsWith("A build of Donkey Kong Bananza stopped part way"), "Home's Prepare job writes to the pack folder");
+        check(r != null && r.getMessage().startsWith("Donkey Kong Bananza 上一次构建中途停止了"), "Home's Prepare job writes to the pack folder");
         write(other, "paused\t" + new File(t, "another/pack"));
         check(refused(() -> imp(game(null, V, target, null), src, TITLES)) == null, "Home's Prepare job of another pack folder is no matter");
         write(other, "not a job");
@@ -428,7 +428,7 @@ public final class FirstImportJvmTest {
         listGame(game.getPath(), target.getPath());   // its own entry from before (not ready): replaced, never "another copy"
         pack(target, ID, V, "old");
         PackImport.Done d = imp(game(game, 0, target, game), src, TITLES);
-        check(d.listed && d.text.equals("It fits Donkey Kong Bananza's game file and has this app's shaders: ready to play."), "a dump folder the pack fits: listed, ready: " + d.text);
+        check(d.listed && d.text.equals("它与 Donkey Kong Bananza 的游戏文件匹配，并带有本应用的着色器：可随时游玩。"), "a dump folder the pack fits: listed, ready: " + d.text);
         List<?> l = listed();
         check(l.size() == 1 && field(l.get(0), "gameDir").equals(game.getPath()) && field(l.get(0), "packDir").equals(target.getPath()) && field(l.get(0), "titleId").equals(ID), "its list entry");
         check(read(new File(target, "main.patched.bin")).equals("code new"), "the pack is in");
@@ -438,9 +438,8 @@ public final class FirstImportJvmTest {
         reset();
         File game = dump(new File(t, "games/DK"), 23), src = pack(new File(t, "src"), ID, V, "new"), target = new File(t, "app/packs/" + ID);
         PackImport.Refused r = refused(() -> imp(game(game, V, target, game), src, TITLES));
-        check(r != null && r.getMessage().equals("That pack was made from update 1.0.1 of Donkey Kong Bananza, another build than the game file here. Import a pack made from this game file, "
-                + "or use Build. Nothing was changed."), "a dump of another build: " + (r == null ? null : r.getMessage()));
-        check(r.detail.contains("Game file: " + game) && r.detail.contains("main: pack"), "the details: the build IDs and the game file: " + r.detail);
+        check(r != null && r.getMessage().equals("该游戏包制作自 Donkey Kong Bananza 的 更新 1.0.1，与这里的游戏文件版本不同。 请导入由此游戏文件制作的游戏包，或使用「构建」。未做任何更改。"), "a dump of another build: " + (r == null ? null : r.getMessage()));
+        check(r.detail.contains("Game file: " + game) && r.detail.contains("main：游戏包 "), "the details: the build IDs and the game file: " + r.detail);
         check(!target.exists() && !leftovers(target.getParentFile()) && listed().isEmpty(), "nothing in, nothing listed");
     }
 
@@ -448,7 +447,7 @@ public final class FirstImportJvmTest {
     static void swapAside(File t) throws Exception {
         File target = new File(t, "app/packs/" + ID), old = new File(target.getPath() + ".replaced");
         FirstImport.Game g = game(null, V, target, null);
-        check(PackImport.failed(g, "x", "d").getMessage().equals("X. Nothing was changed."), "a plain refusal while the pack folder is as it was");
+        check(PackImport.failed(g, "x", "d").getMessage().equals("X。未做任何更改。"), "a plain refusal while the pack folder is as it was");
         pack(old, ID, V, "old");
         check(PackImport.aside(target), "the old pack aside, no pack folder: aside");
         PackImport.Refused r = PackImport.failed(g, "cannot name the new pack", "Pack folder: " + target);
@@ -463,14 +462,14 @@ public final class FirstImportJvmTest {
         File notZip = new File(t, "pack.zip");
         write(notZip, "not a zip");
         PackImport.Refused r = refused(() -> imp(game(null, V, target, null), notZip, TITLES));
-        check(r != null && r.getMessage().startsWith("Pack.zip is not a zip file") && r.getMessage().endsWith("Nothing was changed."), "not a zip: " + (r == null ? null : r.getMessage()));
+        check(r != null && r.getMessage().startsWith("Pack.zip 不是 zip 文件") && r.getMessage().endsWith("未做任何更改。"), "not a zip: " + (r == null ? null : r.getMessage()));
         File unfinished = pack(new File(t, "unfinished"), ID, V, "u");
         new File(unfinished, "main.android.key").delete();
         r = refused(() -> imp(game(null, V, target, null), unfinished, TITLES));
-        check(r != null && r.getMessage().startsWith("The pack's code is unfinished"), "unfinished code: upstream's own check");
+        check(r != null && r.getMessage().startsWith("该游戏包的代码未完成"), "unfinished code: upstream's own check");
         File noDir = new File(t, "nothing-here");
         r = refused(() -> imp(game(null, V, target, null), noDir, TITLES));
-        check(r != null && r.getMessage().endsWith("Nothing was changed."), "a source that is not there");
+        check(r != null && r.getMessage().endsWith("未做任何更改。"), "a source that is not there");
         check(!target.exists() && !leftovers(target.getParentFile()), "nothing written by a damaged source");
         Set<String> none = new HashSet<>();
         check(none.isEmpty() && !PackImport.busy(ID), "busy again after refusals");

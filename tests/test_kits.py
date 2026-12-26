@@ -185,7 +185,7 @@ class Wiring(unittest.TestCase):
         helper = helper[:helper.index('\n    }\n')]
         self.assertIn('KitsAhead.allow(a, true)', helper[helper.index('"允许下载构建套件"'):], 'the button allows downloads')
         self.assertIn('resume.run();', helper[helper.index('KitsAhead.allow(a, true)'):], 'and then the build goes on')
-        self.assertIn('Tap Allow build kit downloads', read(BUILD / 'Kits.java'), 'the message names the button')
+        self.assertIn('请点「允许下载构建套件」', read(BUILD / 'Kits.java'), 'the message names the button')
 
     def test_download_dialog(self):
         """Settings › App › Build kits: a choice that downloads shows the real download in a dialog; the job and the player share one run; a build's download is as it was"""

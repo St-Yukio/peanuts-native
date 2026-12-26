@@ -275,9 +275,9 @@ public final class Kits {
     static String addProblem(String row, int width) {
         String[] c = row.split("\t", -1);
         if (c.length <= CODE_COLUMN || c.length != width)
-            return "its build kit index row is of another app build (" + c.length + " columns, this app's rows have " + width + ")";
+            return "它的构建套件索引行属于另一个版本的应用（有 " + c.length + " 列，本应用的行有 " + width + " 列）";
         if (!c[CODE_COLUMN].isEmpty())
-            return "its profile has code (patches.py), which comes only with an app update, never with a build kit";
+            return "它的配置带有代码（patches.py）：代码只能随应用更新而来，构建套件带不来";
         return null;
     }
 
@@ -289,7 +289,7 @@ public final class Kits {
         String[] c = row.split("\t", -1);
         for (int i = 0; i < WRITES_COLUMNS.length; i++)
             if (c.length > WRITES_COLUMNS[i] && !c[WRITES_COLUMNS[i]].isEmpty())   // not trimmed: the launcher passes even a space on (GameActivity)
-                return "its index row has " + WRITES_KEYS[i] + " rows, which write into the game's code: only a signed kit may bring them";
+                return "它的索引行带有 " + WRITES_KEYS[i] + " 行，这些行会写进游戏代码：只有签名的套件才能带";
         if (c.length > OPTIONS_COLUMN)
             for (String o : c[OPTIONS_COLUMN].split(";")) {
                 String[] f = o.split("\\|", -1);
@@ -517,8 +517,7 @@ public final class Kits {
             try { unsignedInfo(c, unsigned(c, titleId), "", BuildConfig.NX_PROFILES); }
             catch (IOException | RuntimeException e) {
                 log.line("build kit: the unsigned kit of this game is not used: " + e.getMessage());
-                throw new BuildListener.Failure("The unsigned build kit of " + name + " cannot be used any more: " + e.getMessage() + ". Get its signed kit in "
-                        + "Settings › App › Build kits, then build it again.", BuildListener.OTHER);
+                throw new BuildListener.Failure("“" + name + "” 的未签名构建套件已无法再使用：" + e.getMessage() + "。请移除未签名套件，或在 设置 › 应用 › 构建套件 里关闭 「允许未签名构建套件」，然后重新构建。", BuildListener.OTHER);
             }
             log.line(UNSIGNED_LOG + unsignedWhat(c, titleId));
             return unsigned(c, titleId);
@@ -539,10 +538,8 @@ public final class Kits {
         if (!reached) {   // say so now, not after a download's own timeout
             if (beforeHere) return olderKit(c, before, log, allowed(c) ? "there is no internet" : "downloads are not allowed");
             if (!allowed(c))
-                throw new BuildListener.Failure("Building " + name + " needs its build kit (" + BuildLogBundle.size(k.size) + ") from Peanuts Native's releases on GitHub. "
-                        + "Nothing is downloaded until you allow it, so nothing was started. Tap Allow build kit downloads, or use a kit file.", BuildListener.NO_KIT);
-            throw new BuildListener.Failure("Building " + name + " needs its build kit (" + BuildLogBundle.size(k.size) + ") once. There is no internet now, so nothing was started. "
-                    + "Connect and tap Try again, or use a kit file.", BuildListener.NO_KIT);
+                throw new BuildListener.Failure("构建 " + name + " 需要它的构建套件（" + BuildLogBundle.size(k.size) + "），来自 Peanuts Native 在 GitHub 上的发布页。在你允许之前不会下载任何内容，所以没有开始任何操作。请点「允许下载构建套件」，或使用套件文件。", BuildListener.NO_KIT);
+            throw new BuildListener.Failure("构建 " + name + " 需要它的构建套件（" + BuildLogBundle.size(k.size) + "）一次。现在没有网络，所以没有开始任何操作。请联网后点「重试」，或使用套件文件。", BuildListener.NO_KIT);
         }
         log.line("build kit: downloading " + k.file + ", " + k.size + " bytes");
         try {
@@ -551,16 +548,16 @@ public final class Kits {
         } catch (Mismatch e) {
             log.line("build kit: " + e.getMessage());
             if (beforeHere) return olderKit(c, before, log, "it did not match its checksum");
-            throw new BuildListener.Failure("The build kit for " + name + " did not match its checksum, so it was not used. Nothing was changed. Try again later.", BuildListener.NO_KIT);
+            throw new BuildListener.Failure("“" + name + "” 的构建套件校验值不匹配，因此没有使用。未做任何更改，请稍后再试。", BuildListener.NO_KIT);
         } catch (Busy e) {
             log.line("build kit: " + e.getMessage());
             if (beforeHere) return olderKit(c, before, log, "GitHub is busy");
-            throw new BuildListener.Failure("GitHub is busy, so the build kit was not downloaded. Nothing was changed. Try again in a few minutes.", BuildListener.NO_KIT);
+            throw new BuildListener.Failure("GitHub 繁忙，构建套件未能下载。未做任何更改。请过几分钟再试。", BuildListener.NO_KIT);
         } catch (IOException e) {
             log.line("build kit: " + e);
             if (beforeHere) return olderKit(c, before, log, offline(e) ? "there is no internet" : "it could not be downloaded");
-            throw new BuildListener.Failure("Building " + name + " needs its build kit (" + BuildLogBundle.size(k.size) + ") once. "
-                    + (offline(e) ? "There is no internet now" : "It could not be downloaded") + ", so nothing was started. Connect and tap Try again, or use a kit file.", BuildListener.NO_KIT);
+            throw new BuildListener.Failure("构建 " + name + " 需要它的构建套件（" + BuildLogBundle.size(k.size) + "）一次。"
+                    + (offline(e) ? "现在没有网络" : "无法下载它") + "，所以没有开始任何操作。请联网后点「重试」，或使用套件文件。", BuildListener.NO_KIT);
         }
         log.line("build kit: " + k.file + " checked (SHA-256 " + k.sha256 + ")");
         pin(c, k);
@@ -799,7 +796,7 @@ public final class Kits {
         byte[] b = new byte[1 << 16];
         long n = 0, shown = 0;
         for (int k; (k = in.read(b)) > 0; ) {
-            if (p != null && p.stopped()) throw new IOException("stopped");
+            if (p != null && p.stopped()) throw new IOException("已停止");
             if ((n += k) > size) throw new Mismatch("字节数超过了清单里的 " + size);
             out.write(b, 0, k);
             md.update(b, 0, k);
@@ -859,12 +856,12 @@ public final class Kits {
         File part = partOf(dir(c), "import");
         String sha;
         try (OutputStream out = new FileOutputStream(part)) { sha = copy(in, out, MAX_KIT, null); }
-        catch (IOException e) { part.delete(); throw new IOException("This file is not a kit this app knows, so it was not used.", e); }
+        catch (IOException e) { part.delete(); throw new IOException("这个文件不是本应用认识的构建套件，因此没有使用。", e); }
         ModKits.Kit mod;
         try { mod = part.length() > ModKits.MAX_KIT ? null : ModKits.importBytes(c, Files.readAllBytes(part.toPath())); }
         catch (IOException e) { part.delete(); throw e; }
         if (mod != null) { part.delete(); return new Taken(mod.titleId, true, mod); }
-        if (!remote()) { part.delete(); throw new IOException("This file is not a mod kit this app knows, so it was not used. Download it from the Peanuts Native releases page, or connect once so the app can check newer kits."); }
+        if (!remote()) { part.delete(); throw new IOException("这个文件不是本应用认识的 Mod 套件，因此没有使用。请从 Peanuts Native 的发布页下载，或联网一次让应用检查更新的套件。"); }
         Kit match = null;
         for (Map<String, Kit> m : Arrays.asList(manifest(c), baked(c)))
             for (Kit k : m.values()) if (k.sha256.equals(sha) && match == null) match = k;
@@ -878,11 +875,10 @@ public final class Kits {
         String[] id = new String[1];
         String problem;
         try { problem = uncheckedProblem(c, part, id, apkFiles); }
-        catch (IOException | IllegalArgumentException e) { problem = "it is not a build kit"; }   // IllegalArgumentException: an entry name that is not UTF-8 (ZipInputStream)
+        catch (IOException | IllegalArgumentException e) { problem = "它不是构建套件"; }   // IllegalArgumentException: an entry name that is not UTF-8 (ZipInputStream)
         if (problem != null) {
             part.delete();
-            throw new IOException("This file does not match a build kit this app knows, so it was not used: " + problem + ". Download the kit from the Peanuts Native "
-                    + "releases page, or connect once so the app can check newer kits.");
+            throw new IOException("这个文件和本应用认识的任何构建套件都不匹配，因此没有使用：" + problem + "。请从 Peanuts Native 的发布页下载套件，或联网一次让应用检查更新的套件。");
         }
         Files.move(part.toPath(), unchecked(c, id[0]).toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         return new Taken(id[0], false);
@@ -904,17 +900,17 @@ public final class Kits {
                 String n = e.getName();
                 if (n.equals("kit.tsv") || n.endsWith("/game.tsv") || n.endsWith("/patches.tsv") || n.startsWith("profiles/")) {
                     byte[] data = readAll(z, Math.min(left, MAX_HELD));
-                    if (data == null) return "its " + n.substring(n.lastIndexOf('/') + 1) + " is too large";
+                    if (data == null) return "它的 " + n.substring(n.lastIndexOf('/') + 1) + " 太大了";
                     left -= data.length;
                     files.put(n, data);
                 } else {   // a table: only its name counts here
-                    for (int k; (k = z.read(b)) > 0; ) if ((left -= k) < 0) return "it unpacks to more than " + (MAX_UNPACKED >> 20) + " MB";
+                    for (int k; (k = z.read(b)) > 0; ) if ((left -= k) < 0) return "解开后超过了 256 MB";
                     files.put(n, new byte[0]);
                 }
             }
         }
         byte[] tsv = files.get("kit.tsv");
-        if (tsv == null) return "it is not a build kit";
+        if (tsv == null) return "它不是构建套件";
         Map<String, String> head = new HashMap<>();
         for (String l : new String(tsv, StandardCharsets.UTF_8).split("\n")) { int t = l.indexOf('\t'); if (t > 0 && !l.startsWith("file\t")) head.put(l.substring(0, t), l.substring(t + 1)); }
         String id = head.getOrDefault("title_id", "");
@@ -922,9 +918,9 @@ public final class Kits {
         if (!manifest(c).containsKey(id) && !baked(c).containsKey(id)) return "这个版本的应用里没有游戏 " + id;
         String dirPrefix = KIT_GAMES + id + "/", playPrefix = "profiles/" + id + ".";
         for (String n : files.keySet()) {
-            if (n.endsWith(".py") || n.endsWith(".pyc")) return "它含有代码（" + n + ")";   // compiled code too, as an unsigned kit (unsignedInfo)
-            if (!n.equals("kit.tsv") && !n.startsWith(dirPrefix) && !n.startsWith(playPrefix)) return "它含有另一款游戏的文件（" + n + ")";
-            if (n.contains("..")) return "它含有自己文件夹之外的文件（" + n + ")";
+            if (n.endsWith(".py") || n.endsWith(".pyc")) return "它含有代码（" + n + "）";   // compiled code too, as an unsigned kit (unsignedInfo)
+            if (!n.equals("kit.tsv") && !n.startsWith(dirPrefix) && !n.startsWith(playPrefix)) return "它含有另一款游戏的文件（" + n + "）";
+            if (n.contains("..")) return "它含有自己文件夹之外的文件（" + n + "）";
         }
         Map<String, byte[]> own = apkFiles != null ? apkFiles.apply(id) : apkFiles(c, id);
         // its patch tables (patches.tsv) must be the app's own too (tablesProblem). A remote tools.zip has no patches.tsv; the APK carries its SHA-256 (apkFiles)
@@ -935,9 +931,9 @@ public final class Kits {
             if (e.getKey().equals(tablesKey(id))) continue;
             boolean play = e.getKey().startsWith(playPrefix);   // a play file the kit leaves out: the APK's is played (keep)
             if (!(play && !files.containsKey(e.getKey())) && !Arrays.equals(e.getValue(), files.get(e.getKey())))
-                return "its " + e.getKey().substring(e.getKey().lastIndexOf('/') + 1) + " is not the app's own";
+                return "它的 " + e.getKey().substring(e.getKey().lastIndexOf('/') + 1) + " 不是应用自带的那一份";
         }
-        for (String n : files.keySet()) if (n.startsWith(playPrefix) && !own.containsKey(n)) return "it adds " + n.substring(n.lastIndexOf('/') + 1);
+        for (String n : files.keySet()) if (n.startsWith(playPrefix) && !own.containsKey(n)) return "它多出了 " + n.substring(n.lastIndexOf('/') + 1);
         titleId[0] = id;
         return null;
     }
@@ -1020,12 +1016,12 @@ public final class Kits {
 
     static Taken acceptUnsigned(Context c, String sha, String apkTable) throws IOException {
         File f = sha == null || !sha.matches("[0-9a-f]{64}") ? null : pending(c, sha);
-        if (f == null || !f.isFile()) throw new IOException("This unsigned build kit is no longer here. Pick the file again.");
-        if (!unsignedAllowed(c)) { f.delete(); throw new IOException("Allow unsigned build kits is off, so the kit was not used."); }
-        if (!matches(f, sha)) { f.delete(); throw new IOException("This unsigned build kit changed since you were asked, so it was not used."); }
+        if (f == null || !f.isFile()) throw new IOException("这个未签名的构建套件已经不在这里了。请重新选取该文件。");
+        if (!unsignedAllowed(c)) { f.delete(); throw new IOException("「允许未签名构建套件」已关闭，因此没有使用该套件。"); }
+        if (!matches(f, sha)) { f.delete(); throw new IOException("这个未签名的构建套件在你确认之后变过了，所以没有使用它。"); }
         Unsigned u;
         try { u = unsignedInfo(c, f, sha, apkTable); }
-        catch (IOException | IllegalArgumentException e) { f.delete(); throw new IOException("This unsigned build kit was not used: " + e.getMessage() + "."); }
+        catch (IOException | IllegalArgumentException e) { f.delete(); throw new IOException("这个未签名构建套件没有使用：" + e.getMessage() + "."); }
         String list = said(c, sha) ? null : readText(new File(dir(c), UNSIGNED_YES));
         if (list != null) replace(new File(dir(c), UNSIGNED_YES), ((list.isEmpty() ? "# unsigned build kits the player said yes to: SHA-256, title ID\n" : list) + sha + "\t" + u.titleId + "\n").getBytes(StandardCharsets.UTF_8));
         take(c, f, u.titleId);
@@ -1068,16 +1064,16 @@ public final class Kits {
             for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
                 if (e.isDirectory()) continue;
                 String n = e.getName();
-                if (n.endsWith(".py") || n.endsWith(".pyc")) throw new Refused("it holds code (" + n + "). An unsigned kit may hold only data: code comes only with an app update");
-                if (files.containsKey(n)) throw new Refused("it holds " + n + " twice");
+                if (n.endsWith(".py") || n.endsWith(".pyc")) throw new Refused("它含有代码（" + n + "）。未签名的套件只能带数据：代码只能随应用更新而来");
+                if (files.containsKey(n)) throw new Refused("它把 " + n + " 放了两次");
                 byte[] data = readAll(z, Math.min(left, MAX_HELD));
-                if (data == null) throw new Refused("its " + n.substring(n.lastIndexOf('/') + 1) + " is too large, or it unpacks to more than " + (MAX_UNPACKED >> 20) + " MB");
+                if (data == null) throw new Refused("它的 " + n.substring(n.lastIndexOf('/') + 1) + " 太大了，或者解开后超过了 256 MB");
                 left -= data.length;
                 files.put(n, data);
             }
         }
         byte[] tsv = files.get("kit.tsv");
-        if (tsv == null) throw new Refused("it is not a build kit");
+        if (tsv == null) throw new Refused("它不是构建套件");
         Map<String, String> head = new HashMap<>();
         for (String l : new String(tsv, StandardCharsets.UTF_8).split("\n")) { int t = l.indexOf('\t'); if (t > 0 && !l.startsWith("file\t")) head.putIfAbsent(l.substring(0, t), l.substring(t + 1)); }
         String id = head.getOrDefault("title_id", "");
@@ -1085,11 +1081,11 @@ public final class Kits {
         String dirPrefix = KIT_GAMES + id + "/", playPrefix = "profiles/" + id + ".";
         java.util.Set<String> play = new java.util.HashSet<>(Arrays.asList(playPrefix + "profile.bin", playPrefix + "seed", playPrefix + "programs"));
         for (String n : files.keySet()) {
-            if (n.contains("..") || n.startsWith("/") || n.contains("\\")) throw new Refused("它含有自己文件夹之外的文件（" + n + ")");
-            if (!n.equals("kit.tsv") && !n.startsWith(dirPrefix) && !play.contains(n)) throw new Refused("它含有不属于它那款游戏的文件（" + n + ")");
+            if (n.contains("..") || n.startsWith("/") || n.contains("\\")) throw new Refused("它含有自己文件夹之外的文件（" + n + "）");
+            if (!n.equals("kit.tsv") && !n.startsWith(dirPrefix) && !play.contains(n)) throw new Refused("它含有不属于它那款游戏的文件（" + n + "）");
         }
         byte[] game = files.get(dirPrefix + "game.tsv");
-        if (game == null) throw new Refused("it holds no game.tsv of " + id);
+        if (game == null) throw new Refused("它没有 " + id + " 的 game.tsv");   // fork-i18n-ok: names game.tsv
         String gameText = strictText(game, "game.tsv");
         String name = "";
         int n = 0;
@@ -1098,9 +1094,9 @@ public final class Kits {
             String line = l.endsWith("\r") ? l.substring(0, l.length() - 1) : l;
             if (line.trim().isEmpty() || line.trim().startsWith("#")) continue;
             String key = line.split("\t", -1)[0].trim();
-            if (!key.matches("[a-z][a-z0-9_]*")) throw new Refused("its game.tsv has a row that is not a key and its values (line " + n + ")");
+            if (!key.matches("[a-z][a-z0-9_]*")) throw new Refused("它的 game.tsv 里有一行不是「键和它的值」这种写法（第 " + n + " 行）");
             String value = line.indexOf('\t') < 0 ? "" : line.substring(line.indexOf('\t') + 1).trim();
-            if ((key.equals("title_id") || key.equals("program_id")) && !value.equals(id)) throw new Refused("它的 game.tsv 属于另一款游戏（" + key + " " + value + ")");
+            if ((key.equals("title_id") || key.equals("program_id")) && !value.equals(id)) throw new Refused("它的 game.tsv 属于另一款游戏（" + key + " " + value + "）");
             if (key.equals("name") && name.isEmpty()) name = value;
         }
         byte[] tables = files.get(dirPrefix + "patches.tsv");
@@ -1112,12 +1108,12 @@ public final class Kits {
             String row = head.get("index");
             if (row == null) throw new Refused("这个版本的应用里没有游戏 " + id + "，套件也没有能把它加进来的索引行");
             String[] cols = row.split("\t", -1);
-            if (!cols[0].equals(id)) throw new Refused("它的索引行属于另一款游戏（" + cols[0] + ")");
+            if (!cols[0].equals(id)) throw new Refused("它的索引行属于另一款游戏（" + cols[0] + "）");
             int width = 0;
             for (String l : apkTable.split("\n")) if (l.indexOf('\t') > 0) width = Math.max(width, l.split("\t", -1).length);
             String why = addProblem(row, width);
             if (why == null) why = unsignedRowProblem(row);
-            if (why != null) throw new Refused("它没法添加 " + id + ": " + why);
+            if (why != null) throw new Refused("它没法添加 " + id + "：" + why);
             if (!rowParses(row)) throw new Refused("它没法添加 " + id + "：本应用读不了它的索引行");
             if (name.isEmpty() && cols.length > 1) name = cols[1];
         }
@@ -1129,9 +1125,10 @@ public final class Kits {
         try {
             String t = StandardCharsets.UTF_8.newDecoder().onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
                     .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT).decode(java.nio.ByteBuffer.wrap(b)).toString();
-            if (t.indexOf('\0') >= 0) throw new Refused("its " + what + " is not text");
+            if (t.startsWith("\ufeff")) throw new Refused("它的 " + what + " 以字节序标记（BOM）开头；请另存为不带 BOM 的 UTF-8");
+            if (t.indexOf('\0') >= 0) throw new Refused("它的 " + what + " 不是文本");
             return t;
-        } catch (java.nio.charset.CharacterCodingException e) { throw new Refused("its " + what + " is not UTF-8 text"); }
+        } catch (java.nio.charset.CharacterCodingException e) { throw new Refused("它的 " + what + " 不是 UTF-8 文本"); }
     }
 
     /** A kit.tsv field for the question: printable, at most MAX_FIELD characters */
@@ -1184,7 +1181,7 @@ public final class Kits {
                 if (!u.adds || row == null) continue;
                 out.append(out.length() > 0 ? "\n" : "").append(row);
             } catch (IOException | RuntimeException e) {
-                notAdded.accept(id, "its unsigned build kit cannot add it: " + e.getMessage());
+                notAdded.accept(id, "它的未签名构建套件没法把它加进来：" + e.getMessage());
             }
         }
         return out.toString();
@@ -1207,7 +1204,7 @@ public final class Kits {
         return false;
     }
 
-    public static final String MARK = "Unsigned kit", MARK_OFF = "Needs a signed kit";
+    public static final String MARK = "未签名套件", MARK_OFF = "需要已签名套件";
 
     /**
      * The game's mark on its card and page: {@link #MARK} while it builds with an unsigned kit or its pack was built with one and the switch is on;
@@ -1399,7 +1396,7 @@ public final class Kits {
                 try (OutputStream out = new FileOutputStream(f)) { for (int k; (k = z.read(b)) > 0; ) out.write(b, 0, k); }
             }
         }
-        if (!new File(tmp, "game.tsv").isFile()) { deleteTree(tmp); throw new IOException("build kit: " + kit.getName() + " holds no game.tsv of " + titleId); }
+        if (!new File(tmp, "game.tsv").isFile()) { deleteTree(tmp); throw new IOException("构建套件 " + kit.getName() + " 没有 " + titleId + " 的 game.tsv"); }   // fork-i18n-ok: names game.tsv
         File[] code = dest.listFiles((dir, n) -> n.endsWith(".py"));   // the APK's patches.py
         if (code != null) for (File f : code) Files.copy(f.toPath(), new File(tmp, f.getName()).toPath(), StandardCopyOption.REPLACE_EXISTING);
         deleteTree(dest);

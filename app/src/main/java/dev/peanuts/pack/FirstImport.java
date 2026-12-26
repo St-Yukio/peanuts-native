@@ -112,8 +112,15 @@ public final class FirstImport {
     public static String label(long v, Map<Long, String> builds) {
         String d = builds.get(v);
         if (v == 0) return d == null ? "本体游戏" : "游戏本体 (" + d + ")";
-        return "update " + (d != null ? d : versionText(v));
+        return "更新 " + (d != null ? d : versionText(v));
     }
+
+    private static String zhName(String titleId, String name) {
+        try { return (String) Class.forName("dev.peanuts.GameNames").getMethod("of", String.class, String.class).invoke(null, titleId, name); }
+        catch (LinkageError | ReflectiveOperationException | RuntimeException unused) { return name; }
+    }
+
+    private static String shown(Game g) { return zhName(g.titleId, g.name); }
 
     // ---- The checks' sentences ----
 
@@ -126,18 +133,18 @@ public final class FirstImport {
         long v = parse(packVersion);
         if (v < 0 || v == g.version) return null;
         String made = label(v, g.builds), uses = label(g.version, g.builds);
-        String next = v != 0 && g.updates.contains(v) ? "Choose " + made + " under Update, then import the pack again."
-                : v == 0 ? "Import a pack made from " + uses + "."
-                : "Import a pack made from " + uses + ", or add the file of " + made + " to your update folder.";
-        return "That pack was made from " + made + " of " + g.name + ", and Build uses " + uses + " here. " + next;
+        String next = v != 0 && g.updates.contains(v) ? "在“更新”下选择 " + made + "，然后再次导入游戏包。"
+                : v == 0 ? "请导入由 " + uses + " 制作的游戏包。"
+                : "请导入由 " + uses + " 制作的游戏包，或将 " + made + " 的文件添加到你的更新文件夹。";
+        return "该游戏包制作自 " + shown(g) + " 的 " + made + "，但当前构建使用的是 " + uses + "。" + next;
     }
 
     /** For a game with a dump folder or .nup: a pack made from another build than that file (BuildCheck's OTHER_BUILD and MISSING) */
     public static String otherBuild(Game g, String packVersion) {
         long v = parse(packVersion);
-        return (v < 0 ? "That pack was made from another build of " + g.name + " than the game file here."
-                : "That pack was made from " + label(v, g.builds) + " of " + g.name + ", another build than the game file here.")
-                + " Import a pack made from this game file, or use Build.";
+        return (v < 0 ? "该游戏包制作自 " + shown(g) + " 的另一个版本，与这里的游戏文件不符。"
+                : "该游戏包制作自 " + shown(g) + " 的 " + label(v, g.builds) + "，与这里的游戏文件版本不同。")
+                + " 请导入由此游戏文件制作的游戏包，或使用「构建」。";
     }
 
     /** Where the game a pack is for stands in the library: not in it, in it and not built (its sheet has Import pack…), built (its page's Storage tab has it) */
@@ -145,33 +152,33 @@ public final class FirstImport {
 
     /** A pack of another game. otherName: the other game's name (null when this app does not know the title) */
     public static String otherTitle(Game g, String otherId, String otherName, Other where) {
-        if (otherName == null) return "That pack is for a game this app version does not include (" + otherId + "), not " + g.name + ".";
-        String next = where == Other.BUILT ? "Import it on " + otherName + "'s page, on its Storage tab."
-                : where == Other.TO_BUILD ? "Import it from " + otherName + "'s sheet."
-                : "Add " + otherName + "'s game file to your game folder, then import the pack from its sheet.";
-        return "That pack is for " + otherName + ", not " + g.name + ". " + next;
+        String other = otherName == null ? null : zhName(otherId, otherName);
+        if (other == null) return "此游戏包对应的是本应用版本未包含的游戏（" + otherId + "），而非 " + shown(g) + "。";
+        String next = where == Other.BUILT ? "请在 " + other + " 的页面（存储页签）导入它。"
+                : where == Other.TO_BUILD ? "请在 " + other + " 的详情页导入它。"
+                : "请将 " + other + " 的游戏文件添加到你的游戏文件夹，然后在其详情页导入该游戏包。";
+        return "该游戏包对应的是 " + other + "，而非 " + shown(g) + "。" + next;
     }
 
     /** A Prepare job of the game that did not finish: the next Build would go on with it and not use the pack */
     public static String stoppedBuild(Game g, boolean running) {
-        if (running) return g.name + " is being built now. Wait for it to finish.";
-        return "A build of " + g.name + " stopped part way, and the next Build would go on with it instead of using the build you picked. "
-                + "Delete its working files first (the folder is under Details), then import the pack.";
+        if (running) return shown(g) + " 正在构建中。请等待其完成。";
+        return shown(g) + " 上一次构建中途停止了，下次「构建」会接着它继续，而不会使用你选的游戏包。请先删除它的工作文件（文件夹路径见「详情」），再导入游戏包。";
     }
 
     /** The pack folder is the one another list entry of the same game plays from (a second game file of the title) */
     public static String inUse(Game g) {
-        return "Another copy of " + g.name + " in your list plays from this pack folder. Import the pack on that game's page, on its Storage tab.";
+        return "列表中另一份 " + shown(g) + " 正在使用这个游戏包文件夹。请在那个游戏页面的「存储」页签里导入游戏包。";
     }
 
     /** A game of the title is running: the pack folder may be in use */
-    public static String running(Game g) { return g.name + " is running: stop it first (its game menu, Stop the game)."; }
+    public static String running(Game g) { return shown(g) + " 正在运行：请先在游戏菜单中停止游戏。"; }
 
     /** Another import or export of the game's pack is working */
-    public static String busy(Game g) { return "An export or import of " + g.name + "'s pack is still working."; }
+    public static String busy(Game g) { return "正在导出或导入 " + shown(g) + " 的游戏包，请稍候。"; }
 
     /** Not enough free space for the pack and the import's spare room */
-    public static String lowSpace(long need, long free) { return "The pack needs " + size(need + SPARE) + " free, and its folder's storage has " + size(free) + "."; }
+    public static String lowSpace(long need, long free) { return "该游戏包需要 " + size(need + SPARE) + " 可用空间，当前目录所在存储仅剩 " + size(free) + "。"; }
 
     /**
      * What Build prepares for a game, whose working folder (DumpCheck.workOf: its folder's &lt;title ID&gt;-work) holds the job Build would go on with: the game
@@ -190,13 +197,12 @@ public final class FirstImport {
      * came into the folder while the picker was open
      */
     public static String replaces(Game g) {
-        return g.name + " has a pack already, from an earlier build or import. The new pack replaces it once it has been checked; if it is refused, the one there stays.";
+        return shown(g) + " 已有之前构建或导入的游戏包。新游戏包通过校验后会替换它；若未通过校验，原有游戏包会保持不变。";
     }
 
     /** The new pack could not be renamed in, and the pack that was there could not be renamed back (PackZip.swapIn): it is kept beside its folder */
     public static String swapFailed(Game g) {
-        return "The new pack of " + g.name + " could not be put in place, and the pack that was there could not be put back: it is kept under the name in Details. "
-                + "Import the pack again, or give that folder its name back.";
+        return shown(g) + " 的新游戏包未能移入目标位置，原有的游戏包也未能还原（已按「详情」中的名称保留在旁）。请重新导入游戏包，或手动把该文件夹改回原名。";
     }
 
     /** Whether need bytes fit into free with the spare room */
@@ -204,9 +210,10 @@ public final class FirstImport {
 
     /** A refusal for the player: capital first letter, one full stop, and what happened to the files */
     public static String refusal(String why) {
-        String s = why == null || why.trim().isEmpty() ? "The pack could not be read" : why.trim();
+        String s = why == null || why.trim().isEmpty() ? "无法读取该游戏包" : why.trim();
         s = s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1);
-        return s + (s.endsWith(".") ? "" : ".") + " Nothing was changed.";
+        if (!s.endsWith(".") && !s.endsWith("。")) s = s + "。";
+        return s + "未做任何更改。";
     }
 
     /**
@@ -214,25 +221,26 @@ public final class FirstImport {
      * for the pack (null: this app's shaders); older: the library is of an older version the app plays and updates (Pack.playableLibrary, legacyLibrary)
      */
     public static String imported(Game g, boolean listed, String libraryProblem, boolean older) {
+        String name = shown(g);
         if (listed) {
-            if (libraryProblem == null) return "It fits " + g.name + "'s game file and has this app's shaders: ready to play.";
-            return "It fits " + g.name + "'s game file. Its shaders are of an older version: the game plays with them while the app updates them, as after an app update.";
+            if (libraryProblem == null) return "它与 " + name + " 的游戏文件匹配，并带有本应用的着色器：可随时游玩。";
+            return "它与 " + name + " 的游戏文件匹配，但其着色器为旧版本：游戏仍可运行，应用会像更新后一样自动升级着色器。";
         }
-        String build = g.file == null ? "Build makes the game's .nup from your files and uses this pack" : "Build uses this pack";
-        if (libraryProblem == null) return build + ", so its shaders are not made again.";
-        if (older) return build + ". Its shaders are of an older version: Build brings them up to date.";
-        return build + ". " + libraryProblem + " Build makes them again for this app.";
+        String build = g.file == null ? "「构建」会根据你的文件生成该游戏的 .nup 并使用此游戏包" : "「构建」会直接使用此游戏包";
+        if (libraryProblem == null) return build + "，无需重新编译着色器。";
+        if (older) return build + "。其着色器为旧版本，「构建」会自动将其升级到最新版。";
+        return build + "。" + libraryProblem + "「构建」会为当前版本重新生成着色器。";
     }
 
     /** The pack is in, and what should have followed it failed (the log has why): Build finds it where it is */
-    public static String importedOnly(Game g) { return "The pack is in " + g.name + "'s pack folder. Build uses what fits of it."; }
+    public static String importedOnly(Game g) { return "游戏包已放入 " + shown(g) + " 的游戏包文件夹。构建时会使用其中可用的部分。"; }
 
     /** Whether the game gets its list entry after the import: a dump folder or .nup the pack fits, with shaders the app plays (this version's or an older one) */
     public static boolean lists(Game g, String libraryProblem, boolean older) { return g.file != null && (libraryProblem == null || older); }
 
     /** "1.2 MB", "3.40 GB" (SaveStore.size's form) */
     public static String size(long b) {
-        if (b < 1024) return b + " bytes";
+        if (b < 1024) return b + " B";
         if (b < 1 << 20) return String.format(Locale.ROOT, "%.1f KB", b / 1024.0);
         if (b < 1L << 30) return String.format(Locale.ROOT, "%.1f MB", b / 1048576.0);
         return String.format(Locale.ROOT, "%.2f GB", b / 1073741824.0);

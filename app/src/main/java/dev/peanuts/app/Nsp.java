@@ -59,16 +59,15 @@ final class Nsp {
         Refused(String plain, String detail, Throwable cause) { super(detail, cause); this.plain = plain; }
     }
 
-    static final String ENCRYPTED = "This NSP is encrypted. The app reads only the plain NSPs that NSP Box writes (it has no keys and needs none). "
-            + "Make the NSP with NSP Box, or use a .nup or a dump folder.";
-    static final String NOT_NSP = "This file is not an NSP (it has no NSP header), although its name ends in .nsp. It may be another kind of file, or a download that did not finish.";
-    static final String CUT_OFF = "This NSP is incomplete or damaged (the file ends too early or its tables are wrong). Copy or download it again, and check the file's size.";
-    static final String DLC_ONLY = "This NSP holds only DLC, no game. Add the game's own NSP (or .nup); the DLC is found beside it when they are in the same folder.";
-    static final String NOT_PACKAGE = "This is not an NSP Box package: it has no content metadata. Only the plain NSPs that NSP Box writes are read.";
-    static final String PATCH = "This NSP is an update patch, not a complete game. NSP Box's game NSPs are complete (the update is already in them): use one of those.";
+    static final String ENCRYPTED = "此 NSP 已加密。应用只能读取 NSP Box 写出的明文 NSP（它不含密钥，也不需要密钥）。请用 NSP Box 制作 NSP，或使用 .nup 或转储文件夹。";
+    static final String NOT_NSP = "这个文件不是 NSP：它没有 NSP 文件头，文件名却以 .nsp 结尾。它可能是别的类型的文件，也可能是一次没下完的下载。";
+    static final String CUT_OFF = "此 NSP 不完整或已损坏（文件过早结束，或其表结构有误）。请重新复制或下载，并核对文件大小。";
+    static final String DLC_ONLY = "这个 NSP 只包含 DLC，不包含游戏本体。请添加游戏本体的 NSP（或 .nup）；两者在同一文件夹时，DLC 会被自动找到。";
+    static final String NOT_PACKAGE = "这不是 NSP Box 写出的包：没有内容元数据。应用只读取 NSP Box 写出的明文 NSP。";
+    static final String PATCH = "此 NSP 是更新补丁，不是完整游戏。NSP Box 写出的游戏 NSP 是完整的（更新已包含在内）：请使用那种。";
 
     private static byte[] rd(Nup.Source r, long off, long n, String what) throws IOException {
-        need(off >= 0 && n >= 0 && off <= r.size && n <= r.size - off && n < Integer.MAX_VALUE - 16, what + ": a read outside the file");
+        need(off >= 0 && n >= 0 && off <= r.size && n <= r.size - off && n < Integer.MAX_VALUE - 16, what + "：读取超出文件范围");
         byte[] b = new byte[(int) n];
         r.read(off, b, 0, b.length);
         return b;
@@ -79,21 +78,21 @@ final class Nsp {
 
     /** The entries of the PFS0 at base (size bytes) */
     private static List<Ent> pfs(Nup.Source r, long base, long size, String what) throws IOException {
-        need(size >= 0x10, what + ": not a plaintext PFS0");
+        need(size >= 0x10, what + "：不是明文 PFS0");
         byte[] h = rd(r, base, 0x10, what);
-        need(h[0] == 'P' && h[1] == 'F' && h[2] == 'S' && h[3] == '0', what + ": not a plaintext PFS0");
+        need(h[0] == 'P' && h[1] == 'F' && h[2] == 'S' && h[3] == '0', what + "：不是明文 PFS0");
         long n = u32(h, 4), ss = u32(h, 8);
-        need(n <= (1 << 20) && 0x10 + 0x18 * n + ss <= size, what + ": the PFS0 header is cut off");
+        need(n <= (1 << 20) && 0x10 + 0x18 * n + ss <= size, what + "：PFS0 头被截断");
         byte[] t = rd(r, base + 0x10, 0x18 * n + ss, what);
         long data = base + 0x10 + 0x18 * n + ss;
         List<Ent> out = new ArrayList<>();
         for (int i = 0; i < n; i++) {
             long off = u64(t, 0x18 * i), sz = u64(t, 0x18 * i + 8), no = u32(t, 0x18 * i + 16);
-            need(no < ss && off >= 0 && sz >= 0 && off <= size - (data - base) && sz <= size - (data - base) - off, what + ": entry " + i + " is outside the PFS0");
+            need(no < ss && off >= 0 && sz >= 0 && off <= size - (data - base) && sz <= size - (data - base) - off, what + "：条目 " + i + " 超出 PFS0 范围");
             int s = (int) (0x18 * n + no), e = s;
             while (e < t.length && t[e] != 0) e++;
             String name = new String(t, s, e - s, StandardCharsets.UTF_8);
-            need(!name.isEmpty() && name.indexOf('/') < 0, what + ": entry " + i + " has a bad name");
+            need(!name.isEmpty() && name.indexOf('/') < 0, what + "：条目 " + i + " 的名称无效");
             Ent en = new Ent();
             en.name = name; en.off = data + off; en.size = sz;
             out.add(en);
@@ -103,20 +102,20 @@ final class Nsp {
 
     /** Content type, program ID and the PFS0 / RomFS sections of an NCA; refuses what is not plaintext */
     private static List<Sec> nca(Nup.Source r, Ent n, long[] idType) throws IOException {
-        need(n.size >= 0xC00, n.name + ": shorter than an NCA header");
+        need(n.size >= 0xC00, n.name + "：比 NCA 头还短");
         byte[] h = rd(r, n.off, 0xC00, n.name);
         if (!(h[0x200] == 'N' && h[0x201] == 'C' && h[0x202] == 'A' && h[0x203] == '3'))
-            throw new Refused(ENCRYPTED, n.name + ": no plain NCA3 header (an encrypted, retail NCA: only plaintext NSPs are read, with no keys)");
+            throw new Refused(ENCRYPTED, n.name + "：没有明文 NCA3 头（这是加密的正式版 NCA：应用只读取明文 NSP，不含也不需要密钥）");
         idType[0] = u64(h, 0x210);
         idType[1] = h[0x205] & 0xff;
         List<Sec> out = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
             long st = u32(h, 0x240 + 16 * i), en = u32(h, 0x244 + 16 * i);
             if (st == 0 && en == 0) continue;
-            need(st >= 6 && en > st && en * 512 <= n.size, n.name + ": section " + i + " is outside the NCA");
+            need(st >= 6 && en > st && en * 512 <= n.size, n.name + "：段 " + i + " 超出 NCA 范围");
             int fh = 0x400 + 0x200 * i, fs = h[fh + 2] & 0xff, ht = h[fh + 3] & 0xff, enc = h[fh + 4] & 0xff;
             long span = (en - st) * 512, base = n.off + st * 512;
-            if (enc != 1) throw new Refused(ENCRYPTED, n.name + ": section " + i + " is encrypted (type " + enc + ")");
+            if (enc != 1) throw new Refused(ENCRYPTED, n.name + "：段 " + i + " 已加密（类型 " + enc + ")");
             Sec s = new Sec();
             if (ht == 2 && fs == 1) {   // PFS0, hierarchical SHA-256
                 long o = u64(h, fh + 0x40), z = u64(h, fh + 0x48);
@@ -125,12 +124,12 @@ final class Nsp {
             } else if (ht == 3 && fs == 0) {   // RomFS, IVFC: the data level is the last
                 need(h[fh + 8] == 'I' && h[fh + 9] == 'V' && h[fh + 10] == 'F' && h[fh + 11] == 'C', n.name + "：段 " + i + "：没有 IVFC 头");
                 long lv = u32(h, fh + 0x14);
-                need(lv >= 3 && lv <= 7, n.name + "：段 " + i + ": " + lv + " IVFC levels");
+                need(lv >= 3 && lv <= 7, n.name + "：段 " + i + ": " + lv + " 层 IVFC");
                 int at = fh + 0x18 + 24 * (int) (lv - 2);
                 long o = u64(h, at), z = u64(h, at + 8);
-                need(o >= 0 && z >= 0 && o <= span && z <= span - o, n.name + ": section " + i + ": the RomFS is outside it");
+                need(o >= 0 && z >= 0 && o <= span && z <= span - o, n.name + "：段 " + i + "：RomFS 超出该区域范围");
                 s.off = base + o; s.size = z; s.romfs = true;
-            } else throw new IOException(n.name + ": section " + i + ": filesystem " + fs + " with hash " + ht + " is not read");
+            } else throw new IOException(n.name + "：段 " + i + "：文件系统 " + fs + "（哈希类型 " + ht + "）不予读取");
             out.add(s);
         }
         return out;
@@ -153,24 +152,24 @@ final class Nsp {
     }
 
     private static int walk(Walk w, int d, byte[] nm, int depth) throws IOException {
-        need(depth <= 255, "RomFS nested too deep");
+        need(depth <= 255, "RomFS 嵌套过深");
         B b = w.b;
         int me = b.dirs.size();
         b.dirs.add(new long[] {b.name(nm), nm.length, 0, 0});
         List<Kid> kids = new ArrayList<>();
         for (long c = u32(w.dt, d + 8); c != 0xFFFFFFFFL; ) {
-            need(w.dleft-- > 0 && c + 0x18 <= w.dt.length, "bad or cyclic RomFS directory");
+            need(w.dleft-- > 0 && c + 0x18 <= w.dt.length, "RomFS 目录损坏或成环");
             long nl = u32(w.dt, (int) c + 20), sib = u32(w.dt, (int) c + 4);
-            need(nl <= w.dt.length - c - 0x18, "RomFS directory name out of bounds");
+            need(nl <= w.dt.length - c - 0x18, "RomFS 目录名越界");
             byte[] name = Arrays.copyOfRange(w.dt, (int) c + 0x18, (int) (c + 0x18 + nl));
             kids.add(new Kid(false, walk(w, (int) c, name, depth + 1), name));
             c = sib;
         }
         for (long c = u32(w.dt, d + 12); c != 0xFFFFFFFFL; ) {
-            need(w.fleft-- > 0 && c + 0x20 <= w.ft.length, "bad or cyclic RomFS file");
+            need(w.fleft-- > 0 && c + 0x20 <= w.ft.length, "RomFS 文件损坏或成环");
             int ci = (int) c;
             long fo = u64(w.ft, ci + 8), sz = u64(w.ft, ci + 16), sib = u32(w.ft, ci + 4), nl = u32(w.ft, ci + 28);
-            need(nl <= w.ft.length - c - 0x20 && fo >= 0 && sz >= 0 && fo <= w.size - w.data && sz <= w.size - w.data - fo, "RomFS file out of bounds");
+            need(nl <= w.ft.length - c - 0x20 && fo >= 0 && sz >= 0 && fo <= w.size - w.data && sz <= w.size - w.data - fo, "RomFS 文件越界");
             byte[] name = Arrays.copyOfRange(w.ft, ci + 0x20, (int) (c + 0x20 + nl));
             b.files.add(new long[] {b.name(name), nl, sz, sz == 0 ? 0 : w.base + w.data + fo});
             kids.add(new Kid(true, b.files.size() - 1, name));
@@ -178,10 +177,10 @@ final class Nsp {
         }
         for (Kid k : kids) {
             String s = new String(k.name, StandardCharsets.UTF_8);
-            need(k.name.length > 0 && k.name.length <= 0x300 && s.indexOf('/') < 0 && s.indexOf('\0') < 0 && !s.equals(".") && !s.equals(".."), "a RomFS name that is not a plain file name");
+            need(k.name.length > 0 && k.name.length <= 0x300 && s.indexOf('/') < 0 && s.indexOf('\0') < 0 && !s.equals(".") && !s.equals(".."), "RomFS 名称不是普通文件名");
         }
         kids.sort(BY_NAME);
-        for (int i = 1; i < kids.size(); i++) need(BY_NAME.compare(kids.get(i - 1), kids.get(i)) != 0, "a RomFS name twice in a directory");
+        for (int i = 1; i < kids.size(); i++) need(BY_NAME.compare(kids.get(i - 1), kids.get(i)) != 0, "同一 RomFS 目录中出现重名");
         long[] rec = b.dirs.get(me);
         rec[2] = b.kids.size(); rec[3] = kids.size();
         for (Kid k : kids) b.kids.add(k.file ? FILE | k.id : (long) k.id);
@@ -189,11 +188,11 @@ final class Nsp {
     }
 
     private static int romfs(Nup.Source r, B b, Sec s) throws IOException {
-        need(s.size >= 0x50, "bad RomFS header");
+        need(s.size >= 0x50, "RomFS 头无效");
         byte[] h = rd(r, s.off, 0x50, "the RomFS");
-        need(u64(h, 0) == 0x50, "bad RomFS header");
+        need(u64(h, 0) == 0x50, "RomFS 头无效");
         long dt = u64(h, 0x18), ds = u64(h, 0x20), ft = u64(h, 0x38), fs = u64(h, 0x40), data = u64(h, 0x48);
-        need(dt >= 0 && ds >= 0x18 && dt <= s.size && ds <= s.size - dt && ft >= 0 && fs >= 0 && ft <= s.size && fs <= s.size - ft && data >= 0 && data <= s.size, "RomFS tables out of bounds");
+        need(dt >= 0 && ds >= 0x18 && dt <= s.size && ds <= s.size - dt && ft >= 0 && fs >= 0 && ft <= s.size && fs <= s.size - ft && data >= 0 && data <= s.size, "RomFS 表越界");
         Walk w = new Walk();
         w.dt = rd(r, s.off + dt, ds, "the RomFS");
         w.ft = rd(r, s.off + ft, fs, "the RomFS");

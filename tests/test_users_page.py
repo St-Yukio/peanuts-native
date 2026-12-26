@@ -36,15 +36,15 @@ class AlwaysSaysWhatItDoes(unittest.TestCase):
         self.assertIn('if (always) UsersPrefs.whoMode(this, WhoPlays.DONT_ASK);', play[:play.index('return;')])
 
     def test_the_switch_names_both_questions(self):
-        self.assertIn('"Skips this question and the one before games from shortcuts or frontends"', self.activity)
+        self.assertIn('"跳过此询问，以及快捷方式或前端启动游戏前的那个询问"', self.activity)
         self.assertNotIn('"Skips this question when the app opens"', self.activity)
 
     def test_the_setting_names_both_questions(self):
-        self.assertIn('return "Asks when the app opens and before games from shortcuts";', self.page)
-        self.assertIn('{"Ask when the app opens and before games from shortcuts or frontends", "Don\'t ask"}', self.page)
+        self.assertIn('return "打开应用时以及从快捷方式启动游戏前询问";', self.page)
+        self.assertIn('{"打开应用时及从快捷方式或前端启动游戏前询问", "不询问"}', self.page)
 
     def test_the_question_for_one_game_keeps_its_own_line(self):
-        self.assertIn('"Skips this question for this game"', self.activity)
+        self.assertIn('"跳过本游戏的此询问"', self.activity)
 
 
 YAZ0_TEST = REPO / 'app/src/jvmtest/java/dev/peanuts/users/Yaz0JvmTest.java'
@@ -116,7 +116,7 @@ class OneScreen(unittest.TestCase):
     def test_the_box_is_on_the_page(self):
         users = (USERS / 'UsersPage.java').read_text(encoding='utf-8')
         self.assertIn('View focus = wide ? cardsAndBox() : list();', users)   # a wide screen: cards and the box under them; a phone: the list, the chosen one open
-        for button in ('"Change picture"', '"Rename"', '"Show saves"', '"Switch to " + u.name', '"Remove user"'):
+        for button in ('"更换头像"', 'LocalText.RENAME', '"查看存档"', '"切换到 " + u.name', '"移除用户"'):
             self.assertIn(button, users[users.index('private View box(UsersPort.User u)'):users.index('private void buttons(')])
         who = (USERS / 'WhoPlaysActivity.java').read_text(encoding='utf-8')
         self.assertIn('col.addView(alwaysHolder, alp);', who)   # Always under the cards, on every screen

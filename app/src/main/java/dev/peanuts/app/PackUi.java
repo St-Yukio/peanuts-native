@@ -62,7 +62,7 @@ final class PackUi {
                     i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, Uri.parse("content://com.android.externalstorage.documents/document/primary%3A"));
                     a.startActivityForResult(i, PICK_IMPORT_ZIP);
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton(dev.peanuts.online.NextendoText.CANCEL, null).show();
     }
 
     /**
@@ -79,7 +79,7 @@ final class PackUi {
             else importRun(a, g, new File(im));
             return;
         }
-        a.error("No game of " + id + " in the list.");
+        a.error("列表中找不到游戏 " + id + "。");
     }
 
     /** MainActivity.onActivityResult, before a folder's path is read: the .zip picked for Import pack… */
@@ -89,7 +89,7 @@ final class PackUi {
         pending = null;
         if (g == null) return true;
         String p = PathUtil.documentToPath(doc);
-        if (p == null) { a.error("That file is not on this phone's storage by a path the app can read (" + doc + "). Pick it from the phone's storage (☰ › the phone's name), not from Recent or Downloads."); return true; }
+        if (p == null) { a.error("该文件不在本手机的存储上，应用无法按路径读到它（" + doc + "）。请从手机存储中选择（☰ › 手机名称），不要从「最近」或「下载」里选。"); return true; }
         importRun(a, g, new File(p));
         return true;
     }
@@ -116,26 +116,26 @@ final class PackUi {
     private static void exportRun(MainActivity a, Game g, File dir) {
         if (!ready(a, g)) return;
         File pack = new File(g.packDir);
-        run(a, g, "Exporting " + g.name + "'s pack…", () -> {
+        run(a, g, "正在导出 " + g.name + " 的游戏包…", () -> {
             long need = size(pack);
             if (dir.isDirectory() && dir.getUsableSpace() < need + (64L << 20))
-                throw new IOException("the zip needs " + SaveStore.size(need) + ", and " + dir + " has " + SaveStore.size(dir.getUsableSpace()) + " free");
+                throw new IOException("该 zip 需要 " + SaveStore.size(need) + "，但 " + dir + " 仅有 " + SaveStore.size(dir.getUsableSpace()) + " 可用空间");
             return PackZip.export(pack, dir);
         }, (r, err) -> {
-            if (err != null) { a.error("No pack was exported: " + err + "\n\nThe pack in " + pack + " was only read."); return; }
+            if (err != null) { a.error("未能导出游戏包：" + err + "\n\n游戏包位于 " + pack + " 仅被读取。"); return; }
             File z = (File) r;
-            new dev.peanuts.ui.Sheet(a).setTitle("Pack exported").setMessage(z + "\n\n" + SaveStore.size(z.length()) + ", checked against the pack file by file. Import pack… on another "
-                    + "phone (or after a new install) puts it back.").setPositiveButton("OK", null).show();
+            new dev.peanuts.ui.Sheet(a).setTitle("游戏包已导出").setMessage(z + "\n\n" + SaveStore.size(z.length()) + "，已与游戏包逐文件核对。在另一台手机上（或重新安装后）通过「导入游戏包…」即可还原。")
+                    .setPositiveButton("确定", null).show();
         });
     }
 
     private static void importRun(MainActivity a, Game g, File source) {
         if (!ready(a, g)) return;
         File packs = AppStorage.packs(a), target = AppStorage.pack(a, g.titleId);
-        run(a, g, "Importing " + g.name + "'s pack…", () -> {
+        run(a, g, "正在导入 " + g.name + " 的游戏包…", () -> {
             long need = size(source);
             if (packs.getParentFile() != null && packs.getParentFile().getUsableSpace() < need + (256L << 20))
-                throw new IOException("the pack needs " + SaveStore.size(need) + ", and the app's storage has " + SaveStore.size(packs.getParentFile().getUsableSpace()) + " free");
+                throw new IOException("该游戏包需要 " + SaveStore.size(need) + "，而应用存储仅有 " + SaveStore.size(packs.getParentFile().getUsableSpace()) + " 可用空间");
             File remembered = Job.remembered(a);
             if (remembered != null && remembered.isFile()) {
                 Job j = Job.read(remembered);
@@ -155,8 +155,9 @@ final class PackUi {
         }, (r, err) -> {
             if (err != null) {
                 int cut = err.indexOf("\n\n");   // a build check's sentence, then the build IDs
-                Ui.explain(a, "Pack not imported", PrepareText.capital(cut > 0 ? err.substring(0, cut) : err) + (err.endsWith(".") ? "" : ".") + " Nothing was changed.",
-                        (cut > 0 ? err.substring(cut + 2) + "\n" : "") + "游戏包文件夹：" + target).setPositiveButton("OK", null).show();
+                String why = cut > 0 ? err.substring(0, cut) : err;
+                Ui.explain(a, "游戏包未导入", why + (why.endsWith("。") ? "" : "。") + "未做任何更改。",
+                        (cut > 0 ? err.substring(cut + 2) + "\n" : "") + "游戏包文件夹：" + target).setPositiveButton("确定", null).show();
                 return;
             }
             String old = Folders.pickedPack(a, g.titleId);
@@ -164,11 +165,11 @@ final class PackUi {
             if (old != null && old.equals(Prefs.folder(a, "pack"))) Prefs.folder(a, "pack", null);
             Folders.setPack(a, g.titleId, target);
             String lp = Pack.libraryProblem(target, g.titleId);
-            String shaders = lp == null ? "It has this app's shader library (" + BuildConfig.NX_DMSH_VK_CHAIN + "): ready to play."
+            String shaders = lp == null ? "它带有本应用的着色器库（" + BuildConfig.NX_DMSH_VK_CHAIN + "）：可以游玩。"
                     : Pack.playableLibrary(target, g.titleId) != null || Pack.legacyLibrary(target, g.titleId) != null
-                    ? "Its shaders are of an older version: the game plays with them while the app updates them, as after an app update." : lp + " The game's card offers what fixes it.";
-            Ui.explain(a, "Pack imported", shaders, "Pack folder: " + target + (old != null ? "\nThe pack folder picked before (" + old + ") is kept as it was; the game now uses this one." : ""))
-                    .setPositiveButton("OK", null).show();
+                    ? "其着色器版本较旧：应用会像升级后那样更新它们，期间游戏先用它们运行。" : lp + " 游戏的卡片会提供修复选项。";
+            Ui.explain(a, "游戏包已导入", shaders, "游戏包文件夹：" + target + (old != null ? "\n之前选择的游戏包文件夹（" + old + "）保持原样；游戏现在使用这一个。" : ""))
+                    .setPositiveButton("确定", null).show();
         });
     }
 
