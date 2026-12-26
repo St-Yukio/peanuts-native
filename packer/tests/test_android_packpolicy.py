@@ -93,7 +93,7 @@ class Policy(unittest.TestCase):
         import re
         words = lambda s: re.search(r'HOT_AGAIN = "([^"]+)"', s).group(1)
         self.assertEqual(words(pol), words(prep))
-        self.assertEqual(words(pol), 'The phone keeps getting hot; building on a charger heats it more. Go on anyway builds without pausing.')
+        self.assertEqual(words(pol), '手机一直在变热；边充电边构建会让它更热。「仍然继续」将在不再暂停的情况下构建。')
         at = lambda s: re.search(r'HOT_AGAIN_AT = (\d+)', s).group(1)
         self.assertEqual(at(pol), at(prep))
         self.assertNotIn('\u2014', words(pol))

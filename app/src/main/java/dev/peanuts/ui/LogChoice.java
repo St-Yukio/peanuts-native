@@ -27,7 +27,7 @@ public final class LogChoice {
     static final String[] STEPS = {"identify", "rewrite", "split", "shaders", "pack"};
     static final String[] STEP_WORDS = {"checking the game files", "converting the game's code", "finding the shaders", "making shaders for this phone", "finishing up"};
     /** Prepare's progress words for the same steps (Prepare.STEP_TEXT), as the build log's progress lines carry them */
-    static final String[] STEP_TEXT = {"Checking the game files", "Converting the game's code", "Finding the shaders", "Making shaders for this phone", "Finishing up"};
+    static final String[] STEP_TEXT = {"正在检查游戏文件", "正在转换游戏代码", "正在查找着色器", "正在为本机生成着色器", "收尾中"};
 
     /** The same steps' words before 0.1.8 (logs of older builds carry them) */
     static final String[] OLD_STEP_TEXT = {"Checking the dump", "Rewriting the game's code", "Finding the shaders", "Translating shaders", "Finishing the pack"};

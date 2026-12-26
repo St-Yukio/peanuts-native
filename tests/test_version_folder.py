@@ -76,7 +76,7 @@ class Source(unittest.TestCase):
         prep = (BUILD / 'Prepare.java').read_text(encoding='utf-8')
         self.assertIn('String flat = other ? null : VersionFolder.why(dump);', prep)
         self.assertIn('String head = flat != null ? flat :', prep)
-        self.assertLess(prep.index('VersionFolder.why(dump)'), prep.index('"Checking the game files stopped. The app cannot use these game files as they are."'))
+        self.assertLess(prep.index('VersionFolder.why(dump)'), prep.index('"游戏文件检查中断了。应用无法直接使用这些游戏文件。"'))
         # the build card adds no "dump the game again" to it: the folder is whole, its files are one folder too high
         lib = (REPO / 'app/src/main/java/dev/peanuts/ui/Library.java').read_text(encoding='utf-8')
         self.assertIn('BuildListener.INVALID_DUMP.equals(b.code) ? (bt != null && bt.base != null && dev.peanuts.build.VersionFolder.is(bt.base.file) ? ""', lib)

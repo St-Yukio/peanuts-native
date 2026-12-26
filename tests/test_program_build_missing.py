@@ -19,8 +19,8 @@ class ProgramBuildMissing(unittest.TestCase):
     def test_both_nothing_to_do_answers_start_the_missing_program(self):
         s = read(BUILD / 'Prepare.java')
         run = s[s.index('private File run0('):s.index('File runModded(')]
-        for said, added, back in (('"Already built");', 'Upstream.addGame(c, existing);', 'return Upstream.jobPack(existing);'),
-                                  ('"The game\'s build is up to date, nothing to do");', 'Upstream.addGame(c, job);', 'return packDir;')):
+        for said, added, back in (('"已构建");', 'Upstream.addGame(c, existing);', 'return Upstream.jobPack(existing);'),
+                                  ('"该游戏的构建已是最新，无需操作");', 'Upstream.addGame(c, job);', 'return packDir;')):
             at = run.index(said)
             block = run[at:run.index(back, at) + len(back)]
             self.assertIn(added, block)

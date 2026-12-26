@@ -89,7 +89,7 @@ public final class LogChoiceJvmTest {
         eq("Stopped when the app closed today at 14:18 after 18 min", LogChoice.buildLine(noEnd, false, now, Z), "the app's process ended during it");
         eq("Building now, started today at 14:00", LogChoice.buildLine(noEnd, true, now, Z), "it runs now");
         // the same with the step words of 0.1.8 on (the line above has the older ones)
-        String paused18 = line("2026-11-21 14:00:00", "[start] build of Game (0100000000010000)") + line("2026-11-21 14:30:00", "progress prepare 80 %: Paused: the phone is too hot. Making shaders for this phone: 1,234 of 22,852 (1800 s)")
+        String paused18 = line("2026-11-21 14:00:00", "[start] build of Game (0100000000010000)") + line("2026-11-21 14:30:00", "progress prepare 80 %: Paused: the phone is too hot. 正在为本机生成着色器: 1,234 of 22,852 (1800 s)")
                 + line("2026-11-21 14:40:00", "[end] failed (stalled): The build stopped. (after 40 min 0 s)");
         eq("Stopped responding while making shaders for this phone today at 14:40 after 40 min", LogChoice.buildLine(paused18, false, now, Z), "the step read from 0.1.8's words");
         String space = line("2026-11-21 14:00:00", "[start] build of Game (0100000000010000)") + line("2026-11-21 14:01:00", "progress import 10 %: Reading base (60 s)")
