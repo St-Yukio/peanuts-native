@@ -554,8 +554,13 @@ public final class CheatsPage {
         prepare(a, m);
         if (!any) {
             LinearLayout card = PUi.add(content, PUi.listCard(a), 12);
+            PUi.Setting online = new PUi.Setting(a, "", "在线获取金手指", Feel.row(v -> CheatFetch.download(a, g)))
+                    .value("按你的版本 " + m.versionWords() + "（构建 " + shortBuild(m.build) + "）自动检索在线金手指库（支持跨区校验）");
+            rowLook(online.view, "download");
+            explainOnFocus(online.view, () -> BottomScreen.explain(a, null));
+            card.addView(online.view);
             PUi.Setting none = new PUi.Setting(a, "", "还没有金手指", Feel.row(v -> CheatImportUi.add(a, g.titleId)))
-                    .value("添加本机的 .zip、.txt 或 Atmosphère / Eden / Ryujinx 文件夹，适用于 " + m.versionWords() + "（构建 " + shortBuild(m.build) + "）。Peanuts 不会下载任何内容。");
+                    .value("从本设备添加 .zip、.txt 或 Atmosphère / Eden / Ryujinx 文件夹，适用于 " + m.versionWords() + "（构建 " + shortBuild(m.build) + "）。");
             rowLook(none.view, "folder");
             explainOnFocus(none.view, () -> BottomScreen.explain(a, null));
             card.addView(none.view);
@@ -619,6 +624,7 @@ public final class CheatsPage {
     }
 
     static String fromWords(String from) {
+        if (from != null && (from.startsWith("在线金手指") || from.startsWith("sthetix"))) return "来自" + from;   // fork-i18n-ok: localized source label
         switch (from) {
             case CheatSources.FROM_ZIP: return "来自你的压缩包";
             case CheatSources.FROM_FOLDER: return "来自你的文件夹";

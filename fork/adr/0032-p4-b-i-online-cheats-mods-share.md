@@ -27,6 +27,21 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 新增测试 `tests/test_cheat_names.py`：临时 Android stub 编译并运行 JVM 验证（clean/fixMojibake/icons/engine/词表/整名表），以及三处接入与数据表存在性断言。
 - 数据表核对：`zh-names.tsv`、`zh-words.tsv`、`zh-mods.tsv`、`zh-game-ids.tsv`、`zh-game-names.tsv` 与 c450 包内文件逐字节一致，无需改动。
 
+### P4-2 在线金手指（2026-12-26）
+- 新增 `mods/CheatFetch.java`（按 c450 行为移植；用 jadx 1.5.7 单类反编译后用清晰的循环重写了反编译损坏的 `fetchOnlineFor`/`fetchOnlineByBid`/`extractOriginalWords` 片段）：随包索引 `cheat-index.tsv` + `cheat-revs.tsv` + `db-rev.txt`（来自 c450 包，逐字节一致），按版本/别名/同游戏跨区候选标题 ID 依次查 sthetix 库与内置索引，走 4 个 jsDelivr 镜像，支持 90 秒总超时、跨区校验 `CheatReport`/`CodeModule` 指令比对、失败分类与中文提示；成功后经 `CheatSources.addFetched` 存为来源并提示「已获取 N 个金手指」。
+- `CheatSources` 增加 `addFetched(...)`（同 `add`，在线来源标记）；`CheatsPage` 空态加入「在线获取金手指」行（`CheatFetch.download(a, g)`），`CheatImportUi.add` 对话框顶部加入同入口；`CheatsPage.fromWords` 识别在线来源显示「来自在线金手指 / 来自sthetix 金手指库」。
+- 资产：`assets/cheats/{cheat-index.tsv,cheat-revs.tsv,db-rev.txt}`（约 511 KB + 0.4 KB）。
+
+### P4-3 在线 Mod（2026-12-26）
+- 新增 `mods/ModFetch.java`（按 c450 行为移植；重写清晰的下载 `fetch` 与 `list`）：从 `assets/cheats/mod-index.tsv`（+ `mod-revs.tsv`）按标题 ID 列出公开 Mod（名字/仓库/大小/路径），4 个 jsDelivr 镜像按固定 commit 或默认分支下载，清单大小/zip 头校验、进度回调、失败中文原因；`Pchtxt` 为 c450 中未被引用的独立类，本次未移植。
+- `ModImportUi.pick` 新增 `onOnline` 分支与「在线获取 Mod」行；`ModsSection` 新增 `installOnline`/`installOnlineEntry`：`ModFetch.choose` 选择条目 → 后台下载到缓存 → `ModImportUi.importZipFile(..., true, ...)` 走现有导入/构建流程，失败弹窗提示网络/本机导入。
+- 资产：`assets/cheats/{mod-index.tsv,mod-revs.tsv}`（约 39 KB）。
+
+### P4-4 网盘卡片（2026-12-26）
+- 新增 `ui/ShareRemote.java`、`ui/ShareTable.java`、`ui/ShareLinks.java`（c450 版本：含 c446 跨区回退 `standIns` 与 c449 同一游戏统一中文版链接后的表结构）：`links.json` 来自 `notEatOranges/peanuts-native@share-links`（raw + 4 个 jsDelivr 镜像），本地缓存 `files/share-links.json` + `share_links_etag`，按 Quark/115 URL 正则与 80% 条目数门槛校验，拉取失败/无网回退内置 `assets/quark.json`（c450 快照）；`kinIndex` 用本仓库 `GameNames.siblings` 与 `zh-game-ids.tsv` 生成同游戏区域替代，保持跨区回退显示。
+- `GameSheet` 末尾新增「网盘分享」区：每个可用网盘一张卡片（夸克/115、链接、「待验证」标记与提示、复制/打开按钮）；`GameCatalogPage` 新增「网盘分享」区列出来源链接与待验证说明；`NxApp.onCreate` 与 `MainActivity.onResume` 调用 `ShareLinks.refresh`。
+- 资产：`assets/quark.json`（27.9 KB，c450 快照）。
+
 ## 冲突风险与同步预案
 - 冲突风险：**medium**。`CheatNames.java` 为新增文件（低）；`CheatsPage`（上游 2 次/30d）、`ModsTab`（12 次/30d）、`SidePanel`（11 次/30d）为高风险文件，本次只改名称显示处。
 - 同步预案：
@@ -40,6 +55,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - `python -m unittest tests.test_cheat_names`：2 tests OK。
 - JVM 行为核对（真实数据表）：`# money/miles x100→# 金钱/里程 x100`、`Infinite Health bar ON→无限生命槽（开启）`、`î‚¦→ZL`、`Handheld RRS 75% (720p)→掌机分辨率缩放 75%（720p）`、`60 FPS default→60 帧（默认）`、`Contrast 20%→对比度 20%`。
 - 既有相关测试：`test_cheat_loader`、`test_cheat_status` 通过；`test_mod_cheats` 中 2 个旧英文断言失败为既有遗留（ModsPanel 标签已汉化），与本次无关。
+- P4-2/3/4：`python -m unittest tests.test_p4_online` 6 tests OK；`tests.test_cheat_names` 2 tests OK；`run_gradle_compile.sh` BUILD SUCCESSFUL；`scan_literals --working` 0 error / 0 warning。
 
 ## 回滚
 - `git revert` 本批提交（新增 `CheatNames.java`、三个显示点、测试、ADR/PLAN/map）。

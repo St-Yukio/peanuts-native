@@ -493,6 +493,58 @@ public final class GameSheet {
         whereAndHow(building);
         // the quiet ways
         quiet(building, title.base != null && title.base.canReimport());
+        // cloud drive shares
+        share();
+    }
+
+    /** Cloud drive shares for this game (ShareLinks, ShareTable): one card each, with its link, Copy and Open */
+    private void share() {
+        List<String> drives = ShareLinks.drives(a, titleId);
+        if (drives.isEmpty()) return;
+        section("网盘分享");
+        boolean pending = ShareLinks.pending(a, titleId);
+        for (String drive : drives) shareRow(drive, ShareLinks.of(a, titleId, drive), pending);
+    }
+
+    private void shareRow(String drive, final String url, boolean pending) {
+        LinearLayout c = card();
+        LinearLayout head = PUi.row(a);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.addView(PUi.text(a, ShareLinks.label(drive), 13, R.color.pn_text_2, 500));
+        if (pending) {
+            TextView tag = PUi.text(a, "待验证", 10, R.color.pn_danger, 700);
+            tag.setSingleLine(true);
+            tag.setPadding(PUi.dp(a, 6), 0, PUi.dp(a, 6), 0);
+            tag.setBackground(PUi.round(PUi.col(a, R.color.pn_tint), PUi.dp(a, 6), 0, 0));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+            lp.setMarginStart(PUi.dp(a, 6));
+            head.addView(tag, lp);
+        }
+        c.addView(head);
+        if (pending) c.addView(PUi.small(a, "这份资源与已适配版本校验一致，但还没有在真机上完整跑过；遇到问题请反馈。"));
+        LinearLayout row = PUi.row(a);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, PUi.dp(a, 6), 0, 0);
+        TextView link = PUi.text(a, url, 13, R.color.pn_accent, 500);
+        link.setSingleLine(true);
+        link.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
+        row.addView(link, PUi.weight());
+        Button copy = PUi.button(a, "复制", PUi.Kind.QUIET, Haptics.on(Haptics.Word.TICK, v -> {
+            ((android.content.ClipboardManager) a.getSystemService("clipboard")).setPrimaryClip(android.content.ClipData.newPlainText("网盘分享", url));
+            Toasts.makeText(a, "已复制分享地址", 0).show();
+        }));
+        LinearLayout.LayoutParams w1 = PUi.wrap();
+        w1.setMarginStart(PUi.dp(a, 8));
+        row.addView(copy, w1);
+        Button open = PUi.button(a, "打开", PUi.Kind.TONAL, Haptics.on(Haptics.Word.TICK, v -> {
+            try { a.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))); }
+            catch (RuntimeException e) { Toasts.makeText(a, "没有可以打开网页的应用", 0).show(); }
+        }));
+        LinearLayout.LayoutParams w2 = PUi.wrap();
+        w2.setMarginStart(PUi.dp(a, 8));
+        row.addView(open, w2);
+        c.addView(row);
+        PUi.add(box, c, gap());
     }
 
     private int gap() { return box.getChildCount() == 0 ? 4 : 12; }

@@ -84,6 +84,7 @@ public final class GameCatalogPage extends Activity {
         game = GameCatalog.of(this, getIntent().getStringExtra(ID));
         if (game == null) { finish(); return; }
         getWindow().setDecorFitsSystemWindows(false);
+        ShareLinks.refresh(this);   // cloud drive shares: cached table at once, then the remote links.json in the background
         FrameLayout frame = new FrameLayout(this);
         frame.setBackgroundColor(PUi.col(this, R.color.pn_bg));
         setContentView(frame);
@@ -284,8 +285,9 @@ public final class GameCatalogPage extends Activity {
         Section need = need();
         Section runs = runs(history);
         Section supported = supported();
+        Section shares = shares();
         boolean first = true;
-        for (Section s : new Section[] {need, runs, supported}) {
+        for (Section s : new Section[] {need, runs, supported, shares}) {
             if (s.rows.isEmpty()) continue;
             PUi.add(column, PUi.section(this, s.label), first ? (wide ? 4 : 18) : PUi.SECTION_GAP);
             s.card = card(s);
@@ -309,6 +311,15 @@ public final class GameCatalogPage extends Activity {
             for (String c : game.contributors) names.addView(AboutPage.person(this, c));
             PUi.add(column, names, 8);
         }
+    }
+
+    /** Cloud drive shares for this game (ShareLinks), shown when it has any; pending marks an untested region version */
+    private Section shares() {
+        Section s = new Section("网盘分享");
+        boolean pending = ShareLinks.pending(this, game.titleId);
+        for (String d : ShareLinks.drives(this, game.titleId)) s.row(ShareLinks.label(d) + (pending ? "（待验证）" : ""), ShareLinks.of(this, game.titleId, d));
+        if (pending && !s.rows.isEmpty()) s.row("待验证", "这份资源与已适配版本校验一致，但还没有在真机上完整跑过；遇到问题请反馈。");
+        return s;
     }
 
     /** What you need: the base game, the update this app builds, DLC, and the player's own files */

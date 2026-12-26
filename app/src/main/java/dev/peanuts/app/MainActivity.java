@@ -613,6 +613,7 @@ public final class MainActivity extends Activity {
         super.onResume();
         resumed = true;
         if (gameBox != null && Game.load(this).size() != games.size()) refresh();   // a card FrontendLaunch added while Home was in the background
+        dev.peanuts.ui.ShareLinks.refresh(this);   // cloud drive share table: cached at once, then a fetch at most once a minute
         onResumeViews();
         Ondevice.resume(this);
         Updater.resume(this);   // back from "Install unknown apps" with an update download waiting

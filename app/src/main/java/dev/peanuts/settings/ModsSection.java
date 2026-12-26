@@ -605,7 +605,48 @@ public final class ModsSection {
 
     private void install() {
         pickFor = this;
-        ModImportUi.pick(a, titleId, () -> ModImportUi.pickFolder(a, LibrarySettings.REQ_MOD_FOLDER), () -> ModImportUi.pickZip(a, LibrarySettings.REQ_MOD_ZIP));
+        ModImportUi.pick(a, titleId, () -> ModImportUi.pickFolder(a, LibrarySettings.REQ_MOD_FOLDER), () -> ModImportUi.pickZip(a, LibrarySettings.REQ_MOD_ZIP), this::installOnline);
+    }
+
+    /** Online Mod library: choose one and download it, then import it as a picked zip is imported */
+    private void installOnline() {
+        pickFor = null;
+        dev.peanuts.mods.ModFetch.choose(a, titleId, entry -> installOnlineEntry(entry));
+    }
+
+    private void installOnlineEntry(dev.peanuts.mods.ModFetch.Entry entry) {
+        if (home == null) {
+            new dev.peanuts.ui.Sheet(a).setTitle("获取 Mod").setMessage("这个游戏还没有构建好，安装 Mod 需要先构建一次。").setPositiveButton("确定", null).show();
+            return;
+        }
+        if (importTitle != null) {
+            dev.peanuts.ui.Toasts.makeText(a, "另一个 Mod 正在安装，请稍后。", 1).show();
+            return;
+        }
+        importTitle = this.titleId;
+        importText = "正在下载 " + entry.name + "…";
+        renderCurrent();
+        final File file = new File(a.getCacheDir(), "mod_online_" + System.nanoTime() + ".zip");
+        new Thread(() -> {
+            try {
+                dev.peanuts.mods.ModFetch.downloadTo(a.getApplicationContext(), entry, file, (d, t) -> {
+                    long total = t > 0 ? t : entry.size;
+                    MAIN.post(() -> importProgress(d, total, "正在下载 " + entry.name + "…"));
+                });
+                MAIN.post(() -> ModImportUi.importZipFile(a, file, true, ModRuntime.modsRoot(home), titleId, entry.name, ModdedBuild.buildIds(pack), gameFiles(),
+                        ModsSection::importProgress, (ok, message) -> importDone(a, this, ok, message)));
+            } catch (IOException | RuntimeException e) {
+                file.delete();
+                final String why = dev.peanuts.mods.ModFetch.why(e);
+                MAIN.post(() -> {
+                    importTitle = null; importText = null;
+                    renderCurrent();
+                    dev.peanuts.ui.Feel.refused(a);
+                    if (a.isFinishing() || a.isDestroyed()) return;
+                    new dev.peanuts.ui.Sheet(a).setTitle("获取 Mod").setMessage("未能下载这个 Mod：" + why + "\n\n请检查网络后重试；也可以从本机用「Zip 文件」导入。").setPositiveButton("确定", null).show();
+                });
+            }
+        }, "peanuts-mod-online").start();
     }
 
     /**

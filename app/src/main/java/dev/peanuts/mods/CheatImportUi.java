@@ -41,7 +41,14 @@ public final class CheatImportUi {
     public static void add(Activity a, String titleId) {
         Sheet.Body box = new Sheet.Body(a);
         AlertDialog[] d = new AlertDialog[1];
-        box.text("从本设备添加此游戏的金手指或 Mod。Peanuts 不会下载任何内容。");
+        box.text("在线获取金手指，或从本设备添加此游戏的金手指或 Mod。");
+        CheatsPage.Game game = CheatsPage.shown();
+        if (game != null) {
+            PUi.Setting online = new PUi.Setting(a, "", "在线获取金手指", Feel.row(v -> { d[0].dismiss(); CheatFetch.download(a, game); }))
+                    .value("联网查 sthetix 与社区 4 仓库（随包索引 + 在线库，自动显示中文）").chevron(a);
+            Icons.tile((TextView) online.view.getChildAt(0), "download");
+            box.row(online.view);
+        }
         PUi.Setting file = new PUi.Setting(a, "", "单个文件", Feel.row(v -> { d[0].dismiss(); pick(a, false); })).value("一个 .zip 或 .txt").chevron(a);   // fork-i18n-ok: file extensions
         Icons.tile((TextView) file.view.getChildAt(0), "list");
         box.row(file.view);

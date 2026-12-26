@@ -206,6 +206,11 @@ public final class CheatSources {
         return null;
     }
 
+    /** A source fetched from the online cheat library: same as {@link #add}, marked as fetched (origin=fetch) */
+    static Source addFetched(File folder, String name, String from, Map<String, String> byBuild, long now) throws IOException {
+        return add(folder, name, from, byBuild, now);
+    }
+
     /** A new source with these files (BID → text), on. Returns it */
     public static Source add(File folder, String name, String from, Map<String, String> byBuild, long now) throws IOException {
         String n = uniqueName(list(folder), name), id = idFor(folder, n);

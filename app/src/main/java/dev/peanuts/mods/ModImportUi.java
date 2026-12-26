@@ -34,12 +34,16 @@ public final class ModImportUi {
         default void installed(File mod) {}
     }
 
-    /** "Install mod…": folder or zip, same two-choice shape as Settings › Library's "Firmware" picker */
     public static void pick(Activity a, String titleId, Runnable onFolder, Runnable onZip) {
+        pick(a, titleId, onFolder, onZip, null);
+    }
+
+    /** "Install mod…": online library, folder or zip */
+    public static void pick(Activity a, String titleId, Runnable onFolder, Runnable onZip, Runnable onOnline) {
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(a);
         android.app.AlertDialog[] d = new android.app.AlertDialog[1];
-        box.text("选择 mod 的文件夹（里面是 romfs/exefs，或者是 Atmosphère 目录结构），也可以直接选它的 zip。"
-                + "不会下载任何 mod，也不会查询目录，只添加本机已有的文件。");
+        box.text("在线获取公开 Mod 库里的 Mod，或从本机选择 mod 的文件夹（里面是 romfs/exefs，或者是 Atmosphère 目录结构）或它的 zip。");
+        if (onOnline != null) box.row(row(a, "🌐", "在线获取 Mod", v -> { d[0].dismiss(); onOnline.run(); }));
         box.row(row(a, "📁", "文件夹", v -> { d[0].dismiss(); onFolder.run(); }));
         box.row(row(a, "🗜️", "Zip 文件", v -> { d[0].dismiss(); onZip.run(); }));
         d[0] = sheet(a, "安装 Mod", box);
