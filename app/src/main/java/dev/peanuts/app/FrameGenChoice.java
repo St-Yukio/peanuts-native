@@ -26,7 +26,7 @@ final class FrameGenChoice {
     static String name(int v) { return v == ZEROFG ? "ZeroFG" : v == LSFG ? "LSFG" : "Off"; }
 
     /** The words in a list of choices */
-    static String label(int v) { return v == ZEROFG ? "ZeroFG (built in)" : v == LSFG ? "LSFG (needs your Lossless.dll)" : "Off"; }
+    static String label(int v) { return v == ZEROFG ? "ZeroFG（内置）" : v == LSFG ? "LSFG（需要你的 Lossless.dll）" : "Off"; }
 
     static String[] labels(boolean zerofgBuilt) {
         int[] o = offered(zerofgBuilt);

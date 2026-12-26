@@ -38,7 +38,7 @@ public final class ApkCheck {
             case 3: return new Problem(Problem.Why.ABORTED, d);
             case 4: return new Problem(older ? Problem.Why.OLDER : m.contains("OLDER_SDK") ? Problem.Why.ANDROID : Problem.Why.INVALID, d);
             case 5: return new Problem(m.contains("UPDATE_INCOMPATIBLE") || m.contains("SIGNATURE") ? Problem.Why.OTHER_SIGNER : older ? Problem.Why.OLDER : Problem.Why.CONFLICT, d);
-            case 6: return new Problem(Problem.Why.NO_SPACE, "Android needs more space to install the update. The download is kept. Free up space, then go on.", d);
+            case 6: return new Problem(Problem.Why.NO_SPACE, "Android 需要更多可用空间来安装更新。已下载的安装包会保留，请清理空间后继续。", d);
             case 7: return new Problem(older ? Problem.Why.OLDER : Problem.Why.ANDROID, d);
             case 8: return new Problem(Problem.Why.TIMEOUT, d);   // API 34
             default: return new Problem(Problem.Why.INSTALLER, d);

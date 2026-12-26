@@ -7,7 +7,7 @@ package dev.peanuts.build;
 public enum KitStage {
     VERIFIED("Tested", "The game was built from this kit and played on Android."),
     SUPPORTED("Played", "The game was played on Android, but only for a short time or before it had this kit."),
-    EXPERIMENTAL("Experimental", "The game starts on Android. Nobody has played further than that yet."),
+    EXPERIMENTAL("实验性", "The game starts on Android. Nobody has played further than that yet."),
     UNTESTED("Untested", "Nobody has told us of a run on Android yet."),
     BROKEN("Does not run", "The game was tried on Android and does not run yet.");   // of one GPU and driver (KitRun), and of a game version when every report says so
 

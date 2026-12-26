@@ -167,8 +167,8 @@ public final class GameRows extends LinearLayout {
         ask.addView(w);
         LinearLayout b = new LinearLayout(c);
         b.setOrientation(HORIZONTAL);
-        TextView keep = button(c, "Keep playing", v -> { bottom.removeAllViews(); bottom.addView(stopRow); stopRow.requestFocus(); });
-        TextView now = button(c, "Stop", v -> stop.run());
+        TextView keep = button(c, "继续游戏", v -> { bottom.removeAllViews(); bottom.addView(stopRow); stopRow.requestFocus(); });
+        TextView now = button(c, "停止", v -> stop.run());
         now.setTextColor(Look.BAD);
         LayoutParams sl = new LayoutParams(0, rowPx, 1);
         sl.leftMargin = Look.dp(c, 8);

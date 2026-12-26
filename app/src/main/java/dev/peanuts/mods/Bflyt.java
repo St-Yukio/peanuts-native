@@ -30,7 +30,7 @@ final class Bflyt {
         Bflyt f = new Bflyt(b);
         int n = x.getShort(0x10) & 0xffff, p = x.getShort(6) & 0xffff;
         for (int s = 0; s < n; s++) {
-            if (p + 8 > b.length || x.getInt(p + 4) < 8 || p + x.getInt(p + 4) > b.length) throw new IOException("BFLYT: a section outside the file");
+            if (p + 8 > b.length || x.getInt(p + 4) < 8 || p + x.getInt(p + 4) > b.length) throw new IOException("BFLYT：有一个段越出了文件范围");
             f.sections.add(new int[] {p, x.getInt(p), x.getInt(p + 4)});
             p += x.getInt(p + 4);
         }

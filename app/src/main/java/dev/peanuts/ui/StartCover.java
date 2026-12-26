@@ -350,7 +350,7 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
         TextView l = PUi.small(a, "Share log sends what happened, so it can be looked into.");
         l.setGravity(Gravity.CENTER);
         PUi.add(card, l, 6, PUi.wrap());
-        View share = PUi.button(a, "Share log", PUi.Kind.PRIMARY, Feel.button(v -> share(a)));
+        View share = PUi.button(a, "分享日志", PUi.Kind.PRIMARY, Feel.button(v -> share(a)));
         View shut = PUi.button(a, "Close", PUi.Kind.TONAL, Feel.button(v -> { if (close != null) close.run(); }));
         focusLook(share);
         focusLook(shut);

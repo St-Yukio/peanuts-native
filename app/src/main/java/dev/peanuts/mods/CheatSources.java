@@ -114,11 +114,11 @@ public final class CheatSources {
 
     static void write(File f, String text) throws IOException {
         File dir = f.getParentFile();
-        if (dir != null && !dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
+        if (dir != null && !dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建 " + dir);
         File tmp = new File(f.getPath() + ".tmp");
         Files.write(tmp.toPath(), text.getBytes(StandardCharsets.UTF_8));
         if (!tmp.renameTo(f)) {
-            if (!f.delete() || !tmp.renameTo(f)) { tmp.delete(); throw new IOException("cannot write " + f); }
+            if (!f.delete() || !tmp.renameTo(f)) { tmp.delete(); throw new IOException("无法写入 " + f); }
         }
     }
 
@@ -210,7 +210,7 @@ public final class CheatSources {
     public static Source add(File folder, String name, String from, Map<String, String> byBuild, long now) throws IOException {
         String n = uniqueName(list(folder), name), id = idFor(folder, n);
         File dir = new File(root(folder), id);
-        if (!dir.mkdirs()) throw new IOException("cannot create " + dir);
+        if (!dir.mkdirs()) throw new IOException("无法创建 " + dir);
         try {
             for (Map.Entry<String, String> e : byBuild.entrySet()) write(new File(dir, e.getKey().toUpperCase(Locale.ROOT) + ".txt"), e.getValue().replace("\r\n", "\n"));
             Map<String, String> s = new LinkedHashMap<>();

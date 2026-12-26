@@ -46,7 +46,7 @@ public final class ModImportHold extends Service {
     @Override public int onStartCommand(Intent i, int flags, int startId) {
         pending = false;
         NotificationManager nm = getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Adding mods", NotificationManager.IMPORTANCE_LOW));
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "正在添加 Mod", NotificationManager.IMPORTANCE_LOW));
         Notification.Builder b = new Notification.Builder(this, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("Adding a mod")
                 .setContentText("It shows in the game's Mods & Cheats when it is done.").setOngoing(true).setOnlyAlertOnce(true).setProgress(0, 0, true);
         Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());

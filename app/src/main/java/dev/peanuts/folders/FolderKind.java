@@ -26,7 +26,7 @@ public final class FolderKind {
         /** The folder's line under its path in Settings, or null for the path alone */
         default CharSequence state(Context c, String path) { return null; }
         /** The word on the folder sheet's remove button */
-        default String removeLabel() { return "Remove"; }
+        default String removeLabel() { return "移除"; }
         /** What the folder sheet says of its remove button, under the folder */
         default CharSequence removeNote() { return "Remove takes the folder off the list. The files in it stay where they are."; }
         /** What the folder sheet says about the folder, under its path; null for the kind's own line */

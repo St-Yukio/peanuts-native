@@ -37,7 +37,7 @@ public final class ModBuildPipeline {
         int id = NEXT.getAndIncrement();
         if (l != null) LISTENERS.put(id, l);
         running = id;
-        title = req.titleId == null ? "" : req.titleId; name = req.name == null ? "" : req.name; detail = "Starting"; percent = 0; startedAt = System.currentTimeMillis();
+        title = req.titleId == null ? "" : req.titleId; name = req.name == null ? "" : req.name; detail = "正在启动"; percent = 0; startedAt = System.currentTimeMillis();
         BuildPipeline.told();
         try {
             ctx.getApplicationContext().startForegroundService(ModBuildService.intent(ctx, id, req));

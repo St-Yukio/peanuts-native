@@ -279,8 +279,8 @@ public final class GameMenu extends FrameLayout {
         ask.addView(w);
         LinearLayout b = new LinearLayout(c);
         b.setOrientation(LinearLayout.HORIZONTAL);
-        keep = button(c, "Keep playing", v -> { pad = false; cancelStop(); });
-        stopNow = button(c, "Stop", v -> { pad = false; if (stop.run != null) stop.run.run(); });
+        keep = button(c, "继续游戏", v -> { pad = false; cancelStop(); });
+        stopNow = button(c, "停止", v -> { pad = false; if (stop.run != null) stop.run.run(); });
         stopNow.setTextColor(Look.BAD);
         LinearLayout.LayoutParams kl = new LinearLayout.LayoutParams(0, rowPx, 1);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(0, rowPx, 1);

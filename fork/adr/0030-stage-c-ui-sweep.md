@@ -63,6 +63,12 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 测试适配：`NameHintJvmTest`、`MiiImportJvmTest`、`SiteJvmTest`。
 - 验证：scan 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 51s，EXIT=0；`test_local_name_hint`、`test_mii_import`、`test_site_link` 等通过；覆盖率 5,818→5,856/9,496=61.7%。
 
+### 清扫块 4（2026-12-26，批量 39 文件）
+- 覆盖文件：`AmiiboStore`、`CheatsUi`、`DrsSlider`、`Edition`、`ExitWatch`、`FrameGenChoice`、`GameFonts`、`GameUpscaler`、`MemText`、`ModCheats`、`PathUtil`、`SiteOutbox`、`UserSaveDirs`、`BuildHistory`、`BuildPipeline`、`BuildQueue`、`Companions`、`KitStage`、`ModBuildPipeline`、`ProfilePairs`、`FolderKind`、`GameMenu`、`GameRows`、`Row`、`LocalPage`、`PlayTogether`、`Bflyt`、`CheatSources`、`CheatValues`、`ModImportHold`、`Armsx2Import`、`Colors`、`CompanionPort`、`DriverPort`、`LibraryScanner`、`NupIcon`、`StartCover`、`ApkCheck`、`UserPictures`。
+- 主要类别：通用 IO 异常句（无法创建/无法删除/无法写入/无法重命名）、通用按钮与标签（确定/取消/重试/返回/关闭/分享日志/默认/实验性/停止/继续游戏等）、轻量页面文案（背景选项、面板尺寸、快捷方式、时间设置、文本输入、Mii 导入、名称提示、站点连接、帧生成、内存读数、路径错误、Arpsx2 导入等）。
+- 测试：未涉及 JVM 断言改动；`scan_literals` 0/0，`run_gradle_compile.sh` BUILD SUCCESSFUL in 54s。
+- 覆盖率：5,856→5,907/9,496=62.2%（+51）。
+
 ## 后续清扫规则
 - 只处理当前版本已有功能的 UI 文案；改版新增功能（SyncHub/在线获取/收藏/删除模式/来源管理等）跳过。
 - 每块完成后：`scan_literals` 0/0 → `run_gradle_compile.sh` → 相关测试 → 更新本 ADR/PLAN/upstream-map/inventory → 在 `mod/c2-ui-sweep` 提交并推送；最后合并入 `mod/p1-zh`。

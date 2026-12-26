@@ -136,7 +136,7 @@ final class ModCheats {
         String s = shipped != null ? new String(Files.readAllBytes(shipped.toPath()), StandardCharsets.UTF_8) : "";
         CheatSources.Merged m = CheatSources.merge(blocks(s, folder, build, mods, -1), dev.peanuts.mods.CheatValues.read(folder));   // with the numbers set in the game's Mods tab
         legacyKeys(on, moved, m);
-        if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("cannot create " + folder);
+        if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("无法创建 " + folder);
         File[] old = folder.listFiles((d, n) -> n.endsWith(".txt") || n.endsWith(".enabled"));
         if (old != null) for (File f : old) if (!f.delete()) throw new IOException("cannot remove " + f);
         if (m.cheats == 0 && m.masters == 0) return null;   // a file of master codes alone ({Name}) is a cheat file too: the host runs them, with nothing to toggle (#2813)
@@ -165,6 +165,6 @@ final class ModCheats {
     private static void write(File f, String text) throws IOException {
         File tmp = new File(f.getPath() + ".tmp");
         Files.write(tmp.toPath(), text.getBytes(StandardCharsets.UTF_8));
-        if (!tmp.renameTo(f)) { tmp.delete(); throw new IOException("cannot write " + f); }
+        if (!tmp.renameTo(f)) { tmp.delete(); throw new IOException("无法写入 " + f); }
     }
 }

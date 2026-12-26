@@ -465,7 +465,7 @@ public final class PlayTogether {
                 p.busy(false);
                 if (!LocalStart.arm(a, g.titleId, join)) {
                     AlertDialog d = new dev.peanuts.ui.Sheet(a).setTitle("The game was not started")
-                            .setMessage(LocalStart.NOT_ARMED.substring(LocalStart.NOT_ARMED.indexOf(". ") + 2)).setNegativeButton("OK", null).create();
+                            .setMessage(LocalStart.NOT_ARMED.substring(LocalStart.NOT_ARMED.indexOf(". ") + 2)).setNegativeButton("确定", null).create();
                     LocalPage.keys(d);
                     d.show();
                     return;

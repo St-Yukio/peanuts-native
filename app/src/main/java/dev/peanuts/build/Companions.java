@@ -46,7 +46,7 @@ public final class Companions {
         } catch (ReflectiveOperationException e) {
             Throwable c = e.getCause();   // the catalog's own failure (no network, a bad answer): its words go after the first line, for Details
             android.util.Log.w("peanuts", "companions: catalog: " + (e.getCause() != null ? e.getCause() : e));   // the raw words for the log; the player reads the sentence
-            throw new IOException("The list of dual-screen companions could not be loaded. Check the internet connection, then try again.\n" + (c != null ? c : e), e);
+            throw new IOException("无法加载双屏伴侣列表。请检查网络连接后重试。\n" + (c != null ? c : e), e);
         }
     }
 

@@ -461,7 +461,7 @@ public final class BuildQueue {
         File tmp = new File(file.getPath() + ".part");
         try {
             File dir = file.getAbsoluteFile().getParentFile();
-            if (dir != null && !dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
+            if (dir != null && !dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建 " + dir);
             // a FileOutputStream, not Files.write: on Android that writes through a channel, which throws on a thread a Stop interrupted
             // (ClosedByInterruptException), and the stopped game's end was never written
             try (FileOutputStream o = new FileOutputStream(tmp)) { o.write(s.toString().getBytes(StandardCharsets.UTF_8)); }

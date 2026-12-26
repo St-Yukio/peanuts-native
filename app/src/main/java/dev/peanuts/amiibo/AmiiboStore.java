@@ -229,7 +229,7 @@ public final class AmiiboStore {
     static void write(File f, byte[] data) throws IOException {
         File tmp = new File(f.getPath() + ".tmp");
         Files.write(tmp.toPath(), data);
-        if (!tmp.renameTo(f)) { Files.deleteIfExists(f.toPath()); if (!tmp.renameTo(f)) throw new IOException("cannot write " + f); }
+        if (!tmp.renameTo(f)) { Files.deleteIfExists(f.toPath()); if (!tmp.renameTo(f)) throw new IOException("无法写入 " + f); }
     }
 
     static void delete(File f) throws IOException {

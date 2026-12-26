@@ -42,7 +42,7 @@ final class DrsSlider {
         box.group(slider);
         CheckBox d = dflt;
         dlg[0] = new dev.peanuts.ui.Sheet(c).setTitle(title(index) + suffix).setView(box)
-                .setPositiveButton("OK", (x, w) -> { set.accept(d != null && d.isChecked() ? null : cur[0]); done.run(); })
+                .setPositiveButton("确定", (x, w) -> { set.accept(d != null && d.isChecked() ? null : cur[0]); done.run(); })
                 .setNegativeButton("Cancel", null).show();
     }
 }

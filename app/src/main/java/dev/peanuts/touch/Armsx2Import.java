@@ -44,7 +44,7 @@ public final class Armsx2Import {
     public static Result read(String text) {
         Object root;
         try { root = Json.read(text == null ? "" : text); } catch (IllegalArgumentException e) { root = null; }
-        if (!looksLike(root)) throw new IllegalArgumentException("This file is not an ARMSX2 touch profile.");
+        if (!looksLike(root)) throw new IllegalArgumentException("这个文件不是 ARMSX2 的触屏配置。");
         Map<?, ?> m = (Map<?, ?>) root;
         Result r = new Result();
         r.name = m.get("name") instanceof String && !((String) m.get("name")).trim().isEmpty() ? ((String) m.get("name")).trim() : "ARMSX2 profile";
@@ -55,7 +55,7 @@ public final class Armsx2Import {
             r.portrait = screen((Map<?, ?>) m.get("portraitLayout"), false, r);
             r.taken = Math.max(land, r.taken);   // the larger screen's count, not both added
         }
-        if (r.taken == 0) throw new IllegalArgumentException("This ARMSX2 touch profile has no buttons of a controller.");
+        if (r.taken == 0) throw new IllegalArgumentException("这个 ARMSX2 触屏配置里没有手柄按键。");
         return r;
     }
 

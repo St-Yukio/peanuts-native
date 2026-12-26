@@ -109,7 +109,7 @@ final class CompanionPort {
      * own game process is running (Installer.gameRunning). CompanionVersions passes its Activity here; it's the one screen that can switch/remove a
      * companion while a game might actually be playing. */
     static String install(Item item, File root, File cacheDir, Progress progress, String knownBuildId, Context ctx) throws IOException {
-        if (!root.isDirectory() && !root.mkdirs()) throw new IOException("cannot create " + root);
+        if (!root.isDirectory() && !root.mkdirs()) throw new IOException("无法创建 " + root);
         try {
             Class<?> k = Class.forName(INSTALLER);
             Class<?> pi = Class.forName(INSTALLER + "$Progress");

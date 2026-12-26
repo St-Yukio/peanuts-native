@@ -67,22 +67,22 @@ public final class ProfilePairs {
         ByteBuffer end = read(ch, start + length - tail, tail);
         int e = tail - 22;
         while (e >= 0 && end.getInt(e) != 0x06054b50) e--;
-        if (e < 0) throw new IOException("tools.zip has no central directory");
+        if (e < 0) throw new IOException("tools.zip 没有中央目录");
         int count = end.getShort(e + 10) & 0xffff;
         long size = end.getInt(e + 12) & 0xffffffffL, at = end.getInt(e + 16) & 0xffffffffL;
-        if (at + size > length - tail + e) throw new IOException("tools.zip has a damaged central directory");
+        if (at + size > length - tail + e) throw new IOException("tools.zip 的中央目录已损坏");
         ByteBuffer cd = read(ch, start + at, (int) size);
 
         String dir = "games/" + titleId + "/";
         String kitDir = "dm/games/" + titleId + "/";   // kit format
         InputStream[] tables = new InputStream[names.length];
         for (int i = 0, p = 0; i < count; i++) {
-            if (p + 46 > size || cd.getInt(p) != 0x02014b50) throw new IOException("tools.zip has a damaged central directory");
+            if (p + 46 > size || cd.getInt(p) != 0x02014b50) throw new IOException("tools.zip 的中央目录已损坏");
             int method = cd.getShort(p + 10) & 0xffff;
             long packed = cd.getInt(p + 20) & 0xffffffffL;
             int nameLen = cd.getShort(p + 28) & 0xffff, extraLen = cd.getShort(p + 30) & 0xffff, commentLen = cd.getShort(p + 32) & 0xffff;
             long local = cd.getInt(p + 42) & 0xffffffffL;
-            if (p + 46 + nameLen > size) throw new IOException("tools.zip has a damaged central directory");
+            if (p + 46 + nameLen > size) throw new IOException("tools.zip 的中央目录已损坏");
             String name = new String(cd.array(), p + 46, nameLen, StandardCharsets.UTF_8);
             p += 46 + nameLen + extraLen + commentLen;
             String base = name.startsWith(dir) ? dir : name.startsWith(kitDir) ? kitDir : null;

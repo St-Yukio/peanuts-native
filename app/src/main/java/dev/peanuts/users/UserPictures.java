@@ -102,7 +102,7 @@ public final class UserPictures {
 
     private static void store(File filesDir, Map<String, Picture> m) throws IOException {
         File f = file(filesDir), d = f.getParentFile();
-        if (!d.isDirectory() && !d.mkdirs()) throw new IOException("cannot create " + d);
+        if (!d.isDirectory() && !d.mkdirs()) throw new IOException("无法创建 " + d);
         File tmp = new File(f.getPath() + ".tmp");
         Files.write(tmp.toPath(), format(m).getBytes(StandardCharsets.UTF_8));
         Files.move(tmp.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);

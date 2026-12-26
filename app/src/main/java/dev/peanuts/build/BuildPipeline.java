@@ -390,7 +390,7 @@ public final class BuildPipeline {
     static void started(int id, String titleId, String gameName) {
         synchronized (CLOCK) { if (clockId != id) clockStart(id); }
         running = id;
-        lastStep = "import"; lastPercent = 0; lastDetail = "Starting";
+        lastStep = "import"; lastPercent = 0; lastDetail = "正在启动";
         title = titleId == null ? "" : titleId; name = gameName == null ? "" : gameName; startedAt = System.currentTimeMillis(); endOk = null;
         changed();
     }
@@ -618,7 +618,7 @@ public final class BuildPipeline {
             if (q.running() == null && running == 0 && waitReason == null && next != null && next.id == it.id) {   // nothing before it: it starts now, as before the queue
                 running = it.id;
                 clockStart(it.id);
-                lastStep = "import"; lastPercent = 0; lastDetail = "Starting";
+                lastStep = "import"; lastPercent = 0; lastDetail = "正在启动";
                 title = req.titleId; name = req.name == null ? "" : req.name; startedAt = System.currentTimeMillis(); endOk = null;
             }
         }

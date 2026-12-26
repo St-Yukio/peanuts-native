@@ -94,7 +94,7 @@ final class SiteOutbox {
         File tmp = new File(f.getPath() + ".tmp");
         try (FileOutputStream o = new FileOutputStream(tmp)) { b.write(o); o.getFD().sync(); }
         catch (IOException | RuntimeException e) { delete(tmp); throw e; }
-        if (!tmp.renameTo(f)) { delete(tmp); throw new IOException("cannot rename " + f.getName()); }
+        if (!tmp.renameTo(f)) { delete(tmp); throw new IOException("无法重命名 " + f.getName()); }
     }
 
     private static void delete(File f) { if (f.exists() && !f.delete()) f.deleteOnExit(); }
