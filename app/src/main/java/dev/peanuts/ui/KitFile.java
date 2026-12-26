@@ -45,7 +45,7 @@ final class KitFile {
                 .putExtra(Intent.EXTRA_MIME_TYPES, companions ? new String[] {"application/zip", "application/x-zip-compressed", "application/x-zip", "application/octet-stream"}
                         : new String[] {"application/octet-stream", "application/zip", "*/*"});
         try { a.startActivityForResult(i, REQ); }
-        catch (android.content.ActivityNotFoundException e) { Toasts.makeText(a, "This device has no file picker.", Toast.LENGTH_LONG).show(); }
+        catch (android.content.ActivityNotFoundException e) { Toasts.makeText(a, "此设备没有文件选择器。", Toast.LENGTH_LONG).show(); }
     }
 
     /** An activity's onActivityResult: true when the request was this picker's */
@@ -111,7 +111,7 @@ final class KitFile {
                 catch (PnkImporter.PnkException e) { ui(() -> cannot(e)); }
                 catch (IOException | RuntimeException | LinkageError e) {
                     android.util.Log.w("peanuts", "kit file " + fileName + ": " + e);
-                    if (!stopped) ui(() -> { closeSteps(); drop(); Feel.refused(a); ask("warning", "The file was not used", fileName).say(KitWork.words(e)).note(NOTHING).show("OK", null, null, null, null, null); });
+                    if (!stopped) ui(() -> { closeSteps(); drop(); Feel.refused(a); ask("warning", "未使用该文件", fileName).say(KitWork.words(e)).note(NOTHING).show("确定", null, null, null, null, null); });
                 }
             }, "kit-file").start();
         }
@@ -119,13 +119,13 @@ final class KitFile {
         private void closeSteps() { if (steps != null) steps.close(); steps = null; }
         private void open(String icon, String title, String sub, String note, boolean cancel, String... s) { closeSteps(); steps = new Steps(a, icon, title, sub, note, cancel ? () -> { stopped = true; drop(); } : null, s); }
 
-        private static final String NOTHING = "Nothing on this device was changed.";
+        private static final String NOTHING = "本设备上没有任何改动。";
 
         private void no(String title, String sub, String say) {
             closeSteps();
             drop();
             Feel.refused(a);
-            ask("warning", title, sub).say(say).note(NOTHING).show("OK", null, null, null, null, null);
+            ask("warning", title, sub).say(say).note(NOTHING).show("确定", null, null, null, null, null);
         }
 
         /** The file itself is no good: another one can be picked at once */
@@ -133,14 +133,14 @@ final class KitFile {
             closeSteps();
             drop();
             Feel.refused(a);
-            ask("warning", title, fileName).say(say).note(NOTHING).show("Pick another file", () -> pick(a, false, wanted, then), null, null, "OK", null);
+            ask("warning", title, fileName).say(say).note(NOTHING).show("另选文件", () -> pick(a, false, wanted, then), null, null, "确定", null);
         }
 
         private void cannot(PnkImporter.PnkException e) {
             android.util.Log.w("peanuts", "kit file " + fileName + " [" + e.code + "]: " + e.getMessage());
             if (stopped) return;
-            if ("code".equals(e.code)) no("This kit cannot be used", fileName, "It holds code. A kit may only bring tables and settings.");
-            else no("This file cannot be used", fileName, KitImportUi.userErrorMessage(e.code, e.getMessage(), e));
+            if ("code".equals(e.code)) no("无法使用这个套件", fileName, "它包含代码。套件只能提供表数据和设置。");
+            else no("无法使用该文件", fileName, KitImportUi.userErrorMessage(e.code, e.getMessage(), e));
         }
 
         /** The kit or companion is in place: Home, the pages and the feed's answers are read again */
@@ -152,15 +152,15 @@ final class KitFile {
 
         void read(Uri u) {
             String shown = CompanionImport.displayName(a, u);
-            fileName = shown == null ? "The picked file" : shown;
-            open("folder", "Checking the file", fileName, null, true, "Reading the file", "Checking every part of it", "Looking for a signed one of this game");
+            fileName = shown == null ? "所选文件" : shown;
+            open("folder", "正在检查文件", fileName, null, true, "正在读取文件", "正在检查它的每个部分", "正在查找此游戏的已签名套件");
             work(() -> {
                 File f = new File(PnkStore.stagingDir(app), "import-" + System.nanoTime() + ".tmp");
                 file = f;
                 try (InputStream in = app.getContentResolver().openInputStream(u)) {
-                    if (in == null) throw new IOException("The file could not be opened.");
+                    if (in == null) throw new IOException("无法打开该文件。");
                     PnkStore.stageStream(in, f, MAX_BYTES);
-                } catch (SecurityException e) { throw new IOException("The app may not read this file."); }
+                } catch (SecurityException e) { throw new IOException("应用不能读取该文件。"); }
                 if (stopped) { drop(); return; }
                 step(1);
                 What w = what(f);
@@ -169,8 +169,8 @@ final class KitFile {
                     case OLD_KIT: older(f, OldKit.titleId(f)); break;
                     case MOD_KIT: mod(f); break;
                     case COMPANION: companion(f, false); break;
-                    case DAMAGED: ui(() -> pickAnother("This file is damaged", "It cannot be read to its end. Copy or download it again.")); break;
-                    default: ui(() -> pickAnother("This is not a kit or a companion", "Build kits end in .pnk, older ones in .zip, and companions in .dsmod.zip."));
+                    case DAMAGED: ui(() -> pickAnother("该文件已损坏", "无法读到末尾。请重新复制或下载。")); break;
+                    default: ui(() -> pickAnother("这不是套件或双屏伴侣", "构建套件以 .pnk 结尾，旧版套件以 .zip 结尾，双屏伴侣以 .dsmod.zip 结尾。"));
                 }
             });
         }
@@ -178,7 +178,7 @@ final class KitFile {
         private boolean another(String id, String name) {
             if (wanted == null || wanted.equalsIgnoreCase(id)) return false;
             String want = name(wanted);
-            ui(() -> no("This is for another game", fileName, "It is for " + name + ", not for " + want + "."));
+            ui(() -> no("这是为另一个游戏准备的", fileName, "它属于 " + name + "，而不是 " + want + "。"));
             return true;
         }
 
@@ -190,7 +190,7 @@ final class KitFile {
         // ---- A .pnk kit ----
 
         private void kit(File f) throws IOException, PnkImporter.PnkException {
-            if (f.length() > PnkStore.MAX_PNK_BYTES) throw new IOException("It is larger than any kit can be.");
+            if (f.length() > PnkStore.MAX_PNK_BYTES) throw new IOException("它比任何套件都大。");
             PnkImporter.ProbeResult p = new PnkImporter().probeKit(f);
             String id = p.titleId.toUpperCase(Locale.ROOT);
             if (another(id, p.name)) return;
@@ -199,7 +199,7 @@ final class KitFile {
                 String why = Kits.pnkCodeProblem(app, f, id, p.tier.level);
                 if (why != null) {
                     android.util.Log.w("peanuts", "kit file " + fileName + ": " + why);
-                    ui(() -> no("This kit cannot be used", p.name + ", build kit " + p.version, "It changes the code of the game. Only a signed kit may do that."));
+                    ui(() -> no("无法使用这个套件", p.name + "，构建套件 " + p.version, "它会更改游戏的代码。只有已签名的套件才能这样做。"));
                     return;
                 }
             }
@@ -211,56 +211,56 @@ final class KitFile {
         }
 
         private void ask(PnkImporter.ProbeResult p, boolean signed, PnkStore.InstalledKit now, PnkFeedClient.FeedEntry e, String sha) {
-            String sub = p.name + ", build kit " + p.version;
+            String sub = p.name + "，构建套件 " + p.version;
             if (now != null && sha.equalsIgnoreCase(now.archiveSha256)) {
                 drop();
-                ask("check", "You have this kit already", sub).say("The file is the same as the kit in use. Nothing was changed.").show("OK", null, null, null, null, null);
+                ask("check", "你已经有了这个套件", sub).say("该文件与正在使用的套件相同。没有任何改动。").show("确定", null, null, null, null, null);
             } else if (!p.missing.isEmpty()) {
                 PnkFeedClient.KitVersion w = e == null ? null : e.waiting();
                 String app = w != null && w.version.equals(p.version) ? w.minAppVersion : null;
                 boolean keep = w != null && w.version.equals(p.version);
-                ask("warning", "This kit needs a newer app", sub).say(app == null || app.isEmpty() ? "It uses something this app does not have yet." : "It works with app " + app + " or newer.")
-                        .note(keep ? "Kept for later, it waits on this device and is used after the app update." : NOTHING)
-                        .show("Update the app", () -> { drop(); UpdatePage.open(a); }, keep ? "Keep it for later" : null, () -> { drop(); KitWork.ahead(a, e.titleId, w); if (then != null) then.run(); }, "Cancel", null);
+                ask("warning", "这个套件需要更新版本的应用", sub).say(app == null || app.isEmpty() ? "它使用了此应用还没有的功能。" : "它需要应用 " + app + " 或更新版本。")
+                        .note(keep ? "已保留稍后使用，它会留在本机，在应用更新后启用。" : NOTHING)
+                        .show("更新应用", () -> { drop(); UpdatePage.open(a); }, keep ? "稍后保留" : null, () -> { drop(); KitWork.ahead(a, e.titleId, w); if (then != null) then.run(); }, "取消", null);
             } else if (signed && now != null && now.tierLevel < 2 && PnkStore.compareVersions(p.version, now.version) < 0) {
-                ask("kit", "This kit is older", p.name).say("You use " + now.version + ", the file is " + p.version + ".")
-                        .note(now.version + " stays on this device, and you can go back to it under its versions.")
-                        .show("Use " + p.version, () -> put(p, false, now.version), null, null, "Cancel", null);
+                ask("kit", "这个套件较旧", p.name).say("你正在使用 " + now.version + "，该文件是 " + p.version + "。")
+                        .note(now.version + " 会留在此设备上，你可以在它的版本列表中回到它。")
+                        .show("使用 " + p.version, () -> put(p, false, now.version), null, null, "取消", null);
             } else if (signed) {
-                ask("kit", p.name, "Build kit " + p.version).say("Its signature is right.")
-                        .card(true, "Signed by peanuts-kits", "Checked by the project, and unchanged since.").show("Use this kit", () -> put(p, false, null), null, null, "Cancel", null);
+                ask("kit", p.name, "构建套件 " + p.version).say("它的签名正确。")
+                        .card(true, "由 peanuts-kits 签名", "由项目校验，此后未被更改。").show("使用这个套件", () -> put(p, false, null), null, null, "取消", null);
             } else if (e != null && e.newest() != null) {
                 PnkFeedClient.KitVersion v = e.newest();
-                ask("kit", "There is a signed kit", p.name + ", your file is " + p.version).say("Your file is not signed. peanuts-kits has a signed kit " + v.version + " for the same game.")
-                        .card(true, "Signed kit " + v.version, "Checked by the project, and it gets its updates by itself.")
-                        .show("Get " + v.version, () -> signedInstead(p.name, e.titleId, v), "Use my file", () -> unsigned(p, "Use your file?", "The signed kit is the safer choice. You can change to it at any time.", v.version), "Cancel", null);
-            } else unsigned(p, "This kit is not signed", e == null && nothingRead() ? "There is no internet, so the app cannot see whether a signed kit is there. Use the file only if you trust the person it is from."
-                    : "There is no signed kit for this game yet, so nobody from the project has checked this file. Use it only if you trust the person it is from.", null);
+                ask("kit", "有已签名的套件", p.name + "，你的文件是 " + p.version).say("你的文件未签名。peanuts-kits 为同一个游戏提供了已签名的套件 " + v.version + "。")
+                        .card(true, "已签名套件 " + v.version, "由项目校验，并且会自行获取更新。")
+                        .show("获取 " + v.version, () -> signedInstead(p.name, e.titleId, v), "使用我的文件", () -> unsigned(p, "使用你的文件？", "已签名的套件是更安全的选择。你可以随时切换过去。", v.version), "取消", null);
+            } else unsigned(p, "这个套件未签名", e == null && nothingRead() ? "没有网络，应用无法查看是否有已签名的套件。只有在你信任文件来源时才使用它。"
+                    : "这个游戏还没有已签名的套件，所以项目里没有人校验过这个文件。只有在你信任文件来源时才使用它。", null);
         }
 
         /** Whether the feed was never read: a signed kit may be there all the same */
         private static boolean nothingRead() { return KitsUi.fetchedAt() <= 0; }
 
         private void unsigned(PnkImporter.ProbeResult p, String title, String say, String keepOver) {
-            ask("warning", title, p.name + ", build kit " + p.version).say(say).card(false, "What it can do", KitAsk.UNSIGNED).trust()
-                    .show("Use this kit", () -> put(p, true, keepOver), null, null, "Cancel", null);
+            ask("warning", title, p.name + "，构建套件 " + p.version).say(say).card(false, "它能做什么", KitAsk.UNSIGNED).trust()
+                    .show("使用这个套件", () -> put(p, true, keepOver), null, null, "取消", null);
         }
 
         private void signedInstead(String name, String id, PnkFeedClient.KitVersion v) {
             drop();
             KitWork.kit(a, id, v, x -> {
                 if (a.isFinishing() || a.isDestroyed() || x instanceof KitWork.Stopped) return;
-                if (x == null) done(name, id, v.version, false); else ask("warning", "The kit was not downloaded", name + ", build kit " + v.version).say(KitWork.words(x)).show("OK", null, null, null, null, null);
+                if (x == null) done(name, id, v.version, false); else ask("warning", "套件未能下载", name + "，构建套件 " + v.version).say(KitWork.words(x)).show("确定", null, null, null, null, null);
                 if (then != null) then.run();
             });
-            KitAsk.fetching(a, "Getting the signed kit", name + ", build kit " + v.version, "k:" + id);
+            KitAsk.fetching(a, "正在获取已签名的套件", name + "，构建套件 " + v.version, "k:" + id);
         }
 
         /** held: the version that is not offered again now, because the player just chose this file over it */
         private void put(PnkImporter.ProbeResult p, boolean unsigned, String held) {
             File f = file;
             if (f == null) return;
-            open("kit", "Putting the kit in place", p.name + ", build kit " + p.version, "The kit you have now stays in use until this one is complete.", false, "Unpacking the kit", "Making its settings ready");
+            open("kit", "正在放置套件", p.name + "，构建套件 " + p.version, "在这个套件完成之前，你当前的套件会继续使用。", false, "正在解包套件", "正在准备它的设置");
             work(() -> {
                 String id = p.titleId.toUpperCase(Locale.ROOT);
                 KitWork.put(app, f, p, unsigned);
@@ -272,14 +272,14 @@ final class KitFile {
 
         private void done(String name, String id, String version, boolean file) {
             LibraryScanner.Title t = KitShelf.titleOf(app, id);
-            String sub = "0.0.0".equals(version) ? "Build kit from an older .zip" : "Build kit " + version + (file ? ", from a file" : "");
+            String sub = "0.0.0".equals(version) ? "来自旧版 .zip 的构建套件" : "构建套件 " + version + (file ? "，来自文件" : "");
             if (t == null) {
-                ask("check", "The kit waits for its game", name + ", " + sub.toLowerCase(Locale.ROOT)).say(name + " is not in your library yet. The kit is used once you add the game.").show("OK", null, null, null, null, null);
+                ask("check", "套件等待它的游戏", name + "，" + sub.toLowerCase(Locale.ROOT)).say(name + " 还不在你的游戏库里。加入这个游戏后就会使用该套件。").show("确定", null, null, null, null, null);
                 return;
             }
-            KitAsk q = ask("check", "The kit is ready", sub).say("The next build of " + name + (file ? " uses the kit from the file." : " uses kit " + version + "."));
-            if (file) q.note("The app keeps looking for a signed kit and tells you when there is one. It never replaces your file without asking.");
-            q.show("Build the game", () -> KitAsk.build(a, id), null, null, "Later", null);
+            KitAsk q = ask("check", "套件已就绪", sub).say("下一次构建 " + name + (file ? " 会使用来自文件的套件。" : " 会使用套件 " + version + "。"));
+            if (file) q.note("应用会继续查找已签名的套件，找到后会告诉你。它绝不会不询问就替换你的文件。");
+            q.show("构建游戏", () -> KitAsk.build(a, id), null, null, "Later", null);
         }
 
         // ---- An older .zip kit, and a mod kit ----
@@ -292,18 +292,18 @@ final class KitFile {
             PnkFeedClient.KitVersion v = e == null ? null : e.newest();
             ui(() -> {
                 closeSteps();
-                KitAsk q = ask("kit", "An older kit file", name);
-                if (v != null) q.say("Peanuts Native uses .pnk kits now, and there is a signed one for this game.").card(true, "Better: the signed kit " + v.version, "Checked by the project, with the fixes made since.")
-                        .show("Get " + v.version, () -> signedInstead(e.name, id, v), "Change the old file", () -> trust(f, name, v.version), "Cancel", null);
-                else if (nothingRead()) q.say("There is no internet, so the app cannot see whether a signed kit is there. You can try again or change this file now.")
-                        .show("Try again", () -> lookAgain(f, id, name), "Change the file", () -> trust(f, name, null), "Cancel", null);
-                else q.say("There is no signed kit for this game yet. The app can change this file into a .pnk on this device.").card(false, "It is not signed then", KitAsk.UNSIGNED).trust()
-                        .note("Your .zip stays where it is. The app tells you when a signed kit comes out.").show("Change and use it", () -> convert(f, name, null), null, null, "Cancel", null);
+                KitAsk q = ask("kit", "旧版套件文件", name);
+                if (v != null) q.say("Peanuts Native 现在使用 .pnk 套件，而且这个游戏已经有已签名的套件了。").card(true, "更好：已签名套件 " + v.version, "由项目校验，并包含此后的修复。")
+                        .show("获取 " + v.version, () -> signedInstead(e.name, id, v), "转换旧文件", () -> trust(f, name, v.version), "取消", null);
+                else if (nothingRead()) q.say("没有网络，应用无法查看是否有已签名的套件。你可以重试，或现在就转换这个文件。")
+                        .show("重试", () -> lookAgain(f, id, name), "转换文件", () -> trust(f, name, null), "取消", null);
+                else q.say("这个游戏还没有已签名的套件。应用可以在本机把这个文件转换成 .pnk。").card(false, "那样它就不是已签名的", KitAsk.UNSIGNED).trust()
+                        .note("你的 .zip 会留在原处。有已签名的套件推出时应用会告诉你。").show("转换并使用", () -> convert(f, name, null), null, null, "取消", null);
             });
         }
 
         private void lookAgain(File f, String id, String name) {
-            open("folder", "An older kit file", name, null, true, "Looking for a signed kit of this game");
+            open("folder", "旧版套件文件", name, null, true, "正在查找这个游戏的已签名套件");
             work(() -> {
                 PnkFeedClient.syncFeedManual(app, null);
                 if (stopped) { drop(); return; }
@@ -312,12 +312,12 @@ final class KitFile {
         }
 
         private void trust(File f, String name, String held) {
-            ask("warning", "Change the old file?", name).say("The app makes a .pnk from it on this device. Your .zip stays where it is.").card(false, "It is not signed then", KitAsk.UNSIGNED).trust()
-                    .show("Change and use it", () -> convert(f, name, held), null, null, "Cancel", null);
+            ask("warning", "转换旧文件？", name).say("应用会在本机用它生成 .pnk。你的 .zip 会留在原处。").card(false, "那样它就不是已签名的", KitAsk.UNSIGNED).trust()
+                    .show("转换并使用", () -> convert(f, name, held), null, null, "取消", null);
         }
 
         private void convert(File zip, String name, String held) {
-            open("folder", "Changing the older kit", name, null, true, "Reading its settings and shader lists", "Checking the new .pnk", "Putting it in place");
+            open("folder", "正在转换旧版套件", name, null, true, "正在读取它的设置和着色器列表", "正在检查新的 .pnk", "正在放置套件");
             work(() -> {
                 File pnk;
                 try { pnk = OldKit.toPnk(zip, PnkStore.stagingDir(app)); } finally { PnkStore.deleteQuietly(zip); }
@@ -332,8 +332,8 @@ final class KitFile {
                         closeSteps();
                         drop();
                         Feel.refused(a);
-                        ask("warning", "This older kit cannot be used", name).say("It changes the code of the game. Only signed kits may do that.").note("On peanuts-kits you can ask for a signed kit. " + NOTHING)
-                                .show("OK", null, "Open peanuts-kits", () -> page(), null, null);
+                        ask("warning", "无法使用这个旧版套件", name).say("它会更改游戏的代码。只有已签名的套件才能这样做。").note("你可以在 peanuts-kits 上请求已签名的套件。" + NOTHING)
+                                .show("确定", null, "打开 peanuts-kits", () -> page(), null, null);
                     });
                     return;
                 }
@@ -346,14 +346,14 @@ final class KitFile {
 
         private void page() {
             try { a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/davdxpx/peanuts-kits"))); }
-            catch (android.content.ActivityNotFoundException e) { Toasts.makeText(a, "No app on this device opens web pages.", Toast.LENGTH_LONG).show(); }
+            catch (android.content.ActivityNotFoundException e) { Toasts.makeText(a, "此设备上没有能打开网页的应用。", Toast.LENGTH_LONG).show(); }
         }
 
         private void mod(File f) {
             ui(() -> {
                 closeSteps();
-                ask("folder", "This is a mod kit", fileName).say("It belongs to a mod, not to the game. The app puts it with the mod.")
-                        .show("Add to the mod", () -> work(() -> addMod(f)), null, null, "Cancel", null);
+                ask("folder", "这是一个 Mod 套件", fileName).say("它属于某个 Mod，而不是游戏本身。应用会把它放到该 Mod 里。")
+                        .show("添加到 Mod", () -> work(() -> addMod(f)), null, null, "取消", null);
             });
         }
 
@@ -364,7 +364,7 @@ final class KitFile {
                 closeSteps();
                 drop();
                 if (t.mod == null) return;
-                ask("check", "The mod kit is added", fileName).say("Version " + t.mod.version + " is with its mod now. The game's Mods & Cheats offers it.").show("OK", null, null, null, null, null);
+                ask("check", "Mod 套件已添加", fileName).say("版本 " + t.mod.version + " 已放入对应的 Mod。游戏的「Mod 与金手指」中可以使用它。").show("确定", null, null, null, null, null);
                 if (then != null) then.run();
             });
         }
@@ -376,7 +376,7 @@ final class KitFile {
             try { info = CompanionFile.read(f, fileName); }
             catch (CompanionFile.Refused e) {
                 boolean damaged = CompanionFile.Refused.DAMAGED.equals(e.code);
-                ui(() -> { if (damaged) pickAnother("This file is damaged", e.getMessage()); else if (CompanionFile.Refused.NEEDS_NEWER_APP.equals(e.code)) newerApp(fileName, e.getMessage()); else no("This companion cannot be used", fileName, e.getMessage()); });
+                ui(() -> { if (damaged) pickAnother("该文件已损坏", e.getMessage()); else if (CompanionFile.Refused.NEEDS_NEWER_APP.equals(e.code)) newerApp(fileName, e.getMessage()); else no("无法使用这个双屏伴侣", fileName, e.getMessage()); });
                 return;
             }
             String id = info.titleId.toUpperCase(Locale.ROOT);
@@ -393,11 +393,11 @@ final class KitFile {
             String newest = releases == null || releases.isEmpty() ? null : releases.get(0).version;
             ui(() -> {
                 closeSteps();
-                String sub = name + ", companion " + info.version;
-                if (known != null) ask("companion", name, "Companion " + info.version).say("The file is the same as the one in the catalog.").card(true, "Checked", "Every part matches the checksum of the catalog.")
-                        .show("Install", () -> install(f, name, info.version, newest, false, known), null, null, "Cancel", null);
-                else ask("warning", "This companion is not checked", sub).say("The catalog does not have this file. A companion runs as a part of the app, so install it only if you trust the person it is from.").trust()
-                        .show("Install", () -> install(f, name, info.version, newest, false, null), null, null, "Cancel", null);
+                String sub = name + "，双屏伴侣 " + info.version;
+                if (known != null) ask("companion", name, "双屏伴侣 " + info.version).say("该文件与目录中的相同。").card(true, "已校验", "每个部分都与目录的校验值一致。")
+                        .show("安装", () -> install(f, name, info.version, newest, false, known), null, null, "取消", null);
+                else ask("warning", "这个双屏伴侣未校验", sub).say("目录里没有这个文件。双屏伴侣会作为应用的一部分运行，所以只有在你信任文件来源时才安装它。").trust()
+                        .show("安装", () -> install(f, name, info.version, newest, false, null), null, null, "取消", null);
             });
         }
 
@@ -405,23 +405,23 @@ final class KitFile {
             closeSteps();
             drop();
             Feel.refused(a);
-            ask("warning", "This companion needs a newer app", sub).say(say).note(NOTHING).show("Update the app", () -> UpdatePage.open(a), null, null, "Cancel", null);
+            ask("warning", "这个双屏伴侣需要更新版本的应用", sub).say(say).note(NOTHING).show("更新应用", () -> UpdatePage.open(a), null, null, "取消", null);
         }
 
         /** A running game keeps its companion's files open: installed as soon as it is closed */
         private void waitForGame(Runnable then) {
-            ask("warning", "Close the game first", fileName).say("A game is running. The companion can change once it is closed.").show("Install when it closes", () -> {
-                open("companion", "Close the game first", fileName, "Keep the app open until then.", true, "Waiting for the game to close");
+            ask("warning", "请先关闭游戏", fileName).say("有游戏正在运行。关闭游戏后才能更改双屏伴侣。").show("关闭后安装", () -> {
+                open("companion", "请先关闭游戏", fileName, "在此之前请保持应用打开。", true, "正在等待游戏关闭");
                 work(() -> {
                     while (!stopped && dev.peanuts.companion.Installer.gameRunning(app)) try { Thread.sleep(1000); } catch (InterruptedException e) { stopped = true; }
                     if (stopped) drop(); else ui(then);
                 });
-            }, null, null, "Cancel", null);
+            }, null, null, "取消", null);
         }
 
         private void install(File f, String name, String version, String newest, boolean older, CompanionPort.Item known) {
             if (dev.peanuts.companion.Installer.gameRunning(app)) { waitForGame(() -> install(f, name, version, newest, older, known)); return; }
-            open("companion", "Installing the companion", name + ", companion " + version, "The companion you have now stays until this one is complete.", false, "Checking every part", "Putting it beside the game");
+            open("companion", "正在安装双屏伴侣", name + "，双屏伴侣 " + version, "在这个双屏伴侣完成之前，你当前的会保持不动。", false, "正在检查每个部分", "正在放到游戏旁边");
             work(() -> {
                 CompanionImport.Done d;
                 if (known != null) {   // the catalog's own release: installed as the catalog does, so it counts as checked and gets its updates
@@ -435,10 +435,10 @@ final class KitFile {
                     ui(() -> {
                         if (CompanionFile.Refused.OLDER.equals(e.code)) {
                             closeSteps();
-                            ask("companion", "This companion is older", name).say(e.getMessage()).note("The one you have stays on this device, and you can go back to it under its versions.")
-                                    .show("Install " + version, () -> install(f, name, version, newest, true, known), null, null, "Cancel", null);
-                        } else if (CompanionFile.Refused.NEEDS_NEWER_APP.equals(e.code)) newerApp(name + ", companion " + version, e.getMessage());
-                        else no("This companion cannot be used", name + ", companion " + version, e.getMessage());
+                            ask("companion", "这个双屏伴侣较旧", name).say(e.getMessage()).note("你当前的会留在此设备上，你可以在它的版本列表中回到它。")
+                                    .show("安装 " + version, () -> install(f, name, version, newest, true, known), null, null, "取消", null);
+                        } else if (CompanionFile.Refused.NEEDS_NEWER_APP.equals(e.code)) newerApp(name + "，双屏伴侣 " + version, e.getMessage());
+                        else no("无法使用这个双屏伴侣", name + "，双屏伴侣 " + version, e.getMessage());
                     });
                     return;
                 }
@@ -452,10 +452,10 @@ final class KitFile {
             drop();
             Feel.accepted(a);
             changed(false);
-            ask("check", !changed ? "You have this companion already" : t.inLibrary && t.built ? "The companion is installed" : "The companion waits for its game", name + ", companion " + version)
-                    .say(!changed ? "Nothing was changed." : !t.inLibrary ? "That game is not in your library yet. The companion shows once you add and build it."
-                            : !t.built ? name + " is not built yet. The companion shows once you have built the game." : "It shows on the second screen the next time the game starts.")
-                    .show("OK", null, null, null, null, null);
+            ask("check", !changed ? "你已经安装了这个双屏伴侣" : t.inLibrary && t.built ? "双屏伴侣已安装" : "双屏伴侣等待它的游戏", name + "，双屏伴侣 " + version)
+                    .say(!changed ? "没有任何改动。" : !t.inLibrary ? "该游戏还不在你的游戏库里。加入并构建它后，双屏伴侣就会显示。"
+                            : !t.built ? name + " 还没有构建。构建游戏后，双屏伴侣就会显示。" : "游戏下次启动时，它会显示在第二屏上。")
+                    .show("确定", null, null, null, null, null);
         }
     }
 }

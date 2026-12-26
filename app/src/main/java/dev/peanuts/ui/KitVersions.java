@@ -62,7 +62,7 @@ final class KitVersions {
         Sheet.Body box = new Sheet.Body(a);
         box.group(PUi.small(a, i.name));
         box.add(list, 4);
-        dialog = new Sheet(a).icon(i.companion ? "companion" : "kit").closes().setTitle(i.companion ? "Companion" : "Build kit").setView(box).create();
+        dialog = new Sheet(a).icon(i.companion ? "companion" : "kit").closes().setTitle(i.companion ? "Companion" : "构建套件").setView(box).create();
         dialog.setOnDismissListener(d -> { KitWork.unlisten(onListen); if (again != null) again.run(); });
         ProgressBar wait = Strip.card(a);
         wait.setIndeterminate(true);
@@ -106,8 +106,8 @@ final class KitVersions {
         if (file) {
             Entry e = new Entry();
             e.version = kit.version;
-            e.state = "In use";
-            e.text = "From a file, not signed.";
+            e.state = "使用中";
+            e.text = "来自文件，未签名。";
             out.add(e);
         }
         if (i.entry != null) for (PnkFeedClient.KitVersion v : i.entry.versions) {
@@ -124,15 +124,15 @@ final class KitVersions {
             e.says = v.says(game, me);
             e.notes = !v.notes.isEmpty() || !own.containsKey(v.version) ? v.notes : own.get(v.version).notes;
             boolean use = !file && v.version.equals(i.have), up = file || i.have == null || PnkStore.compareVersions(v.version, i.have) > 0;
-            if (use) e.state = "In use";
+            if (use) e.state = "使用中";
             else if (!v.usable) {
                 boolean here = PnkFeedClient.isAhead(c, i.titleId, v);
-                e.state = here ? "On this device" : "Waits for the app";
+                e.state = here ? "已在此设备上" : "等待更新应用";
                 e.ink = R.color.pn_accent;
-                if (!here) { e.action = "Get it now, use it after the app update"; e.run = () -> KitWork.ahead(a, i.titleId, v); }
+                if (!here) { e.action = "现在获取，应用更新后使用"; e.run = () -> KitWork.ahead(a, i.titleId, v); }
             } else {
-                if (up) { e.state = "New"; e.ink = R.color.pn_accent; e.primary = true; }
-                e.action = i.have == null ? "Get " + v.version : file ? "Switch to the signed " + v.version : up ? "Update to " + v.version : "Go back to " + v.version;
+                if (up) { e.state = "新"; e.ink = R.color.pn_accent; e.primary = true; }
+                e.action = i.have == null ? "获取 " + v.version : file ? "切换到已签名套件 " + v.version : up ? "更新到 " + v.version : "回到 " + v.version;
                 Runnable go = () -> KitWork.kit(a, i.titleId, v, null);
                 e.run = i.have == null ? () -> KitAsk.get(a, i, i.says == null ? null : v == i.entry.newest() ? i.says : v.says(null, KitPhone.of(a, i.titleId)), v.version, go) : go;
             }
@@ -141,8 +141,8 @@ final class KitVersions {
         if (before != null && (before.tierLevel >= 2 || !has(out, before.version))) {   // the one before is kept here, also when the feed no longer has it
             Entry e = new Entry();
             e.version = before.version;
-            e.text = before.tierLevel >= 2 ? "From a file, not signed. It stays on this device." : "It stays on this device.";
-            e.action = before.tierLevel >= 2 ? "Go back to my file" : "Go back to " + before.version;
+            e.text = before.tierLevel >= 2 ? "来自文件，未签名。它会留在此设备上。" : "它会留在此设备上。";
+            e.action = before.tierLevel >= 2 ? "回到我的文件" : "回到 " + before.version;
             e.run = () -> KitWork.add(a, i.key(), before.version, s -> { s.checks(); KitWork.back(a.getApplicationContext(), i.titleId); }, x -> KitsUi.kitChanged());
             out.add(e);
         }
@@ -151,13 +151,13 @@ final class KitVersions {
             e.version = v.version;
             e.date = v.date;
             e.notes = v.notes;
-            if (!file && v.version.equals(i.have)) e.state = "In use";
+            if (!file && v.version.equals(i.have)) e.state = "使用中";
             out.add(e);
         }
         if (out.isEmpty() && kit != null) {
             Entry e = new Entry();
             e.version = kit.version;
-            e.state = "In use";
+            e.state = "使用中";
             out.add(e);
         }
         return out;
@@ -176,12 +176,12 @@ final class KitVersions {
             e.date = r.date.length() >= 10 ? r.date.substring(0, 10) : "";
             e.text = CompanionNotes.body(r.notes);
             boolean use = r.version.equals(i.have) && !unverified, up = i.have == null || unverified || CompanionPort.compareVersions(r.version, i.have) > 0;
-            if (use) e.state = "In use";
-            else if (i.root == null) e.state = i.mine ? "Build the game first" : "Add the game first";
-            else if (r.sha256 == null && r.sha256Url == null && !here.contains(r.version)) e.state = "No checksum, not installable";
+            if (use) e.state = "使用中";
+            else if (i.root == null) e.state = i.mine ? "请先构建游戏" : "请先加入游戏";
+            else if (r.sha256 == null && r.sha256Url == null && !here.contains(r.version)) e.state = "没有校验值，无法安装";
             else {
-                if (up) { e.state = "New"; e.ink = R.color.pn_accent; e.primary = true; }
-                e.action = i.have == null ? "Install " + r.version : up ? "Update to " + r.version : "Go back to " + r.version;
+                if (up) { e.state = "新"; e.ink = R.color.pn_accent; e.primary = true; }
+                e.action = i.have == null ? "安装 " + r.version : up ? "更新到 " + r.version : "回到 " + r.version;
                 e.run = !up && here.contains(r.version) ? () -> local(i, r.version) : () -> KitRow.companion(a, i, r, null);
             }
             if (e.action == null && !use) e.ink = R.color.pn_text_2;
@@ -190,8 +190,8 @@ final class KitVersions {
         for (String v : here) if (unverified && v.equals(i.have) || !has(out, v)) {   // from a file, or a release the catalog no longer has
             Entry e = new Entry();
             e.version = v;
-            e.text = "From a file, not checked.";
-            if (v.equals(i.have)) e.state = "In use"; else { e.action = "Go back to " + v; e.run = () -> local(i, v); }
+            e.text = "来自文件，未校验。";
+            if (v.equals(i.have)) e.state = "使用中"; else { e.action = "回到 " + v; e.run = () -> local(i, v); }
             out.add(v.equals(i.have) ? 0 : out.size(), e);
         }
         return out;
@@ -210,7 +210,7 @@ final class KitVersions {
         for (int k = 0; k < list.getChildCount(); k++) if (list.getChildAt(k).isFocused()) at = k;
         list.removeAllViews();
         bars.clear();
-        if (l.isEmpty()) { list.addView(PUi.body(a, item.companion ? "No companion for this game yet." : "No build kit for this game yet.")); return; }
+        if (l.isEmpty()) { list.addView(PUi.body(a, item.companion ? "这个游戏还没有双屏伴侣。" : "这个游戏还没有构建套件。")); return; }
         View first = null;
         for (Entry e : l) {
             View v = card(e);
@@ -248,14 +248,14 @@ final class KitVersions {
             ImageView m = new ImageView(a);
             m.setImageDrawable(Icons.get(a, e.usable ? "check" : "warning", Icons.Ink.NORMAL));
             r.addView(m, new LinearLayout.LayoutParams(PUi.dp(a, 16), PUi.dp(a, 16)));
-            TextView t = PUi.text(a, "App " + e.app + " or newer", 13, e.usable ? R.color.pn_text_2 : R.color.pn_accent, 400);
+            TextView t = PUi.text(a, "需要应用 " + e.app + " 或更新版本", 13, e.usable ? R.color.pn_text_2 : R.color.pn_accent, 400);
             t.setPadding(PUi.dp(a, 7), 0, 0, 0);
             r.addView(t);
             PUi.add(c, r, 6);
         }
         if (e.says != null) {   // what it means for this phone; every test is behind All tests
             PUi.add(c, PUi.text(a, e.says.words(), 13, KitRow.ink(e.says), 600), 6);
-            PUi.add(c, PUi.small(a, (e.game == null ? "" : "With game version " + e.game + ". ") + e.says.stage.words), 1);
+            PUi.add(c, PUi.small(a, (e.game == null ? "" : "游戏版本 " + e.game + "。") + e.says.stage.words), 1);
         }
         if (!e.notes.isEmpty()) {
             LinearLayout n = KitsUi.version(a, null, null, e.notes, false);
@@ -263,7 +263,7 @@ final class KitVersions {
             n.setPadding(0, 0, 0, 0);
             PUi.add(c, n, 6);
         } else if (e.text != null && !e.text.isEmpty()) {
-            if (item.companion && !e.text.startsWith("From a file")) { View v = GitHubTextStyle.view(a, e.text); v.setFocusable(false); PUi.add(c, v, 7); }
+            if (item.companion && !e.text.startsWith("来自文件"))   /* fork-i18n-ok: e.text is built in this file */ { View v = GitHubTextStyle.view(a, e.text); v.setFocusable(false); PUi.add(c, v, 7); }
             else PUi.add(c, PUi.body(a, e.text), 7);
         }
         TextView words = PUi.small(a, "");
@@ -281,8 +281,8 @@ final class KitVersions {
             PUi.add(c, act, 10, PUi.wrap());
             c.setOnClickListener(Haptics.on(Haptics.Word.CLICK, v -> { if (KitWork.of(item.key()) == null || !KitWork.of(item.key()).runs()) e.run.run(); }));
         }
-        c.setContentDescription(KitShelf.number(e.version) + (day == null ? "" : ", " + day) + (e.state.isEmpty() ? "" : ". " + e.state) + (e.app == null || e.app.isEmpty() ? "" : ". App " + e.app + " or newer")
-                + tried(e) + said(e) + (e.action == null ? "" : ". " + e.action));
+        c.setContentDescription(KitShelf.number(e.version) + (day == null ? "" : "，" + day) + (e.state.isEmpty() ? "" : "。" + e.state) + (e.app == null || e.app.isEmpty() ? "" : "。需要应用 " + e.app + " 或更新版本")
+                + tried(e) + said(e) + (e.action == null ? "" : "。" + e.action));
         bars.add(new View[] {c, bar, words, act, state});
         return c;
     }
@@ -295,20 +295,20 @@ final class KitVersions {
         r.setPadding(PUi.dp(a, 16), PUi.dp(a, 10), PUi.dp(a, 12), PUi.dp(a, 10));
         r.setBackground(ThemeParts.pressable(a, ThemeParts.Part.INNER, PUi.col(a, R.color.pn_tint), PUi.dp(a, 14), 0, 0));
         r.setFocusable(true);
-        r.addView(PUi.text(a, n == 0 ? "Tests by game version" : n == 1 ? "All tests (1)" : "All tests (" + n + ")", 14, R.color.pn_text, 600), PUi.weight());
+        r.addView(PUi.text(a, n == 0 ? "按游戏版本查看测试" : n == 1 ? "全部测试（1）" : "全部测试（" + n + "）", 14, R.color.pn_text, 600), PUi.weight());
         ImageView way = new ImageView(a);
         way.setImageDrawable(PUi.icon(a, R.drawable.ic_chevron, R.color.pn_text_2));
         r.addView(way, new LinearLayout.LayoutParams(PUi.dp(a, 18), PUi.dp(a, 18)));
         r.setOnClickListener(Haptics.on(Haptics.Word.CLICK, v -> KitTests.open(a, item.name, KitShelf.number(e.version), e.stages, e.runs, e.mine, e.me)));
-        r.setContentDescription("All tests of " + KitShelf.number(e.version));
+        r.setContentDescription(" 的全部测试" + KitShelf.number(e.version));
         return r;
     }
 
-    private static String tried(Entry e) { return e.says == null ? "" : ". " + e.says.words() + (e.game == null ? "" : " with game version " + e.game); }
+    private static String tried(Entry e) { return e.says == null ? "" : "。" + e.says.words() + (e.game == null ? "" : "，游戏版本 " + e.game); }
 
     private static String said(Entry e) {
         StringBuilder b = new StringBuilder();
-        for (KitNotes.Note n : e.notes) b.append(". ").append(n.text);
+        for (KitNotes.Note n : e.notes) b.append("。").append(n.text);
         return b.toString();
     }
 
@@ -324,8 +324,8 @@ final class KitVersions {
             if (v[3] != null) v[3].setVisibility(mine && s.runs() ? View.GONE : View.VISIBLE);
             if (!mine) continue;
             ((ProgressBar) v[1]).setProgress(s.permille());
-            ((TextView) v[2]).setText(!s.runs() ? "Not downloaded. " + s.failed : s.waiting ? "Next in line" : s.checking ? "Checking it and putting it in place"
-                    : "Downloading" + (s.total > 0 ? ", " + dev.peanuts.build.BuildLogBundle.size(s.done) + " of " + dev.peanuts.build.BuildLogBundle.size(s.total) : ""));
+            ((TextView) v[2]).setText(!s.runs() ? "未下载。" + s.failed : s.waiting ? "排队中" : s.checking ? "正在校验并放置"
+                    : "正在下载" + (s.total > 0 ? "，" + dev.peanuts.build.BuildLogBundle.size(s.done) + " / 共 " + dev.peanuts.build.BuildLogBundle.size(s.total) : ""));
         }
     }
 }

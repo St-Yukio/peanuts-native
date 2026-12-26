@@ -106,7 +106,7 @@ class Helpers(unittest.TestCase):
             self.assertNotIn('box.setPadding(', s, name)
 
     def test_live_title_and_message(self):
-        self.assertIn('Sheet.title(d, on ? "Downloading build kits" : ', read(UI / 'KitsUi.java'))
+        self.assertIn('Sheet.title(d, on ? "正在下载构建套件" : ', read(UI / 'KitsUi.java'))
         self.assertIn('Sheet.message(d, no + " 请按其他按钮，或按返回键取消。");', read(UI / 'QuickButton.java'))
         for p, s in sources().items():
             if p.name == 'Sheet.java':

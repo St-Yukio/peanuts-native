@@ -98,12 +98,12 @@ class SettingsAndFeedUi(unittest.TestCase):
     def test_every_file_question_has_a_way_on(self):
         """A file that cannot be used is no dead end: another file, the app's update, peanuts-kits, or the wait for the running game"""
         f = read_ui('KitFile.java')
-        for word in ('"Pick another file"', '"Try again"', '"Open peanuts-kits"', '"Add to the mod"', '"Install when it closes"', '"Update the app"'):
+        for word in ('"另选文件"', '"重试"', '"打开 peanuts-kits"', '"添加到 Mod"', '"关闭后安装"', '"更新应用"'):
             self.assertIn(word, f)
         install = f[f.index('        private void install(File f'):]
         self.assertLess(install.index('Installer.gameRunning(app)'), install.index('CompanionPort.install('), 'a running game is waited for before anything is installed')
-        self.assertIn('ask("folder", "This is a mod kit"', f)   # asked before it is added
-        self.assertLess(f.index('ask("folder", "This is a mod kit"'), f.index('Kits.importFile(app, in)'))
+        self.assertIn('ask("folder", "这是一个 Mod 套件"', f)   # asked before it is added
+        self.assertLess(f.index('ask("folder", "这是一个 Mod 套件"'), f.index('Kits.importFile(app, in)'))
         self.assertIn('w.stop = true', read_ui('KitAsk.java'))   # the switch to the signed kit can be stopped while it downloads
 
 
@@ -134,9 +134,9 @@ class UpdateBadges(unittest.TestCase):
             'NEEDS_NEWER_APP',
         ):
             self.assertIn(state, kits, f'KitsUi.java missing impact {state}')
-        self.assertIn('Update ready, no rebuild', kits)
-        self.assertIn('Update available, rebuild', kits)
-        self.assertIn('Requires app version', kits)
+        self.assertIn('更新已就绪，无需重新构建', kits)
+        self.assertIn('有可用更新，需要重新构建', kits)
+        self.assertIn('需要应用版本', kits)
 
     def test_game_page_game_sheet_and_library_never_block_ui_thread(self):
         page = read_ui('GamePage.java')
@@ -230,9 +230,9 @@ class UpdateBadges(unittest.TestCase):
             'WeakReference<Activity>',
             '} finally {',
             'UI.post(',
-            'Build kit catalog synced',
-            'Enable auto sync',
-            'Build kit sync failed',
+            '构建套件目录已同步',
+            '启用自动同步',
+            '构建套件同步失败',
         ):
             self.assertIn(token, kits, f'KitsUi.java missing {token}')
         self.assertLess(kits.index('cacheSnapshot(snap);'), kits.index('Activity act = aRef.get();'))

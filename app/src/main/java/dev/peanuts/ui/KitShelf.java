@@ -219,26 +219,26 @@ final class KitShelf {
     // ---- What a row says ----
 
     /** A version as the player reads it: a kit made from an older .zip has none (OldKit gives it 0.0.0), nor has a companion put beside the game by hand ("?") */
-    static String number(String version) { return "0.0.0".equals(version) ? "Older .zip" : "?".equals(version) ? "unknown" : version; }
+    static String number(String version) { return "0.0.0".equals(version) ? "旧版 .zip" : "?".equals(version) ? "未知" : version; }   // fork-i18n-ok (display label)
 
     static String line(Item i) {
         if (i.state == null) return "";   // not read yet
-        String size = i.size > 0 ? ", " + dev.peanuts.build.BuildLogBundle.size(i.size) : "";
+        String size = i.size > 0 ? "，" + dev.peanuts.build.BuildLogBundle.size(i.size) : "";
         switch (i.state) {
-            case UPDATE: return i.next + " is ready" + size;
-            case SIGNED: return i.companion ? "From a file. The catalog has it now" : "From a file. The signed kit is here now";
-            case BUILD: return "Build again to use it";
-            case RUNNING: return i.next + " is ready. Close the game first";
-            case WAITS: return i.next + (i.app == null ? " waits for the next app" : " waits for app " + i.app);
-            case APP: return i.app == null ? "Needs a newer app" : "Needs app " + i.app;
-            case GET: return i.here ? "Downloaded, not in use yet" : (i.companion ? "Not installed" : "Not on this device yet") + size;
-            case FILE: return i.companion ? "From a file, not checked" : "From a file, not signed";
-            case KEPT: return "From a file. You keep it";
-            case HELD: return "You keep this one. " + i.next + " is out";
-            case DONE: return i.have == null ? "Comes with the app" : "Up to date";
-            case UNBUILT: return "Build the game first";
-            case ADD: return "Add the game first" + size;
-            default: return i.companion ? "No companion for this game yet" : "No build kit for this game yet";
+            case UPDATE: return i.next + " 已就绪" + size;
+            case SIGNED: return i.companion ? "来自文件。目录里现在有了" : "来自文件。已签名的套件现在已就绪";
+            case BUILD: return "重新构建即可使用";
+            case RUNNING: return i.next + " 已就绪。请先关闭游戏";
+            case WAITS: return i.next + (i.app == null ? " 等待下一版应用" : " 等待应用 " + i.app);
+            case APP: return i.app == null ? "需要更新版本的应用" : "需要应用 " + i.app;
+            case GET: return i.here ? "已下载，尚未使用" : (i.companion ? "未安装" : "还不在本设备上") + size;
+            case FILE: return i.companion ? "来自文件，未校验" : "来自文件，未签名";
+            case KEPT: return "来自文件。你选择保留";
+            case HELD: return "你保留这个版本。" + i.next + " 已发布";
+            case DONE: return i.have == null ? "应用自带" : "已是最新";
+            case UNBUILT: return "请先构建游戏";
+            case ADD: return "请先加入游戏" + size;
+            default: return i.companion ? "这个游戏还没有双屏伴侣" : "这个游戏还没有构建套件";
         }
     }
 

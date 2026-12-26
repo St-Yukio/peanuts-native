@@ -52,7 +52,7 @@ final class KitAsk {
 
     /** The player vouches for the file: the yes stays off until this is on */
     KitAsk trust() {
-        trust = new PUi.Setting(a, "", "I trust this file", null).value("Only this file. The app asks for each one").toggle(a, false, (b, on) -> Feel.toggled(b, on));
+        trust = new PUi.Setting(a, "", "我信任这个文件", null).value("仅限这个文件。每个文件应用都会单独询问").toggle(a, false, (b, on) -> Feel.toggled(b, on));
         trust.view.setOnClickListener(v -> trust.toggle.toggle());
         Icons.tile((android.widget.TextView) trust.view.getChildAt(0), "info");
         box.row(trust.view);
@@ -80,17 +80,17 @@ final class KitAsk {
 
     private static void enable(Button b, boolean on) { b.setEnabled(on); b.setAlpha(on ? 1f : 0.42f); }
 
-    static final String UNSIGNED = "It can change the settings and shader lists of this game. It cannot change the game's code, the app refuses that without a signature.";
+    static final String UNSIGNED = "它可以更改这个游戏的设置和着色器列表。它不能更改游戏的代码，没有签名应用会拒绝这样做。";
 
     /** A kit that was hardly tried says so before it is put in place; go runs at once for any other */
     static void get(Activity a, KitShelf.Item i, dev.peanuts.build.KitRun.Says says, String version, Runnable go) {
         if (i.companion || says == null || !says.asks()) { go.run(); return; }
         dev.peanuts.build.KitStage stage = says.stage;
         boolean broken = stage == dev.peanuts.build.KitStage.BROKEN;
-        new KitAsk(a, "kit", broken ? says.here() ? "This game does not run here yet" : "This game does not run yet" : stage == dev.peanuts.build.KitStage.UNTESTED ? "This kit is untested" : "This kit is experimental", i.name + ", build kit " + version)
-                .say(broken && says.here() ? "It was tried on " + says.run.where() + ", like yours, and did not run." + (says.instead == null ? "" : " It runs with " + dev.peanuts.build.KitRun.driverWord(says.instead.driver) + ": choose that driver for the game first.") : stage.words)
-                .card(false, "What can happen", "The game may not build, not start or look wrong. You can remove the kit again at any time.")
-                .show("Not now", null, null, null, "Get it anyway", go);
+        new KitAsk(a, "kit", broken ? says.here() ? "这个游戏在这里还不能运行" : "这个游戏还不能运行" : stage == dev.peanuts.build.KitStage.UNTESTED ? "这个套件未测试" : "这个套件是实验性的", i.name + "，构建套件 " + version)
+                .say(broken && says.here() ? "它在 " + says.run.where() + " 上试过（和你的设备相同），但无法运行。" + (says.instead == null ? "" : "它需要 " + dev.peanuts.build.KitRun.driverWord(says.instead.driver) + " 才能运行：请先为这个游戏选择那个驱动。") : stage.words)
+                .card(false, "可能出现的情况", "游戏可能无法构建、无法启动或显示异常。你可以随时移除这个套件。")
+                .show("Not now", null, null, null, "仍然获取", go);
     }
 
     // ---- A file's kit or companion, and the project's own is there now ----
@@ -98,25 +98,25 @@ final class KitAsk {
     static void signed(Activity a, KitShelf.Item i, Runnable again) {
         Context c = a.getApplicationContext();
         if (i.companion) {
-            new KitAsk(a, "companion", "The catalog has this companion now", i.name + ", companion " + i.next)
-                    .say("You use one from a file. The catalog has a companion for this game now, and the app can check it.")
-                    .card(true, "If you switch", "You see its updates here. Your file stays on this device, so you can go back.")
-                    .show("Switch", () -> KitRow.start(a, i, null), null, null, "Keep my file", () -> { PeanutsPrefs.companionKept(c, i.titleId, i.next); if (again != null) again.run(); });
+            new KitAsk(a, "companion", "目录里现在有这个双屏伴侣", i.name + "，双屏伴侣 " + i.next)
+                    .say("你正在使用来自文件的双屏伴侣。目录里现在有这个游戏的双屏伴侣，应用可以校验它。")
+                    .card(true, "如果切换", "你会在这里看到它的更新。你的文件会留在此设备上，所以你可以回退。")
+                    .show("切换", () -> KitRow.start(a, i, null), null, null, "保留我的文件", () -> { PeanutsPrefs.companionKept(c, i.titleId, i.next); if (again != null) again.run(); });
             return;
         }
         boolean higher = i.have != null && PnkStore.compareVersions(i.have, i.next) > 0;
-        new KitAsk(a, "kit", "The signed kit is here now", i.name + ", build kit " + i.next)
-                .say(higher ? "Your file calls itself " + i.have + ", the signed kit is " + i.next + ". The number of a file kit is up to the person who made it, so it says nothing about which one is newer."
-                        : "You use a kit from a file. The project has checked one for this game now and signed it.")
-                .card(true, "If you switch", "Updates come by themselves. Your file stays on this device, so you can go back.")
-                .card(false, "If you keep your file", "The app asks again only when there is a newer signed kit.")
-                .show("Switch", () -> { KitRow.start(a, i, e -> { if (e == null) switched(a, i); }); fetching(a, "Switching to the signed kit", i.name + ", build kit " + i.next, i.key()); }, null, null, "Keep my file", () -> keep(a, i, again));
+        new KitAsk(a, "kit", "已签名的套件现在已就绪", i.name + "，构建套件 " + i.next)
+                .say(higher ? "你的文件自称 " + i.have + "，而已签名的套件是 " + i.next + "。来自文件的套件版本号由制作者决定，所以它不能说明哪个更新。"
+                        : "你正在使用来自文件的套件。项目现在为这个游戏校验了一个套件并已签名。")
+                .card(true, "如果切换", "更新会自动到来。你的文件会留在此设备上，所以你可以回退。")
+                .card(false, "如果保留你的文件", "只有出现更新的已签名套件时应用才会再次询问。")
+                .show("切换", () -> { KitRow.start(a, i, e -> { if (e == null) switched(a, i); }); fetching(a, "正在切换到已签名的套件", i.name + "，构建套件 " + i.next, i.key()); }, null, null, "保留我的文件", () -> keep(a, i, again));
     }
 
     /** The steps of a signed kit on its way in, as KitWork says them; they close with it, and what comes after says how it ended */
     static void fetching(Activity a, String title, String sub, String key) {
         if (KitWork.of(key) == null) return;
-        Steps s = new Steps(a, "kit", title, sub, "The kit you have now stays in use until this one is complete.", () -> { KitWork.Step w = KitWork.of(key); if (w != null) w.stop = true; }, "Downloading the signed kit", "Checking the signature and putting it in place");
+        Steps s = new Steps(a, "kit", title, sub, "在这个套件完成之前，你当前的套件会继续使用。", () -> { KitWork.Step w = KitWork.of(key); if (w != null) w.stop = true; }, "正在下载已签名的套件", "正在校验签名并放置套件");
         Runnable[] on = new Runnable[1];
         on[0] = () -> {
             KitWork.Step w = KitWork.of(key);
@@ -139,9 +139,9 @@ final class KitAsk {
         if (a.isFinishing() || a.isDestroyed()) return;
         LibraryScanner.Title t = KitShelf.titleOf(a, i.titleId);
         boolean built = t != null && t.status == LibraryScanner.Status.READY && t.packDir != null, changed = built && PnkStore.changedSince(a, i.titleId, t.packDir);
-        KitAsk q = new KitAsk(a, "check", built && !changed ? "Your kit is signed now" : "You use the signed kit now", i.name + ", build kit " + i.next);
-        if (!changed) q.say(built ? "The signed kit is the same as your file, so there is nothing to build again." : "The next build uses it.").show("OK", null, null, null, null, null);
-        else q.say("It is different from your file, so build the game again to use it. Your saves stay.").show("Build the game", () -> build(a, i.titleId), null, null, "Later", null);
+        KitAsk q = new KitAsk(a, "check", built && !changed ? "你的套件现已签名" : "你现在使用的是已签名的套件", i.name + "，构建套件 " + i.next);
+        if (!changed) q.say(built ? "已签名的套件与你的文件相同，不需要重新构建。" : "下一次构建会使用它。").show("确定", null, null, null, null, null);
+        else q.say("它与你的文件不同，请重新构建游戏以使用它。你的存档会保留。").show("构建游戏", () -> build(a, i.titleId), null, null, "Later", null);
     }
 
     /** The game's own page, at its Build area */
@@ -153,26 +153,26 @@ final class KitAsk {
 
     static void remove(Activity a, KitShelf.Item i, Runnable again) {
         Context c = a.getApplicationContext();
-        KitAsk q = new KitAsk(a, "trash", i.companion ? "Remove the companion?" : "Remove this kit?", i.name + ", " + (i.companion ? "companion " : "build kit ") + KitShelf.number(i.have));
-        if (i.companion) q.say("It is deleted from this device. The game and its saves stay.").note("The catalog can install it again at any time.");
+        KitAsk q = new KitAsk(a, "trash", i.companion ? "移除双屏伴侣？" : "移除这个套件？", i.name + "，" + (i.companion ? "双屏伴侣 " : "构建套件 ") + KitShelf.number(i.have));
+        if (i.companion) q.say("它会从此设备上删除。游戏及其存档会保留。").note("随时可以从目录重新安装。");
         else {
             boolean own = Upstream.profiles().containsKey(i.titleId) && ("\n" + dev.peanuts.app.BuildConfig.NX_PROFILES).contains("\n" + i.titleId + "\t");
-            q.say("The game you built keeps working. " + (own ? "The next build uses what the app brings itself." : "To build it again you need a kit."))
-                    .note(i.file() ? "It is gone from the app. Your own copy of the file is not touched." : "It can be downloaded again at any time.");
+            q.say("你已构建的游戏仍可运行。" + (own ? "下一次构建会使用应用自带的内容。" : "要再次构建，你需要一个套件。"))
+                    .note(i.file() ? "它已从应用中移除。你自己的文件副本不会被改动。" : "随时可以重新下载。");
         }
-        q.show("Remove", () -> new Thread(() -> {
+        q.show("移除", () -> new Thread(() -> {
             String failed = null;
             try {
                 if (i.companion) CompanionPort.remove(i.root, i.pack, c);
-                else if (!KitWork.remove(c, i.titleId)) failed = "The kit could not be removed.";
+                else if (!KitWork.remove(c, i.titleId)) failed = "无法移除该套件。";
             } catch (java.io.IOException | RuntimeException e) { failed = KitWork.words(e); }
             String why = failed;
             a.runOnUiThread(() -> {
                 if (a.isFinishing() || a.isDestroyed()) return;
-                if (why != null) { Feel.refused(a); new Sheet(a).setTitle("Not removed").setMessage(why).setPositiveButton("OK", null).show(); }
+                if (why != null) { Feel.refused(a); new Sheet(a).setTitle("未移除").setMessage(why).setPositiveButton("确定", null).show(); }
                 if (!i.companion) KitsUi.kitChanged();
                 if (again != null) again.run();
             });
-        }, "kit-remove").start(), null, null, "Cancel", null);
+        }, "kit-remove").start(), null, null, "取消", null);
     }
 }
