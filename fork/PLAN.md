@@ -56,7 +56,7 @@
 |---|---|---|---|
 | 批 1（ui 样板） | `ThemePage`、`KitImportUi`、`QuickButton`、`BottomPanel`、`ModKitUi`、`StatsConfig`、`CustomTheme`、`KitReport`、`LayoutChoice`、`MaliDriver`、`PUi`（11 文件，约 241 处） | 0005 | 完成 |
 | 批 2（套件组） | `KitFile`、`KitAsk`、`KitVersions`、`KitShelf`、`KitRow`、`KitTests`、`KitWork`、`KitsUi`（8 文件，约 530 处） | 0006 | 完成 |
-| 批 3（core 第 1 部分） | 状态词统一（见 `fork/data/state-words-zh.tsv`）+ `BottomScreen` + `GameSheet` 130 条 + `Library` 59 条（两文件的剩余部分由批 3b/3c 补齐） | 0007 | 初版完成（经 0010/0011 补齐） |
+| 批 3（core 第 1 部分） | 状态词统一（见 `fork/data/state-words-zh.tsv`）+ `BottomScreen` + `GameSheet` 130 条 + `Library` 59 条（两文件的剩余部分由批 3b/3c 补齐；现按 c443 口径仅余 `GameSheet` 15 条、`Library` 17 条，均为改版新增功能或改写长句，现有功能无漏翻） | 0007 | 完成 |
 | 批 3b（core 第 2 部分） | `GameSheet` 剩余文案补完（现有功能界面文案全覆盖；保留技术 token / 未移植新功能文案不预填） | 0010 | 完成 |
 | 批 3c（core 第 3 部分） | `Library` 剩余文案补完（现有功能界面文案全覆盖；修正 `Resume` 误配；跨文件依赖 Kits.fixStep/PnkStore.KIT_CHANGED/UpdateFound/HomeViews/LibrarySort 留各自批次） | 0011 | 完成 |
 | 批 3d（依赖常量与小组件） | `UpdateFound`、`LibrarySort`、`HomeViews`、`DeviceScreens`、`Kits.fixStep`、`PnkStore.KIT_CHANGED`、`SettingsSections` 屏幕分组对齐 | 0012 | 完成 |
@@ -117,7 +117,7 @@ c450 相对 c443 的改动集中在「双屏伴侣 / 区域版游戏表 / 构建
 | 流程层：`fork/` 记录、ADR hooks、Skill、冲突预测/扫描工具 | 完成 | `mod/p1-zh` | `c029e56a2` | 0004 |
 | P1-C 批 1（ui 样板 11 文件） | 完成 | `mod/c2-ui-sample`（已并入 `mod/p1-zh`） | `c95439a1d` | 0005 |
 | P1-C 批 2（套件组 8 文件） | 完成 | `mod/c2-ui-kits`（已并入） | `0df643c54` | 0006 |
-| P1-C 批 3（core 第 1 部分：状态词、BottomScreen、GameSheet/Library 切片） | 部分完成 | `mod/c2-ui-core`（已并入） | `b38f9748a` | 0007 |
+| P1-C 批 3（core 第 1 部分：状态词、BottomScreen、GameSheet/Library 切片） | 完成（切片由 0010/0011/0012/0013 补齐；按 c443 口径 BottomScreen 0 条、GameSheet 余 15 条、Library 余 17 条，均为改版新增功能或改写长句，现有功能无漏翻） | `mod/c2-ui-core`（已并入） | `b38f9748a` | 0007 |
 | P1-C 批 3b（core 第 2 部分：GameSheet 剩余文案） | 完成 | `mod/c2-ui-core2`（已并入 `mod/p1-zh`） | 见 `git log` | 0010 |
 | P1-C 批 3c（core 第 3 部分：Library 剩余文案） | 完成 | `mod/c2-ui-core3`（已并入 `mod/p1-zh`） | 见 `git log` | 0011 |
 | P1-C 批 3d（依赖常量与小组件） | 完成 | `mod/c2-ui-const`（已并入 `mod/p1-zh`） | 见 `git log` | 0012 |
