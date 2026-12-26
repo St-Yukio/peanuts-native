@@ -416,7 +416,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (dev.peanuts.smooth.Smooth.hides(this, dev.peanuts.smooth.SmoothItems.SKIP)) { Native.note("skipped work: " + pct + " % of draws; the notice is off (Smooth Experience)"); return; }
         GpuDriver.Info drv = GpuDriver.selected(this, titleId());
         String st = Native.skipStatus();
-        Native.note("skipped work: notice shown (" + pct + " % of draws; driver: " + (drv == null ? "system" : drv.label()) + ")");
+        Native.note("skipped work: notice shown (" + pct + "% 的绘制；驱动：" + (drv == null ? "system" : drv.label()) + ")");
         TextView h = new TextView(this);
         h.setText(SkipNotice.noMesh(st) ? SkipNotice.textNoMesh(pct) : SkipNotice.text(pct, drv == null ? null : drv.label()));
         h.setTextColor(Color.WHITE);
@@ -535,7 +535,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (back != null) dev.peanuts.ui.Toasts.makeText(this, back, Toast.LENGTH_LONG).show();
         holdLock(dir);
         try {
-            if (SaveStore.recoverLocked(dir)) saveNote = "a save restore or swap that was stopped was finished first";
+            if (SaveStore.recoverLocked(dir)) saveNote = "先完成了上次中断的存档恢复或换档操作";
             { String users = UserSaveDirs.recoverUsers(dir); if (users != null) saveNote = users; }   // each user's save (UserSaveDirs; one that cannot be finished stops no start)
         } catch (IOException e) {
             throw new IOException("存档文件夹中有一个未能完成的恢复操作：" + e.getMessage());
@@ -583,7 +583,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         switch (r.state) {
             case COPIED:
                 Prefs.migratedFrom(this, id, old.getPath());
-                saveNote = "copied once from " + old + " (" + r.copied.files + " files, " + SaveStore.size(r.copied.bytes) + ", checked); that folder is kept as it was";
+                saveNote = "已从 " + old + " (" + r.copied.files + " 个文件，" + SaveStore.size(r.copied.bytes) + "，已校验）；原文件夹保持原样";
                 dev.peanuts.ui.Toasts.makeText(this, "你的存档已复制到 " + into + "（" + app + "）。原文件夹 " + old + " 保持原样。", Toast.LENGTH_LONG).show();
                 return app;
             case FAILED:
@@ -619,7 +619,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (!dev.peanuts.build.ModdedBuild.isVariantPack(packDir))
                 throw new IOException("无法备份存档（" + why + "），因此游戏不会在没有代码 Mod 的情况下启动：否则可能覆盖你带着 Mod 做出的存档。 "
                         + "可在游戏页面的「存档」标签页备份存档，或等待带 Mod 的构建完成。");
-            note = "not backed up before the first start after an update or a pack change (" + why + ")";
+            note = "更新或更换游戏包后的首次启动前无法备份存档：" + why + ")";
             dev.peanuts.ui.Toasts.makeText(this, "更新或更换游戏包后的首次启动前未能备份存档（" + why + "）", Toast.LENGTH_LONG).show();
         }
         saveNote = saveNote == null ? note : saveNote + "; " + note;
@@ -1228,7 +1228,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             Native.note("[nxlaunch] save: " + save + " (" + saveHow + ")" + (saveNote != null ? "; " + saveNote : ""));
             if (cheatNote != null) Native.note(cheatNote);
             // -PnxGenericHost=true loads libnxhost.so (one for every title), not libnxhost_<id>.so
-            Native.note("nxnative " + BuildConfig.VERSION_NAME + " (" + BuildConfig.NX_COMMIT + "), host " + (BuildConfig.NX_GENERIC_HOST ? "libnxhost.so" : "libnxhost_" + id + ".so") + "; " + name + " " + id + " version " + pack.version);
+            Native.note("nxnative " + BuildConfig.VERSION_NAME + " (" + BuildConfig.NX_COMMIT + "), host " + (BuildConfig.NX_GENERIC_HOST ? "libnxhost.so" : "libnxhost_" + id + ".so") + "; " + name + " " + id + " 版本 " + pack.version);
             Native.note(dev.peanuts.build.PnkNative.logLine());   // the Rust library's version, or [RED] when the APK lacks it
             Native.note("device " + Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + "), " + Build.SUPPORTED_ABIS[0]
                     + "; game " + game + "; pack " + packDir);

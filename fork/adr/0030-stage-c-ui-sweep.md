@@ -133,6 +133,11 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 验证：scan 0/0；compile BUILD SUCCESSFUL in 48s；覆盖率 7,898→**7,934/9,496=83.6%**（剩余 1,466 条）。
 - 剩余手工文件 25 个（`HudSettings`、`GameActivity`、`Pack`、`Lsfg`、`OrigFill`、`ModCatalogUi`、`CheatsBridge`、`SavesFolder`、`SaveStore`、`Updater`、`PackUi`、`ModShareActivity`、`UsersPage`、`Reimport`、`FirstImport`、`Kits`、`Nsp` 等）。
 
+### 大文件批 8（2026-12-26）：手工续清 GameActivity（7 条）
+- `app/GameActivity.java`：启动前存档恢复/复制/备份提示与版本标签 7 条中文化（高置信对齐）。
+- 验证：scan 0/0；compile BUILD SUCCESSFUL in 50s。
+- 说明：剩余 24 手工文件中长句大量为「多条英文拼接 ↔ 单条中文」结构，自动对齐误配率高，已改回逐个手工，未在本批硬改。
+
 ## 后续清扫规则
 - 只处理当前版本已有功能的 UI 文案；改版新增功能（SyncHub/在线获取/收藏/删除模式/来源管理等）跳过。
 - 每块完成后：`scan_literals` 0/0 → `run_gradle_compile.sh` → 相关测试 → 更新本 ADR/PLAN/upstream-map/inventory → 在 `mod/c2-ui-sweep` 提交并推送；最后合并入 `mod/p1-zh`。
