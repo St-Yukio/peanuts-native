@@ -508,17 +508,18 @@ public final class Rail {
         breath.start();
     }
 
-    /** The solid icon of a tab, by upstream's name (dev.peanuts.app.ModsPanel's names) */
+    /** The solid icon of a tab, by its label (SidePanel.TAB_NAMES / ModsPanel's names; English kept for upstream labels) */
     public static String iconOf(String tab) {
         switch (tab) {
             case "Peanuts": return "peanut";
-            case "Performance": return "bolt";
-            case "Display": return "display";
-            case "Cheats": return "cheats";
+            case "Performance": case "性能": return "bolt";   // fork-i18n-ok: localized tab label
+            case "Display": case "显示": return "display";   // fork-i18n-ok: localized tab label
+            case "Cheats": case "金手指": return "cheats";   // fork-i18n-ok: localized tab label
             case "Mods": return "mods";
-            case "Controls": return "controller";
+            case "Controls": case "控制": return "controller";   // fork-i18n-ok: localized tab label
             case "amiibo": return "amiibo";
-            case "Players": return "players";
+            case "Players": case "玩家": return "players";   // fork-i18n-ok: localized tab label
+            case "General": case "常规": return "settings";   // fork-i18n-ok: localized tab label
             default: return "settings";
         }
     }

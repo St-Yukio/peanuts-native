@@ -91,12 +91,15 @@ class Menus(unittest.TestCase):
     def test_the_rail(self):
         mp = (LAUNCHER / 'ModsPanel.java').read_text(encoding='utf-8')
         order = re.findall(r'names\.add\((\w+|"\w+")\)', mp)
-        self.assertIn('asList(InGamePeanuts.TAB, "Performance", "Display")', mp, 'Peanuts first, then Performance and Display')
-        self.assertEqual(order, ['CHEATS', 'MODS', 'PLAYERS', '"Controls"', '"General"'], 'then Cheats, Mods, Players, Controls, the settings at the bottom')
+        self.assertIn('asList(InGamePeanuts.TAB, "性能", "显示")', mp, 'Peanuts first, then Performance and Display')
+        self.assertEqual(order, ['CHEATS', 'MODS', 'PLAYERS', '"控制"', '"常规"'], 'then Cheats, Mods, Players, Controls, the settings at the bottom')
         rail = (INGAME / 'Rail.java').read_text(encoding='utf-8')
-        for tab, ic in (('Peanuts', 'peanut'), ('Performance', 'bolt'), ('Display', 'display'), ('Cheats', 'cheats'), ('Mods', 'mods'), ('Players', 'players'), ('Controls', 'controller')):
-            self.assertIn(f'case "{tab}": return "{ic}";', rail, f'{tab} has the solid {ic}')
-        self.assertIn('"General".equals(tab) ? "Menu settings"', rail, "General is the menu's own settings")
+        switch = rail[rail.index('public static String iconOf'):rail.index('public static String titleOf')]
+        for tab, ic in (('Peanuts', 'peanut'), ('性能', 'bolt'), ('显示', 'display'), ('金手指', 'cheats'), ('Mods', 'mods'), ('玩家', 'players'), ('控制', 'controller'), ('常规', 'settings')):
+            line = next((l for l in switch.splitlines() if f'case "{tab}":' in l), None)
+            self.assertIsNotNone(line, f'{tab} is on the rail')
+            self.assertIn(f'return "{ic}";', line, f'{tab} has the solid {ic}')
+        self.assertIn('"常规".equals(tab) ? "菜单设置"', rail, "General is the menu's own settings")
 
     def test_the_game_menu(self):
         b = (LAUNCHER / 'InGamePanel.java').read_text(encoding='utf-8')

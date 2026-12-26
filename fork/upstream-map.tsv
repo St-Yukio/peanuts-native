@@ -165,7 +165,7 @@ tests/test_companion_beside.py	0024,0025	tests	med	4	upstream 4 commits/30d
 tests/test_amiibo.py	0024,0027	tests	med	4	upstream 4 commits/30d
 tests/test_cheat_loader.py	0024,0025	tests	med	4	upstream 4 commits/30d
 app/src/main/java/dev/peanuts/mods/ModsTab.java	0025	ui-strings	high	12	upstream 12 commits/30d
-app/src/main/java/dev/peanuts/ingame/PeanutsTab.java	0025	ui-strings	high	8	upstream 8 commits/30d
+app/src/main/java/dev/peanuts/ingame/PeanutsTab.java	0025,0030	ui-strings	high	8	upstream 8 commits/30d
 app/src/main/java/dev/peanuts/app/InGamePanel.java	0025	ui-strings	high	14	upstream 14 commits/30d
 app/src/main/java/dev/peanuts/mii/MiiEditor.java	0025	ui-strings	med	6	upstream 6 commits/30d
 app/src/main/java/dev/peanuts/mii/MiiActivity.java	0025	ui-strings	med	3	upstream 3 commits/30d

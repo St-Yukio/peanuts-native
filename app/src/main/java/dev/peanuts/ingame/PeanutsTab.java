@@ -112,7 +112,7 @@ public final class PeanutsTab extends LinearLayout {
 
         // Right now: what holds the game back and what helps (Doctor)
         k.section("现在");
-        Row now = k.open(ID, "gauge", Doctor.Finding.NOTHING_YET.says, "打开「性能」页，可设定帧率上限和分辨率。", "", () -> h.go("Performance"));
+        Row now = k.open(ID, "gauge", Doctor.Finding.NOTHING_YET.says, "打开「性能」页，可设定帧率上限和分辨率。", "", () -> h.go("性能"));   // fork-i18n-ok: localized tab label
         now.sub(Doctor.Finding.NOTHING_YET.helps).leads(false);
         Watch watch = new Watch(a);
         live.add(() -> { Doctor.Finding f = watch.look(tid); now.name(f.says).sub(f.helps).value(f.act() ? "去调整" : "").leads(f.act()); });

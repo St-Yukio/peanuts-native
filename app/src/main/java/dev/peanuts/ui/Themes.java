@@ -127,13 +127,21 @@ public final class Themes {
     /** Whether the theme's ground is light whatever Android's dark mode says: Paper, Liquid frost, and Custom on its Light ground */
     public static boolean light(Context c, String k) { return PAPER.equals(k) || FROST.equals(k) || CUSTOM.equals(k) && CustomTheme.light(c); }
 
-    /** The theme's PeanutsColors style name (its name on screen, but for the two whose name has a space and the one named for its look) */
+    /** The theme's PeanutsColors style name (its upstream resource name; display names are localized separately) */
     static String style(String k) {
         switch (known(k)) {
-            case GAMEART: return "GameArt";
+            case BLACK: return "Black";
+            case AURORA: return "Aurora";
+            case CONTOURS: return "Contours";
+            case HORIZON: return "Horizon";
+            case PAPER: return "Paper";
+            case MONO: return "Monochrome";
             case FROST: return "Frost";
+            case IRIDESCENT: return "Iridescent";
             case GLASS: return "Glass";
-            default: return name(k);
+            case GAMEART: return "GameArt";
+            case WINTER: return "Winter";
+            default: return "Classic";
         }
     }
 

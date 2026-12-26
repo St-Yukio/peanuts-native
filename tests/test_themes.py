@@ -92,14 +92,19 @@ class ThemeColours(unittest.TestCase):
     def test_java_knows_every_theme_and_its_mark(self):
         java = THEMES_JAVA.read_text(encoding='utf-8')
         keys = re.findall(r'(\w+) = "([a-z]+)"', java.split('ALL')[0])
-        names = {'classic': 'Classic', 'black': 'Black', 'aurora': 'Aurora', 'contours': 'Contours', 'horizon': 'Horizon', 'paper': 'Paper',
-                 'mono': 'Monochrome', 'frost': 'Liquid frost', 'iridescent': 'Iridescent', 'glass': 'Lens', 'gameart': 'Game art', 'custom': 'Custom',
-                 'winter': 'Winter'}
+        names = {'classic': '经典', 'black': '黑色', 'aurora': '极光', 'contours': '等高线', 'horizon': '地平线', 'paper': '纸',
+                 'mono': '单色', 'frost': '流霜', 'iridescent': '虹彩', 'glass': '透镜', 'gameart': '游戏画面', 'custom': '自定义',
+                 'winter': '冬日'}
+        styles = {'classic': 'Classic', 'black': 'Black', 'aurora': 'Aurora', 'contours': 'Contours', 'horizon': 'Horizon', 'paper': 'Paper',
+                  'mono': 'Monochrome', 'frost': 'Frost', 'iridescent': 'Iridescent', 'glass': 'Glass', 'gameart': 'GameArt', 'winter': 'Winter'}
         self.assertEqual(sorted(v for _, v in keys), sorted(names))
         for k, n in names.items():
-            self.assertIn('return "%s";' % n, java) if k != 'classic' else None
+            self.assertIn('return "%s";' % n, java)
             if k != 'classic':
                 self.assertTrue((RES / 'drawable' / ('pn_icon_%s.xml' % k)).is_file(), k)
+        for k, n in styles.items():
+            self.assertIn('return "%s";' % n, java, f'{k} colours its PeanutsColors.{n} style')
+        self.assertNotIn('default: return name(k);', java, 'style names never follow the localized display names')
 
 
 class Readable(unittest.TestCase):

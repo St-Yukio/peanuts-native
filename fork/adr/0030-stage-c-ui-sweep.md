@@ -191,6 +191,12 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 修复：`ui/Library.java` 改为 `String buildingWord = "构建中 "` 并用 `buildingWord.length()` 作为 span 起点；其余 `setSpan` 调用已审计，均为动态长度。
 - 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` 成功；`tests.test_home_filters` 5 项通过；重打包安装后启动验证。
 
+### 修复：主题样式名与侧栏图标（2026-12-26）
+- 现象 A：首次启动游戏准备着色器时背景变洋红、进度条与文字不可见（`PrepareCover`）。根因：`ui/Themes.name(k)` 被译为中文后，`Themes.style(k)` 仍用 `name(k)` 拼资源名 `PeanutsColors.<name>`，`PeanutsColors.经典` 查不到导致 `pn_*` 主题属性未解析（未解析属性显示为洋红）。修复：`Themes.style(k)` 显式返回稳定资源名 `Classic/Black/Aurora/Contours/Horizon/Paper/Monochrome/Frost/Iridescent/Glass/GameArt/Winter`，`name(k)` 保持中文只作显示。
+- 现象 B：游戏内快捷菜单侧栏各标签图标全变成同一个滑块图标。根因：`ingame/Rail.iconOf(tab)` 按英文标签名分支，而 `SidePanel.TAB_NAMES`/`ModsPanel` 标签已汉化（性能/显示/控制/常规/金手指/玩家），全部落到 `default: settings`。修复：`iconOf` 同时识别中文标签与英文标签（保留 `Peanuts`/`Mods`/`amiibo`）；`ingame/PeanutsTab` 的 `h.go("Performance")` 改 `h.go("性能")`（中文逻辑目标加 `// fork-i18n-ok`）。
+- 测试适配：`tests/test_themes.py` 校验 `name()` 中文显示名与 `style()` 稳定资源名；`tests/test_ingame_menus.py::test_the_rail`、`tests/test_peanuts_tab.py::test_first_on_the_rail` 改中文标签/图标映射期望。
+- 验证：`scan_literals --working` 0/0；`test_themes`/`test_ingame_menus`/`test_peanuts_tab` 相关用例通过；`run_gradle_compile.sh` 成功；重打包安装后目视核对。
+
 ## 后续清扫规则
 - 只处理当前版本已有功能的 UI 文案；改版新增功能（SyncHub/在线获取/收藏/删除模式/来源管理等）跳过。
 - 每块完成后：`scan_literals` 0/0 → `run_gradle_compile.sh` → 相关测试 → 更新本 ADR/PLAN/upstream-map/inventory → 在 `mod/c2-ui-sweep` 提交并推送；最后合并入 `mod/p1-zh`。
