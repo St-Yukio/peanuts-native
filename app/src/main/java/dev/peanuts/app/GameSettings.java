@@ -195,7 +195,7 @@ final class GameSettings {
             if (prof != null && prof.hasResolution())   // only where it does something: a profile with window_fn or graphics_scale rows
                 picture.add(new Ui.Setting(a, "🖼️", "分辨率", v -> resolution(a, g, again)).value(windowLabel(a, id)).chevron(a));
             if (!SceneRes.presets(prof).isEmpty())   // a profile with scene_scale rows but no presets: the 3D scene below the window by the game's own palette (SceneRes)
-                picture.add(prepared(new Ui.Setting(a, "🎬", "3D scene", v -> scene(a, g, again)), sceneValue(a, g, SceneRes.presets(prof))).chevron(a));
+                picture.add(prepared(new Ui.Setting(a, "🎬", "3D 场景", v -> scene(a, g, again)), sceneValue(a, g, SceneRes.presets(prof))).chevron(a));
         }
         { Ui.Setting cm = ScreenMode.row(a, g, again); if (cm != null) picture.add(cm); }   // Console mode (Docked / Handheld)
         { Ui.Setting rs = ResScale.row(a, g, again); if (rs != null) picture.add(rs); }   // Resolution scale (the host's DM_RES_SCALE)
@@ -517,7 +517,7 @@ final class GameSettings {
         }
         int v = Prefs.fpsCap(a, id);
         Profile p = Profile.of(id);
-        if (v < 0 && p != null && p.fpsTarget > 0) return p.fpsTarget + " fps";   // the profile's own target, which the game starts at (fps cap audit B3)
+        if (v < 0 && p != null && p.fpsTarget > 0) return p.fpsTarget + " 帧";   // the profile's own target, which the game starts at (fps cap audit B3)
         return MainActivity.capLabel(v);
     }
 
@@ -527,7 +527,7 @@ final class GameSettings {
     /** A recommended setting's row: the tag before its value (Recommend.tag: Recommended, or Changed in the warning tint) and, when changed, a muted "Recommended: <short name>" line */
     static void decorate(MainActivity a, String id, Ui.Setting row, Recommend.State st) {
         String t = Recommend.tag(st);
-        row.tag(a, t, "Changed".equals(t));
+        row.tag(a, t, "已修改".equals(t));   // fork-i18n-ok: Recommend.tag label
         row.note(st.changed() ? "推荐值：" + Prefs.recName(a, id, st.setting, st.recommended) : null);
     }
 

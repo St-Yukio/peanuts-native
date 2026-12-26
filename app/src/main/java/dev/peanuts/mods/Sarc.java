@@ -29,15 +29,15 @@ public final class Sarc {
     public static Sarc read(byte[] b) throws IOException {
         b = yaz0(b);
         ByteBuffer x = ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN);
-        if (b.length < 0x20 || x.getInt(0) != 0x43524153 || (x.getShort(6) & 0xffff) != 0xFEFF) throw new IOException("not a little-endian SARC archive");
+        if (b.length < 0x20 || x.getInt(0) != 0x43524153 || (x.getShort(6) & 0xffff) != 0xFEFF) throw new IOException("不是小端的 SARC 归档");
         int hdr = x.getShort(4) & 0xffff, dataOff = x.getInt(0xC);
-        if (x.getInt(hdr) != 0x54414653) throw new IOException("SARC: no SFAT");
+        if (x.getInt(hdr) != 0x54414653) throw new IOException("SARC：没有 SFAT");
         int n = x.getShort(hdr + 6) & 0xffff;
         Sarc s = new Sarc();
         s.hashKey = x.getInt(hdr + 8);
         s.dataAlign = lowBit(dataOff);
         int nodes = hdr + 12, names = nodes + n * 16;
-        if (x.getInt(names) != 0x544E4653) throw new IOException("SARC: no SFNT");
+        if (x.getInt(names) != 0x544E4653) throw new IOException("SARC：没有 SFNT");
         int nameBase = names + 8;
         for (int i = 0; i < n; i++) {
             int at = nodes + i * 16, attr = x.getInt(at + 4), start = x.getInt(at + 8), end = x.getInt(at + 12);
@@ -47,7 +47,7 @@ public final class Sarc {
                 while (b[e] != 0) e++;
                 name = new String(b, o, e - o, StandardCharsets.UTF_8);
             }
-            if (start < 0 || end < start || dataOff + end > b.length) throw new IOException("SARC: a file outside the archive");
+            if (start < 0 || end < start || dataOff + end > b.length) throw new IOException("SARC：有文件越出了归档范围");
             byte[] d = new byte[end - start];
             System.arraycopy(b, dataOff + start, d, 0, d.length);
             s.files.add(new Entry(x.getInt(at), name, d, Math.min(lowBit(start), 0x1000)));
@@ -95,7 +95,7 @@ public final class Sarc {
     public static byte[] yaz0(byte[] b) throws IOException {
         if (b.length < 16 || b[0] != 'Y' || b[1] != 'a' || b[2] != 'z' || b[3] != '0') return b;
         int size = ((b[4] & 0xff) << 24) | ((b[5] & 0xff) << 16) | ((b[6] & 0xff) << 8) | (b[7] & 0xff);
-        if (size < 0 || size > (256 << 20)) throw new IOException("Yaz0: a stream of " + size + " bytes");   // a damaged header must not size the buffer
+        if (size < 0 || size > (256 << 20)) throw new IOException("Yaz0：数据流大小为 " + size + " 字节");   // a damaged header must not size the buffer
         byte[] out = new byte[size];
         int s = 16, d = 0;
         try {
@@ -108,7 +108,7 @@ public final class Sarc {
                     for (int k = 0; k < n; k++, d++) out[d] = out[d - dist];
                 }
             }
-        } catch (ArrayIndexOutOfBoundsException e) { throw new IOException("a damaged Yaz0 stream"); }
+        } catch (ArrayIndexOutOfBoundsException e) { throw new IOException("Yaz0 数据流已损坏"); }
         return out;
     }
 

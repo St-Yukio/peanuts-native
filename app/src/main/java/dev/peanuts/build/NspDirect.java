@@ -117,7 +117,7 @@ public final class NspDirect {
     /** Parses {@code <dir>/nsp-direct.tsv}. */
     public static Manifest read(File dir) throws IOException {
         File f = new File(dir, MANIFEST);
-        if (!f.isFile()) throw new IOException(f + " does not exist");
+        if (!f.isFile()) throw new IOException(f + " 不存在");
         String fmt = null, titleId = "";
         long version = 0;
         File base = null, update = null;
@@ -131,14 +131,14 @@ public final class NspDirect {
                 case "format": fmt = c[1].trim(); break;
                 case "title_id": titleId = c[1].trim().toUpperCase(Locale.ROOT); break;
                 case "version":
-                    try { version = Long.parseLong(c[1].trim()); } catch (NumberFormatException e) { throw new IOException(f + ": bad version " + c[1]); }
+                    try { version = Long.parseLong(c[1].trim()); } catch (NumberFormatException e) { throw new IOException(f + "：版本无效 " + c[1]); }
                     break;
                 case "base": base = new File(c[1]); break;
                 case "update": update = new File(c[1]); break;
                 case "aoc":
                     if (c.length >= 4) {
                         int idx;
-                        try { idx = Integer.parseInt(c[1].trim()); } catch (NumberFormatException e) { throw new IOException(f + ": bad aoc index " + c[1]); }
+                        try { idx = Integer.parseInt(c[1].trim()); } catch (NumberFormatException e) { throw new IOException(f + "：附加内容编号无效 " + c[1]); }
                         aoc.put(idx, new Aoc(idx, c[2].trim().toUpperCase(Locale.ROOT), new File(c[3])));
                     }
                     break;
@@ -428,7 +428,7 @@ public final class NspDirect {
             }
             return data;
         } catch (Throwable t) {
-            throw new IOException("cannot read " + clean + " from " + spec + ": " + t.getMessage(), t);
+            throw new IOException("cannot read " + clean + "，来自 " + spec + ": " + t.getMessage(), t);
         }
     }
 
@@ -444,7 +444,7 @@ public final class NspDirect {
         // nx_direct.c nximport_romfs_read_file: "<spec>: <path> not found", matched whole, so a message an earlier read on this thread left (the JNI's
         // readRomfsFile returns null without calling the importer when its buffer cannot be had) counts only when it is this very file's
         if (why.equals(toNativeSpec(romfsPathOrSpec) + ": " + clean + " not found")) return null;
-        throw new IOException(clean + " of the game could not be read from its NSP or XCI files: " + (why.isEmpty() ? "the importer gave no reason" : why));
+        throw new IOException(clean + "无法从游戏的 NSP 或 XCI 文件读取 " + (why.isEmpty() ? "导入器没有给出原因" : why));
     }
 
     private static String rel(String relPath) {

@@ -78,6 +78,14 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 54s，EXIT=0；相关测试集合（app_update/build_queue/cheat_loader/cheat_status/companion_screen/compressed/controllers_page/crt_bottom/dialogs/driver_page/folder_list/frontend_folder/generic_profile_install/ingame_menus/kits/mod_catalog/mod_cheats/mod_hardening/mod_importer/mod_kits/mod_shaders_java/mod_share/nsp_direct_java/peanuts_tab/pnk_ui/reuse_check/save_folder/screens_page/shader_upgrade/site_link/smooth_experience/touch_controls/tv_screens/users_page/version_folder）；本块涉及项通过，剩余失败为既有旧断言或 Windows 路径/改版新增项（ColorsJvmTest、Armsx2ImportJvmTest 等）。
 - 覆盖率：5,907→6,025/9,496=63.4%（+118 条命中；剩余文件 307→266）。
 
+### 清扫块 6（2026-12-26，收尾剩余 1–10 条小文件：92 文件）
+- 覆盖 92 个源码文件，补完剩余 1–10 条小文件的全部真实 UI 文案（约 459 条命中；含此前仅剩日志/片段判断的二次核对）。
+- 主要文件：`ModsPanel`、`ControllersActivity`、`RuntimeShaderMap`、`RuntimeShaders`、`ShaderCapture`、`ShaderUpgrade`、`ShaderUpgradeUi`、`BuiltWith`、`CheckDue`、`ModBuild`、`BuildRequest`、`BuildPipeline`、`PnkTrust`、`PnkImporter`、`FileChoice`、`KitRun`、`KitStage`、`Sarc`、`Msbt`、`Json`（app/ctl）、`SaveBack`、`SaveNames`、`SaveTimeline`、`SaveUi`、`GameRows`、`GameMenu`、`GameHold`、`GameSettings`、`Recommend`、`ResScale`、`ResPresets`、`GameUpscaler`、`GameCatalog`、`GamePage`、`PlayTime`、`PlayLedger`、`PlayTogether`、`PlayTogetherCard`、`RoomsView`、`RoomCode`、`LocalStart`、`FrontendFolder`、`ArrangeScreens`、`Companion`、`PrepareCover`、`SpaceEstimate`、`BuildReuse`、`ShaderLibs`、`AmiiboCard`、`AmiiboImport`、`UserPictures`、`KitsUi`、`KitsPage`、`ResPresets`、`ProfileButton`、`CrtFilter`、`PickedNup`、`PickedPath`、`AboutPage`、`SmallerApp`、`ProgramSwitchActivity`、`SelftestActivity`、`GameFile`、`KnownDrivers`、`PackCheck`、`GameFilesBridge`、`Updates`、`ApkDownload`、`FixFinder`、`OverlayLook`、`Colors`、`NameHint` 等。
+- 处理原则：对改版与仓库拼接方式不同的长句按语义重写；字符串扫描 0/0；跳过纯日志（`Native.note`/`Log.*`）、标识符/反射名/比较键、改版新增功能（如 `BuildSteps.regional_ask`、`AmiiboTab` 无限使用、`GameAreas` 新增行、`SetupPage` 四步欢迎语）及已在仓库翻译的拆句片段。
+- 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 53s，EXIT=0。
+- 已知待办：部分 JVM/Python 测试仍断言旧英文（如 `BuiltWithJvmTest`、`FileChoiceJvmTest`、`RoomCodeJvmTest`、`ResPresetsJvmTest`、`PlayTogetherCardJvmTest`、`SaveNamesJvmTest`、`ShaderUpgradeJvmTest`、`RecommendJvmTest`、`AmiiboJvmTest` 等），需下一小批同步期望与 Windows 测试子进程 UTF-8 输出。
+- 覆盖率：6,025→**6,484/9,496=68.3%**；剩余有未命中片段的文件 266→211（剩余多为 >10 条的大文件及 1–10 条文件中已确认的拆句/日志/改版新增残留）。
+
 ## 后续清扫规则
 - 只处理当前版本已有功能的 UI 文案；改版新增功能（SyncHub/在线获取/收藏/删除模式/来源管理等）跳过。
 - 每块完成后：`scan_literals` 0/0 → `run_gradle_compile.sh` → 相关测试 → 更新本 ADR/PLAN/upstream-map/inventory → 在 `mod/c2-ui-sweep` 提交并推送；最后合并入 `mod/p1-zh`。

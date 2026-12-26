@@ -107,8 +107,8 @@ public final class PlayTime {
             long ms = Long.parseLong(p[1]), end = Long.parseLong(p[2]);
             if (ms < 60_000 || Math.abs(System.currentTimeMillis() - end) > 120_000) return null;
             PlayLedger.Entry all = PlayLedger.parse(read(file(c))).get(p[0].toUpperCase(java.util.Locale.ROOT));
-            String name = p.length > 3 && !p[3].trim().isEmpty() ? p[3].trim() : "Played";
-            return name + ": " + PlayLedger.text(ms) + " this time" + (all != null && all.ms > ms ? ", " + PlayLedger.text(all.ms) + " in all" : "");
+            String name = p.length > 3 && !p[3].trim().isEmpty() ? p[3].trim() : "游玩时长";
+            return name + "：本次 " + PlayLedger.text(ms) + (all != null && all.ms > ms ? "，总计 " + PlayLedger.text(all.ms) : "");
         } catch (RuntimeException e) { return null; }
     }
 
@@ -119,7 +119,7 @@ public final class PlayTime {
         if (ms <= 0) return null;
         int n = 0;
         for (PlayLedger.Entry e : m.values()) if (e.ms > 0) n++;
-        return PlayLedger.text(ms) + " across " + n + (n == 1 ? " game" : " games");
+        return PlayLedger.text(ms) + "，共 " + n + " 款游戏";
     }
 
     private static void flushAsync(Context c) {
@@ -163,7 +163,7 @@ public final class PlayTime {
         PlayLedger.Entry e = of(c, titleId);
         if (e == null) return null;
         return dev.peanuts.ui.PUi.joined(PlayLedger.text(e.ms),
-                e.last > 0 ? "last " + java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(new java.util.Date(e.last)) : null);
+                e.last > 0 ? "最近 " + java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(new java.util.Date(e.last)) : null);
     }
 
     private static String key(Activity a, String id) {

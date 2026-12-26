@@ -558,7 +558,7 @@ public final class BuildPipeline {
      */
     static String endChannel(android.app.NotificationManager nm, String progressChannel, boolean stoppedByUser) {
         if (front || stoppedByUser) return progressChannel;
-        android.app.NotificationChannel c = new android.app.NotificationChannel(CHANNEL_DONE, "Build finished", android.app.NotificationManager.IMPORTANCE_DEFAULT);
+        android.app.NotificationChannel c = new android.app.NotificationChannel(CHANNEL_DONE, "构建完成", android.app.NotificationManager.IMPORTANCE_DEFAULT);
         c.enableVibration(true);
         c.setSound(null, null);
         nm.createNotificationChannel(c);   // no change when it exists already (the user's own settings for it are kept)
@@ -608,7 +608,7 @@ public final class BuildPipeline {
             BuildQueue.Item it = items.get(j);
             if (it == null) {   // this very game builds now
                 String nm = req.name == null || req.name.isEmpty() ? req.titleId : req.name;
-                if (l != null) MAIN.post(() -> l.done(false, nm + " is being built now. Wait for it to finish.", BuildListener.OTHER));
+                if (l != null) MAIN.post(() -> l.done(false, nm + " 正在构建中。请等待其完成。", BuildListener.OTHER));
                 continue;
             }
             ids[at.get(j)] = it.id;
@@ -630,7 +630,7 @@ public final class BuildPipeline {
         } catch (RuntimeException e) {   // not in the manifest, or Android refused a foreground service from the background
             Log.w(TAG, "BuildService start: " + e);
             q.removeAll(added);
-            String refused = "Android did not let the build start. Tap Build again.";   // Android's own words are in the log line above
+            String refused = "Android 阻止了构建启动，请重新点按「构建」。";   // Android's own words are in the log line above
             for (int k = 0; k < n; k++) {
                 int id = ids[k];
                 if (id == 0) continue;
@@ -672,12 +672,15 @@ public final class BuildPipeline {
     }
 
     private static String check(Context ctx, BuildRequest r) {
-        if (r == null) return "Nothing to build.";
-        if (r.titleId == null || !r.titleId.matches("[0-9A-Fa-f]{16}")) return "The app cannot tell which game this is. Rescan your games, then build again.";
-        if (r.base == null) return "Pick the game's base file first.";
-        if (!r.base.exists()) { Log.w(TAG, "check: the base file is missing: " + r.base); return "The game's base file is missing. Open the game page to pick it again."; }
+        if (r == null) return "没有可构建的内容。";
+        if (r.titleId == null || !r.titleId.matches("[0-9A-Fa-f]{16}")) return "应用无法判断这是哪个游戏。请重新扫描游戏，然后再构建。";
+        if (r.base == null) return "请先选择游戏的本体文件。";
+        if (!r.base.exists()) {
+            Log.w(TAG, "check: the base file is missing: " + r.base);
+            return "游戏的本体文件不见了。请打开游戏页面重新选择。";
+        }
         if (r.needsImport() && r.gameDir == null && r.buildDestination == null && dev.peanuts.PeanutsPrefs.buildDir(ctx) == null)
-            return "Add a game folder in Settings › Library, or pick a Build destination, then build.";
+            return "请在「设置 › 游戏库」里添加游戏文件夹，或选择构建目标文件夹，然后再构建。";
         return null;
     }
 

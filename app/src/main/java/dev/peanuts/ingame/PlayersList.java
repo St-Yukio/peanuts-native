@@ -18,7 +18,7 @@ import dev.peanuts.local.RoomState;
 public final class PlayersList {
     private PlayersList() {}
 
-    public static final String KEEP_ON = "Keep this screen on, or everyone leaves the room.";
+    public static final String KEEP_ON = "请保持这个屏幕常亮，否则所有人都会离开房间。";
 
     /** The module's disconnect reasons after phase=left (Peanuts Co-op coop.h COOP_DR_*, the values of nn::ldn::DisconnectReason); 0 is none */
     static final int BY_USER = 1, BY_SYSTEM = 2, DESTROYED_BY_USER = 3, DESTROYED_BY_SYSTEM = 4, REJECTED = 5, SIGNAL_LOST = 6;

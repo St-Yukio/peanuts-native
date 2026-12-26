@@ -44,8 +44,7 @@ public final class FileChoice {
         TreeSet<String> other = new TreeSet<>();
         for (String id : updatesOf) if (id.equalsIgnoreCase(titleId)) return null; else other.add(id.toUpperCase(Locale.ROOT));
         if (other.isEmpty()) return null;
-        return file + " is an update for another title (" + String.join(", ", other) + "), not for " + game + " (" + titleId + "), so it was not taken. The same game can have"
-                + " another title ID in another region or edition, and each needs its own update.";
+        return file + " 是另一个编号（" + String.join(", ", other) + "）的游戏的更新，不是 " + game + "（" + titleId + "）的更新，所以没有被采用。同一款游戏在其他地区或版本可能有不同的编号，每个编号都需要各自的更新。";
     }
 
     /**
@@ -60,8 +59,7 @@ public final class FileChoice {
             if (id != null && !id.isEmpty()) other.add(id.toUpperCase(Locale.ROOT));
         }
         if (other.isEmpty()) return null;
-        return file + " is DLC for another title (" + String.join(", ", other) + "), not for " + game + " (" + titleId + "), so it was not added. The same game can have"
-                + " another title ID in another region or edition, and each needs its own DLC.";
+        return file + " 是另一个编号（" + String.join(", ", other) + "）的游戏的 DLC，不是 " + game + "（" + titleId + "）的 DLC，所以没有被加入。同一款游戏在其他地区或版本可能有不同的编号，每个编号都需要各自的 DLC。";
     }
 
     /**
@@ -70,7 +68,7 @@ public final class FileChoice {
      */
     public static String notDlcFile(String file, String actualKind, String target) {
         if (actualKind == null || actualKind.isEmpty()) return null;
-        return file + " is " + actualKind + ", not DLC for " + target + ", so it was not added.";
+        return file + " 是" + actualKind + "，不是 " + target + " 的 DLC，所以没有被加入。";
     }
 
     /** "all", or "<update>:<title ID>,<title ID>": the queue's file */

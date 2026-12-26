@@ -33,13 +33,13 @@ public final class RuntimeShaderMap {
                     String[] cols = line.split("\t");
                     if (cols.length >= 5 && cols[4].startsWith("/glslc_capture/")) {
                         try { keys.add(Long.parseUnsignedLong(cols[3], 16)); }
-                        catch (NumberFormatException ex) { throw new IOException("The app's list for this game is damaged. Install the app again, then tap Retry.\nInvalid run-time shader key in " + name, ex); }
+                        catch (NumberFormatException ex) { throw new IOException("应用里此游戏的着色器列表已损坏。请重新安装应用，然后点按“重试”。\n" + name + " 里有无效的运行时着色器键", ex); }
                     }
                 }
                 return keys;
             }
         }
-        throw new IOException("The app's list for this game is missing. Install the app again, then tap Retry.\n" + titleId);
+        throw new IOException("应用里缺少此游戏的着色器列表。请重新安装应用，然后点按“重试”。\n" + titleId);
     }
 
     /**
@@ -59,7 +59,7 @@ public final class RuntimeShaderMap {
                     if (cols.length < 2 || !cols[0].equals("capture_keys")) continue;
                     String keys = cols[1].trim();
                     // one environment line of button steps only: no touch of the env file's own syntax
-                    if (!keys.matches("[A-Za-z0-9:+~*/.,-]{1,256}")) throw new IOException("The app's list for this game is damaged. Install the app again, then tap Retry.\nInvalid capture_keys in " + name);
+                    if (!keys.matches("[A-Za-z0-9:+~*/.,-]{1,256}")) throw new IOException("应用里此游戏的着色器列表已损坏。请重新安装应用，然后点按“重试”。\n" + name + " 里有无效的运行时着色器键");
                     return keys;
                 }
                 return "";
@@ -227,15 +227,15 @@ public final class RuntimeShaderMap {
         // dmsh_abi_vk.h: 128-byte header; entry_count/off at 72/76; 64-byte entries, key at 0 and module count at 17.
         try (RandomAccessFile f = new RandomAccessFile(library, "r")) {
             if (f.length() < 128 || Integer.reverseBytes(f.readInt()) != 0x4B56534D || Integer.reverseBytes(f.readInt()) != 1)
-                throw new IOException("Cannot read the run-time shader library: " + library.getName());
+                throw new IOException("无法读取运行时着色器库：" + library.getName());
             byte[] game = new byte[16]; f.seek(40); f.readFully(game);
             if (!titleId.equalsIgnoreCase(new String(game, StandardCharsets.US_ASCII)))
-                throw new IOException("The shader library belongs to another game.");
+                throw new IOException("这个着色器库属于另一款游戏。");
             f.seek(72);
             long count = Integer.toUnsignedLong(Integer.reverseBytes(f.readInt()));
             long offset = Integer.toUnsignedLong(Integer.reverseBytes(f.readInt()));
             if (offset < 128 || offset > f.length() || count > (f.length() - offset) / 64)
-                throw new IOException("The shader library's entry table is incomplete.");
+                throw new IOException("着色器库的条目表不完整。");
             for (long i = 0; i < count && !keys.isEmpty(); i++) {
                 f.seek(offset + i * 64);
                 long key = Long.reverseBytes(f.readLong());

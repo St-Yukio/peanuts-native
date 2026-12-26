@@ -230,7 +230,7 @@ public final class BuildsPage {
             h.addView(off, ol);
         }
         View set = Library.headerAction(a, R.drawable.ic_settings, "设置", "设置：构建文件夹、仅在充电时、夜间构建", null,
-                Haptics.on(Haptics.Word.CLICK, v -> dev.peanuts.app.GamePagePort.showSettings(a, "Folders")));
+                Haptics.on(Haptics.Word.CLICK, v -> dev.peanuts.app.GamePagePort.showSettings(a, "文件夹")));
         h.addView(set, PUi.wrap());
         PUi.add(c, h, 0);
     }
@@ -477,7 +477,7 @@ public final class BuildsPage {
             keyed.add(go);
             first = go;
         } else if (BuildQueue.WAIT_CHARGER.equals(w) || BuildQueue.WAIT_NIGHT.equals(w)) {   // the player's own wait: where to turn it off
-            Button set = PUi.button(a, "设置", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> dev.peanuts.app.GamePagePort.showSettings(a, "Builds")));
+            Button set = PUi.button(a, "设置", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> dev.peanuts.app.GamePagePort.showSettings(a, "构建")));
             PUi.add(card, set, 12, PUi.wrap());
             keyed.add(set);
             first = set;

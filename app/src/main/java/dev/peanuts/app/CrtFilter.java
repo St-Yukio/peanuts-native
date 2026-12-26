@@ -16,7 +16,7 @@ final class CrtFilter {
     private CrtFilter() {}
 
     /** The choices in the order shown; the index is DM_VK_CRT's value. New choices go at the end: the stored choice is an index into this list */
-    static final String[] MODES = {"Off", "Scanlines", "CRT (scanlines, mask, vignette)", "Curved CRT (as CRT, with a curved screen)", "Dot matrix (a handheld LCD's dots)", "LCD3x (an LCD's RGB subpixels)"};
+    static final String[] MODES = {"关", "扫描线（仅横向暗线）", "CRT（扫描线、荫罩、暗角）", "曲面 CRT（同 CRT，屏幕呈曲面）", "点阵（掌机 LCD 的像素点）", "LCD3x（LCD 的 RGB 子像素）"};
     static final int OFF = 0;
 
     /** The default for every game (Settings › Graphics › Picture) */

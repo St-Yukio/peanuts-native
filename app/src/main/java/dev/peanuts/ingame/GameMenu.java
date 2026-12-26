@@ -93,7 +93,7 @@ public final class GameMenu extends FrameLayout {
         scrim = new View(c);
         scrim.setBackgroundColor(Look.SCRIM);
         scrim.setOnClickListener(v -> close(null));
-        scrim.setContentDescription("Back to the game");
+        scrim.setContentDescription("返回游戏");
         addView(scrim, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
 
         sheet = new LinearLayout(c);
@@ -271,10 +271,10 @@ public final class GameMenu extends FrameLayout {
         ask.setOrientation(LinearLayout.VERTICAL);
         ask.setPadding(Look.dp(c, 8), Look.dp(c, 4), Look.dp(c, 8), Look.dp(c, 2));
         TextView q = label(c, 15, Look.TEXT, Typeface.BOLD);
-        q.setText("Stop the game?");
+        q.setText("停止游戏？");
         ask.addView(q);
         TextView w = label(c, 13, Look.QUIET, Typeface.NORMAL);
-        w.setText("Unsaved progress is lost. The log stays for Share log.");
+        w.setText("未保存的进度将丢失。日志可通过“分享日志”保留。");
         w.setPadding(0, Look.dp(c, 4), 0, Look.dp(c, 8));
         ask.addView(w);
         LinearLayout b = new LinearLayout(c);

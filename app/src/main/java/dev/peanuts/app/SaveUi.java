@@ -145,7 +145,7 @@ final class SaveUi {
         String st = stamp();
         File to = target(a, g);
         String whom = UserSaves.forWhom(a, g);   // taken now: a removed user's save, once deleted, is no longer on the tab
-        Ui.confirmDanger(a, "删除 " + UserSaves.saveOf(a, g, "save data") + "?", (UserSaves.removed(a, g) ? "" : "游戏下次启动时将从头开始" + whom + "。") + "会先备份存档（并校验），因此「恢复存档」可以将其找回。不会删除任何备份。" + UserSaves.deleteNote(a, g) + Folders.sharedNote(a, g)
+        Ui.confirmDanger(a, "删除 " + UserSaves.saveOf(a, g, "存档数据") + "?", (UserSaves.removed(a, g) ? "" : "游戏下次启动时将从头开始" + whom + "。") + "会先备份存档（并校验），因此「恢复存档」可以将其找回。不会删除任何备份。" + UserSaves.deleteNote(a, g) + Folders.sharedNote(a, g)
                 + (keepDevice ? " 所有用户共享的游戏设备存档将保持不变。" : "")
                 + "\n\n存档：" + save + "\n其备份：" + new File(to, st),
                 "删除", () -> {

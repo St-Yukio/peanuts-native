@@ -99,10 +99,10 @@ public final class ArrangeScreens extends Dialog {
         int pad = Look.dp(c, 10);
         bar.setPadding(pad, pad, pad, pad);
         bar.setBackground(Look.round(Look.SHEET, Look.dp(c, 20)));
-        TextView hint = label(c, picture == null ? "Drag a box to move it, its corner to resize it" : room() ? "Drag the game to move it, for all games on this screen" : "The game fills this screen: no room to move it", Look.QUIET, 0);
+        TextView hint = label(c, picture == null ? "拖动方框可移动它，拖动它的角可调整大小" : room() ? "拖动游戏可移动它，此屏幕上的所有游戏都生效" : "游戏已占满此屏幕，没有空间可移动它", Look.QUIET, 0);
         hint.setPadding(Look.dp(c, 8), 0, Look.dp(c, 14), 0);
         bar.addView(hint);
-        if (picture == null) bar.addView(button(c, "Swap", false, v -> { l = BesideLayout.swap(l); log("swapped"); root.getChildAt(0).invalidate(); }));
+        if (picture == null) bar.addView(button(c, "对调", false, v -> { l = BesideLayout.swap(l); log("swapped"); root.getChildAt(0).invalidate(); }));
         bar.addView(button(c, "Reset", false, v -> { if (picture == null) l = BesideLayout.auto(w, h); else at(picture.pictureDefault()); log("reset"); root.getChildAt(0).invalidate(); }));
         bar.addView(button(c, "Done", true, v -> done()));
         FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
@@ -178,8 +178,8 @@ public final class ArrangeScreens extends Dialog {
 
         @Override protected void onDraw(Canvas c) {
             c.drawColor(0x99000000);
-            box(c, 0, "Game", Look.ROW);
-            if (picture == null) box(c, 4, "Companion", Look.PEANUT);
+            box(c, 0, "游戏", Look.ROW);
+            if (picture == null) box(c, 4, "双屏伴侣", Look.PEANUT);
         }
 
         private void box(Canvas c, int at, String name, int color) {

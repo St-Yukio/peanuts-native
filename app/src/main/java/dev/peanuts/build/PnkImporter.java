@@ -142,7 +142,7 @@ public final class PnkImporter {
             for (DiffAction a : values()) {
                 if (a.wireName.equals(wireName)) return a;
             }
-            throw new IllegalArgumentException("Unknown diff action: " + wireName);
+            throw new IllegalArgumentException("未知的 diff 操作：" + wireName);
         }
     }
 
@@ -484,7 +484,7 @@ public final class PnkImporter {
         if (probed.requiresTier2OptIn() && !allowTier2) {
             throw new PnkException(
                     "tier_gate",
-                    "Local or unsigned kit requires explicit user confirmation before installation.");
+                    "本地或未签名的套件在安装前需要你明确确认。");
         }
         return parseInstallJson(backend.installKit(pnkFile.getPath(), destDir.getPath(), allowTier2));
     }
@@ -607,7 +607,7 @@ public final class PnkImporter {
                     delegationRole,
                     Collections.unmodifiableList(readStringList(obj.optJSONArray("missing"))));
         } catch (JSONException | IllegalArgumentException e) {
-            throw new PnkException("json", "Invalid probe payload: " + e.getMessage());
+            throw new PnkException("json", "探测内容无效：" + e.getMessage());
         }
     }
 
@@ -624,7 +624,7 @@ public final class PnkImporter {
                     obj.optInt("profile_bin_bytes", 0),
                     obj.getInt("engine_baseline"));
         } catch (JSONException | IllegalArgumentException e) {
-            throw new PnkException("json", "Invalid install payload: " + e.getMessage());
+            throw new PnkException("json", "安装内容无效：" + e.getMessage());
         }
     }
 
@@ -639,7 +639,7 @@ public final class PnkImporter {
                     obj.getInt("rule_count"),
                     obj.getInt("option_count"));
         } catch (JSONException e) {
-            throw new PnkException("json", "Invalid compile payload: " + e.getMessage());
+            throw new PnkException("json", "编译内容无效：" + e.getMessage());
         }
     }
 
@@ -667,24 +667,24 @@ public final class PnkImporter {
                     obj.optBoolean("metadata_changed", false),
                     Collections.unmodifiableList(changes));
         } catch (JSONException | IllegalArgumentException e) {
-            throw new PnkException("json", "Invalid diff payload: " + e.getMessage());
+            throw new PnkException("json", "diff 内容无效：" + e.getMessage());
         }
     }
 
     private static JSONObject requireOkObject(String json) throws PnkException {
         if (json == null || json.trim().isEmpty()) {
-            throw new PnkException("empty", "Empty response from native kit engine");
+            throw new PnkException("empty", "原生套件引擎没有返回内容");
         }
         final JSONObject obj;
         try {
             obj = new JSONObject(json);
         } catch (JSONException e) {
-            throw new PnkException("json", "Malformed JSON from native kit engine: " + e.getMessage());
+            throw new PnkException("json", "原生套件引擎返回的 JSON 格式不对：" + e.getMessage());
         }
         if (obj.has("ok") && !obj.optBoolean("ok", false)) {
             throw new PnkException(
                     obj.optString("code", "native_error"),
-                    obj.optString("error", "Native kit operation failed"));
+                    obj.optString("error", "原生套件操作失败"));
         }
         return obj;
     }

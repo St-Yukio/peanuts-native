@@ -193,8 +193,8 @@ public final class CheckDue {
     }
 
     static String text(String name, long differ, long of) {
-        String what = differ > 0 && of > 0 ? String.format(Locale.ROOT, "%,d of its %,d shaders", differ, of) : "Some of its shaders";
-        return what + " came out different when made again from the start. " + name + " now uses the ones made from the start, so there is nothing to do.";
+        String what = differ > 0 && of > 0 ? String.format(Locale.ROOT, "它的 %,d 个着色器中有 %,d 个", of, differ) : "部分着色器";
+        return what + "从头重新生成后结果与原来不同。" + name + " 现在使用从头重新生成的那一份，无需再做任何处理。";
     }
 
     private static String text(String json, String key) {

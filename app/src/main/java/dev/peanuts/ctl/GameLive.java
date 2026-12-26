@@ -173,7 +173,7 @@ public final class GameLive {
         if (v == null || !live.capOffered(v)) {
             res.put("offered", capList(live, true));
             String why = v == null ? null : live.capWhy(v);   // the display's limit: the game has the cap, this screen cannot show it
-            String what = value.equals("own") ? "游戏自带" : value + " fps";
+            String what = value.equals("own") ? "游戏自带" : value + " 帧";
             throw new Request.Bad("not_offered", (why != null ? what + " 在此不可用。" + why : "该游戏不提供 " + what + "。") + "可用选项为 " + offeredText(live) + "。");
         }
         live.cap(v);

@@ -97,7 +97,7 @@ final class AdvancedSettings {
     static List<String> notes(Context c, String titleId, Set<String> protectedKeys, List<String[]> fromFiles) {
         List<String> out = new ArrayList<>();
         for (Map.Entry<String, String[]> e : active(c, titleId, protectedKeys).entrySet())
-            out.add("[adv] " + e.getKey() + "=" + AdvancedTable.redact(e.getKey(), e.getValue()[0]) + " (Advanced, " + e.getValue()[1] + ")");
+            out.add("[adv] " + e.getKey() + "=" + AdvancedTable.redact(e.getKey(), e.getValue()[0]) + "（高级，" + e.getValue()[1] + ")");
         for (String[] f : fromFiles) {   // {line, source}
             String n = AdvancedTable.note(f[0], f[1]);
             if (n != null) out.add(n);

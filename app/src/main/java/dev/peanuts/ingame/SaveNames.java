@@ -20,7 +20,7 @@ public final class SaveNames {
     /** "Today", "Yesterday", the weekday within a week, else the date */
     public static String day(LocalDate d, LocalDate today) {
         long ago = today.toEpochDay() - d.toEpochDay();
-        return ago == 0 ? "Today" : ago == 1 ? "Yesterday" : ago > 1 && ago < 7 ? d.format(DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH)) : d.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH));
+        return ago == 0 ? "今天" : ago == 1 ? "昨天" : ago > 1 && ago < 7 ? d.format(DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH)) : d.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH));
     }
 
     public static String time(LocalDateTime t) { return t.format(DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)); }
@@ -32,6 +32,6 @@ public final class SaveNames {
     }
 
     static String kind(String name) {
-        return name.contains("-guard") ? "Kept when the game saved" : name.contains("-before-restore") ? "Your save before you went back" : "Your own backup";
+        return name.contains("-guard") ? "游戏存档时保留" : name.contains("-before-restore") ? "回去之前的存档" : "你自己备份的存档";
     }
 }

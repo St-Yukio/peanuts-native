@@ -61,7 +61,7 @@ public final class Json {
         int[] at = {0, 0};   // the position, and how many arrays and objects are open
         Object v = parse(text, at);
         skip(text, at);
-        if (at[0] != text.length()) throw new IllegalArgumentException("JSON: text after the value at " + at[0]);
+        if (at[0] != text.length()) throw new IllegalArgumentException("JSON：值之后存在多余内容，位置 " + at[0]);
         return v;
     }
 
@@ -69,10 +69,10 @@ public final class Json {
 
     private static Object parse(String s, int[] at) {
         skip(s, at);
-        if (at[0] >= s.length()) throw new IllegalArgumentException("JSON: no value at " + at[0]);
+        if (at[0] >= s.length()) throw new IllegalArgumentException("JSON：位置 " + at[0] + " 没有值");
         char c = s.charAt(at[0]);
         if (c != '{' && c != '[') return parseValue(s, at, c);
-        if (++at[1] > MAX_DEPTH) throw new IllegalArgumentException("JSON: nested deeper than " + MAX_DEPTH + " at " + at[0]);   // not a StackOverflowError
+        if (++at[1] > MAX_DEPTH) throw new IllegalArgumentException("JSON：嵌套超过了 " + MAX_DEPTH + " 层（位置 " + at[0] + "）");   // not a StackOverflowError
         try { return parseValue(s, at, c); }
         finally { at[1]--; }
     }
@@ -87,7 +87,7 @@ public final class Json {
             if (at[0] < s.length() && s.charAt(at[0]) == '}') { at[0]++; return m; }
             while (true) {
                 skip(s, at);
-                if (at[0] >= s.length() || s.charAt(at[0]) != '"') throw new IllegalArgumentException("JSON: no key at " + at[0]);
+                if (at[0] >= s.length() || s.charAt(at[0]) != '"') throw new IllegalArgumentException("JSON：位置 " + at[0] + " 没有键");
                 String k = text(s, at);
                 skip(s, at);
                 expect(s, at, ':');
@@ -123,12 +123,12 @@ public final class Json {
             long x = Long.parseLong(n);
             return x == (int) x ? (Object) (int) x : (Object) x;
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("JSON: no value at " + from);
+            throw new IllegalArgumentException("JSON：位置 " + from + " 没有值");
         }
     }
 
     private static void expect(String s, int[] at, char c) {
-        if (at[0] >= s.length() || s.charAt(at[0]) != c) throw new IllegalArgumentException("JSON: '" + c + "' expected at " + at[0]);
+        if (at[0] >= s.length() || s.charAt(at[0]) != c) throw new IllegalArgumentException("JSON：应有字符 '" + c + "'，位置为 " + at[0]);
         at[0]++;
     }
 
@@ -136,11 +136,11 @@ public final class Json {
         StringBuilder b = new StringBuilder();
         at[0]++;   // the opening quote
         while (true) {
-            if (at[0] >= s.length()) throw new IllegalArgumentException("JSON: a string without its end");
+            if (at[0] >= s.length()) throw new IllegalArgumentException("JSON：字符串没有结束引号");
             char c = s.charAt(at[0]++);
             if (c == '"') return b.toString();
             if (c != '\\') { b.append(c); continue; }
-            if (at[0] >= s.length()) throw new IllegalArgumentException("JSON: a string without its end");
+            if (at[0] >= s.length()) throw new IllegalArgumentException("JSON：字符串没有结束引号");
             char e = s.charAt(at[0]++);
             switch (e) {
                 case 'n': b.append('\n'); break;
@@ -149,9 +149,9 @@ public final class Json {
                 case 'b': b.append('\b'); break;
                 case 'f': b.append('\f'); break;
                 case 'u':
-                    if (at[0] + 4 > s.length()) throw new IllegalArgumentException("JSON: a short \\u escape");
+                    if (at[0] + 4 > s.length()) throw new IllegalArgumentException("JSON：\\u 转义不完整");
                     try { b.append((char) Integer.parseInt(s.substring(at[0], at[0] + 4), 16)); }
-                    catch (NumberFormatException x) { throw new IllegalArgumentException("JSON: a bad \\u escape"); }
+                    catch (NumberFormatException x) { throw new IllegalArgumentException("JSON：\\u 转义无效"); }
                     at[0] += 4;
                     break;
                 default: b.append(e);   // \" \\ \/

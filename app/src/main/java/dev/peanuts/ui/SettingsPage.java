@@ -1009,7 +1009,7 @@ public final class SettingsPage {
      */
     static void adopt(View row, String title) {
         if (pane == null || owner == null || owner != row.getContext()) return;
-        SettingsSections.Place p = SettingsSections.place(title, "Library");
+        SettingsSections.Place p = SettingsSections.place(title, "游戏库");
         likeUpstream(row);
         places.put(row, new Explained(title, p));
         rowIcon(row);

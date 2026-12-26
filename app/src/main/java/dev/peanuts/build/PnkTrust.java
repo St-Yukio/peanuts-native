@@ -137,15 +137,15 @@ public final class PnkTrust {
             return null;
         }
         if (delegationsToml != null && delegationsToml.length > MAX_CACHE_BYTES) {
-            return fail(c, "Remote delegations.toml exceeds 4 MiB limit.");
+            return fail(c, "远程 delegations.toml 超过了 4 MiB 的上限。");
         }
         if (revocationsToml != null && revocationsToml.length > MAX_CACHE_BYTES) {
-            return fail(c, "Remote revocations.toml exceeds 4 MiB limit.");
+            return fail(c, "远程 revocations.toml 超过了 4 MiB 的上限。");
         }
         try {
             verifier.load();
         } catch (UnsatisfiedLinkError e) {
-            return fail(c, "Native trust verifier is unavailable: " + e.getMessage());
+            return fail(c, "原生信任校验器不可用：" + e.getMessage());
         }
 
         SharedPreferences p = Prefs.open(c, PREFS);
@@ -155,7 +155,7 @@ public final class PnkTrust {
         long nowMs = Math.max(System.currentTimeMillis(), prevUpdatedMs);
 
         if (rootKeys == null || rootKeys.length == 0) {
-            return fail(c, "Bundled root_keys.toml is missing.");
+            return fail(c, "安装包里的 root_keys.toml 缺失。");
         }
 
         byte[] prevCachedDel = readCached(c, "delegations.toml");
@@ -178,12 +178,12 @@ public final class PnkTrust {
         try {
             JSONObject o = new JSONObject(json);
             if (!o.optBoolean("ok", false)) {
-                return fail(c, o.optString("error", "Remote trust update was refused."));
+                return fail(c, o.optString("error", "远程信任更新被拒绝了。"));
             }
             long newDel = o.optLong("delegations_serial", 0L);
             long newRev = o.optLong("revocations_serial", 0L);
             if (newDel < prevDelegations || newRev < prevRevocations) {
-                return fail(c, "Remote trust serial rollback refused.");
+                return fail(c, "远程信任序号回退，已拒绝。");
             }
 
             if (delegationsToml != null) {
@@ -205,7 +205,7 @@ public final class PnkTrust {
                 ed.putString(KEY_ROOT_KEY_ID, rootId);
             }
             if (!ed.commit()) {
-                throw new IOException("Failed to persist trust preferences.");
+                throw new IOException("没能保存信任设置。");
             }
             done = true;
             lastError = null;
@@ -223,7 +223,7 @@ public final class PnkTrust {
                         prevRevocations);
             } catch (RuntimeException ignored) {
             }
-            return fail(c, "Failed to apply remote trust update: " + e.getMessage());
+            return fail(c, "没能应用远程信任更新：" + e.getMessage());
         }
     }
 

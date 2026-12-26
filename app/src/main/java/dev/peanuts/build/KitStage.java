@@ -5,11 +5,11 @@ package dev.peanuts.build;
  * kit is allowed to do: that is its signature.
  */
 public enum KitStage {
-    VERIFIED("Tested", "The game was built from this kit and played on Android."),
-    SUPPORTED("Played", "The game was played on Android, but only for a short time or before it had this kit."),
-    EXPERIMENTAL("实验性", "The game starts on Android. Nobody has played further than that yet."),
-    UNTESTED("Untested", "Nobody has told us of a run on Android yet."),
-    BROKEN("Does not run", "The game was tried on Android and does not run yet.");   // of one GPU and driver (KitRun), and of a game version when every report says so
+    VERIFIED("已测试", "游戏已用这个套件构建，并在 Android 上玩过。"),
+    SUPPORTED("玩过", "游戏在 Android 上玩过，但时间不长，或是在这个套件之前玩的。"),
+    EXPERIMENTAL("实验性", "游戏能在 Android 上启动，还没有人玩到更后面。"),
+    UNTESTED("未测试", "还没有人报告过它在 Android 上的运行情况。"),
+    BROKEN("不能运行", "在 Android 上试过，游戏目前还无法运行。");   // of one GPU and driver (KitRun), and of a game version when every report says so
 
     /** The word a player reads, and what it means */
     public final String word, words;

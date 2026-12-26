@@ -123,7 +123,7 @@ public final class FrontendFolder {
         if (PeanutsPrefs.frontendDir(c) == null) return null;
         if (problem != null) return problem;
         if (entries < 0) return null;
-        return entries == 1 ? "1 game" : entries + " games";
+        return entries == 1 ? "1 个游戏" : entries + " 款游戏";
     }
 
     // ---- The run ----
@@ -151,11 +151,11 @@ public final class FrontendFolder {
         File d = new File(dir);
         if (!Environment.isExternalStorageManager()) {
             needsAccess = true;
-            problem = "Waiting for All files access. Allow it, and the games are added.";
+            problem = "等待授予所有文件访问权限，允许后将自动添加游戏。";
             return;
         }
         needsAccess = false;
-        if (!d.isDirectory()) { problem = "The folder is not there. Pick it again, or another one."; return; }
+        if (!d.isDirectory()) { problem = "该文件夹不存在，请重新选择或换一个文件夹。"; return; }
         Map<String, Listed> games;
         try {
             games = listed(c);
@@ -191,7 +191,7 @@ public final class FrontendFolder {
             else failed++;
         }
         entries = have;
-        problem = failed == 0 ? null : "Could not add " + (failed == 1 ? "1 game" : failed + " games") + " to the folder. Check that it can be written to, or pick another one.";
+        problem = failed == 0 ? null : "未能将 " + failed + " 款游戏添加到该文件夹，请检查是否可写入或换一个文件夹。";
     }
 
     /** The folders turned off or swapped for another lose this app's entries; a folder that cannot be cleared yet waits for a later run */

@@ -29,7 +29,7 @@ public final class BuildReuse {
         public final long shaders, modules, files;
         Kept(long shaders, long modules, long files) { this.shaders = shaders; this.modules = modules; this.files = files; }
         public boolean any() { return shaders > 0 || modules > 0 || files > 0; }
-        @Override public String toString() { return shaders + " shaders, " + modules + " modules, " + files + " files"; }
+        @Override public String toString() { return shaders + " shaders, " + modules + " modules, " + files + " 文件"; }
     }
 
     /** The last run of a step's log, when this build wrote it: the text after its last "== " line; "" when it did not run in this build or cannot be read */
@@ -71,11 +71,11 @@ public final class BuildReuse {
     public static String text(Kept k, long seconds) {
         if (k == null || !k.any()) return "";
         java.util.List<String> parts = new java.util.ArrayList<>();
-        if (k.shaders > 0) parts.add(String.format(Locale.ROOT, "%,d shader%s", k.shaders, k.shaders == 1 ? "" : "s"));
-        if (k.modules > 0) parts.add(String.format(Locale.ROOT, "%,d part%s of the game's code", k.modules, k.modules == 1 ? "" : "s"));   // (not "modules": the player's words, UI-RULES 5)
-        if (k.files > 0) parts.add(String.format(Locale.ROOT, "%,d game file%s", k.files, k.files == 1 ? "" : "s"));
-        String list = parts.size() == 1 ? parts.get(0) : String.join(", ", parts.subList(0, parts.size() - 1)) + " and " + parts.get(parts.size() - 1);
+        if (k.shaders > 0) parts.add(String.format(Locale.ROOT, "%,d 个着色器", k.shaders));   // fork-i18n-ok: format words
+        if (k.modules > 0) parts.add(String.format(Locale.ROOT, "%,d 个游戏代码模块", k.modules));   // fork-i18n-ok: format words   // (not "modules": the player's words, UI-RULES 5)
+        if (k.files > 0) parts.add(String.format(Locale.ROOT, "%,d 个游戏文件", k.files));   // fork-i18n-ok: format words
+        String list = parts.size() == 1 ? parts.get(0) : String.join("、", parts.subList(0, parts.size() - 1)) + " 和 " + parts.get(parts.size() - 1);   // fork-i18n-ok: list join words
         String took = seconds >= 60 ? (seconds / 60) + " min " + (seconds % 60) + " s" : seconds + " s";
-        return " It took " + took + ", and " + list + " were kept from before.";
+        return " 用时 " + took + "，其中 " + list + " 复用了之前的构建结果。";
     }
 }

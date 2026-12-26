@@ -78,7 +78,7 @@ public final class Problem extends IOException {
 
     /** NO_SPACE, with how much is missing */
     static Problem space(long need, long free) {
-        return new Problem(Why.NO_SPACE, "本次更新需要 " + mb(need) + " 空闲空间，当前只有 " + mb(free) + "。请先腾出 " + mb(Math.max(1 << 20, need - free)) + "，然后继续。", need + " needed, " + free + " free");
+        return new Problem(Why.NO_SPACE, "本次更新需要 " + mb(need) + " 空闲空间，当前只有 " + mb(free) + "。请先腾出 " + mb(Math.max(1 << 20, need - free)) + "，然后继续。", need + " needed, " + free + " 可用空间");
     }
 
     /** BUSY, with the time GitHub allows the next request ("X-RateLimit-Reset" or "Retry-After", as Unix seconds; 0 when it did not say) */

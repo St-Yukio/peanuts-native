@@ -64,9 +64,9 @@ public final class LocalStart {
         File f = armedFile(c), tmp = new File(f.getPath() + ".tmp");
         try {
             File dir = f.getParentFile();
-            if (dir != null && !dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
+            if (dir != null && !dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建 " + dir);
             Files.write(tmp.toPath(), s.text().getBytes(StandardCharsets.UTF_8));
-            if (!tmp.renameTo(f)) throw new IOException("cannot write " + f);
+            if (!tmp.renameTo(f)) throw new IOException("无法写入 " + f);
             return true;
         } catch (IOException e) {
             Log.w(TAG, "not armed: " + e);
@@ -90,14 +90,14 @@ public final class LocalStart {
      * would show
      */
     public static String startForCtl(Context c, String titleId, String mode, String room) {
-        if (titleId == null || !titleId.matches("[0-9A-Fa-f]{16}")) return "Pick a game first.";
+        if (titleId == null || !titleId.matches("[0-9A-Fa-f]{16}")) return "请先选择一款游戏。";
         RoomCode.Endpoint to = null;
         if ("join".equals(mode)) {
             String error = RoomCode.joinError(room);
             if (error != null) return error;
             to = RoomCode.join(room);
         } else if (!"host".equals(mode)) {
-            return "Choose Host a room or Join a room.";
+            return "请选择「创建房间」或「加入房间」。";
         } else if (hostAddress(c) == null) {
             return NO_WIFI;
         }
@@ -105,8 +105,8 @@ public final class LocalStart {
     }
 
     /** No LAN address to host on (C8's reach sentence, said for the host) */
-    public static final String NO_WIFI = "Connect to a Wi-Fi network or turn on a phone's hotspot first. Others join you there.";
-    static final String NOT_ARMED = "The game was not started. Peanuts could not write to its own storage. Try again.";
+    public static final String NO_WIFI = "请先连接 Wi-Fi 或开启手机热点，其他设备将通过该网络加入你。";
+    static final String NOT_ARMED = "游戏未能启动：Peanuts 无法写入自身存储，请重试。";
 
     /** The device's LAN IPv4 others reach it at (LanAddress.of), null when there is none */
     public static RoomCode.Endpoint hostAddress(Context c) { return LanAddress.of(c); }
@@ -209,7 +209,7 @@ public final class LocalStart {
         if (ready) run = ArmedStart.host(titleId, SystemClock.elapsedRealtime());   // the host's lines (DM_COOP=auto): the node hosts and finds rooms
         if (run == null) return false;
         File game = new File(a.getIntent().getStringExtra("game")), pack = new File(a.getIntent().getStringExtra("pack"));
-        if (!ready) note.setText(a.getIntent().getStringExtra("name") + ": checking its mods…");
+        if (!ready) note.setText(a.getIntent().getStringExtra("name") + "，正在检查它的 Mod…");
         Runnable slow = () -> dev.peanuts.ui.Toasts.makeText(a, LocalText.CHECKING_MODS, Toast.LENGTH_LONG).show();   // the start screen covers the note
         android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
         ui.postDelayed(slow, 1500);

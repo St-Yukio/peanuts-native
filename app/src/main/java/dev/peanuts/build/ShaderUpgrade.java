@@ -47,7 +47,7 @@ public final class ShaderUpgrade {
     /** The tool's exit codes (vk_android_upgrade.py main), and the packer's answer when it cannot run one now */
     public static final int UPGRADED = 0, ERROR = 1, NO_PATH = 3, BUSY = -2;
     /** What the player reads while it runs (build-text-style.md) */
-    public static final String TEXT = "Updating the game's shaders for this app version";
+    public static final String TEXT = "正在为当前应用版本更新游戏着色器";
     /** The packer's message keys (PackService MSG_UPGRADE / MSG_UPGRADE_DONE) */
     public static final String KEY_TITLE = "title", KEY_PACK = "pack", KEY_LIBS = "libs", KEY_CODE = "code", KEY_LINE = "line", KEY_FROM = "from";
     /** Room asked beside the new library's size before it is written (as ShaderLibs.restamp) */
@@ -193,10 +193,10 @@ public final class ShaderUpgrade {
         if (!lib.isFile()) return "no " + lib.getName() + " written";
         Header h = header(lib);
         if (h == null) return lib + " is not a shader library";
-        if (!current.equals(h.vkChain)) return lib + " is of version " + h.vkChain + ", not " + current;
-        if (!titleId.equalsIgnoreCase(h.game)) return lib + " is of game " + h.game + ", not " + titleId;
-        if (abi != null && !abi.equals(h.abi)) return lib + " carries the ABI " + h.abi + ", not " + abi;
-        if (inputs != null && !inputs.equals(h.inputs)) return lib + " has the shader inputs " + h.inputs + ", not " + inputs;
+        if (!current.equals(h.vkChain)) return lib + " is of version " + h.vkChain + "，而非 " + current;
+        if (!titleId.equalsIgnoreCase(h.game)) return lib + " is of game " + h.game + "，而非 " + titleId;
+        if (abi != null && !abi.equals(h.abi)) return lib + " carries the ABI " + h.abi + "，而非 " + abi;
+        if (inputs != null && !inputs.equals(h.inputs)) return lib + " has the shader inputs " + h.inputs + "，而非 " + inputs;
         return null;
     }
 
@@ -317,8 +317,8 @@ public final class ShaderUpgrade {
 
     /** The progress text: TEXT, then the share done once the tool says it ("Updating the game's shaders for this app version, 37 %.") */
     public static String progressText(long[] p) {
-        if (p == null || p[1] <= 0) return TEXT + ".";
-        return String.format(Locale.ROOT, "%s, %d %%.", TEXT, Math.min(100, p[0] * 100 / p[1]));
+        if (p == null || p[1] <= 0) return TEXT + "。";
+        return String.format(Locale.ROOT, "%s，%d %%。", TEXT, Math.min(100, p[0] * 100 / p[1]));
     }
 
     /** Above this, the wait is told as a minute, not seconds (the file is written whole) */
@@ -329,8 +329,8 @@ public final class ShaderUpgrade {
      * small one is "usually" seconds), then what follows when play (Play: the game starts; the game page's Update shaders: nothing more to say)
      */
     public static String waitText(long bytes, boolean play) {
-        String t = bytes > BIG ? "This can take a minute." : "This usually takes a few seconds.";
-        return play ? t + " Then the game starts." : t;
+        String t = bytes > BIG ? "这可能需要大约一分钟。" : "这通常只需几秒钟。";
+        return play ? t + "之后游戏即会启动。" : t;
     }
 
     /** Writes the marker naming id beside shaders/v-&lt;version&gt;/dmsh_vk.lib of a pack (CheckDue.markUnchecked) → the marker written, null when none was */

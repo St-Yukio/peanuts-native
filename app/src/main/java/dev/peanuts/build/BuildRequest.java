@@ -45,8 +45,8 @@ public final class BuildRequest {
     String dlcInputError() {
         for (File f : dlcs) {
             if (f != null && !isDlcFile(f))
-                return "Invalid DLC file: " + f.getName()
-                        + ". Remove it from the added DLC list and choose an NSP, NSZ, XCI or XCZ file.";
+                return "无效的 DLC 文件：" + f.getName()
+                        + "。请从已添加的 DLC 列表中移除它，并选择 NSP、NSZ、XCI 或 XCZ 文件。";
         }
         return null;
     }
@@ -85,8 +85,7 @@ public final class BuildRequest {
         List<File> l = leftOut();
         if (l.isEmpty()) return "";
         boolean upd = update != null && l.contains(update), dlc = l.size() > (upd ? 1 : 0);
-        return " " + (upd && dlc ? "Its update and DLC files" : upd ? "Its update file" : "Its DLC files") + " beside it were not taken in: a game built from a dump"
-                + " folder has only what the folder holds. To play with them, build the game from its NSP or XCI together with them.";
+        return " " + (upd && dlc ? "它的更新和 DLC 文件" : upd ? "它的更新文件" : "它的 DLC 文件") + "放在它旁边，没有被带进来：以转储文件夹构建的游戏只有文件夹里自带的内容。要连同它们一起玩，请改用游戏的 NSP 或 XCI，连同这些文件一起重新构建。";
     }
 
     /** Whether base needs the importer (an NSP/XCI); a .nup or a dump folder passes through */

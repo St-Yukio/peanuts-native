@@ -54,7 +54,7 @@ public final class PackImport {
     /** A failure: the plain refusal, or, when the old pack was left aside, the sentence that says so */
     static Refused failed(FirstImport.Game g, String why, String detail) {
         if (!aside(g.target)) return new Refused(why, detail);
-        return new Refused(FirstImport.swapFailed(g), "Kept as: " + g.target.getPath() + ".replaced\n" + detail, false);
+        return new Refused(FirstImport.swapFailed(g), "保留为：" + g.target.getPath() + ".replaced\n" + detail, false);
     }
 
     /** The pack is in: whether the game got its list entry, what the player reads, the details */
@@ -86,14 +86,14 @@ public final class PackImport {
             return run0(c, g, source, titles);
         } catch (ReflectiveOperationException | RuntimeException e) {
             Log.w(TAG, "import pack: " + g.titleId + " from " + source + ": " + e, e);
-            throw failed(g, "The pack could not be imported: the app ran into an error (see Details)", "Pack folder: " + g.target + "\n" + e);
+            throw failed(g, "游戏包无法导入：应用遇到了错误（见详情）", "游戏包文件夹：" + g.target + "\n" + e);
         } finally {
             give(g.titleId);
         }
     }
 
     private static Done run0(Context c, FirstImport.Game g, File source, Titles titles) throws Refused, ReflectiveOperationException {
-        String where = "Pack folder: " + g.target;
+        String where = "游戏包文件夹：" + g.target;
         try {
             before(c, g, where);
             String id = Upstream.titleOf(source);
@@ -135,12 +135,12 @@ public final class PackImport {
         if (g.buildFile != null) {   // this game's own job: the next Build resumes it whatever pack folder it writes to (dev.peanuts.build.Prepare, step 2)
             File work = Upstream.workOf(g.buildFile, g.titleId), jf = Upstream.jobFileOf(work);
             String[] j = jf.isFile() ? job(jf) : null;
-            if (j != null && !"done".equals(j[0]) && !j[0].isEmpty()) throw new Refused(FirstImport.stoppedBuild(g, "running".equals(j[0])), "Working files: " + work + "\n" + where);
+            if (j != null && !"done".equals(j[0]) && !j[0].isEmpty()) throw new Refused(FirstImport.stoppedBuild(g, "running".equals(j[0])), "工作文件夹：" + work + "\n" + where);
         }
         File remembered = Upstream.rememberedJob(c);   // Home's Prepare card: a job of any game that writes to this pack folder (upstream's import asks the same)
         String[] j = remembered != null && remembered.isFile() ? job(remembered) : null;
         if (j != null && !"done".equals(j[0]) && Upstream.samePath(j[1], g.target.getPath()))
-            throw new Refused(FirstImport.stoppedBuild(g, "running".equals(j[0])), "Working files: " + remembered.getParentFile().getParentFile() + "\n" + where);
+            throw new Refused(FirstImport.stoppedBuild(g, "running".equals(j[0])), "工作文件夹：" + remembered.getParentFile().getParentFile() + "\n" + where);
     }
 
     /** A job file's {state, pack}, null when it is not one of this app's format (it then writes nothing) */
@@ -153,7 +153,7 @@ public final class PackImport {
         String version = Upstream.packVersion(pack);
         if (g.file == null) {
             String bad = FirstImport.versionProblem(g, version);
-            if (bad != null) throw new Refused(bad, "The pack's version: " + version + "\n" + where);
+            if (bad != null) throw new Refused(bad, "游戏包的版本：" + version + "\n" + where);
             return;
         }
         String[] r = Upstream.buildCheck(pack, g.file);   // {kind, message, detail}
@@ -171,7 +171,7 @@ public final class PackImport {
             if (picked != null && !Upstream.samePath(picked, g.target.getPath())) {
                 Upstream.forgetPickedPack(c, g.titleId);   // Folders.packFor takes a picked folder first: Build would not use the imported pack
                 if (picked.equals(Upstream.lastPackFolder(c))) Upstream.forgetLastPackFolder(c);
-                detail += "\nThe pack folder picked before (" + picked + ") is kept as it was; the game now uses this one.";
+                detail += "\n之前选择的游戏包文件夹（" + picked + "）保持原样；游戏现在使用这一个。";
             }
             String lp = Upstream.libraryProblem(g.target, g.titleId);
             boolean older = lp != null && Upstream.olderLibrary(g.target, g.titleId);

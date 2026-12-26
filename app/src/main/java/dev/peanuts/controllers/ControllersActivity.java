@@ -415,7 +415,7 @@ public final class ControllersActivity extends Activity implements InputManager.
         col.setGravity(Gravity.CENTER_HORIZONTAL);
         int p = PUi.dp(c, 16);
         col.setPadding(p, p, p, p);
-        col.addView(PUi.text(c, "Player " + (player + 1) + (d == null ? "" : ": " + name(d)), 13, R.color.pn_text_2, 700), PUi.fill());
+        col.addView(PUi.text(c, "玩家 " + (player + 1) + (d == null ? "" : ": " + name(d)), 13, R.color.pn_text_2, 700), PUi.fill());
         col.addView(padView(c, d), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         col.addView(hint(c, line), PUi.fill());
         return col;
@@ -898,7 +898,7 @@ public final class ControllersActivity extends Activity implements InputManager.
     private String leave(InputDevice d) {
         int layout = PadPrefs.get(this, d).layout;
         String kind = PadView.kind(PadPrefs.kind(d));
-        return PadSetup.partName("plus", layout, kind) + " and " + PadSetup.partName("minus", layout, kind);
+        return PadSetup.partName("plus", layout, kind) + " 和 " + PadSetup.partName("minus", layout, kind);
     }
 
     /** What the press is called on this controller; a key the drawing has no place for still answers */
@@ -950,7 +950,7 @@ public final class ControllersActivity extends Activity implements InputManager.
         }
         PUi.add(content, PUi.small(this, "这个点就是你此刻的摇杆。松手后，黄圈应该刚好能把点圈住。圈大一些能压住漂移，圈小一些反应更快。范围："
                 + "到不了最边上的摇杆，调小范围就能用更小的幅度达到满舵。"), 12);
-        second(c -> testHalf(c, d, "Press anything to test it. What you press lights up."));
+        second(c -> testHalf(c, d, "随便按一个键试试，按下的键会亮起。"));
     }
 
     /** A switch of the right stick's card: one axis turned over for games (the circle above keeps showing the stick as it is) */

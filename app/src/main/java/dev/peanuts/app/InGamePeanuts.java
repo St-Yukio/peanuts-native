@@ -102,12 +102,12 @@ final class InGamePeanuts {
     private static String settings(Activity a, String id) {
         StringBuilder s = new StringBuilder();
         int cap = caps == null ? -1 : caps.current();
-        if (cap == 0) s.append("the game's own frame rate"); else if (cap > 0) s.append(cap).append(" fps limit");
+        if (cap == 0) s.append("游戏自带帧率"); else if (cap > 0) s.append(cap).append(" 帧上限");
         int p = Power.profile(a), g = Power.goal();
         if (p >= 0) s.append(s.length() > 0 ? ", " : "").append(Power.NAMES[p]);
-        if (g > 0) s.append(s.length() > 0 ? ", " : "").append("play for ").append(dev.peanuts.ui.GameStats.duration(g));
-        if (ShaderWatch.on(a, id)) s.append(s.length() > 0 ? ", " : "").append("learning shaders");
-        if (SaveGuard.on(a, id)) s.append(s.length() > 0 ? ", " : "").append("save timeline");
+        if (g > 0) s.append(s.length() > 0 ? ", " : "").append("打算玩 ").append(dev.peanuts.ui.GameStats.duration(g));
+        if (ShaderWatch.on(a, id)) s.append(s.length() > 0 ? ", " : "").append("学习着色器");
+        if (SaveGuard.on(a, id)) s.append(s.length() > 0 ? ", " : "").append("存档时间线");
         return s.toString();
     }
 

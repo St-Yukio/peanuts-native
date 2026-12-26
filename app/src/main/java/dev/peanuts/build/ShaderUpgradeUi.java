@@ -84,7 +84,7 @@ public final class ShaderUpgradeUi {
         bar.setIndeterminate(true);
         bar.setMax(1000);
         box.group(bar);
-        AlertDialog wait = PUi.sheet(a, "Updating shaders", box).setCancelable(false).create();
+        AlertDialog wait = PUi.sheet(a, "正在更新着色器", box).setCancelable(false).create();
 
         Runnable[] resume = {then};
         ServiceConnection[] conn = new ServiceConnection[1];
@@ -142,7 +142,7 @@ public final class ShaderUpgradeUi {
         Runnable poll = new Runnable() {
             @Override public void run() {
                 if (ended.get()) return;
-                if (System.currentTimeMillis() - t0 > WAIT_MS) { end.accept(ShaderUpgrade.BUSY, new String[] {"", "no answer within " + WAIT_MS / 1000 + " s"}); return; }
+                if (System.currentTimeMillis() - t0 > WAIT_MS) { end.accept(ShaderUpgrade.BUSY, new String[] {"", "no answer within " + WAIT_MS / 1000 + " 秒"}); return; }
                 long[] p = ShaderUpgrade.progress(ShaderUpgrade.read(log));
                 if (p != null && p[1] > 0 && log.lastModified() >= t0 - 1000) {
                     bar.setIndeterminate(false);

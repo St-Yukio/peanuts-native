@@ -83,7 +83,7 @@ final class NupIcon {
         File tmp = File.createTempFile("." + to.getName() + ".", ".tmp", dir);
         try {
             Files.write(tmp.toPath(), b);
-            if (!tmp.renameTo(to)) throw new IOException("无法重命名 " + tmp.getName() + " to " + to.getName());
+            if (!tmp.renameTo(to)) throw new IOException("无法重命名 " + tmp.getName() + " 至 " + to.getName());
             tmp = null;
             return true;
         } finally {

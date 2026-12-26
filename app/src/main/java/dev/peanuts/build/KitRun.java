@@ -61,18 +61,18 @@ public final class KitRun {
     public static String driverWord(String driver) {
         switch (driver) {
             case "turnip": return "Turnip";
-            case "qualcomm": return "Qualcomm's driver";
+            case "qualcomm": return "Qualcomm 自带驱动";
             case "panvk": return "PanVK";
-            case "arm": return "Arm's driver";
-            case "samsung": return "Samsung's driver";
+            case "arm": return "Arm 自带驱动";
+            case "samsung": return "Samsung 自带驱动";
             case "radv": return "RADV";
-            case "imagination": return "Imagination's driver";
+            case "imagination": return "Imagination 自带驱动";
             default: return "";
         }
     }
 
     /** "Adreno 740 with Turnip" */
-    public String where() { String d = driverWord(driver); return d.isEmpty() ? gpu : gpu + " with " + d; }
+    public String where() { String d = driverWord(driver); return d.isEmpty() ? gpu : gpu + "（" + d + "）"; }
 
     /** The runs family by family, each best first; the phone's own family comes first, and in it the phone's own GPU */
     public static List<List<KitRun>> families(List<KitRun> runs, Phone me) {
@@ -117,12 +117,12 @@ public final class KitRun {
 
         /** The few words of a kit's row */
         public String words() {
-            if (instead != null) return "Needs " + driverWord(instead.driver);
+            if (instead != null) return "需要 " + driverWord(instead.driver);
             switch (scope) {
-                case SAME: return stage.word + " on your GPU";
-                case FAMILY: return stage.word + " on " + run.family();
-                case OTHER_DRIVER: { String d = driverWord(run.driver); return stage.word + (d.isEmpty() ? " with another driver" : " with " + d); }
-                case OTHER_GPU: return stage.word + " on " + run.family();
+                case SAME: return stage.word + "（与你的设备相同）";
+                case FAMILY: return stage.word + "，" + run.family();
+                case OTHER_DRIVER: { String d = driverWord(run.driver); return stage.word + (d.isEmpty() ? "，另一个驱动" : "，" + d); }
+                case OTHER_GPU: return stage.word + "，" + run.family();
                 default: return stage.word;
             }
         }

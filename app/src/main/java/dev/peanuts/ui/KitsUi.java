@@ -258,7 +258,7 @@ final class KitsUi {
         int updates = 0, signed = 0;
         if (snap != null) for (PnkFeedClient.FeedEntry e : snap.entries)
             if (e.hasUpdate && (GameSheet.titleOf(e.titleId) != null || cachedMine.contains(e.titleId))) { if (e.fromFile) signed++; else updates++; }
-        String s = updates == 0 ? "" : updates == 1 ? "1 update" : updates + " updates";
+        String s = updates == 0 ? "" : updates == 1 ? "1 个更新" : updates + " 个更新";
         if (signed > 0) s += (s.isEmpty() ? "" : "，以及 ") + (signed == 1 ? "1 个用于你自己文件的已签名套件" : signed + " 个用于你自己文件的已签名套件");
         if (!s.isEmpty()) return s;
         return PnkFeedClient.feedAllowed(a) ? "构建游戏所需的内容，已是最新" : "构建游戏所需的内容。不会查找新的";
@@ -468,7 +468,7 @@ final class KitsUi {
         if (a == null || entry == null) return;
         PnkFeedClient.KitVersion v = entry.newest();
         if (!entry.compatible || v == null) {
-            new Sheet(a).setTitle("Newer app required")
+            new Sheet(a).setTitle("需要更新版本的应用")
                     .setMessage(pnkImpactDetail(entry))
                     .setPositiveButton("确定", null)
                     .show();
@@ -758,8 +758,8 @@ final class KitsUi {
         Icons.tile((TextView) remove.view.getChildAt(0), "close");
         remove.view.setVisibility(games.isEmpty() ? View.GONE : View.VISIBLE);
         remove.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> new Sheet(a).setTitle("移除未签名套件？")
-                .setMessage("Games that build with one take their signed kit again. A game only an unsigned kit adds is no longer listed from the next start. Builds stay.")
-                .setPositiveButton("Remove", (d, w) -> { Kits.removeUnsigned(a); remove.view.setVisibility(View.GONE); changed.run(); Library.kitsChanged(); })
+                .setMessage("用未签名套件构建的游戏会重新改用已签名套件。仅由未签名套件带来的游戏，从下次启动起不再列出。已构建的版本保留。")
+                .setPositiveButton("移除", (d, w) -> { Kits.removeUnsigned(a); remove.view.setVisibility(View.GONE); changed.run(); Library.kitsChanged(); })
                 .setNegativeButton("取消", null).show()));
         wrap.row(remove.view);
         boolean[] quiet = {false};
@@ -770,8 +770,7 @@ final class KitsUi {
                 Kits.allowUnsigned(a, false);
                 if (!Kits.unsignedGames(a).isEmpty())
                     new Sheet(a).setTitle("未签名构建套件已关闭")
-                            .setMessage("The unsigned kits stay on this phone, unused. Games that built with one need a signed kit: rebuild them. A game only an unsigned kit "
-                                    + "adds is not supported from the next start of the app.").setPositiveButton("确定", null).show();
+                            .setMessage("未签名套件仍留在本机但不使用。用它构建过的游戏需要已签名套件：请重新构建。仅由未签名套件带来的游戏，从下次启动起不再列出。").setPositiveButton("确定", null).show();
                 changed.run();
                 Library.kitsChanged();
                 return;

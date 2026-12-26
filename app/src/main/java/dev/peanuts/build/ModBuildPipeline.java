@@ -45,7 +45,7 @@ public final class ModBuildPipeline {
             Log.w(TAG, "ModBuildService start: " + e);
             LISTENERS.remove(id);
             running = 0;
-            if (l != null) MAIN.post(() -> l.done(false, "Android did not let the build with mods start. Try again.", BuildListener.OTHER));
+            if (l != null) MAIN.post(() -> l.done(false, "Android 阻止了含 Mod 构建启动，请重试。", BuildListener.OTHER));
             return 0;
         }
         return id;
@@ -65,14 +65,14 @@ public final class ModBuildPipeline {
     }
 
     private static String check(ModBuildRequest r) {
-        if (r == null) return "Nothing to build.";
-        if (r.titleId == null || !r.titleId.matches("[0-9A-Fa-f]{16}")) return "The app cannot tell which game this is. Rescan your games, then try again.";
-        if (r.dump == null || !r.dump.exists()) return "The game files are missing. Build the game without mods first.";
-        if (r.normalPack == null || !new File(r.normalPack, "pack.tsv").isFile()) return "The game is not built yet. Build it without mods first, then Build with mods.";
-        if (r.variantId == null || r.variantId.isEmpty()) return "No mods are enabled that need a build.";
+        if (r == null) return "没有可构建的内容。";
+        if (r.titleId == null || !r.titleId.matches("[0-9A-Fa-f]{16}")) return "无法识别该游戏，请重新扫描游戏库后重试。";
+        if (r.dump == null || !r.dump.exists()) return "缺少游戏文件，请先构建不含 Mod 的原版游戏。";
+        if (r.normalPack == null || !new File(r.normalPack, "pack.tsv").isFile()) return "游戏尚未构建，请先构建原版，再构建含 Mod 版本。";
+        if (r.variantId == null || r.variantId.isEmpty()) return "当前未启用需要构建的 Mod。";
         // without them the job is a build of the game itself: into the variant's folder, and remembered as the game's own job (PackService keeps a job with
         // mod arguments out of Job.remember, and only such a job)
-        if (r.modArgs == null || r.modArgs.isEmpty()) return "The mods that are on change nothing a build can use.";
+        if (r.modArgs == null || r.modArgs.isEmpty()) return "当前启用的 Mod 无需重新构建代码。";
         return null;
     }
 

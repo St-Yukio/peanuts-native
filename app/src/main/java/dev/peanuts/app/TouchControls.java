@@ -799,7 +799,7 @@ final class TouchControls extends View implements dev.peanuts.companion.ArrangeS
         try { return ControlsDoc.read(s); }
         catch (IllegalArgumentException e) {
             if (!all) {
-                note("on-screen controls: the saved layout " + key + " cannot be read (" + e.getMessage() + "): the layout for all games is used");
+                note("on-screen controls: the saved layout " + key + " 无法读取 (" + e.getMessage() + "): the layout for all games is used");
                 return null;
             }
             unreadable = true;

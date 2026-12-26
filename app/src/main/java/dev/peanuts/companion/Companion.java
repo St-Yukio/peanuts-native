@@ -647,11 +647,11 @@ public final class Companion {
 
     /** Why the in-game menu's Companion row cannot open the page now, for the row to show; null: it can ({@link #openHere}) */
     public static String notHere(Activity game) {
-        if (game != decidingGame || stopped || away || game.isFinishing()) return "Not now";
-        if (shown != null) return "On the TV";   // Companion on a TV
-        if (CompanionBeside.on()) return "Beside the game";
-        if (screenUp && screenPage) return "On the device's screen";   // the game is on the TV
-        if (!allowed) return Bridge.rtStateSafe() == Bridge.RT_PENDING ? "Still loading" : "Did not load";
+        if (game != decidingGame || stopped || away || game.isFinishing()) return "暂不";
+        if (shown != null) return "在电视上";   // Companion on a TV
+        if (CompanionBeside.on()) return "在游戏旁边";
+        if (screenUp && screenPage) return "在本机屏幕上";   // the game is on the TV
+        if (!allowed) return Bridge.rtStateSafe() == Bridge.RT_PENDING ? "仍在加载" : "未加载";
         return null;
     }
 

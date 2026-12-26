@@ -126,7 +126,7 @@ final class GameCatalog {
     /** "4.0.0 or 4.0.1", "1.2.0, 1.2.1 or 1.3.0" */
     static String or(List<String> versions) {
         if (versions.size() <= 1) return versions.isEmpty() ? "" : versions.get(0);
-        return String.join(", ", versions.subList(0, versions.size() - 1)) + " or " + versions.get(versions.size() - 1);
+        return String.join(", ", versions.subList(0, versions.size() - 1)) + " 或 " + versions.get(versions.size() - 1);
     }
 
     // ---- The player's own copy (the library's scan) ----
@@ -185,7 +185,7 @@ final class GameCatalog {
             String[] c = row.split("\\|");
             if (c.length < 3 || !c[1].trim().equals("ram_gib")) continue;
             String gb = c[2].trim();
-            return c[0].trim().equals("required") ? "Needs " + gb + " GB of memory" : "Runs best with " + gb + " GB of memory or more";
+            return c[0].trim().equals("required") ? "需要 " + gb + " GB 内存" : "建议 " + gb + " GB 及以上内存以获得更佳体验";
         }
         return null;
     }

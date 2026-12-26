@@ -68,11 +68,11 @@ final class SaveBack {
     /** Starts the game again on this backup; what stands in the way, null when it is on its way */
     static String go(Activity a, String name) {
         File save = GameActivity.runSave();
-        if (save == null) return "This game has no save open.";
-        if (InGamePanel.backingUp || SaveStore.pending(save)) return "The game is saving right now. Try again in a moment.";
+        if (save == null) return "此游戏没有打开的存档。";
+        if (InGamePanel.backingUp || SaveStore.pending(save)) return "游戏正在保存，请稍后再试。";
         File from = new File(SaveUi.target(a, InGamePanel.game(a)), name), to = request(a), tmp = new File(to.getPath() + ".tmp");
         String why = SaveStore.refuseSource(from, save);
-        if (why != null || !from.isDirectory()) return "This save is not there any more.";
+        if (why != null || !from.isDirectory()) return "这份存档已经不在了。";
         try {
             Files.write(tmp.toPath(), String.join("\n", from.getAbsolutePath(), save.getAbsolutePath(), String.valueOf(System.currentTimeMillis())).getBytes(StandardCharsets.UTF_8));
             if (!tmp.renameTo(to)) throw new IOException("not renamed");
@@ -96,16 +96,16 @@ final class SaveBack {
         long age;
         try { age = r.length == 3 ? System.currentTimeMillis() - Long.parseLong(r[2]) : -1; } catch (NumberFormatException e) { age = -1; }
         if (age < 0 || !SaveStore.same(new File(r[1]), save)) return null;
-        if (age > FRESH_MS) return "Your save is as it was: the start took too long to go back. Pick the save again.";   // a notice before the start was left open
+        if (age > FRESH_MS) return "你的存档保持原样：从提出到启动隔得太久，没能回到那份存档。请重新选择存档。";   // a notice before the start was left open
         File from = new File(r[0]);
         try {
             SaveStore.Restored x = SaveStore.restore(from, save, from.getParentFile(), SaveUi.stamp());
             Native.note("save timeline: back at " + from.getName() + " (" + x.now.files + " files)" + (x.before != null ? ", the save before is " + x.before.name : ""));
             java.time.LocalDateTime t = dev.peanuts.ingame.SaveNames.at(from.getName());
-            return "You are back at your save" + (t == null ? "" : " of " + dev.peanuts.ingame.SaveNames.time(t)) + ". The one before is in the Save timeline.";
+            return "已回到你的存档" + (t == null ? "" : "（" + dev.peanuts.ingame.SaveNames.time(t) + "）") + "。之前的存档在「存档时间线」里。";
         } catch (IOException | RuntimeException e) {
             Native.note("[RED] [peanuts] save timeline: not restored: " + e.getMessage());
-            return "Your save is as it was. That one could not be brought back.";
+            return "你的存档保持原样，那份存档没能恢复。";
         }
     }
 }

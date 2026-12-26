@@ -276,7 +276,7 @@ final class Recommend {
     static String changedLine(int n) { return n <= 0 ? null : "You changed " + n + " of these."; }
 
     /** A row's tag: "Changed" (warning tint) where the player's value is not the recommended one, else "Recommended" (the value is the recommended one); none without a recommendation */
-    static String tag(State st) { return st == null || st.recommended == null ? null : st.changed() ? "Changed" : "Recommended"; }
+    static String tag(State st) { return st == null || st.recommended == null ? null : st.changed() ? "已修改" : "推荐"; }
 
     /** Where a value comes from, for the log: the player's own for this game, the recommendation, or the default (Settings or built-in) */
     static String source(boolean own, String recommended) { return own ? "yours" : recommended != null ? "recommended" : "default"; }

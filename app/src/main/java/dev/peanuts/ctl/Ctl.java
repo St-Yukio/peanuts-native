@@ -88,7 +88,7 @@ public final class Ctl {
             Pending p;
             while ((p = QUEUE.poll()) != null) {
                 if (p.res.ok != null) continue;   // timed out meanwhile
-                if (a.isFinishing() || a.isDestroyed()) { done(p.res.fail("needs_ui", "The launcher's screen went away before the command ran.")); continue; }
+                if (a.isFinishing() || a.isDestroyed()) { done(p.res.fail("needs_ui", "命令运行前，启动器的屏幕已消失。")); continue; }
                 onScreen(a, p.r, p.res);
             }
         });
@@ -381,7 +381,7 @@ public final class Ctl {
     private static void stopGame(Result res) throws Request.Bad {
         int pid = gamePid();
         if (pid < 0) {
-            if (GameReturn.processAlive(app, ":game", -1)) throw new Request.Bad("no_record", "A game process runs but its run record does not name it, so it is not ended from here. Stop it in the game's own panel.");
+            if (GameReturn.processAlive(app, ":game", -1)) throw new Request.Bad("no_record", "有游戏进程正在运行，但运行记录中没有它的名称，因此无法从这里结束它。请在游戏自身的面板中停止。");
             throw new Request.Bad("not_running", "No game runs.");
         }
         Intent i = new Intent(GameLive.ACTION).setPackage(app.getPackageName()).addFlags(Intent.FLAG_RECEIVER_FOREGROUND).putExtra("do", GameLive.STOP);

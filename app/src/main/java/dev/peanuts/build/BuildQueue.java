@@ -162,7 +162,7 @@ public final class BuildQueue {
     /** "2 of 5", "" for an item of an earlier batch or a batch of one */
     public synchronized String placeText(Item it) {
         int p = place(it), t = total();
-        return p == 0 || t <= 1 ? "" : p + " of " + t;
+        return p == 0 || t <= 1 ? "" : p + " / 共 " + t;
     }
 
     /** The batch's end, in one sentence or two: how many are ready, which stopped and why (the first line of each message) */

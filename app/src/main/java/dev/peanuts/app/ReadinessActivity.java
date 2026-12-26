@@ -109,7 +109,7 @@ public final class ReadinessActivity extends Activity {
     private void run() {
         if (running) return;
         running = true;
-        verdict.setText("Checking…");
+        verdict.setText("正在检查…");
         summary.setText("");
         setMark(-1);
         Context app = getApplicationContext();
@@ -358,7 +358,7 @@ public final class ReadinessActivity extends Activity {
         List<String> rows = new ArrayList<>();
         for (Map.Entry<String, String[]> e : AdvancedSettings.active(c, titleId, null).entrySet()) {
             if (gameOnly && !"game".equals(e.getValue()[1])) continue;
-            rows.add(e.getKey() + "=" + AdvancedTable.redact(e.getKey(), e.getValue()[0]) + " (Advanced, " + e.getValue()[1] + ")");
+            rows.add(e.getKey() + "=" + AdvancedTable.redact(e.getKey(), e.getValue()[0]) + "（高级，" + e.getValue()[1] + ")");
         }
         if (gameOnly && rows.isEmpty()) return "";   // "none" is said once, by the first block
         s.append("-- 相对默认值有改动的设置").append(titleId == null ? " （所有游戏）" : " （此游戏）");

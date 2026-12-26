@@ -222,7 +222,7 @@ final class ShaderLibs {
         byte[] buf = new byte[1 << 20];
         try (InputStream in = new FileInputStream(src); FileOutputStream out = new FileOutputStream(dst)) {
             byte[] h = new byte[128];
-            for (int got = 0, n; got < h.length; got += n) if ((n = in.read(h, got, h.length - got)) < 0) throw new IOException("short library");
+            for (int got = 0, n; got < h.length; got += n) if ((n = in.read(h, got, h.length - got)) < 0) throw new IOException("着色器库文件过短");
             java.util.Arrays.fill(h, STAMP_VERSION_AT, STAMP_VERSION_AT + STAMP_VERSION_LEN, (byte) 0);
             byte[] v = version.getBytes(StandardCharsets.US_ASCII);
             System.arraycopy(v, 0, h, STAMP_VERSION_AT, Math.min(v.length, STAMP_VERSION_LEN));
@@ -252,15 +252,15 @@ final class ShaderLibs {
     }
 
     /** What a time says while the count of shaders is not known: 0 is Profile.shaderTotal of a game a .pnk kit adds (PnkStore.overlayIndex), not a game without shaders */
-    private static final String UNKNOWN_MINUTES = "a few minutes to over half an hour";
+    private static final String UNKNOWN_MINUTES = "几分钟到半个多小时";
 
     /** The shaders a Prepare makes, for a sentence: "22,852 shaders", or "the game's shaders" while the count is not known (0) */
-    static String countText(Locale l, int n) { return n > 0 ? String.format(l, "%,d shaders", n) : "the game's shaders"; }
+    static String countText(Locale l, int n) { return n > 0 ? String.format(l, "%,d 个着色器", n) : "游戏的着色器"; }
 
     static String minutesText(int n) {
         if (n <= 0) return UNKNOWN_MINUTES;
         int[] m = minutes(n);
-        return String.format(Locale.ROOT, "about %d-%d minutes", m[0], m[1]);
+        return String.format(Locale.ROOT, "约 %d-%d 分钟", m[0], m[1]);
     }
 
     /**
@@ -270,7 +270,7 @@ final class ShaderLibs {
     static String jobMinutesText(int n) {
         if (n <= 0) return UNKNOWN_MINUTES;
         int[] m = minutes(n);
-        return String.format(Locale.ROOT, "about %d-%d minutes", m[0] + 2, m[1] + 5);
+        return String.format(Locale.ROOT, "约 %d-%d 分钟", m[0] + 2, m[1] + 5);
     }
 
     /** The profile's selected shader set: its file in games/&lt;title ID&gt;/ (rows "key&lt;TAB&gt;stage"; peanuts-docs/development/android/SHADERS.md "Selected shaders") */

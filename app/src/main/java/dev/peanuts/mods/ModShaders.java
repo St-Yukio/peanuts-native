@@ -66,16 +66,16 @@ public final class ModShaders {
             else if (m.group(2) != null) { done = Long.parseLong(m.group(2)); total = Long.parseLong(m.group(3)); build = false; }
             else { done = Long.parseLong(m.group(4)); total = Long.parseLong(m.group(5)); build = true; }
         }
-        if (mod == null) return "Getting ready.";
-        if (done < 0 || total <= 0) return mod + ": finding its shaders.";
+        if (mod == null) return "正在准备…";
+        if (done < 0 || total <= 0) return mod + "：正在查找着色器…";
         int pct = (int) Math.min(100, done * 100 / total);
-        return build ? String.format(Locale.ROOT, "%s: translating its new shaders, %,d of them, %d %%.", mod, total, pct)
-                : String.format(Locale.ROOT, "%s: finding its shaders, %d %%.", mod, pct);
+        return build ? String.format(Locale.ROOT, "%s：正在转译新着色器（共 %,d 个），%d%%", mod, total, pct)   // fork-i18n-ok: format words
+                : String.format(Locale.ROOT, "%s：正在查找着色器，%d%%", mod, pct);   // fork-i18n-ok: format words
     }
 
     /** The line under it (play: Play started it, so the game follows) */
     public static String waitText(boolean play) {
-        String t = "Once for each mod: its new models draw only with them. This takes a minute or two for a large mod.";
-        return play ? t + " Then the game starts." : t;
+        String t = "每个 Mod 仅需处理一次，确保新模型能正常渲染；大型 Mod 可能需要一两分钟。";
+        return play ? t + " 完成后将自动启动游戏。" : t;
     }
 }

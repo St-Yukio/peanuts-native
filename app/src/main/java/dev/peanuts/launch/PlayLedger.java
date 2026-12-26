@@ -60,10 +60,10 @@ public final class PlayLedger {
     /** The short form for a stat tile: "<1m", "42m", "12h05m", "120h" */
     public static String compact(long ms) {
         long min = ms / 60_000;
-        if (min < 1) return "<1m";
-        if (min < 60) return min + "m";
+        if (min < 1) return "<1 分钟";
+        if (min < 60) return min + " 分钟";
         long h = min / 60, m = min % 60;
-        return h >= 100 ? h + "h" : String.format(Locale.ROOT, "%dh%02dm", h, m);
+        return h >= 100 ? h + " 小时" : String.format(Locale.ROOT, "%d 小时 %02d 分", h, m);   // fork-i18n-ok: same placeholders
     }
 
     /**
@@ -85,9 +85,9 @@ public final class PlayLedger {
     /** "Less than a minute", "42 min", "3 h 5 min", "120 h" */
     public static String text(long ms) {
         long min = ms / 60_000;
-        if (min < 1) return "Less than a minute";
-        if (min < 60) return min + " min";
+        if (min < 1) return "不足 1 分钟";
+        if (min < 60) return min + " 分钟";
         long h = min / 60, m = min % 60;
-        return h >= 100 || m == 0 ? h + " h" : h + " h " + m + " min";
+        return h >= 100 || m == 0 ? h + " 小时" : h + " 小时 " + m + " 分钟";
     }
 }
