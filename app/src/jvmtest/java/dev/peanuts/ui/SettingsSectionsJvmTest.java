@@ -116,10 +116,10 @@ public final class SettingsSectionsJvmTest {
         eq("swap-off", SettingsSections.icon(SettingsSections.place("互换屏幕", null), "互换屏幕", "Onward", null));   // a word, not a prefix: the table's icon
         eq("screens-cover", SettingsSections.icon(screens, "无伴侣的游戏", "The game's cover stays on the second screen", null));
         eq("screens-android", SettingsSections.icon(screens, "无伴侣的游戏", "Needs Bottom screen on.", null));
-        eq("screen-rotate", SettingsSections.icon(screens, "屏幕旋转", "Automatic: the game follows the phone's rotation", null));
-        eq("screen-landscape", SettingsSections.icon(screens, "屏幕旋转", "Landscape: the game window stays horizontal", null));
-        eq("screen-landscape", SettingsSections.icon(screens, "屏幕旋转", "Landscape (fixed): the game window keeps one landscape side", null));
-        eq("screen-landscape-reverse", SettingsSections.icon(screens, "屏幕旋转", "Reverse landscape (fixed): the game window keeps the other", null));
+        eq("screen-rotate", SettingsSections.icon(screens, "屏幕旋转", "自动：游戏跟随手机旋转，也支持竖屏", null));
+        eq("screen-landscape", SettingsSections.icon(screens, "屏幕旋转", "横屏：手机上游戏窗口保持横屏", null));
+        eq("screen-landscape", SettingsSections.icon(screens, "屏幕旋转", "横屏（固定）：固定保持一侧横屏", null));
+        eq("screen-landscape-reverse", SettingsSections.icon(screens, "屏幕旋转", "反向横屏（固定）：固定保持另一侧横屏", null));
         eq("awake", SettingsSections.icon(screens, "准备期间保持屏幕常亮", "While Home shows a game being prepared", true));
         eq("sleep", SettingsSections.icon(screens, "准备期间保持屏幕常亮", "While Home shows a game being prepared", false));
         SettingsSections.Place mode = SettingsSections.place("主机模式", null);

@@ -105,10 +105,12 @@ class Wiring(unittest.TestCase):
     def test_every_icon_has_a_drawable(self):
         src = (UI / 'GameAreas.java').read_text(encoding='utf-8')
         table = src[src.index('static {'):src.index('/** The headings upstream builds')]
-        icons = {i for _, i in re.findall(r'"([A-Z0-9][^"]*)", "([a-z][a-z0-9-]*)"', table)}   # group(...): title, icon
+        icons = {i for _, i in re.findall(r'"([^"]+)", "([a-z][a-z0-9-]*)"', table)}   # group(...): title, icon
         icons |= set(re.findall(r'new Area\([A-Z]+, "[^"]+", "([a-z-]+)"', src))
         icons |= {v for v in re.findall(r'OPTION_EMOJI\.put\("[^"]+", "([a-z-]+)"\)', src)}
-        icons |= {i for row in re.findall(r'\{"[A-Z][^}]*\}', src[src.index('BY_VALUE = {'):]) for i in re.findall(r'"([a-z][a-z-]+)"', row)}
+        byv = src[src.index('BY_VALUE = {'):]
+        byv = byv[:byv.index('};')]
+        icons |= {i for row in re.findall(r'\{[^}]*\}', byv) for i in re.findall(r'"([a-z][a-z-]+)"', row)}
         icons |= {'game', 'update', 'dlc', 'warning'}   # Game files' rows (GamePage.filesIcons)
         self.assertGreater(len(icons), 50)
         missing = sorted(i for i in icons if not (DRAWABLE / f'pi_{i.replace("-", "_")}.xml').is_file())

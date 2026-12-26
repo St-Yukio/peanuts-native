@@ -187,7 +187,7 @@ public final class SettingsSections {
             {"互换屏幕", "On", "swap-on", "Off", "swap-off"},
             {"游戏旁的双屏伴侣", "on", "beside", "off", "screen-landscape"},
             {"电视上的双屏伴侣", "on", "tv-companion", "off", "tv"},
-            {"屏幕旋转", "Automatic", "screen-rotate", "Landscape", "screen-landscape", "Reverse", "screen-landscape-reverse"},
+            {"屏幕旋转", "自动", "screen-rotate", "横屏", "screen-landscape", "反向横屏", "screen-landscape-reverse"},
             {"准备期间保持屏幕常亮", "on", "awake", "off", "sleep"},
             {"主机模式", "Docked", "docked", "Handheld", "console"}};
 

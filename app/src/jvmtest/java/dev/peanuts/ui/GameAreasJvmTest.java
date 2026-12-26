@@ -25,11 +25,11 @@ public final class GameAreasJvmTest {
             labels.add(ar.label);
             yes(ar.icon != null && !ar.icon.isEmpty(), ar.key + " has an icon");
             yes(icons.add(ar.icon), ar.key + "'s icon is its own");
-            yes(ar.line != null && ar.line.endsWith("."), ar.key + " has a line");
+            yes(ar.line != null && (ar.line.endsWith("。") || ar.line.endsWith(".")), ar.key + " has a line");
             yes(!ar.line.contains("·") && !ar.line.contains("—") && !ar.line.contains("–"), ar.key + "'s line has no separator glyph or dash");
             eq(ar, GameAreas.area(ar.key));
         }
-        eq("[Graphics, Mods & Cheats, Saves, Game options, Controls, amiibo, Companion, Build, Files, Help, Peanuts Online, Advanced]", labels);   // the Build area
+        eq("[画面, Mod 与金手指, 存档, 游戏选项, 控制, amiibo, 双屏伴侣, 构建, 文件, 帮助, Peanuts 联机, 高级]", labels);   // the Build area
         eq(null, GameAreas.area("nope"));
 
         // L1 / R1: round, among the areas the page has
@@ -41,54 +41,54 @@ public final class GameAreasJvmTest {
         eq("x", GameAreas.step(new ArrayList<>(), "x", 1));
 
         // upstream's rows, by their titles, whatever heading they were built under
-        eq("graphics/Driver/driver", GameAreas.place("GPU driver", "Speed", "🎮"));
-        eq("graphics/Picture/upscale", GameAreas.place("Upscaler", "Picture", "🔍"));
-        eq("graphics/Picture/scale", GameAreas.place("Resolution scale", "Picture", "🔍"));
-        eq("graphics/Picture/docked", GameAreas.place("Console mode", null, "📺"));
-        eq("graphics/Picture/display", GameAreas.place("Display", "Picture", "📺"));
-        eq("graphics/Speed/lock", GameAreas.place("Hold 60 fps", "Speed", "🎯"));
-        eq("graphics/Speed/frame-gen", GameAreas.place("Frame generation", "Speed", "✨"));   // on / off for this game (#893)
-        eq("controls/Controls/aim", GameAreas.place("Motion sensitivity", "Controls", "🎯"));
-        eq("controls/Controls/touch-controls", GameAreas.place("On-screen controller", "Controls", "🎮"));
-        eq("options/Game options/cartridge", GameAreas.place("Switch 2 Edition", null, "🎮"));
-        eq("options/Game options/language", GameAreas.place("Game language", "Game options", "🌐"));
-        eq("saves/Saves/save-up", GameAreas.place("Back up saves", null, "💾"));
-        eq("saves/Saves/users", GameAreas.place("Copy to another user", null, ""));
-        eq("build/Prepare/prism", GameAreas.place("Prepare again", "Pack", "🔁"));   // upstream's Prepare rows in the Build area
-        eq("build/Prepare/hourglass", GameAreas.place("Preparing", "Pack", "⏳"));
-        eq("files/Pack/pack-out", GameAreas.place("Export pack…", "Pack", "📦"));
-        eq("files/On this device/shortcut", GameAreas.place("Add to home screen", "More", "🏠"));
-        eq("help/Help/clock", GameAreas.place("Played", "More", "⏱️"));
-        eq("help/Help/share", GameAreas.place("Share log…", "More", "📨"));
-        eq("advanced/Advanced/search", GameAreas.place("Advanced switches", "Advanced", "🛠️"));
-        eq("advanced/Advanced/memory", GameAreas.place("RAM saver", "Advanced", "💾"));
-        eq("companion/Companion/companion", GameAreas.place("Companion", null, ""));   // the row's title
-        eq("companion/Companion/tv-companion", GameAreas.place("Show the companion", null, ""));
+        eq("graphics/驱动/driver", GameAreas.place("GPU 驱动", "速度", "🎮"));
+        eq("graphics/画面/upscale", GameAreas.place("超分辨率", "画面", "🔍"));
+        eq("graphics/画面/scale", GameAreas.place("分辨率缩放", "画面", "🔍"));
+        eq("graphics/画面/docked", GameAreas.place("主机模式", null, "📺"));
+        eq("graphics/画面/display", GameAreas.place("显示", "画面", "📺"));
+        eq("graphics/速度/lock", GameAreas.place("保持 60 帧", "速度", "🎯"));
+        eq("graphics/速度/frame-gen", GameAreas.place("帧生成", "速度", "✨"));   // on / off for this game (#893)
+        eq("controls/控制/aim", GameAreas.place("体感灵敏度", "控制", "🎯"));
+        eq("controls/控制/touch-controls", GameAreas.place("屏幕控制器", "控制", "🎮"));
+        eq("options/游戏选项/cartridge", GameAreas.place("Switch 2 版", null, "🎮"));
+        eq("options/游戏选项/language", GameAreas.place("游戏语言", "游戏选项", "🌐"));
+        eq("saves/存档/save-up", GameAreas.place("备份存档", null, "💾"));
+        eq("saves/存档/users", GameAreas.place("复制给其他用户", null, ""));
+        eq("build/准备/prism", GameAreas.place("重新准备", "游戏包", "🔁"));   // upstream's Prepare rows in the Build area
+        eq("build/准备/hourglass", GameAreas.place("准备中", "游戏包", "⏳"));
+        eq("files/游戏包/pack-out", GameAreas.place("导出游戏包…", "游戏包", "📦"));
+        eq("files/本机/shortcut", GameAreas.place("添加到主屏幕", "更多", "🏠"));
+        eq("help/帮助/clock", GameAreas.place("游玩时长", "更多", "⏱️"));
+        eq("help/帮助/share", GameAreas.place("分享日志…", "更多", "📨"));
+        eq("advanced/高级/search", GameAreas.place("高级开关", "高级", "🛠️"));
+        eq("advanced/高级/memory", GameAreas.place("省内存模式", "高级", "💾"));
+        eq("companion/双屏伴侣/companion", GameAreas.place("双屏伴侣", null, ""));   // the row's title
+        eq("companion/双屏伴侣/tv-companion", GameAreas.place("显示伴侣", null, ""));
 
         // a profile's own switch: Game options, its icon by its emoji (GameSettings.optionIcon)
-        eq("options/Game options/resolution", GameAreas.place("A game's own switch", "Game options", "🔭"));
-        eq("options/Game options/memory", GameAreas.place("Bigger pool", "Game options", "🧠"));
+        eq("options/游戏选项/resolution", GameAreas.place("A game's own switch", "游戏选项", "🔭"));
+        eq("options/游戏选项/memory", GameAreas.place("Bigger pool", "游戏选项", "🧠"));
         // a row the table does not know: the area of its heading, in More, its emoji kept
-        eq("graphics/More/null", GameAreas.place("A new picture row", "Picture", "🖼️"));
-        eq("advanced/More/null", GameAreas.place("A new tester row", "advanced", "🧪"));
-        eq("files/More/null", GameAreas.place("A new pack row", "Pack", "📦"));
-        eq("help/More/null", GameAreas.place("A new row", "More", "x"));
-        eq("options/More/null", GameAreas.place("A row with no heading", null, null));
+        eq("graphics/更多/null", GameAreas.place("A new picture row", "画面", "🖼️"));
+        eq("advanced/更多/null", GameAreas.place("A new tester row", "高级", "🧪"));
+        eq("files/更多/null", GameAreas.place("A new pack row", "游戏包", "📦"));
+        eq("help/更多/null", GameAreas.place("A new row", "更多", "x"));
+        eq("options/更多/null", GameAreas.place("A row with no heading", null, null));
 
         // every known row has an icon, and each title has its own (a few share a meaning: the sharpness rows, the two Share log titles)
         for (String t : GameAreas.titles()) yes(GameAreas.place(t, null, null).icon != null, t + " has an icon");
 
         // the groups of an area in their order, More last
-        eq("[Driver, Picture, Speed, More]", GameAreas.groups(GameAreas.GRAPHICS));
-        eq("[Pack, On this device, More]", GameAreas.groups(GameAreas.FILES));
-        eq("[Prepare, More]", GameAreas.groups(GameAreas.BUILD));   // upstream's Prepare rows, in the Build area
-        eq("[More]", GameAreas.groups(GameAreas.MODS));
+        eq("[驱动, 画面, 速度, 更多]", GameAreas.groups(GameAreas.GRAPHICS));
+        eq("[游戏包, 本机, 更多]", GameAreas.groups(GameAreas.FILES));
+        eq("[准备, 更多]", GameAreas.groups(GameAreas.BUILD));   // upstream's Prepare rows, in the Build area
+        eq("[更多]", GameAreas.groups(GameAreas.MODS));
 
         // icons that follow the value
-        GameAreas.Place cm = GameAreas.place("Console mode", null, null);
-        eq("docked", GameAreas.icon(cm, "Console mode", "Docked (default)", null));
-        eq("console", GameAreas.icon(cm, "Console mode", "Handheld", null));
-        eq("docked", GameAreas.icon(cm, "Console mode", "Something new", null));   // other words: the table's
+        GameAreas.Place cm = GameAreas.place("主机模式", null, null);
+        eq("docked", GameAreas.icon(cm, "主机模式", "Docked (default)", null));
+        eq("console", GameAreas.icon(cm, "主机模式", "Handheld", null));
+        eq("docked", GameAreas.icon(cm, "主机模式", "主机模式 (默认)", null));   // other words: the table's
         eq(null, GameAreas.icon(null, "x", null, null));
 
         // the tiles' lines

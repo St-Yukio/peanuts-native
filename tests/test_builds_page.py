@@ -79,7 +79,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('if (f.scanned) return key.equals(GameAreas.BUILD) || key.equals(GameAreas.FILES) || key.equals(GameAreas.HELP);', page,
                       'a game without a build: Build, Files and Help')
         self.assertIn('BUILD = "build"', read(UI / 'GameAreas.java'))
-        self.assertIn('group(BUILD, "Prepare", "Prepare again", "prism", "Preparing", "hourglass");', read(UI / 'GameAreas.java'), "upstream's Prepare rows in the Build area")
+        self.assertIn('group(BUILD, "准备", "重新准备", "prism", "准备中", "hourglass");', read(UI / 'GameAreas.java'), "upstream's Prepare rows in the Build area")
         main = read(UP / 'MainActivity.java')
         self.assertNotIn('"Build again"', main, "Files' Build again: the Build area is the place")
 
