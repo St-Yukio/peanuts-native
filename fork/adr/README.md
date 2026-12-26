@@ -68,3 +68,4 @@ commit 短 hash 列表
 | [0024](0024-stage-c-ui-librarysettings-cheat-kits.md) | 阶段 C 批 3p：LibrarySettings / CheatImportUi / KitsPage 界面中文化 | active | P1-C |
 | [0025](0025-stage-c-ui-core1-mods-peanuts-mii.md) | 阶段 C 批 3q（核心 1）：ModsTab / PeanutsTab / InGamePanel / Mii 系列界面中文化 | active | P1-C |
 | [0026](0026-stage-c-ui-core2-ctl-pages.md) | 阶段 C 批 3r（核心 2）：Ctl / GameLive / StatsView / DriverActivity / GamePage / UpdatePage 界面中文化 | active | P1-C |
+| [0027](0027-stage-c-ui-core3-amiibo-saves-dump.md) | 阶段 C 批 3s（核心 3）：AmiiboPage / Problem / Folders / UserSaves / DefaultSaves / DumpLayout 界面中文化 | active | P1-C |

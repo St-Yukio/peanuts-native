@@ -160,7 +160,7 @@ class Page(unittest.TestCase):
         self.assertIn('PUi.add(body, switchRow(a), 14);', page)
         self.assertIn('Icons.tile((TextView) row.view.getChildAt(0), "amiibo")', page, 'the switch row has the stand icon (a row of its own title, which GameAreas does not know)')
         self.assertIn('AmiiboSwitch.game(a, titleId, now)', page)
-        self.assertIn('if (!AmiiboSwitch.on(c, titleId)) return "Off for this game";', page)
+        self.assertIn('if (!AmiiboSwitch.on(c, titleId)) return "此游戏已关闭 amiibo";', page)
 
     def test_pictures_row(self):
         """Settings › Users › amiibo pictures: off by default (AmiiboSwitch.pictures), the row names the host"""

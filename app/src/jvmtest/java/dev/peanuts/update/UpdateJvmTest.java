@@ -279,11 +279,11 @@ public final class UpdateJvmTest {
         web.code = 403;
         web.headers.put("X-RateLimit-Remaining", "0");
         web.headers.put("X-RateLimit-Reset", "1600");
-        eq("Try again in 10 minutes, or use another network.", fails(Problem.Why.BUSY, UpdateJvmTest::run, "the limit").text, "when");
+        eq("请 10 分钟后再试，或换一个网络。", fails(Problem.Why.BUSY, UpdateJvmTest::run, "the limit").text, "when");
         fresh();
         web.code = 429;
         web.headers.put("Retry-After", "30");
-        eq("Try again in a minute, or use another network.", fails(Problem.Why.BUSY, UpdateJvmTest::run, "429").text, "when");
+        eq("请 1 分钟后再试，或换一个网络。", fails(Problem.Why.BUSY, UpdateJvmTest::run, "429").text, "when");
         fresh();
         web.code = 429;
         web.headers.put("Retry-After", "Wed, 21 Oct 2026 07:28:00 GMT");
@@ -303,7 +303,7 @@ public final class UpdateJvmTest {
         // the device
         fresh();
         phone.free = ApkDownload.need(want(FILE), 0) - 1;
-        eq("The update needs 66 MB free, and 66 MB are. Free up 1 MB, then go on.", fails(Problem.Why.NO_SPACE, UpdateJvmTest::run, "no space").text, "how much");
+        eq("本次更新需要 66 MB 空闲空间，当前只有 66 MB。请先腾出 1 MB，然后继续。", fails(Problem.Why.NO_SPACE, UpdateJvmTest::run, "no space").text, "how much");
         eq(0, web.asked.size(), "nothing asked");
         fresh();
         part(Arrays.copyOf(FILE, FILE.length / 2));
@@ -365,7 +365,7 @@ public final class UpdateJvmTest {
             fresh();
             fails(Problem.Why.HOST, () -> run(want(FILE), new HttpWeb("http")), "https asked of a http web, as the app refuses http");
             fresh();
-            eq("Try again in 2 minutes, or use another network.",
+            eq("请 2 分钟后再试，或换一个网络。",
                     fails(Problem.Why.BUSY, () -> ApkDownload.run(dir, new ApkDownload.Want("v1", "a", base + "/limit", 5, sha(FILE)), u -> u.startsWith(base), new HttpWeb("http"), phone, null, GO), "429").text, "when");
         } finally { s.stop(0); }
     }
@@ -398,17 +398,17 @@ public final class UpdateJvmTest {
     static void words() {
         for (Problem.Why w : Problem.Why.values()) {   // every failure says what happened and what to do, and none shows a code
             String all = w.title + " " + w.text;
-            eq(true, w.title.length() > 5 && !w.title.endsWith("."), w + ": a title");
-            eq(true, w.text.endsWith(".") && w.text.length() > 20, w + ": a sentence");
+            eq(true, w.title.length() > 1 && !w.title.endsWith("."), w + ": a title");
+            eq(true, (w.text.endsWith(".") || w.text.endsWith("。")) && w.text.length() > 8, w + ": a sentence");
             for (String no : new String[] {"HTTP", "SHA", "status", "xception", "\u2014", "\u2013", "\u00b7", "!"}) eq(false, all.contains(no), w + ": a player's words, not " + no);
         }
         eq(Problem.Why.CHECK_OFFLINE, Problem.of(new UnknownHostException("x"), true).why, "check offline");
         eq(Problem.Why.OFFLINE, Problem.of(new SocketException("x"), false).why, "download offline");
         eq(Problem.Why.LIST, Problem.of(new IllegalArgumentException("JSON"), true).why, "an answer that is none");
         eq(Problem.Why.SECURE, Problem.of(new javax.net.ssl.SSLException("x"), true).why, "secure");
-        eq("Try again in 2 hours, or use another network.", Problem.busy(1000 + 7000, 1000, "").text, "hours");
-        eq("Try again in an hour, or use another network.", Problem.busy(1000 + 3600, 1000, "").text, "an hour");
-        eq("Try again in a minute, or use another network.", Problem.busy(900, 1000, "").text, "past");
+        eq("请 2 小时后再试，或换一个网络。", Problem.busy(1000 + 7000, 1000, "").text, "hours");
+        eq("请 1 小时后再试，或换一个网络。", Problem.busy(1000 + 3600, 1000, "").text, "an hour");
+        eq("请 1 分钟后再试，或换一个网络。", Problem.busy(900, 1000, "").text, "past");
         eq("84 MB", Problem.mb(88178137), "size");
         eq("1.0 GB", Problem.mb(1L << 30), "size");
     }

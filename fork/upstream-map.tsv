@@ -142,7 +142,7 @@ app/src/main/java/dev/peanuts/settings/ModsSection.java	0021	ui-strings	med	5	up
 app/src/main/java/dev/peanuts/app/GameActivity.java	0021	ui-strings	high	21	upstream 21 commits/30d
 app/src/main/java/dev/peanuts/app/TouchControls.java	0021	ui-strings	high	17	upstream 17 commits/30d
 tests/test_mod_play_gate.py	0021	tests	med	4	upstream 4 commits/30d
-tests/test_save_folder.py	0021	tests	med	6	upstream 6 commits/30d
+tests/test_save_folder.py	0021,0027	tests	med	6	upstream 6 commits/30d
 app/src/main/java/dev/peanuts/app/MainActivity.java	0022	ui-strings	high	16	upstream 16 commits/30d
 app/src/main/java/dev/peanuts/ui/GameAreas.java	0022	ui-strings	med	5	upstream 5 commits/30d
 app/src/main/java/dev/peanuts/ui/GameHelp.java	0022	ui-strings	med	6	upstream 6 commits/30d
@@ -162,7 +162,7 @@ tests/test_library_settings_busy.py	0024	tests	low	1	upstream 1 commits/30d
 tests/test_keys_check.py	0024	tests	low	1	upstream 1 commits/30d
 tests/test_rescan_row.py	0024	tests	low	1	upstream 1 commits/30d
 tests/test_companion_beside.py	0024,0025	tests	med	4	upstream 4 commits/30d
-tests/test_amiibo.py	0024	tests	med	4	upstream 4 commits/30d
+tests/test_amiibo.py	0024,0027	tests	med	4	upstream 4 commits/30d
 tests/test_cheat_loader.py	0024,0025	tests	med	4	upstream 4 commits/30d
 app/src/main/java/dev/peanuts/mods/ModsTab.java	0025	ui-strings	high	12	upstream 12 commits/30d
 app/src/main/java/dev/peanuts/ingame/PeanutsTab.java	0025	ui-strings	high	8	upstream 8 commits/30d
@@ -175,3 +175,13 @@ app/src/main/java/dev/peanuts/ctl/Ctl.java	0026	ui-strings	high	12	upstream 12 c
 app/src/main/java/dev/peanuts/ctl/GameLive.java	0026	ui-strings	med	6	upstream 6 commits/30d
 app/src/main/java/dev/peanuts/ui/StatsView.java	0026	ui-strings	high	10	upstream 10 commits/30d
 app/src/main/java/dev/peanuts/ui/DriverActivity.java	0026	ui-strings	med	7	upstream 7 commits/30d
+app/src/main/java/dev/peanuts/amiibo/AmiiboPage.java	0027	ui-strings	med	6	upstream 6 commits/30d
+app/src/main/java/dev/peanuts/amiibo/AmiiboSwitch.java	0027	ui-strings	low	2	upstream 2 commits/30d
+app/src/main/java/dev/peanuts/update/Problem.java	0027	ui-strings	med	8	upstream 8 commits/30d
+app/src/main/java/dev/peanuts/app/Folders.java	0027	ui-strings	med	5	upstream 5 commits/30d
+app/src/main/java/dev/peanuts/app/UserSaves.java	0027	ui-strings	med	6	upstream 6 commits/30d
+app/src/main/java/dev/peanuts/app/DefaultSaves.java	0027	ui-strings	med	4	upstream 4 commits/30d
+app/src/main/java/dev/peanuts/app/DumpLayout.java	0027	ui-strings	med	5	upstream 5 commits/30d
+app/src/main/java/dev/peanuts/app/GamePagePort.java	0027	ui-strings	med	6	upstream 6 commits/30d
+tests/test_user_saves.py	0027	tests	med	4	upstream 4 commits/30d
+app/src/jvmtest/java/dev/peanuts/update/UpdateJvmTest.java	0027	tests	med	4	upstream 4 commits/30d
