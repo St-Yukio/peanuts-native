@@ -48,6 +48,10 @@ def nxMinSdk = (providers.gradleProperty('nxMinSdk').getOrElse('31') as int)
 if (nxMinSdk < 31 || nxMinSdk > 33) throw new GradleException("nxMinSdk must be 31, 32 or 33, not $nxMinSdk")
 def nxAppId = providers.gradleProperty('nxAppId').getOrElse(nxApp)   // -PnxAppId=<suffix> (with -PnxApp=peanuts) installs a development build beside the Peanuts Native app, with its own data
 if (nxAppId && !(nxAppId ==~ /[a-z][a-z0-9]*/)) throw new GradleException("nxAppId must be lower-case letters and digits, not $nxAppId")
+// -PnxApplicationId=<package> (with -PnxApp=peanuts): an application ID of the build's own (this fork's side-by-side build:
+// -PnxApplicationId=dev.yukio.peanuts installs beside the Peanuts Native app), instead of dev.nxnative.android.<nxAppId>
+def nxApplicationId = providers.gradleProperty('nxApplicationId').getOrElse('')
+if (nxApplicationId && !(nxApplicationId ==~ /[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)+/)) throw new GradleException("nxApplicationId must be a lower-case Android package name such as dev.yukio.peanuts, not $nxApplicationId")
 // the release is "Peanuts Native" without -PnxLabel (0.1.11's first APK said "Banana Native peanuts"); any other build of the app "Peanuts Native dev",
 // one beside it "Peanuts Native <its -PnxAppId>" (-PnxAppId=peanutstest: "Peanuts Native peanutstest"), another test app "Peanuts Native <its -PnxApp>"
 def nxLabel = providers.gradleProperty('nxLabel').getOrElse(nxRelease ? 'Peanuts Native' : nxApp ? "Peanuts Native ${nxAppId == 'peanuts' ? 'dev' : nxAppId}" : '')
@@ -482,7 +486,7 @@ android {
     ndkVersion '28.2.13676358'
 
     defaultConfig {
-        applicationId nxApp ? "dev.nxnative.android.$nxAppId" : 'dev.nxnative.android'   // nxAppId
+        applicationId nxApplicationId ?: (nxApp ? "dev.nxnative.android.$nxAppId" : 'dev.nxnative.android')   // nxApplicationId, else nxAppId
         resValue 'string', 'app_name', nxApp ? nxLabel : 'Peanuts Native test'
         minSdk nxMinSdk   // 31 (see nxMinSdk above)
         targetSdk 35
