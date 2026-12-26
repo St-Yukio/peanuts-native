@@ -47,7 +47,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 同步预案：
   - 上游合并后检查三个文件里金手指名展示处（`cheat.name`/`ch.name`/`c.name`）是否仍包在 `CheatNames.zh(...)` 中；`CheatFile.java` 里以 `c.name` 作 map key/文件名安全截断的地方（第 246–250 行）绝不能替换。
   - 改版更新数据表时直接同步 `assets/cheats/zh-*.tsv` 并重跑 `tests.test_cheat_names`；`CheatNames` 类若上游同步后 c450 有变化，用 jadx 1.5.7 `--single-class` 重新反编译对照。
-  - 后续 P4-2/3/4 会在同一 ADR 追加在线金手指、在线 Mod、网盘卡片的改动与验证。
+  - 在线金手指/Mod 与网盘卡片的上游变动集中在 `CheatFetch`/`ModFetch`/`ShareLinks`/`ShareTable`/`ShareRemote`；上游合并后重跑 `tests.test_p4_online` 并用 jadx 1.5.7 单类对照新版本。`CheatFetch`/`ModFetch` 的网络镜像列表与 `ShareRemote` 的 `links.json` 地址保持与本仓库文档一致。
 
 ## 验证
 - `python fork/tools/scan_literals.py --working`：0 error / 0 warning。
@@ -56,9 +56,12 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - JVM 行为核对（真实数据表）：`# money/miles x100→# 金钱/里程 x100`、`Infinite Health bar ON→无限生命槽（开启）`、`î‚¦→ZL`、`Handheld RRS 75% (720p)→掌机分辨率缩放 75%（720p）`、`60 FPS default→60 帧（默认）`、`Contrast 20%→对比度 20%`。
 - 既有相关测试：`test_cheat_loader`、`test_cheat_status` 通过；`test_mod_cheats` 中 2 个旧英文断言失败为既有遗留（ModsPanel 标签已汉化），与本次无关。
 - P4-2/3/4：`python -m unittest tests.test_p4_online` 6 tests OK；`tests.test_cheat_names` 2 tests OK；`run_gradle_compile.sh` BUILD SUCCESSFUL；`scan_literals --working` 0 error / 0 warning。
+- 实机：native APK（`-PnxPackEngine=native -PnxPackStage=.../packer-stage`）`BUILD SUCCESSFUL in 1m 6s`，136 MB；无线调试 `adb install -r` Success，`MainActivity` 启动正常（pid 4285，lastUpdateTime 23:09:18）。
+- 暂未移植：`CheatGuard`（c450 中 `launching`/`firstFrame`/`tick` 无调用点，仅 `succeeded`/`failedLast`/`clear` 被引用，守护提示未完整接线）；`Pchtxt`（c450 中无引用，仓库已有 `ModImporter`/`ModBuild` 识别 + `packer/ips.py` 转换）。
 
 ## 回滚
 - `git revert` 本批提交（新增 `CheatNames.java`、三个显示点、测试、ADR/PLAN/map）。
 
 ## 相关提交
-- P4-1：`mods: port c450 cheat name repair (CheatNames) and wire display points`
+- P4-1：`da222efd0 mods: port c450 cheat name repair (CheatNames) and wire display points`
+- P4-2/3/4：`1dc9a4ee4 mods/ui: port online cheat fetch, online mod fetch and cloud share cards`

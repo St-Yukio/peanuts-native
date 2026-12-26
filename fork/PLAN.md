@@ -43,7 +43,7 @@
 | **P1-B** | **设置页标签**：SettingsSections/SettingsHelp/SettingsPage/AdvancedTable 等标签中文化（值文本除外） | ADR 0003（对话里叫「阶段 B」） |
 | **P1-C** | **全量 UI 文案**：按批移植改版界面文案 | ADR 0005 起（对话里叫「阶段 C」）；批次见 §3 |
 | **P2** | 独立小功能：amiibo 无限使用、HD 震动、金手指名修复、构建进度条修复等 | 未开始 |
-| P4 | 金手指/Mod 在线获取 + 网盘卡片（模块 B、I） | 未开始 |
+| P4 | 金手指/Mod 在线获取 + 网盘卡片（模块 B、I） | 进行中：P4-1~4 完成并实机安装（`mod/p4-b-i`）；`CheatGuard`/`Pchtxt` 待评估（c450 中未接线/未被引用） |
 | P5 | 构建/卸载/纯净版/内置资产（模块 F、G、H、J） | 未开始 |
 | P6 | WebDAV 云备份 + 双机同步、新版设计系统（模块 C、D） | 未开始 |
 | P7 | 收尾：更新源/版本号/文档/打包发布 | 未开始 |
@@ -143,8 +143,8 @@ c450 相对 c443 的改动集中在「双屏伴侣 / 区域版游戏表 / 构建
 | 文档：计划/术语/进度入库（本文件） | 完成 | `fork/plan-docs`（并入） | 见 `git log` | 0008 |
 | P1-C 批 4+（其余 UI 文案） | 待做 | — | — | — |
 | c444–c450 增量同步（对照改版 0.2.3c450，见 §2.4） | 待做（0/13 项：新类 0/3、资产 0/4、中文串 0/77） | 待定（建议 `mod/c450-*` topic 或并入对应模块分支） | — | — |
-| P4-1 金手指名修复（`CheatNames` + 显示点接入） | 完成 | `mod/p4-b-i` | 见 `git log` | 0032 |
-| P4-2 在线金手指（`CheatFetch` + 索引资产）/ P4-3 在线 Mod（`ModFetch` + 索引资产）/ P4-4 网盘卡片（`ShareLinks`/`ShareTable`/`ShareRemote` + `quark.json`） | 完成（`CheatGuard`/`Pchtxt` 暂未移植） | `mod/p4-b-i` | 见 `git log` | 0032 |
+| P4-1 金手指名修复（`CheatNames` + 显示点接入） | 完成 | `mod/p4-b-i` | `da222efd0` | 0032 |
+| P4-2 在线金手指（`CheatFetch` + 索引资产）/ P4-3 在线 Mod（`ModFetch` + 索引资产）/ P4-4 网盘卡片（`ShareLinks`/`ShareTable`/`ShareRemote` + `quark.json`） | 完成（`CheatGuard`/`Pchtxt` 暂未移植；native Debug 包 136 MB 已实机安装启动） | `mod/p4-b-i` | `1dc9a4ee4` | 0032 |
 | P2 / P5 / P6 / P7 | 待做 | — | — | — |
 
 ### P1-C 覆盖率（按「改版的新中文字符串是否已出现在本仓库源码」估算，偏保守）
