@@ -1,7 +1,7 @@
 # fork/PLAN.md — 复刻计划、术语表与进度总表
 
 本文件是**仓库内的单一事实来源**：术语（P0–P7、P1-A/B/C、批 N、模块 A–J）、当前进度、每批对应哪个 ADR/分支/提交，都看这里。
-更细的原始分析（65 个新类职责表、文件级清单、资产明细、原生库改动）也已入库到 `fork/analysis/INVENTORY.md`（另有 `inventory-files.tsv`、`inventory-new-classes.tsv`、`443-changelog.txt`）；Agent Skill 只是引用本文件、ADR 与 `fork/analysis/`。
+更细的原始分析（65 个新类职责表、文件级清单、资产明细、原生库改动）也已入库到 `fork/analysis/INVENTORY.md`（另有 `fork/analysis/inventory-files.tsv`、`fork/analysis/inventory-new-classes.tsv`、`fork/analysis/443-changelog.txt`）；Agent Skill 只是引用本文件、ADR 与 `fork/analysis/`。
 
 ## 1. 基本事实
 
@@ -109,7 +109,7 @@
 | `fork/data/settings-labels-zh.tsv` | 设置页标签英中对照（同步后重放用） |
 | `fork/data/state-words-zh.tsv` | 状态词英中对照及产出/消费方 |
 | `fork/tools/` | `check_adr.py`、`sync_report.py`、`scan_literals.py`、`install-hooks.sh` |
-| `fork/analysis/INVENTORY.md`、`inventory-files.tsv`、`inventory-new-classes.tsv`、`443-changelog.txt` | 复刻分析产物（完整版，已入库）：模块 A–J 细表、65 新类职责、文件级改动清单、改版更新日志；说明见 `analysis/README.md` |
+| `fork/analysis/INVENTORY.md`、`fork/analysis/inventory-files.tsv`、`fork/analysis/inventory-new-classes.tsv`、`fork/analysis/443-changelog.txt` | 复刻分析产物（完整版，已入库）：模块 A–J 细表、65 新类职责、文件级改动清单、改版更新日志；说明见 `fork/analysis/README.md` |
 | Skill `.workbuddy/skills/peanuts-fork/` | Agent 工作流与 references（引用本文件与 ADR） |
 
 ## 6. 维护约定

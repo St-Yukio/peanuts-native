@@ -4,10 +4,10 @@
 
 | 文件 | 内容 | 用法 |
 |---|---|---|
-| `INVENTORY.md` | 完整复刻清单（未精简）：规模总览、模块 A–J、65 个新类职责表、Top 40 改动文件、资产/资源明细、2 个原生库改动、54 版本时间线、P0–P7 批次建议、风险红线、方法备注 | 开工前查改哪个模块/文件、属于哪批、注意事项 |
-| `inventory-files.tsv` | 810 行文件级明细：`file / status(new|changed) / package / churn / add / del / mod_loc / official_loc / zh_chars / modules` | 按包/改动量筛选，规划批次与冲突风险评估 |
-| `inventory-new-classes.tsv` | 65 个新增顶层类：`class_file / module / loc / ref_files` | 评估一个功能涉及多少现有文件 |
-| `443-changelog.txt` | 改版作者公开的用户向更新日志（54 个 c 版本，c343–c443） | 把功能映射到改版版本；核对行为与优先级 |
+| [`INVENTORY.md`](./INVENTORY.md) | 完整复刻清单（未精简）：规模总览、模块 A–J、65 个新类职责表、Top 40 改动文件、资产/资源明细、2 个原生库改动、54 版本时间线、P0–P7 批次建议、风险红线、方法备注 | 开工前查改哪个模块/文件、属于哪批、注意事项 |
+| [`inventory-files.tsv`](./inventory-files.tsv) | 810 行文件级明细：`file / status(new|changed) / package / churn / add / del / mod_loc / official_loc / zh_chars / modules` | 按包/改动量筛选，规划批次与冲突风险评估 |
+| [`inventory-new-classes.tsv`](./inventory-new-classes.tsv) | 65 个新增顶层类：`class_file / module / loc / ref_files` | 评估一个功能涉及多少现有文件 |
+| [`443-changelog.txt`](./443-changelog.txt) | 改版作者公开的用户向更新日志（54 个 c 版本，c343–c443） | 把功能映射到改版版本；核对行为与优先级 |
 
 ## 重新生成所需的工作区产物（不进仓库）
 
