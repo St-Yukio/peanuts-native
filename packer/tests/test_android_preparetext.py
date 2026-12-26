@@ -101,7 +101,7 @@ class Wiring(unittest.TestCase):
         failed = prep[prep.index('if (state.equals("failed")) {'):]
         self.assertLess(failed.index(ends), failed.index('BuildListener.TOOL_STOPPED'), 'before the code whose cards offer Retry')
         lib = (ui / 'ui/Library.java').read_text(encoding='utf-8')
-        self.assertRegex(lib, r'case BuildListener\.VERSION_UNPLAYABLE:[^\n]*\n\s*left = PUi\.button\(a, "Open the game page"[^\n]*\n\s*right = null;', 'Home: the game page, no Retry')
+        self.assertRegex(lib, r'case BuildListener\.VERSION_UNPLAYABLE:[^\n]*\n\s*left = PUi\.button\(a, "打开游戏页面"[^\n]*\n\s*right = null;', 'Home: the game page, no Retry')
         self.assertIn('BuildListener.VERSION_UNPLAYABLE.equals(b.code) ? ""', lib, "Home: no \"Tap Retry\" after the card's own words")
         self.assertRegex((ui / 'ui/BuildsPage.java').read_text(encoding='utf-8'),
                          r'case BuildListener\.VERSION_UNPLAYABLE:[^\n]*\n\s*if \(!inArea\) main\.add\(PUi\.button\(a, "Open the game page"[^\n]*\n\s*break;', 'Builds: the game page, no Retry')

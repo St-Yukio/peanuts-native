@@ -56,9 +56,10 @@
 |---|---|---|---|
 | 批 1（ui 样板） | `ThemePage`、`KitImportUi`、`QuickButton`、`BottomPanel`、`ModKitUi`、`StatsConfig`、`CustomTheme`、`KitReport`、`LayoutChoice`、`MaliDriver`、`PUi`（11 文件，约 241 处） | 0005 | 完成 |
 | 批 2（套件组） | `KitFile`、`KitAsk`、`KitVersions`、`KitShelf`、`KitRow`、`KitTests`、`KitWork`、`KitsUi`（8 文件，约 530 处） | 0006 | 完成 |
-| 批 3（core 第 1 部分） | 状态词统一（见 `fork/data/state-words-zh.tsv`）+ `BottomScreen` + `GameSheet` 130 条 + `Library` 59 条（`GameSheet` 已在批 3b 补齐；`Library` 未翻完） | 0007 | **部分完成** |
+| 批 3（core 第 1 部分） | 状态词统一（见 `fork/data/state-words-zh.tsv`）+ `BottomScreen` + `GameSheet` 130 条 + `Library` 59 条（两文件的剩余部分由批 3b/3c 补齐） | 0007 | 初版完成（经 0010/0011 补齐） |
 | 批 3b（core 第 2 部分） | `GameSheet` 剩余文案补完（现有功能界面文案全覆盖；保留技术 token / 未移植新功能文案不预填） | 0010 | 完成 |
-| 批 4+ | `Library` 剩余、`MainActivity`、`NextendoText`/`LocalText`、`GameSettings`、`TouchPage`、`SidePanel`、`ControllersActivity`、`CheatsPage`、`ModsSection`、`GameHelp`、`BuildService`、`GameActivity`、`Ondevice`、`BuildsPage`、`SaveUi`、`TouchControls`、`SetupPage` 等 | 待建 | 待做 |
+| 批 3c（core 第 3 部分） | `Library` 剩余文案补完（现有功能界面文案全覆盖；修正 `Resume` 误配；跨文件依赖 Kits.fixStep/PnkStore.KIT_CHANGED/UpdateFound/HomeViews/LibrarySort 留各自批次） | 0011 | 完成 |
+| 批 4+ | `MainActivity`、`NextendoText`/`LocalText`、`GameSettings`、`TouchPage`、`SidePanel`、`ControllersActivity`、`CheatsPage`、`ModsSection`、`GameHelp`、`BuildService`、`GameActivity`、`Ondevice`、`BuildsPage`、`SaveUi`、`TouchControls`、`SetupPage` 等 | 待建 | 待做 |
 
 ## 3. 进度总表（截至 2026-12-26）
 
@@ -72,6 +73,7 @@
 | P1-C 批 2（套件组 8 文件） | 完成 | `mod/c2-ui-kits`（已并入） | `0df643c54` | 0006 |
 | P1-C 批 3（core 第 1 部分：状态词、BottomScreen、GameSheet/Library 切片） | 部分完成 | `mod/c2-ui-core`（已并入） | `b38f9748a` | 0007 |
 | P1-C 批 3b（core 第 2 部分：GameSheet 剩余文案） | 完成 | `mod/c2-ui-core2`（已并入 `mod/p1-zh`） | 见 `git log` | 0010 |
+| P1-C 批 3c（core 第 3 部分：Library 剩余文案） | 完成 | `mod/c2-ui-core3`（已并入 `mod/p1-zh`） | 见 `git log` | 0011 |
 | 文档：计划/术语/进度入库（本文件） | 完成 | `fork/plan-docs`（并入） | 见 `git log` | 0008 |
 | P1-C 批 4+（其余 UI 文案） | 待做 | — | — | — |
 | P2 / P4 / P5 / P6 / P7 | 待做 | — | — | — |
@@ -81,7 +83,7 @@
 | 指标 | 数值 |
 |---|---|
 | 官方 0.2.3 既有文件的汉化需求 | 385 文件 / 9,496 条不同中文字符串 |
-| 当前仓库已命中 | **约 1,379 条（14.5%）**（批 3b 后：GameSheet 136/262 → 246/262，其余 16 条为未移植新功能文案） |
+| 当前仓库已命中 | **约 1,483 条（15.6%）**（批 3b：GameSheet 136/262 → 246/262；批 3c：Library 72/197 → 176/197，剩余为未移植新功能/跨文件依赖文案） |
 | 基本完成（≥90%）/ 部分（2–90%）/ 几乎未动（≤2%） | 24 / 12 / 349 文件 |
 
 > 该统计把多行拼接长句按 dex 合并后的整串比对，命中会略偏低；每次批次后由 `fork/tools/` 与工作区脚本重算并更新本表。
@@ -100,6 +102,7 @@
 | 0008 | 本计划/术语/进度文档化（`fork/PLAN.md` 入库） |
 | 0009 | 复刻分析产物完整入库（`fork/analysis/`） |
 | 0010 | P1-C 批 3b：`GameSheet` 剩余文案补完（现有功能文案全覆盖，技术 token 保留；测试断言适配） |
+| 0011 | P1-C 批 3c：`Library` 剩余文案补完（现有功能文案全覆盖，修正 Resume 误配；跨文件依赖留各自批次；测试断言适配） |
 
 ## 5. 文档地图
 

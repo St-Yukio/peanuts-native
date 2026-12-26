@@ -366,10 +366,10 @@ class Wiring(unittest.TestCase):
         self.assertIn('PackNote.without(title.packDir)', sheet)
         lib = (JAVA / 'main/java/dev/peanuts/ui/Library.java').read_text(encoding='utf-8')
         card = lib[lib.index('case BuildListener.ADDON_MISSING: {'):lib.index('case BuildListener.FILE_MISSING:')]
-        self.assertIn('"Add a DLC folder"', card)
+        self.assertIn('"添加 DLC 文件夹"', card)
         self.assertIn('LibraryFolders.pick(a, dev.peanuts.folders.FolderKinds.ADDONS, false)', card, 'the picker of an update and DLC folder (#546)')
-        self.assertIn('"Import again with DLC"', card)
-        self.assertIn('PUi.confirmDanger(a, "Try anyway?"', card, 'Try anyway stays a choice, asked once')
+        self.assertIn('"带 DLC 重新导入"', card)
+        self.assertIn('PUi.confirmDanger(a, "仍要尝试？"', card, 'Try anyway stays a choice, asked once')
         self.assertIn('r.replaceNup = s.replaceNup; r.deleteOldFirst = s.deleteOldFirst;', lib)
         main = (JAVA / 'main/java/dev/peanuts/app/MainActivity.java').read_text(encoding='utf-8')
         self.assertNotIn('Remakes the .nup', main)

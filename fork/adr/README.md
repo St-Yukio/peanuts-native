@@ -52,3 +52,4 @@ commit 短 hash 列表
 | [0008](0008-plan-and-progress-doc.md) | 计划、术语表与进度总表入库（fork/PLAN.md） | active | 流程/文档 |
 | [0009](0009-analysis-artifacts-in-repo.md) | 复刻分析产物完整入库（fork/analysis/） | active | 流程/文档 |
 | [0010](0010-stage-c-ui-core2-gamesheet.md) | 阶段 C 批 3b：GameSheet 剩余文案补完 | active | P1-C |
+| [0011](0011-stage-c-ui-core3-library.md) | 阶段 C 批 3c：Library 剩余文案补完 | active | P1-C |

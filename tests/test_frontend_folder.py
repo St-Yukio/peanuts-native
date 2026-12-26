@@ -137,7 +137,7 @@ class Settings(unittest.TestCase):
     def test_row_and_place(self):
         # a kind of Library › Folders' folder list (issue #546): request 74, one folder at most, after the build folders
         kinds = read(FOLDERS / 'FolderKinds.java')
-        self.assertRegex(kinds, r'FRONTEND = new FolderKind\("frontend", "Frontend folder", "Frontend", "external",[^;]*?, 74, 1, false,')
+        self.assertRegex(kinds, r'FRONTEND = new FolderKind\("frontend", "前端文件夹", "Frontend", "external",[^;]*?, 74, 1, false,')
         self.assertIn('Arrays.asList(GAMES, ADDONS, BUILDS, SAVES, MEDIA, FRONTEND)', kinds)
         for other in ('REQ_SAVE = 71', 'REQ_ZIP = 72, REQ_DIR = 73'):
             self.assertIn(other, read(UI / 'BuildLogUi.java') + read(UI / 'PackImportUi.java'))
@@ -149,8 +149,8 @@ class Settings(unittest.TestCase):
         self.assertIn('LibrarySettings.askAccess(a, k.hooks.accessNeed(', read(UI / 'LibraryFolders.java'))
         self.assertIn("to write the games' files into", kinds)
         sections = read(UI / 'SettingsSections.java')
-        self.assertRegex(sections, r'r\("Build folder", "folder-build"\),\s+r\("Saves folder", "folder-saves"\),\s+r\("Frontend pictures", "picture"\),\s+r\("Frontend folder", "external"\)')
-        self.assertIn('put(m, "Frontend folder", ', read(UI / 'SettingsHelp.java'))
+        self.assertRegex(sections, r'r\("构建文件夹", "folder-build"\),\s+r\("存档文件夹", "folder-saves"\),\s+r\("前端图片", "picture"\),\s+r\("前端文件夹", "external"\)')
+        self.assertIn('put(m, "前端文件夹", ', read(UI / 'SettingsHelp.java'))
         self.assertTrue((APP / 'main/res/drawable/pi_external.xml').is_file() or any(APP.glob('*/res/drawable*/pi_external.xml')))
 
 
