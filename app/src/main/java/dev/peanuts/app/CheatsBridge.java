@@ -179,9 +179,9 @@ public final class CheatsBridge {
         int n = CheatSources.list(folder).size();
         Profile p = Profile.of(g.titleId);
         boolean own = p != null && p.cheats;   // a profile with its own cheat file
-        String value = own ? (n == 0 ? "The game's own" : "The game's own and " + n + " imported") : n == 0 ? "None imported yet" : n + " imported";
+        String value = own ? (n == 0 ? "游戏自带" : "游戏自带，另已导入 " + n + " 个") : n == 0 ? "尚未导入" : "已导入 " + n + " 个";
         Ui.Setting row = new Ui.Setting(a, "", a.getString(R.string.cheats_files_title), v -> sheet(a, g, again)).value(value)
-                .note("Atmosphère, Eden or Ryujinx cheats for this game's build: a .txt, a .zip or a folder").chevron(a).sub();
+                .note("Atmosphère、Eden 或 Ryujinx 格式的金手指：.txt、.zip 或文件夹").chevron(a).sub();
         dev.peanuts.ui.Icons.tile(row.tile, "folder");   // after sub(): the icon fits the smaller tile
         return row;
     }
@@ -199,7 +199,7 @@ public final class CheatsBridge {
         if (own) items.add(shipped != null ? a.getString(R.string.cheats_shipped, shipped.getName()) : a.getString(R.string.cheats_shipped_missing));
         for (CheatSources.Source s : sources) items.add(sourceLine(s, build));
         items.add(a.getString(R.string.cheats_import_file));
-        items.add("Import cheat folder…");
+        items.add("导入金手指文件夹…");
         items.add(a.getString(R.string.cheats_export));
         items.add(a.getString(R.string.cheats_import_zip));
         int base = own ? 1 : 0;
@@ -214,38 +214,38 @@ public final class CheatsBridge {
             else if (k == 2) pick(a, new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip")
                     .putExtra(Intent.EXTRA_TITLE, Cheats.zipName(g.titleId, new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(new Date()))), REQ_EXPORT);
             else pick(a, new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), REQ_IMPORT_ZIP);
-        }).setNegativeButton("Close", null).show();
+        }).setNegativeButton("关闭", null).show();
     }
 
     /** A source's line in the sheet: its name, how many cheats it has for this build, off */
     static String sourceLine(CheatSources.Source s, String build) {
         String t = null;
         try { t = s.text(build); } catch (IOException ignored) { }
-        String what = t == null ? "for another version" : CheatFile.parse(t, -1).switchable() + " cheats";
-        return s.name + " (" + what + (s.enabled ? "" : ", off") + ")";
+        String what = t == null ? "对应另一版本" : CheatFile.parse(t, -1).switchable() + " 条金手指";
+        return s.name + " (" + what + (s.enabled ? "" : "，关") + ")";
     }
 
     private static void source(MainActivity a, File folder, CheatSources.Source s, String build, Runnable again) {
         String t = null;
         try { t = s.text(build); } catch (IOException ignored) { }
         int n = t == null ? 0 : CheatFile.parse(t, -1).switchable();
-        String msg = (t == null ? "None of its cheats are for this game's build: they start to work when the game is that version." : n + " cheats for this game's build.")
-                + (s.enabled ? " They are listed in the in-game panel from the next start." : " It is off: its cheats are not in the in-game panel.");
+        String msg = (t == null ? "它的金手指都不适用于本游戏的构建版本：等游戏为该版本时才会生效。" : n + " 个金手指适用于本游戏的构建版本。")
+                + (s.enabled ? " 从下次启动起，它们会列在游戏内面板中。" : " 它已关闭：其金手指不会出现在游戏内面板中。");
         new dev.peanuts.ui.Sheet(a).setTitle(s.name).setMessage(msg)
-                .setPositiveButton(s.enabled ? "Turn off" : "Turn on", (x, y) -> {
-                    try { CheatSources.enabled(folder, s.id, !s.enabled); } catch (IOException e) { a.error(a.getString(R.string.cheats_refused, "It could not be changed. Its files are as they were.")); }
+                .setPositiveButton(s.enabled ? "关闭" : "开启", (x, y) -> {
+                    try { CheatSources.enabled(folder, s.id, !s.enabled); } catch (IOException e) { a.error(a.getString(R.string.cheats_refused, "无法更改。其文件保持原样。")); }
                     again.run();
                 })
                 .setNeutralButton(a.getString(R.string.cheats_remove), (x, y) -> new dev.peanuts.ui.Sheet(a).setTitle(a.getString(R.string.cheats_remove) + " " + s.name + "?")
-                        .setMessage("Its cheats leave the in-game panel from the next start, and its files are deleted from this device. The game and its saves are not changed.")
+                        .setMessage("从下次启动起，其金手指将移出游戏内面板，文件也会从此设备删除。游戏本体与存档不受影响。")
                         .setPositiveButton(a.getString(R.string.cheats_remove), (u, v) -> { CheatSources.remove(folder, s.id); again.run(); })
-                        .setNegativeButton("Cancel", null).show())
-                .setNegativeButton("Cancel", null).show();
+                        .setNegativeButton("取消", null).show())
+                .setNegativeButton("取消", null).show();
     }
 
     private static void pick(Activity a, Intent i, int request) {
         try { a.startActivityForResult(i, request); }
-        catch (android.content.ActivityNotFoundException e) { dev.peanuts.ui.Toasts.makeText(a, "This device has no file picker.", Toast.LENGTH_LONG).show(); }
+        catch (android.content.ActivityNotFoundException e) { dev.peanuts.ui.Toasts.makeText(a, "此设备没有文件选择器。", Toast.LENGTH_LONG).show(); }
     }
 
     // ---- The pickers' results ----
@@ -306,10 +306,10 @@ public final class CheatsBridge {
             if (!f.otherVersion.isEmpty()) {
                 List<String> theirs = new ArrayList<>();
                 for (CheatImport.Hit h : f.otherVersion) if (!theirs.contains(h.bid)) theirs.add(h.bid);
-                why = "它对应构建 " + String.join(", ", theirs) + "；此游戏为构建 " + String.join(", ", builds) + ". Cheats of another build write the wrong places, so it was not imported.";
-            } else if (!f.otherGame.isEmpty()) why = "It is for another game (" + f.otherGame.get(0).tid + "), not " + g.titleId + ".";
-            else if (!f.noBuild.isEmpty()) why = "It does not say which build of the game it is for: name it <build ID>.txt (as Atmosphère cheat files are named) or start it with a line \"build <build ID>\". This game is build " + build + ".";
-            else why = "There is no cheat file in it ([Name] followed by code lines).";
+                why = "它对应构建 " + String.join(", ", theirs) + "；此游戏为构建 " + String.join(", ", builds) + "。其他构建的金手指会写入错误的位置，因此未导入。";
+            } else if (!f.otherGame.isEmpty()) why = "它属于另一个游戏（" + f.otherGame.get(0).tid + "），而非 " + g.titleId + "。";
+            else if (!f.noBuild.isEmpty()) why = "该文件未写明适用的游戏构建：请按 Atmosphère 金手指规则命名为 <构建 ID>.txt，或在首行写上 \"build <构建 ID>\"。当前游戏构建为 " + build + "。";
+            else why = "其中不包含有效的金手指文件（[名称] 后跟代码行）。";
             a.error(a.getString(R.string.cheats_refused, why));
             return;
         }
@@ -324,10 +324,10 @@ public final class CheatsBridge {
             }
         } catch (IOException | RuntimeException e) {
             android.util.Log.w("peanuts", "cheats: keeping a source: " + e);
-            a.error(a.getString(R.string.cheats_refused, "It could not be kept in the app's storage. Free some space and import it again."));
+            a.error(a.getString(R.string.cheats_refused, "无法保存到应用存储。请腾出一些空间后重新导入。"));
             return;
         }
-        if (added.isEmpty()) { dev.peanuts.ui.Toasts.makeText(a, "Imported already: " + String.join(", ", same) + ".", Toast.LENGTH_LONG).show(); return; }
+        if (added.isEmpty()) { dev.peanuts.ui.Toasts.makeText(a, "已导入过：" + String.join(", ", same) + "。", Toast.LENGTH_LONG).show(); return; }
         dev.peanuts.ui.Toasts.makeText(a, a.getString(R.string.cheats_imported, String.join(", ", added)), Toast.LENGTH_LONG).show();
     }
 }
