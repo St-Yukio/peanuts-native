@@ -230,8 +230,8 @@ public final class GameCatalogPage extends Activity {
     private View state() {
         String s = state;
         if (s == null) return PUi.small(this, "Not in your library");
-        boolean ready = s.equals("Ready");
-        TextView t = PUi.status(this, "In your library, " + s.toLowerCase(Locale.ROOT), ready ? R.color.pn_leaf : s.equals("Build needed") ? R.color.pn_text_2 : R.color.pn_danger);
+        boolean ready = s.equals("就绪");   // fork-i18n-ok: state labels translated with Library
+        TextView t = PUi.status(this, "In your library, " + s.toLowerCase(Locale.ROOT), ready ? R.color.pn_leaf : s.equals("需要构建") ? R.color.pn_text_2 : R.color.pn_danger);   // fork-i18n-ok: state labels translated with Library
         t.setMaxLines(2);
         return t;
     }
@@ -265,7 +265,7 @@ public final class GameCatalogPage extends Activity {
         primary = () -> {
             finish();
             if (o == null || o.isFinishing() || o.isDestroyed()) return;
-            String area = "Ready".equals(state) ? null : GameAreas.BUILD;   // ready: the page's tiles; else its Build area says what the files need
+            String area = "就绪".equals(state) ? null : GameAreas.BUILD;   // ready: the page's tiles; else its Build area says what the files need   // fork-i18n-ok: state labels translated with Library
             if (have) o.getWindow().getDecorView().post(() -> dev.peanuts.app.GamePagePort.open(o, game.titleId, area));
             else o.getWindow().getDecorView().post(() -> LibraryFolders.addSheet(o));
         };
@@ -293,7 +293,7 @@ public final class GameCatalogPage extends Activity {
             sections.add(s);
             first = false;
         }
-        if ("Wrong version".equals(state)) {   // the files are a version this app does not build
+        if ("版本不符".equals(state)) {   // the files are a version this app does not build   // fork-i18n-ok: state labels translated with Library
             LinearLayout w = PUi.inner(this, R.color.pn_warn_tint);
             w.addView(PUi.text(this, "Your files have an update this app does not build", 15, R.color.pn_text, 700));
             PUi.add(w, PUi.body(this, "Dump update " + GameCatalog.or(game.updates()) + " (title ID " + game.updateId() + ") and add it, then build again."), 4);

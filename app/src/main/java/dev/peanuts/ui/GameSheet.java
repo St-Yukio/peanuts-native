@@ -145,14 +145,14 @@ public final class GameSheet {
         if (title == null) return "Rebuild, import again";
         if (unknown()) {
             dev.peanuts.build.PnkFeedClient.FeedEntry fe = KitsUi.cachedEntry(titleId);
-            if (KitsUi.pnkCanDownload(fe)) return "Kit available";
+            if (KitsUi.pnkCanDownload(fe)) return "套件可用";
             if (fe != null && !fe.compatible) return KitsUi.pnkImpactBadge(fe);
             return a.getString(R.string.not_supported_yet);
         }
         Library lib = Library.now();
         if (lib != null && lib.building(titleId)) {
             BuildSteps.Now n = BuildSteps.now(a);
-            return n != null && !n.mods ? "Building, " + n.percent + " %" : "Building";
+            return n != null && !n.mods ? "Building, " + n.percent + " %" : "构建中";
         }
         BuildQueue.Item q = Library.queued(titleId);
         if (q != null) return queuedWords(q);
@@ -160,7 +160,7 @@ public final class GameSheet {
         if (stop != null) return BuildSteps.shortCause(stop.code);
         if (title.status == LibraryScanner.Status.READY) {
             UpdateFound.Found f = found();
-            return f != null ? UpdateFound.what(f, updateName(f)) : dev.peanuts.build.PnkStore.changedSince(a, titleId, title.packDir) ? "Build needed" : "Built";
+            return f != null ? UpdateFound.what(f, updateName(f)) : dev.peanuts.build.PnkStore.changedSince(a, titleId, title.packDir) ? "需要构建" : "已构建";
         }
         return foundLine();
     }
@@ -170,8 +170,8 @@ public final class GameSheet {
         List<String> items = new ArrayList<>();
         if (chosenUpdate != null) items.add("update " + versionWords(chosenUpdate.version));
         int n = dlcIn();
-        if (n > 0) items.add(n == 1 ? "1 DLC" : n + " DLC");
-        if (items.isEmpty()) return "Not built yet";
+        if (n > 0) items.add(n == 1 ? "1 个 DLC" : n + " DLC");
+        if (items.isEmpty()) return "尚未构建";
         String s = String.join(" and ", items);
         return "Not built yet. " + Character.toUpperCase(s.charAt(0)) + s.substring(1) + " found.";
     }
@@ -205,14 +205,14 @@ public final class GameSheet {
             dev.peanuts.build.PnkFeedClient.FeedEntry fe = KitsUi.cachedEntry(titleId);
             Primary p = new Primary();
             if (KitsUi.pnkCanDownload(fe)) {
-                p.label = "Get kit";
+                p.label = "获取套件";
                 p.line = KitsUi.pnkImpactDetail(fe);
                 p.icon = R.drawable.ic_build;
                 p.run = () -> KitsUi.downloadPnkUpdate(a, fe, this::afterPnkImported);
                 return p;
             }
-            p.label = "Import .pnk kit";
-            p.line = "Add support for this game from a .pnk kit file";
+            p.label = "导入 .pnk 套件";
+            p.line = "从 .pnk 套件文件为这个游戏添加支持";
             p.icon = R.drawable.ic_build;
             p.run = () -> KitImportUi.pickPnk(a, titleId, this::afterPnkImported);
             return p;
@@ -222,17 +222,17 @@ public final class GameSheet {
         if (lib == null || lib.building(titleId)) return null;
         Primary p = new Primary();
         boolean needKeys = !PeanutsPrefs.hasKeys(a), needFonts = !PeanutsPrefs.hasFonts(a);
-        if (needKeys) { p.label = "Add keys"; p.line = needFonts ? "Then the firmware, then Build" : "Needed once, before the first build"; p.run = () -> LibrarySettings.pickKeys(a); return p; }
-        if (needFonts) { p.label = "Choose firmware"; p.line = "Needed once, before the first build"; p.run = () -> LibrarySettings.pickFirmwareSource(a); return p; }
+        if (needKeys) { p.label = "添加密钥"; p.line = needFonts ? "然后是固件，然后构建" : "只需一次，在首次构建前"; p.run = () -> LibrarySettings.pickKeys(a); return p; }
+        if (needFonts) { p.label = "选择固件"; p.line = "只需一次，在首次构建前"; p.run = () -> LibrarySettings.pickFirmwareSource(a); return p; }
         BuildQueue.Item q = Library.queued(titleId);
         boolean toQueue = q != null || BuildPipeline.queueing();
-        p.label = toQueue ? "Add to queue" : "Build";
+        p.label = toQueue ? "加入队列" : "构建";
         p.run = this::startBuild;
         String why = blocked();
         if (why != null) { p.enabled = false; p.line = why; return p; }
         if (q != null) {
             String place = BuildPipeline.queueNow() == null ? "" : BuildPipeline.queueNow().placeText(q);
-            p.line = "Keeps its place" + (place.isEmpty() ? "" : ", " + place) + ", with the files chosen here";
+            p.line = "保留它的位置" + (place.isEmpty() ? "" : ", " + place) + ", with the files chosen here";
         } else {
             String forAll = nupForPrograms();
             p.line = toQueue ? queueLine() : differs(a, title) ? "Imports the game files again first" : isDirectBuild() ? "Reads your NSP/XCI files directly, no .nup copy"
@@ -360,7 +360,7 @@ public final class GameSheet {
     private static String queuedWords(BuildQueue.Item i) {
         BuildQueue q = BuildPipeline.queueNow();
         String p = q == null ? "" : q.placeText(i);
-        return p.isEmpty() ? "Queued" : "Queued, " + p;
+        return p.isEmpty() ? "已排队" : "Queued, " + p;
     }
 
     /** The game's last build, when it stopped (a build with mods is Mods &amp; Cheats'), null otherwise */
@@ -447,15 +447,15 @@ public final class GameSheet {
         if (unknown()) {
             PUi.add(box, info(Upstream.profileMissing(title.titleId, title.name)), 4);
             LinearLayout c = card();
-            c.addView(PUi.heading(a, "Import a .pnk kit"));
-            PUi.add(c, PUi.body(a, "Add support for this game from a .pnk kit file without updating or restarting the app."), 6);
-            Button importBtn = PUi.button(a, "Import .pnk kit", PUi.Kind.TONAL,
+            c.addView(PUi.heading(a, "导入 .pnk 套件"));
+            PUi.add(c, PUi.body(a, "无需更新或重启应用，从 .pnk 套件文件为这个游戏添加支持。"), 6);
+            Button importBtn = PUi.button(a, "导入 .pnk 套件", PUi.Kind.TONAL,
                     Haptics.on(Haptics.Word.TICK, v -> KitImportUi.pickPnk(a, titleId, this::afterPnkImported)));
             PUi.add(c, importBtn, 12, PUi.wrap());
             PUi.add(box, c, 12);
-            explain(c, () -> show(start("pnk", "build", "Import a .pnk kit",
-                    "Add support for this game from a .pnk kit file without updating or restarting the app.", null),
-                    keys(new String[] {"A", "Import .pnk kit"}, new String[] {"B", "Back"})));
+            explain(c, () -> show(start("pnk", "build", "导入 .pnk 套件",
+                    "无需更新或重启应用，从 .pnk 套件文件为这个游戏添加支持。", null),
+                    keys(new String[] {"A", "导入 .pnk 套件"}, new String[] {"B", "返回"})));
             dev.peanuts.build.PnkFeedClient.FeedEntry before = KitsUi.cachedEntry(titleId);
             KitsUi.refreshFeedEntryAsync(a, titleId, entry -> {
                 if (box != null && box.isAttachedToWindow() && current == this && feedEntryChanged(before, entry)) {
@@ -478,7 +478,7 @@ public final class GameSheet {
         // what is needed first
         boolean needKeys = !PeanutsPrefs.hasKeys(a), needFonts = !PeanutsPrefs.hasFonts(a);
         if (!building && (needKeys || needFonts)) setup(needKeys, needFonts);
-        if (title.base == null) PUi.add(box, info("No base game found. Only an update or DLC is in the folder."), gap());
+        if (title.base == null) PUi.add(box, info("未找到本体游戏。文件夹中只有更新或 DLC。"), gap());
         // a built game: what changed since
         if (ready && !building) {
             UpdateFound.Found f = found();
@@ -522,7 +522,7 @@ public final class GameSheet {
         LinearLayout c = card();
         LinearLayout top = PUi.row(a);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        liveStep = PUi.text(a, "Starting", 16, R.color.pn_text, 700);
+        liveStep = PUi.text(a, "正在启动", 16, R.color.pn_text, 700);
         top.addView(liveStep, PUi.weight());
         livePct = PUi.text(a, "", 16, R.color.pn_accent, 700);
         top.addView(livePct, PUi.wrap());
@@ -536,9 +536,9 @@ public final class GameSheet {
         liveLeft = PUi.small(a, "");
         under.addView(liveLeft, PUi.wrap());
         PUi.add(c, under, 6);
-        PUi.add(c, PUi.small(a, "It goes on with the screens off and when you leave the app."), 6);
-        Button stop = PUi.button(a, "Stop", PUi.Kind.TONAL, v -> stopAsk());
-        Button open = PUi.button(a, "Open Builds", PUi.Kind.QUIET, Haptics.on(Haptics.Word.CLICK, v -> BuildsPage.open(a, titleId)));
+        PUi.add(c, PUi.small(a, "熄屏或离开应用时构建仍会继续。"), 6);
+        Button stop = PUi.button(a, "停止", PUi.Kind.TONAL, v -> stopAsk());
+        Button open = PUi.button(a, "打开构建", PUi.Kind.QUIET, Haptics.on(Haptics.Word.CLICK, v -> BuildsPage.open(a, titleId)));
         LinearLayout buttons = PUi.row(a);
         buttons.setGravity(Gravity.CENTER_VERTICAL);
         buttons.addView(stop, PUi.wrap());
@@ -546,7 +546,7 @@ public final class GameSheet {
         ol.setMarginStart(PUi.dp(a, 12));
         buttons.addView(open, ol);
         PUi.add(c, buttons, 12);
-        Button goOn = PUi.button(a, "Go on anyway", PUi.Kind.TONAL, v -> { Haptics.play(v, Haptics.Word.HEAVY); BuildPipeline.goOnAnyway(a); v.setVisibility(View.GONE); });
+        Button goOn = PUi.button(a, "仍然继续", PUi.Kind.TONAL, v -> { Haptics.play(v, Haptics.Word.HEAVY); BuildPipeline.goOnAnyway(a); v.setVisibility(View.GONE); });
         goOn.setVisibility(View.GONE);
         liveGoOn = goOn;
         PUi.add(c, goOn, 10, PUi.wrap());
@@ -559,8 +559,8 @@ public final class GameSheet {
         if (liveStep == null) return;
         BuildSteps.Now n = BuildSteps.now(a);
         if (n == null || n.mods || !titleId.equalsIgnoreCase(n.titleId)) return;
-        String step = n.stage >= 0 ? BuildSteps.NAMES[n.stage] : "Starting";
-        String wait = BuildPipeline.goOnOffered(titleId) ? "Paused: the phone is too hot" : null;
+        String step = n.stage >= 0 ? BuildSteps.NAMES[n.stage] : "正在启动";
+        String wait = BuildPipeline.goOnOffered(titleId) ? "已暂停：手机太热" : null;
         liveStep.setText(wait != null ? wait : step);
         livePct.setText(n.percent + " %");
         Motion.progress(liveBar, Math.max(0, Math.min(100, n.percent)), false);
@@ -573,7 +573,7 @@ public final class GameSheet {
 
     private void stopAsk() {
         PUi.confirmDanger(a, "Stop the build?", "The build of " + name + " stops. What it made so far is kept, and the next build goes on from there.",
-                "Stop", () -> { Haptics.play(a.getWindow().getDecorView(), Haptics.Word.CLICK); BuildPipeline.cancel(a); });
+                "停止", () -> { Haptics.play(a.getWindow().getDecorView(), Haptics.Word.CLICK); BuildPipeline.cancel(a); });
     }
 
     /** This game waits in the queue: its place, the game before it, Remove from queue and Open Builds */
@@ -581,23 +581,23 @@ public final class GameSheet {
         LinearLayout c = card();
         c.addView(PUi.text(a, queuedWords(queued), 16, R.color.pn_text, 700));
         String before = before(queued);
-        PUi.add(c, PUi.small(a, (before == null ? "It builds when the games before it are done." : "It builds after " + before + ".")
+        PUi.add(c, PUi.small(a, (before == null ? "它会在排在前面的游戏完成后开始构建。" : "It builds after " + before + ".")
                 + " The files chosen here go into its build."), 4);
         String w = BuildPipeline.waitReason();
         if (w != null) PUi.add(c, PUi.small(a, BuildQueue.waitText(w)), 4);
         LinearLayout buttons = PUi.row(a);
         buttons.setGravity(Gravity.CENTER_VERTICAL);
-        buttons.addView(PUi.button(a, "Remove from queue", PUi.Kind.TONAL, Haptics.on(Haptics.Word.TICK, v -> PUi.confirmDanger(a, "Remove from the queue?",
-                name + " leaves the build queue and is not built. Its files do not change, and Build adds it again.", "Remove", () -> {
+        buttons.addView(PUi.button(a, "从队列中移除", PUi.Kind.TONAL, Haptics.on(Haptics.Word.TICK, v -> PUi.confirmDanger(a, "移出构建队列？",
+                name + " leaves the build queue and is not built. Its files do not change, and Build adds it again.", "移除", () -> {
                     if (!BuildPipeline.remove(a, queued.id)) Toasts.makeText(a, name + " is being built now.", Toast.LENGTH_LONG).show();
                 }))), PUi.wrap());
         LinearLayout.LayoutParams ol = PUi.wrap();
         ol.setMarginStart(PUi.dp(a, 12));
-        buttons.addView(PUi.button(a, "Open Builds", PUi.Kind.QUIET, Haptics.on(Haptics.Word.CLICK, v -> BuildsPage.open(a, titleId))), ol);
+        buttons.addView(PUi.button(a, "打开构建", PUi.Kind.QUIET, Haptics.on(Haptics.Word.CLICK, v -> BuildsPage.open(a, titleId))), ol);
         PUi.add(c, buttons, 12);
         PUi.add(box, c, gap());
-        explain(c, () -> show(start("queue", "hourglass", queuedWords(queued), (before == null ? "It builds when the games before it are done." : "It builds after " + before + ".")
-                + " Remove from queue takes it out; its files do not change.", null), keys(new String[] {"A", "Remove from queue"}, new String[] {"B", "Back"})));
+        explain(c, () -> show(start("queue", "hourglass", queuedWords(queued), (before == null ? "它会在排在前面的游戏完成后开始构建。" : "It builds after " + before + ".")
+                + " Remove from queue takes it out; its files do not change.", null), keys(new String[] {"A", "从队列中移除"}, new String[] {"B", "返回"})));
     }
 
     /** The game just before this one in the queue (the running one, else the waiting one before it), null when none */
@@ -621,29 +621,29 @@ public final class GameSheet {
         BuildsPage.stopActions(a, acts, r, title, true);
         PUi.add(c, acts, 10);
         PUi.add(box, c, gap());
-        explain(c, () -> show(start("stop", "warning", BuildSteps.shortCause(r.code), BuildSteps.cause(r.code, r.message), null), keys(new String[] {"A", "Choose"}, new String[] {"B", "Back"})));
+        explain(c, () -> show(start("stop", "warning", BuildSteps.shortCause(r.code), BuildSteps.cause(r.code, r.message), null), keys(new String[] {"A", "Choose"}, new String[] {"B", "返回"})));
     }
 
     // ---- What is needed first ----
 
     /** Keys and firmware are a one-time setup (owner, 2026-11-13): without either, Build waits; the page's button is the missing step */
     private void setup(boolean needKeys, boolean needFonts) {
-        String what = needKeys && needFonts ? "Keys and firmware are needed before building." : needKeys ? "Keys are needed before building." : "Firmware is needed before building.";
+        String what = needKeys && needFonts ? "构建前需要密钥和固件。" : needKeys ? "构建前需要密钥。" : "构建前需要先添加固件。";
         LinearLayout c = PUi.inner(a, R.color.pn_warn_tint);
         c.setPadding(PUi.dp(a, 14), PUi.dp(a, 12), PUi.dp(a, 14), PUi.dp(a, 12));
         c.addView(PUi.text(a, what, 15, R.color.pn_text, 700));
-        PUi.add(c, PUi.small(a, "They stay on this device. Nothing is uploaded."), 4);
+        PUi.add(c, PUi.small(a, "它们只留在本机，不会上传任何东西。"), 4);
         LinearLayout buttons = PUi.row(a);
-        if (needKeys) buttons.addView(PUi.button(a, "Add keys…", PUi.Kind.SOFT, Haptics.on(Haptics.Word.TICK, v -> LibrarySettings.pickKeys(a))), PUi.wrap());
+        if (needKeys) buttons.addView(PUi.button(a, "添加密钥…", PUi.Kind.SOFT, Haptics.on(Haptics.Word.TICK, v -> LibrarySettings.pickKeys(a))), PUi.wrap());
         if (needFonts) {
             LinearLayout.LayoutParams lp = PUi.wrap();
             if (needKeys) lp.setMarginStart(PUi.dp(a, 10));
-            buttons.addView(PUi.button(a, "Choose firmware…", PUi.Kind.SOFT, Haptics.on(Haptics.Word.TICK, v -> LibrarySettings.pickFirmwareSource(a))), lp);
+            buttons.addView(PUi.button(a, "选择固件…", PUi.Kind.SOFT, Haptics.on(Haptics.Word.TICK, v -> LibrarySettings.pickFirmwareSource(a))), lp);
         }
         PUi.add(c, buttons, 10);
         PUi.add(box, c, gap());
-        explain(c, () -> show(start("setup", "key", what, "Keys and firmware are added once for every game. A missing font can crash some games at boot.", null),
-                keys(new String[] {"A", needKeys ? "Add keys" : "Choose firmware"}, new String[] {"B", "Back"})));
+        explain(c, () -> show(start("setup", "key", what, "密钥和固件只需要为所有游戏添加一次。缺少字体可能让部分游戏在启动时崩溃。", null),
+                keys(new String[] {"A", needKeys ? "添加密钥" : "选择固件"}, new String[] {"B", "返回"})));
     }
 
     // ---- A built game: what changed since ----
@@ -675,7 +675,7 @@ public final class GameSheet {
         boolean seen = f.key().equals(PeanutsPrefs.foundSeen(a, titleId));
         LinearLayout buttons = PUi.row(a);
         buttons.setGravity(Gravity.CENTER_VERTICAL);
-        buttons.addView(PUi.button(a, f.update > 0 ? "Build with update " + updateName(f) : "Build with it", PUi.Kind.TONAL,
+        buttons.addView(PUi.button(a, f.update > 0 ? "Build with update " + updateName(f) : "用它构建", PUi.Kind.TONAL,
                 Haptics.on(Haptics.Word.TICK, v -> importAgain(a, Library.now(), title, companion, this::refresh, f, false))), PUi.wrap());
         if (!seen) {
             LinearLayout.LayoutParams lp = PUi.wrap();
@@ -684,7 +684,7 @@ public final class GameSheet {
         }
         PUi.add(c, buttons, 12);
         PUi.add(box, c, gap());
-        explain(c, () -> show(start("found", "update", what, UpdateFound.ask(f, name), null), keys(new String[] {"A", "Build with it"}, new String[] {"Y", "Play"}, new String[] {"B", "Back"})));
+        explain(c, () -> show(start("found", "update", what, UpdateFound.ask(f, name), null), keys(new String[] {"A", "用它构建"}, new String[] {"Y", "游玩"}, new String[] {"B", "返回"})));
     }
 
     /**
@@ -693,24 +693,24 @@ public final class GameSheet {
      */
     private void rebuild() {
         LinearLayout c = card();
-        c.addView(PUi.text(a, "Rebuild", 16, R.color.pn_text, 700));
+        c.addView(PUi.text(a, "重新构建", 16, R.color.pn_text, 700));
         TextView built = PUi.small(a, "");
         built.setVisibility(View.GONE);
         PUi.add(c, built, 4);
         boolean direct = title.base != null && title.base.isDirect();
         PUi.add(c, PUi.small(a, "Makes again what no longer fits this app version, and updates the dual-screen companion. "
-                + (direct ? "It reads your original NSP/XCI files directly, no .nup copy, and is quick when little changed."
+                + (direct ? "它会直接读取你的原始 NSP/XCI 文件，不生成 .nup 副本，改动不多时很快。"
                 + (nupForPrograms() != null ? " It holds other games too, which need a .nup: Rebuild makes one from your files first (" + nupForPrograms()
-                        + ") and removes the direct folder once the build is ready."
+                        + "），并在构建完成后移除直读文件夹。"
                 : directChoiceOk() ? "" : " The update or DLC chosen here needs a .nup: Rebuild makes one from your files first and removes the direct folder once the build is ready.")
-                : title.base != null && title.base.plainNsp ? "It uses your original NSP and is quick when little changed."
-                : "It keeps the game's .nup and is quick when little changed.")), 4);
-        Button b = PUi.button(a, BuildPipeline.queueing() ? "Add to queue" : "Rebuild", PUi.Kind.TONAL, Haptics.on(Haptics.Word.TICK, v -> startBuild()));
+                : title.base != null && title.base.plainNsp ? "它直接使用你的原始 NSP，改动不多时很快。"
+                : "它会沿用游戏的 .nup，改动不多时很快。")), 4);
+        Button b = PUi.button(a, BuildPipeline.queueing() ? "加入队列" : "重新构建", PUi.Kind.TONAL, Haptics.on(Haptics.Word.TICK, v -> startBuild()));
         b.setEnabled(blocked() == null && PeanutsPrefs.hasKeys(a) && PeanutsPrefs.hasFonts(a));
         PUi.add(c, b, 12, PUi.wrap());
         PUi.add(box, c, gap());
-        explain(c, () -> show(start("rebuild", "build", "Rebuild", "Makes again what no longer fits this app version, and updates the dual-screen companion. "
-                + "Play keeps working with the build it has until the new one is done.", null), keys(new String[] {"A", "Rebuild"}, new String[] {"Y", "Play"}, new String[] {"B", "Back"})));
+        explain(c, () -> show(start("rebuild", "build", "重新构建", "Makes again what no longer fits this app version, and updates the dual-screen companion. "
+                + "Play keeps working with the build it has until the new one is done.", null), keys(new String[] {"A", "重新构建"}, new String[] {"Y", "游玩"}, new String[] {"B", "返回"})));
         if (title.packDir == null) return;
         File pack = title.packDir;
         String id = titleId;
@@ -754,21 +754,21 @@ public final class GameSheet {
         boolean baseGone = b != null && (!b.file.exists() || !directMissing.isEmpty());
         boolean directNew = isDirectBuild();
         String baseName = b == null ? null : b.isDirect() ? directBaseName(b) : b.file.getName();
-        String baseValue = b == null ? "None found" : b.isDirect() ? "Direct NSP/XCI" : b.isDump() ? "Dump folder" : b.plainNsp ? "Plaintext NSP" : b.isNup() ? ".nup" : versionText(b.version);
-        String kind = b == null ? "" : b.isDirect() ? "Reads your original NSP/XCI files" : b.isDump() || b.plainNsp ? "Used as it is" : b.isNup() ? "Made from your game files before"
-                : directNew ? "NSP or XCI, read directly" : (dev.peanuts.build.Compressed.kind(b.file).isEmpty() ? "NSP or XCI" : dev.peanuts.build.Compressed.kind(b.file)) + ", imported first";
-        String baseLine = b == null ? "" : baseGone ? (directMissing.isEmpty() ? "No longer where it was found" : dev.peanuts.build.NspDirect.missingSummary(directMissing) + " missing") : kind;
-        View base = fileCard(wide, "game", b != null && (b.isDump() || b.isNup()) && b.version > 0 ? "Base " + versionText(b.version) : "Base", wide ? baseValue : (b == null ? "None found" : baseLine),
+        String baseValue = b == null ? "未找到" : b.isDirect() ? "直接 NSP/XCI" : b.isDump() ? "转储文件夹" : b.plainNsp ? "明文 NSP" : b.isNup() ? ".nup" : versionText(b.version);
+        String kind = b == null ? "" : b.isDirect() ? "直接读取你的原始 NSP/XCI 文件" : b.isDump() || b.plainNsp ? "原样使用" : b.isNup() ? "之前用你的游戏文件生成的"
+                : directNew ? "NSP 或 XCI，直接读取" : (dev.peanuts.build.Compressed.kind(b.file).isEmpty() ? "NSP 或 XCI" : dev.peanuts.build.Compressed.kind(b.file)) + ", imported first";
+        String baseLine = b == null ? "" : baseGone ? (directMissing.isEmpty() ? "已不在原位置" : dev.peanuts.build.NspDirect.missingSummary(directMissing) + " missing") : kind;
+        View base = fileCard(wide, "game", b != null && (b.isDump() || b.isNup()) && b.version > 0 ? "Base " + versionText(b.version) : "本体", wide ? baseValue : (b == null ? "未找到" : baseLine),
                 wide ? baseLine : null, baseGone ? R.color.pn_danger : 0, baseName, baseMark, null);
         place(row, list, base, 0);
-        explain(base, () -> show(start("base", "game", "Base", b == null ? "No base game found. Only an update or DLC is in the folder."
+        explain(base, () -> show(start("base", "game", "本体", b == null ? "未找到本体游戏。文件夹中只有更新或 DLC。"
                 : !directMissing.isEmpty() ? dev.peanuts.build.NspDirect.missingSummary(directMissing) + " is no longer where the app found it. "
                         + "Put the missing original NSP/XCI file back before playing or rebuilding."
                 : baseGone ? b.file.getName() + " is no longer where the app found it. Rescan, or pick the game folder again in Settings › Library."
-                : (b.isDirect() ? "Direct NSP/XCI: the game reads your original NSP/XCI files, with no .nup copy. Keep them where they are."
-                : b.isDump() ? "A dump folder: the build uses it as it is." : b.plainNsp ? "The build uses this plaintext NSP in place." : b.isNup() ? "A .nup made from your game files: Build and Rebuild use it as it is. Import again makes it anew."
-                : directNew ? "An NSP or XCI: the build reads it directly, with no .nup copy (Settings › Library › Load NSP / XCI directly). Keep the original files where they are."
-                : "An NSP or XCI: the build imports it into one .nup file first.") , baseName), keys(new String[] {"B", "Back"})));
+                : (b.isDirect() ? "直读 NSP/XCI：游戏直接读取你的原始 NSP/XCI 文件，不生成 .nup 副本。请把它们留在原处。"
+                : b.isDump() ? "转储文件夹：构建时原样使用。" : b.plainNsp ? "明文 NSP：构建原样使用这个文件，不做导入。" : b.isNup() ? "用你的游戏文件生成的 .nup：「构建」和「重新构建」会原样使用它，「重新导入」会重新生成。"
+                : directNew ? "NSP 或 XCI：构建会直接读取它，不生成 .nup 副本（「设置 › 游戏库 › 直接加载 NSP / XCI」）。请把原始文件留在原处。"
+                : "NSP 或 XCI：构建会先把它导入成一个 .nup 文件。") , baseName), keys(new String[] {"B", "返回"})));
         if (b != null && b.plainNsp) {
             plaintextAddOns(row, list, wide, b);
             return;
@@ -776,29 +776,29 @@ public final class GameSheet {
         // Update
         boolean updateGone = chosenUpdate != null && !chosenUpdate.file.exists();
         LibraryScanner.Source newest = title.updates.isEmpty() ? null : title.updates.get(0);
-        String upValue = probing != null ? "Reading…" : chosenUpdate == null ? (title.updates.isEmpty() ? "None found" : "None") : versionWords(chosenUpdate.version);
+        String upValue = probing != null ? "正在读取…" : chosenUpdate == null ? (title.updates.isEmpty() ? "未找到" : "无") : versionWords(chosenUpdate.version);
         boolean out = chosenUpdate == null && !title.updates.isEmpty();   // left out by the player
         boolean again = updateDiffers(a, title);
-        String upLine = probing != null ? probing.getName() : updateGone ? "No longer where it was found"
-                : again ? (title.status == LibraryScanner.Status.READY ? "Import again " + (out ? "takes it out" : "puts it in") : "Build imports again to " + (out ? "take it out" : "put it in"))
-                : out ? "Left out by you" : chosenUpdate == null ? "" : newest != null && chosenUpdate.version == newest.version ? "The newest found" : "Picked by you";
+        String upLine = probing != null ? probing.getName() : updateGone ? "已不在原位置"
+                : again ? (title.status == LibraryScanner.Status.READY ? "Import again " + (out ? "把它排除" : "把它加进来") : "Build imports again to " + (out ? "排除它" : "加入它"))
+                : out ? "你已将其排除" : chosenUpdate == null ? "" : newest != null && chosenUpdate.version == newest.version ? "找到的最新版本" : "由你选定";
         View.OnClickListener pick = building ? null : v -> { Haptics.play(v, Haptics.Word.TICK); chooseUpdate(); };
-        // a list's row: "Update 1.2.0" over its line, else "Update" over "None found" (as Base and DLC)
-        View up = fileCard(wide, "update", wide || chosenUpdate == null || probing != null ? "Update" : "Update " + upValue,
+        // a list's row: "Update 1.2.0" over its line, else "更新" over "未找到" (as Base and DLC)
+        View up = fileCard(wide, "update", wide || chosenUpdate == null || probing != null ? "更新" : "Update " + upValue,
                 wide ? upValue : probing != null ? "Reading " + upLine : chosenUpdate == null ? (out ? upValue + ". " + upLine : upValue) : upLine, wide ? upLine : null, updateGone && probing == null ? R.color.pn_danger : 0, null,
                 upMark, pick == null ? null : new Object[] {chosenUpdate == null ? "Choose" : "Choose another", pick});
         place(row, list, up, 1);
         explain(up, () -> {
-            if (probing != null) { show(start("update", "update", "Update", "Reading the update you picked: its version decides what the build makes, so Build waits "
-                    + "for it.", probing.getName()), keys(yKey(), new String[] {"B", "Back"})); return; }
-            String text = (chosenUpdate == null ? (title.updates.isEmpty() ? "No update was found for this game. The base builds on its own." : "No update goes in, as you chose. Choose has the ones found.")
+            if (probing != null) { show(start("update", "update", "更新", "Reading the update you picked: its version decides what the build makes, so Build waits "
+                    + "for it.", probing.getName()), keys(yKey(), new String[] {"B", "返回"})); return; }
+            String text = (chosenUpdate == null ? (title.updates.isEmpty() ? "没有为这个游戏找到更新。本体可以单独构建。" : "按你的选择，不加入更新。「选择」里有找到的那些。")
                     : updateGone ? chosenUpdate.file.getName() + " is no longer where the app found it. Pick it again."
-                    : (newest != null && chosenUpdate.version == newest.version ? "The newest update found in your folders." : "The update you picked."))
+                    : (newest != null && chosenUpdate.version == newest.version ? "在你文件夹里找到的最新更新。" : "你选定的更新。"))
                     + (again ? " The game's .nup holds " + (inside(title) == 0 ? "no update" : "update " + versionWords(inside(title))) + " now: " + upLine + "." : "") + (title.supportedBuilds.isEmpty() ? ""
                     : " This app version builds " + supportedShortText() + "." + (vs == LibraryScanner.VersionState.SUPPORTED_OTHER ? " Its first build is slower: it looks at every shader."
                     : vs == LibraryScanner.VersionState.UNSUPPORTED ? " " + (out ? "Choose" : "Choose another") + " has the others found and No update, or Build anyway below tries this one." : ""));
             show(start("update", "update", "Update " + upValue, text, chosenUpdate == null ? null : chosenUpdate.file.getName()), keys(building ? null : new String[] {"A", chosenUpdate == null ? "Choose" : "Choose another"},
-                    yKey(), new String[] {"B", "Back"}));
+                    yKey(), new String[] {"B", "返回"}));
         });
         // DLC
         List<String> names = new ArrayList<>();
@@ -809,18 +809,18 @@ public final class GameSheet {
         List<File> added = new ArrayList<>();
         for (File f : extraDlc) { boolean known = false; for (LibraryScanner.Source d : title.dlcs) if (d.file.equals(f)) known = true; if (!known) { names.add(f.getName()); added.add(f); } }
         int dlcAll = names.size() + left.size();
-        String dlcValue = dlcAll == 0 ? "None found" : left.isEmpty() ? (dlcAll == 1 ? "1 found" : dlcAll + " found") : names.isEmpty() ? "None of " + dlcAll : names.size() + " of " + dlcAll;
-        String dlcLine = dlcAll == 0 ? "" : names.isEmpty() ? "Left out by you" : String.join(", ", names);
-        String dlcAct = found.isEmpty() ? "Add" : "Choose";
+        String dlcValue = dlcAll == 0 ? "未找到" : left.isEmpty() ? (dlcAll == 1 ? "1 found" : dlcAll + " found") : names.isEmpty() ? "None of " + dlcAll : names.size() + " of " + dlcAll;
+        String dlcLine = dlcAll == 0 ? "" : names.isEmpty() ? "你已将其排除" : String.join(", ", names);
+        String dlcAct = found.isEmpty() ? "添加" : "Choose";
         View.OnClickListener add = building ? null : v -> { Haptics.play(v, Haptics.Word.TICK); chooseDlc(); };
-        String note = without == null ? null : String.format(Locale.getDefault(), "Built without %,d of its %,d shaders", without[0], without[1]);
-        View dlc = fileCard(wide, "dlc", wide ? "DLC" : "DLC", wide ? dlcValue : (dlcAll == 0 ? "None found" : left.isEmpty() ? dlcLine : dlcValue + ". " + dlcLine), wide ? dlcLine : null, 0, null,
+        String note = without == null ? null : String.format(Locale.getDefault(), "有 %,d / %,d 个着色器未构建", without[0], without[1]);
+        View dlc = fileCard(wide, "dlc", wide ? "DLC" : "DLC", wide ? dlcValue : (dlcAll == 0 ? "未找到" : left.isEmpty() ? dlcLine : dlcValue + ". " + dlcLine), wide ? dlcLine : null, 0, null,
                 note == null ? null : new Object[] {note, R.color.pn_danger}, add == null ? null : new Object[] {dlcAct, add});
         place(row, list, dlc, 2);
-        explain(dlc, () -> show(start("dlc", "dlc", "DLC", (dlcAll == 0 ? "No DLC was found for this game." : names.isEmpty() ? "No DLC goes in, as you chose." : (left.isEmpty() ? "Found: " : "Goes in: ") + String.join(", ", names) + ".")
+        explain(dlc, () -> show(start("dlc", "dlc", "DLC", (dlcAll == 0 ? "没有找到此游戏的 DLC。" : names.isEmpty() ? "按你的选择，不加入 DLC。" : (left.isEmpty() ? "Found: " : "Goes in: ") + String.join(", ", names) + ".")
                 + (left.isEmpty() ? "" : " Left out: " + String.join(", ", left) + ".") + (note == null ? "" : " " + note + ". They come with DLC that was not imported: the base game runs, and what the DLC adds is drawn without them. "
                 + "Import again takes the DLC found now.") + (found.isEmpty() ? " Add picks a DLC file yourself." : " Choose leaves one out or adds a file."), null),
-                keys(building ? null : new String[] {"A", dlcAct}, yKey(), new String[] {"B", "Back"})));
+                keys(building ? null : new String[] {"A", dlcAct}, yKey(), new String[] {"B", "返回"})));
         // the DLC added here: each can be taken out again
         for (File f : added) {
             LinearLayout r = PUi.row(a);
@@ -829,7 +829,7 @@ public final class GameSheet {
             n.setSingleLine(true);
             n.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
             r.addView(n, PUi.weight());
-            Button rm = PUi.button(a, "Remove", PUi.Kind.QUIET, Haptics.on(Haptics.Word.TICK, v -> { extraDlc.remove(f); saveDlc(); refresh(); }));
+            Button rm = PUi.button(a, "移除", PUi.Kind.QUIET, Haptics.on(Haptics.Word.TICK, v -> { extraDlc.remove(f); saveDlc(); refresh(); }));
             rm.setContentDescription("Remove " + f.getName());
             rm.setEnabled(!building);
             r.addView(rm, PUi.wrap());
@@ -838,11 +838,11 @@ public final class GameSheet {
     }
 
     private void plaintextAddOns(LinearLayout row, LinearLayout list, boolean wide, LibraryScanner.Source base) {
-        String version = base.version < 0 ? "Next to this file" : versionWords(base.version);
-        String updates = "Build uses the versions found next to this file.";
-        place(row, list, fileCard(wide, "update", "Update", wide ? version : updates, wide ? updates : null, 0, null, null, null), 1);
-        String dlc = "DLC files next to it are read too.";
-        place(row, list, fileCard(wide, "dlc", "DLC", wide ? "From the same folder" : dlc, wide ? dlc : null, 0, null, null, null), 2);
+        String version = base.version < 0 ? "与此文件同目录" : versionWords(base.version);
+        String updates = "构建使用在此文件旁找到的版本。";
+        place(row, list, fileCard(wide, "update", "更新", wide ? version : updates, wide ? updates : null, 0, null, null, null), 1);
+        String dlc = "旁边的 DLC 文件也会一并读取。";
+        place(row, list, fileCard(wide, "dlc", "DLC", wide ? "来自同一文件夹" : dlc, wide ? dlc : null, 0, null, null, null), 2);
     }
 
     // ---- What goes in (issue #867) ----
@@ -910,8 +910,8 @@ public final class GameSheet {
         return known.isEmpty() ? "" : !known.contains(version) ? ", untested" : version == title.recommendedVersion ? ", recommended" : ", supported";
     }
 
-    private void pickUpdateFile() { LibrarySettings.pickFile(a, REQ_UPDATE, "Pick the update (.nsp, .nsz, .xci or .xcz)"); }
-    private void pickDlcFile() { LibrarySettings.pickFile(a, REQ_DLC, "Pick a DLC (.nsp, .nsz, .xci or .xcz)"); }
+    private void pickUpdateFile() { LibrarySettings.pickFile(a, REQ_UPDATE, "选择更新文件（.nsp、.nsz、.xci 或 .xcz）"); }
+    private void pickDlcFile() { LibrarySettings.pickFile(a, REQ_DLC, "选择 DLC（.nsp、.nsz、.xci 或 .xcz）"); }
 
     /** Which update goes in: each one found with whether this app knows it, none, or a file; the file picker at once when none was found */
     private void chooseUpdate() {
@@ -921,16 +921,16 @@ public final class GameSheet {
         int at = ups.size();
         for (int i = 0; i < ups.size(); i++) {
             LibraryScanner.Source u = ups.get(i);
-            labels[i] = "Update " + versionWords(u.version) + stateWord(u.version) + "\n" + (u.needsImport() ? u.file.getName() + (title.base != null && u.file.equals(title.base.file) ? ", with the game" : "") : "In the game's .nup");
+            labels[i] = "Update " + versionWords(u.version) + stateWord(u.version) + "\n" + (u.needsImport() ? u.file.getName() + (title.base != null && u.file.equals(title.base.file) ? ", with the game" : "") : "已包含在游戏的 .nup 里");
             if (chosenUpdate != null && chosenUpdate.version == u.version) at = i;
         }
         long base = LibraryScanner.baseVersion(title);
         labels[ups.size()] = "No update" + "\nThe base game, " + versionWords(base) + stateWord(base);
-        new Sheet(a).setTitle("Update").setSingleChoiceItems(labels, at, (d, w) -> {
+        new Sheet(a).setTitle("更新").setSingleChoiceItems(labels, at, (d, w) -> {
             d.dismiss();
             Haptics.play(a.getWindow().getDecorView(), Haptics.Word.TICK);
             chooseUpdate(w < ups.size() ? ups.get(w) : null, w == 0);
-        }).setPositiveButton("Pick a file…", (d, w) -> pickUpdateFile()).setNegativeButton("Cancel", null).show();
+        }).setPositiveButton("选择文件…", (d, w) -> pickUpdateFile()).setNegativeButton("Cancel", null).show();
     }
 
     /** u: the update that goes in (null: none). The newest found is no choice of its own: a newer one found later goes in by itself, as before */
@@ -952,13 +952,13 @@ public final class GameSheet {
         CharSequence[] labels = new CharSequence[all.size()];
         boolean[] in = new boolean[all.size()];
         for (int i = 0; i < in.length; i++) { labels[i] = dlcName(all.get(i), all); in[i] = c.dlc(all.get(i).titleId); }
-        new Sheet(a).setTitle("DLC that goes in").setMultiChoiceItems(labels, in, (d, w, on) -> in[w] = on)
-                .setPositiveButton("Done", (d, w) -> {
+        new Sheet(a).setTitle("要加入的 DLC").setMultiChoiceItems(labels, in, (d, w, on) -> in[w] = on)
+                .setPositiveButton("完成", (d, w) -> {
                     List<String> out = new ArrayList<>(c.without);   // one not found now stays left out
                     for (int i = 0; i < in.length; i++) { out.remove(all.get(i).titleId.toUpperCase(Locale.ROOT)); if (!in[i]) out.add(all.get(i).titleId); }
                     PeanutsPrefs.skipDlc(a, titleId, out);
                     choiceChanged();
-                }).setNeutralButton("Add a file…", (d, w) -> pickDlcFile()).setNegativeButton("Cancel", null).show();
+                }).setNeutralButton("添加文件…", (d, w) -> pickDlcFile()).setNegativeButton("Cancel", null).show();
     }
 
     /** A choice of what goes in: the page, and the cover's mark of whether this app knows the version */
@@ -1070,17 +1070,17 @@ public final class GameSheet {
 
     /** The game's build kit and companion, each in a row of the same parts (KitRows): which version, whether a newer one is there, and what to do now */
     private void kitAndCompanion(boolean building) {
-        section("Kit and companion");
+        section("构建套件与双屏伴侣");
         LinearLayout list = PUi.add(box, PUi.listCard(a), 6);
         View old = KitsUi.sheetRow(a, titleId, title.name, title.packDir);   // an APK that downloads its own kits: the one it builds with and its What's new
         if (old != null) list.addView(old);
         KitRows rows = new KitRows(a, list, titleId, title.name, true, building ? null : this::afterPnkImported);
-        explain(((ViewGroup) rows.kit()).getChildAt(0), () -> show(start("kit", "kit", "Build kit", "What the app needs to know of this game to build it: its settings, its shader list and its fixes. Kits get better "
-                + "without an app update.", null), keys(new String[] {"A", "Versions"}, yKey(), new String[] {"B", "Back"})));
-        explain(((ViewGroup) rows.companion()).getChildAt(0), () -> show(start("companion", "companion", "Companion", "A page made for this game on the second screen while it plays: a map, stats, items.", null),
-                keys(new String[] {"A", "Versions"}, yKey(), new String[] {"B", "Back"})));
+        explain(((ViewGroup) rows.kit()).getChildAt(0), () -> show(start("kit", "kit", "构建套件", "What the app needs to know of this game to build it: its settings, its shader list and its fixes. Kits get better "
+                + "without an app update.", null), keys(new String[] {"A", "版本"}, yKey(), new String[] {"B", "返回"})));
+        explain(((ViewGroup) rows.companion()).getChildAt(0), () -> show(start("companion", "companion", "Companion", "为这个游戏制作的页面，在游玩时显示在第二块屏幕上：地图、数据、道具。", null),
+                keys(new String[] {"A", "版本"}, yKey(), new String[] {"B", "返回"})));
         if (companion == null || title.status == LibraryScanner.Status.READY) return;
-        PUi.Setting with = new PUi.Setting(a, "", "Install the companion too", null).value(companionLine());   // not built yet: it goes beside the build
+        PUi.Setting with = new PUi.Setting(a, "", "同时安装双屏伴侣", null).value(companionLine());   // not built yet: it goes beside the build
         with.toggle(a, installCompanion, (v, on) -> {
             Haptics.toggle(v, on);
             installCompanion = on;
@@ -1094,31 +1094,31 @@ public final class GameSheet {
     // ---- Where and how ----
 
     private void whereAndHow(boolean building) {
-        section("Where and how");
+        section("位置与方式");
         LinearLayout list = PUi.add(box, PUi.listCard(a), 6);
         // Destination
         String chosenFolder = PeanutsPrefs.chosenBuildDir(a, titleId);
         String defaultFolder = PeanutsPrefs.buildDir(a);
-        CharSequence dest = chosenFolder != null ? chosenFolder : defaultFolder != null ? "Default: " + defaultFolder : "Default location";
-        PUi.Setting destination = new PUi.Setting(a, "🗂️", "Destination", building ? null : Haptics.on(Haptics.Word.TICK, v -> pickBuildFolder())).value(dest);
+        CharSequence dest = chosenFolder != null ? chosenFolder : defaultFolder != null ? "Default: " + defaultFolder : "默认位置";
+        PUi.Setting destination = new PUi.Setting(a, "🗂️", "目标位置", building ? null : Haptics.on(Haptics.Word.TICK, v -> pickBuildFolder())).value(dest);
         if (!building) destination.chevron(a);
         destination.view.setEnabled(!building);
         tile(destination, "folder");
         list.addView(destination.view);
-        explain(destination.view, () -> show(start("destination", "folder", "Destination", "Where the build goes: its .nup and its pack. The default is Settings › Library's first build "
-                + "folder; Add folder there adds another.", dest), keys(building ? null : new String[] {"A", "Change"}, yKey(), new String[] {"B", "Back"})));
+        explain(destination.view, () -> show(start("destination", "folder", "目标位置", "Where the build goes: its .nup and its pack. The default is Settings › Library's first build "
+                + "folder; Add folder there adds another.", dest), keys(building ? null : new String[] {"A", "更改"}, yKey(), new String[] {"B", "返回"})));
         // Space
-        PUi.Setting space = new PUi.Setting(a, "💾", "Space", null);
+        PUi.Setting space = new PUi.Setting(a, "💾", "空间", null);
         tile(space, "storage");
         list.addView(space.view);
         space(space);
         // Time
         BuildTime.Estimate e = estimate();
-        PUi.Setting time = new PUi.Setting(a, "⏱️", "Time", null).value(e.sentence());
+        PUi.Setting time = new PUi.Setting(a, "⏱️", "时间", null).value(e.sentence());
         tile(time, "clock");
         list.addView(time.view);
-        explain(time.view, () -> show(start("time", "clock", "Time", "How long builds of this size took on this device, step by step. The shader step takes the most: a game's "
-                + "shaders are made for this phone. It goes on with the screens off.", e.sentence()), keys(yKey(), new String[] {"B", "Back"})));
+        explain(time.view, () -> show(start("time", "clock", "时间", "How long builds of this size took on this device, step by step. The shader step takes the most: a game's "
+                + "shaders are made for this phone. It goes on with the screens off.", e.sentence()), keys(yKey(), new String[] {"B", "返回"})));
     }
 
     private static void tile(PUi.Setting s, String icon) {
@@ -1202,8 +1202,8 @@ public final class GameSheet {
             col.addView(bar, lp);
         }
         String said = row.value.getText().toString();
-        explain(row.view, () -> show(start("space", "storage", warn != null ? "Low disk space" : "Space", "What the build needs: the .nup it imports and the pack it makes, a rough "
-                + "estimate. A warning never stops Build: the build checks the space itself before it imports.", said), keys(yKey(), new String[] {"B", "Back"})));
+        explain(row.view, () -> show(start("space", "storage", warn != null ? "磁盘空间不足" : "空间", "What the build needs: the .nup it imports and the pack it makes, a rough "
+                + "estimate. A warning never stops Build: the build checks the space itself before it imports.", said), keys(yKey(), new String[] {"B", "返回"})));
     }
 
     // ---- The quiet ways, each with its reason ----
@@ -1216,14 +1216,14 @@ public final class GameSheet {
         if (unsupported && !building && probing == null && probingDlc == 0 && title.status != LibraryScanner.Status.READY) quietWay("Build anyway", "The game may not start, may crash or may draw parts wrongly. Asks "
                 + "first. Your game files and saves stay as they are.", v -> startBuild(), "build");
         if (nupBase) {
-            View again = quietWay("Import again…", "Makes the .nup again from your game files, with the update and DLC chosen above. Asks first, and says what it deletes and keeps.",
+            View again = quietWay("重新导入…", "用你的游戏文件重新生成 .nup，使用上面选定的更新和 DLC。会先询问，并说明会删除和保留什么。",
                     v -> importAgain(a, Library.now(), title, companion, this::refresh), "pack-in");
             again.setEnabled(!building && probingDlc == 0);
         }
         // Import pack… before the first build (GitHub issue #44): a pack made on a PC or exported from another phone goes where this Build would put its own
         // (PackImportUi). A built game has it on its page's Files area (upstream's PackUi)
         if (PackImportUi.offered(title)) {
-            View imp = quietWay("Import pack…", "A pack made on a computer or exported from another phone, instead of building here.",
+            View imp = quietWay("导入游戏包…", "使用在电脑上制作或从另一台手机导出的游戏包，而不是在这里构建。",
                     v -> PackImportUi.offer(a, Library.now(), title, chosenUpdate), "pack-in");
             imp.setEnabled(!building && probing == null && probingDlc == 0);
         }
@@ -1245,7 +1245,7 @@ public final class GameSheet {
         r.setContentDescription(label + ". " + why);
         PUi.add(box, r, 6);
         // (a label with an ellipsis: a step that asks or picks first)
-        explain(r, () -> show(start("way:" + label, icon, label.replace("…", ""), why, null), keys(new String[] {"A", label.replace("…", "")}, yKey(), new String[] {"B", "Back"})));
+        explain(r, () -> show(start("way:" + label, icon, label.replace("…", ""), why, null), keys(new String[] {"A", label.replace("…", "")}, yKey(), new String[] {"B", "返回"})));
         return r;
     }
 
@@ -1271,20 +1271,20 @@ public final class GameSheet {
     void explainPrimary() {
         Primary p = primary();
         if (p == null || title == null) return;
-        BottomScreen.Explain e = start("primary", "build", p.label, p.enabled ? (p.label.equals("Build") || p.label.equals("Add to queue")
+        BottomScreen.Explain e = start("primary", "build", p.label, p.enabled ? (p.label.equals("构建") || p.label.equals("加入队列")   // fork-i18n-ok: p.label is built in this file (primary())
                 ? (isDirectBuild() ? "Reads your NSP/XCI files directly (no .nup copy), then builds the game. Keep the original files where they are. "
                         + "It goes on in the background and with the screens off."
                         : title.base != null && title.base.plainNsp ? "Builds the game from this plaintext NSP as it is, with no copy. Keep the file where it is. "
                         + "It goes on in the background and with the screens off."
-                        : "Makes one .nup file from these files, then the game. It goes on in the background and with the screens off.") : p.line) : p.line, null);
+                        : "先用这些文件生成一个 .nup，再生成游戏。它会在后台进行，熄屏时也继续。") : p.line) : p.line, null);
         e.rows = new ArrayList<>();
-        if (title.base != null) e.rows.add(new CharSequence[] {"Base", title.base.isDirect() ? "Direct NSP/XCI" : title.base.isDump() ? "Dump folder" : title.base.plainNsp ? "Plaintext NSP" : title.base.isNup() ? ".nup" : versionText(title.base.version)});
-        if (chosenUpdate != null) e.rows.add(new CharSequence[] {"Update", versionWords(chosenUpdate.version)});
+        if (title.base != null) e.rows.add(new CharSequence[] {"本体", title.base.isDirect() ? "直接 NSP/XCI" : title.base.isDump() ? "转储文件夹" : title.base.plainNsp ? "明文 NSP" : title.base.isNup() ? ".nup" : versionText(title.base.version)});
+        if (chosenUpdate != null) e.rows.add(new CharSequence[] {"更新", versionWords(chosenUpdate.version)});
         int dlcs = dlcIn();
         if (dlcs > 0) e.rows.add(new CharSequence[] {"DLC", dlcs == 1 ? "1" : String.valueOf(dlcs)});
-        if (companion != null) e.rows.add(new CharSequence[] {"Companion", installCompanion ? "Installs after the build" : "Not installed"});
-        if (!unknown() && p.enabled) e.rows.add(new CharSequence[] {"Time", estimate().words()});
-        show(e, keys(p.enabled ? new String[] {"A", p.label} : null, new String[] {"B", "Back"}, new String[] {"L", ""}, new String[] {"R", "Areas"}));
+        if (companion != null) e.rows.add(new CharSequence[] {"Companion", installCompanion ? "构建后安装" : "未安装"});
+        if (!unknown() && p.enabled) e.rows.add(new CharSequence[] {"时间", estimate().words()});
+        show(e, keys(p.enabled ? new String[] {"A", p.label} : null, new String[] {"B", "返回"}, new String[] {"L", ""}, new String[] {"R", "分区"}));
     }
 
     private void afterPnkImported() {
@@ -1307,19 +1307,19 @@ public final class GameSheet {
 
     private void explainLive() {
         BuildSteps.Now n = BuildSteps.now(a);
-        String step = n == null || n.stage < 0 ? "Starting" : BuildSteps.NAMES[n.stage];
-        BottomScreen.Explain e = start("live", "build", "Building", step + ". It goes on with the screens off and when you leave the app. Stop keeps what it made so far.", null);
+        String step = n == null || n.stage < 0 ? "正在启动" : BuildSteps.NAMES[n.stage];
+        BottomScreen.Explain e = start("live", "build", "构建中", step + ". It goes on with the screens off and when you leave the app. Stop keeps what it made so far.", null);
         if (n != null) {
             e.rows = new ArrayList<>();
-            e.rows.add(new CharSequence[] {"Done", n.percent + " %"});
+            e.rows.add(new CharSequence[] {"完成", n.percent + " %"});
             String left = BuildTime.leftWords(n.left);
-            if (!left.isEmpty()) e.rows.add(new CharSequence[] {"Left", left.replace(" left", "")});
+            if (!left.isEmpty()) e.rows.add(new CharSequence[] {"剩余", left.replace(" left", "")});
         }
-        show(e, keys(new String[] {"A", "Stop"}, new String[] {"B", "Back"}));
+        show(e, keys(new String[] {"A", "停止"}, new String[] {"B", "返回"}));
     }
 
     private String[] yKey() {
-        if (title != null && title.status == LibraryScanner.Status.READY) return new String[] {"Y", "Play"};
+        if (title != null && title.status == LibraryScanner.Status.READY) return new String[] {"Y", "游玩"};
         Primary p = primary();
         return p != null && p.enabled ? new String[] {"Y", p.label} : null;
     }
@@ -1388,21 +1388,21 @@ public final class GameSheet {
     static void importAgain(Activity a, Library lib, LibraryScanner.Title t, CompanionPort.Item companion, Runnable started, UpdateFound.Found named, boolean anyway) {
         View anchor = a.getWindow().getDecorView();
         if (t == null || t.base == null || !t.base.canReimport() || lib == null) return;
-        if (lib.building(t.titleId)) { Haptics.play(anchor, Haptics.Word.REJECT); Toasts.makeText(a, "Building now: Builds shows how far it is.", Toast.LENGTH_LONG).show(); return; }
+        if (lib.building(t.titleId)) { Haptics.play(anchor, Haptics.Word.REJECT); Toasts.makeText(a, "正在构建：「构建」页里能看到进度。", Toast.LENGTH_LONG).show(); return; }
         Reimport.Plan p = plan(a, t);
-        if (p.missing != null) { Haptics.play(anchor, Haptics.Word.REJECT); new Sheet(a).setTitle("Import again").setMessage(p.missing).setPositiveButton("OK", null).show(); return; }
+        if (p.missing != null) { Haptics.play(anchor, Haptics.Word.REJECT); new Sheet(a).setTitle("重新导入").setMessage(p.missing).setPositiveButton("OK", null).show(); return; }
         if (p.lowSpace()) {
             Haptics.play(anchor, Haptics.Word.REJECT);
-            AlertDialog.Builder b = new Sheet(a).setTitle("Not enough free space").setMessage(Reimport.lowSpace(p)).setNegativeButton("Close", null);
-            if (p.fitsWithoutOld()) b.setNeutralButton("Delete the old file first…", (d, w) -> PUi.confirmDanger(a, "Delete the old game file first?", Reimport.deleteFirst(p, t.name),
-                    "Delete and import", () -> startImport(a, lib, t, companion, p, true, anyway, started)));
+            AlertDialog.Builder b = new Sheet(a).setTitle("可用空间不足").setMessage(Reimport.lowSpace(p)).setNegativeButton("Close", null);
+            if (p.fitsWithoutOld()) b.setNeutralButton("先删除旧文件…", (d, w) -> PUi.confirmDanger(a, "先删除旧的游戏文件？", Reimport.deleteFirst(p, t.name),
+                    "删除并导入", () -> startImport(a, lib, t, companion, p, true, anyway, started)));
             b.show();
             return;
         }
         long had = -1;   // the update the .nup holds (as Reimport.plan takes it)
         for (LibraryScanner.Source s : t.updates) if (!s.needsImport()) had = Math.max(had, s.version);
         if (UpdateFound.takesWhatItNamed(named, had, p.update != null ? p.updateVersion : -1)) { startImport(a, lib, t, companion, p, false, anyway, started); return; }
-        PUi.confirmDanger(a, "Import again?", Reimport.confirm(p, t.name), "Import again", () -> startImport(a, lib, t, companion, p, false, anyway, started));
+        PUi.confirmDanger(a, "重新导入？", Reimport.confirm(p, t.name), "重新导入", () -> startImport(a, lib, t, companion, p, false, anyway, started));
     }
 
     /** The plan to the pipeline, after the player said yes: the stored choices (the companion's switch), the plan's dumps, and the .nup to replace.
@@ -1422,7 +1422,7 @@ public final class GameSheet {
     private static void startImport(Activity a, Library lib, LibraryScanner.Title t, CompanionPort.Item companion, Reimport.Plan p, boolean deleteOldFirst, boolean anyway, Runnable started) {
         View anchor = a.getWindow().getDecorView();
         String why = reimport(a, lib, t, companion, p, deleteOldFirst, anyway);
-        if (why != null) { Haptics.play(anchor, Haptics.Word.REJECT); new Sheet(a).setTitle("Import again").setMessage(why).setPositiveButton("OK", null).show(); return; }
+        if (why != null) { Haptics.play(anchor, Haptics.Word.REJECT); new Sheet(a).setTitle("重新导入").setMessage(why).setPositiveButton("OK", null).show(); return; }
         if (lib.building(t.titleId) || Library.queued(t.titleId) != null) { Haptics.play(anchor, Haptics.Word.HEAVY); if (started != null) started.run(); }   // accepted (a refusal by the pipeline says so in its own dialog)
     }
 
@@ -1449,7 +1449,7 @@ public final class GameSheet {
             String d = e.getValue() != null ? e.getValue() : versionText(e.getKey());
             parts.add(d + (e.getKey() == title.recommendedVersion ? " (recommended)" : ""));
         }
-        return parts.isEmpty() ? "nothing known" : String.join(", ", parts);
+        return parts.isEmpty() ? "暂无已知版本" : String.join(", ", parts);
     }
 
     /** "1.0.3" when the profile names the version, else "v5" */
@@ -1506,7 +1506,7 @@ public final class GameSheet {
         if (lib != null && lib.building(titleId)) return;
         List<String> dirs = PeanutsPrefs.buildDirs(a);
         CharSequence[] labels = new CharSequence[dirs.size() + 1];
-        labels[0] = dirs.isEmpty() ? "Default location" : "Default: " + dirs.get(0);
+        labels[0] = dirs.isEmpty() ? "默认位置" : "Default: " + dirs.get(0);
         for (int i = 0; i < dirs.size(); i++) labels[i + 1] = dirs.get(i);
         String chosen = PeanutsPrefs.chosenBuildDir(a, titleId);
         new Sheet(a).setTitle("Build destination").setSingleChoiceItems(labels, dirs.indexOf(chosen) + 1, (d, w) -> {
@@ -1547,7 +1547,7 @@ public final class GameSheet {
         if (s.base == null) { Haptics.play(anchor, Haptics.Word.REJECT); Toasts.makeText(a, "No base game found", Toast.LENGTH_SHORT).show(); return; }
         if (s.home == null) { Haptics.play(anchor, Haptics.Word.REJECT); Toasts.makeText(a, "Set the game folder first in Settings › Library", Toast.LENGTH_LONG).show(); return; }
         String why = lib.startBuild(s);
-        if (why != null) { Haptics.play(anchor, Haptics.Word.REJECT); new Sheet(a).setTitle("Build").setMessage(why).setPositiveButton("OK", null).show(); return; }
+        if (why != null) { Haptics.play(anchor, Haptics.Word.REJECT); new Sheet(a).setTitle("构建").setMessage(why).setPositiveButton("OK", null).show(); return; }
         if (lib.building(titleId) || Library.queued(titleId) != null) { Haptics.play(anchor, Haptics.Word.HEAVY); toTop = true; refresh(); }   // accepted or queued: the area shows its progress or its place
     }
 
@@ -1573,7 +1573,7 @@ public final class GameSheet {
                             choiceChanged();
                             if (a.isFinishing() || a.isDestroyed()) return;
                             Haptics.play(a.getWindow().getDecorView(), Haptics.Word.REJECT);
-                            new Sheet(a).setTitle("Update").setMessage(wrong).setPositiveButton("OK", null).show();
+                            new Sheet(a).setTitle("更新").setMessage(wrong).setPositiveButton("OK", null).show();
                             return;
                         }
                         LibraryScanner.Source known = null;   // the same file picked twice while it was read: one entry
@@ -1626,7 +1626,7 @@ public final class GameSheet {
                 }
                 String wrong = FileChoice.otherGamesDlc(f.getName(), name, titleId, dlcsOf);
                 if (wrong == null && dlcsOf.isEmpty()) {
-                    String actual = hasBase && hasUpdate ? "a base game and update" : hasBase ? "a base game" : hasUpdate ? "an update" : null;
+                    String actual = hasBase && hasUpdate ? "游戏本体和更新" : hasBase ? "游戏本体" : hasUpdate ? "更新" : null;
                     wrong = FileChoice.notDlcFile(f.getName(), actual, name + " (" + titleId + ")");
                 }
                 String refuse = wrong;
@@ -1658,30 +1658,30 @@ public final class GameSheet {
     void filesArea(LinearLayout body) {
         LinearLayout list = PUi.add(body, PUi.listCard(a), 4);
         if (title != null && PackImportUi.offered(title)) {
-            PUi.Setting imp = new PUi.Setting(a, "📲", "Import pack…", Haptics.on(Haptics.Word.TICK, v -> PackImportUi.offer(a, Library.now(), title, chosenUpdate)))
-                    .value("A .zip or a pack folder made elsewhere").chevron(a);
+            PUi.Setting imp = new PUi.Setting(a, "📲", "导入游戏包…", Haptics.on(Haptics.Word.TICK, v -> PackImportUi.offer(a, Library.now(), title, chosenUpdate)))
+                    .value("在别处做好的 .zip 或游戏包文件夹").chevron(a);
             tile(imp, "pack-in");
             list.addView(imp.view);
         }
         // Launcher support (owner request, LAUNCHERS.md): a pinned shortcut that starts this title through FrontendLaunch's title_id path; a game not yet
         // built opens Home with it instead
         if (dev.peanuts.launch.GameShortcuts.supported(a)) {
-            PUi.Setting pin = new PUi.Setting(a, "🏠", "Add to home screen", Haptics.on(Haptics.Word.CLICK, v -> addToHomeScreen())).value("A shortcut that opens this game").chevron(a);
+            PUi.Setting pin = new PUi.Setting(a, "🏠", "添加到主屏幕", Haptics.on(Haptics.Word.CLICK, v -> addToHomeScreen())).value("打开此游戏的快捷方式").chevron(a);
             tile(pin, "shortcut");
             list.addView(pin.view);
         }
-        if (list.getChildCount() == 0) list.addView(PUi.small(a, "Its files show here once it is built."));
+        if (list.getChildCount() == 0) list.addView(PUi.small(a, "构建完成后，它的文件会显示在这里。"));
         Haptics.watch(body);
     }
 
     /** Help on a page of a game without a build: the build log */
     void helpArea(LinearLayout body) {
         LinearLayout list = PUi.add(body, PUi.listCard(a), 4);
-        PUi.Setting log = new PUi.Setting(a, "📨", "Share build log", Haptics.on(Haptics.Word.TICK, v -> BuildLogUi.shareLog(a, titleId, name, null, null)))
-                .value("The newest build of this game, for a bug report").chevron(a);
+        PUi.Setting log = new PUi.Setting(a, "📨", "分享构建日志", Haptics.on(Haptics.Word.TICK, v -> BuildLogUi.shareLog(a, titleId, name, null, null)))
+                .value("这个游戏的最新构建日志，用于反馈问题").chevron(a);
         tile(log, "log");
         list.addView(log.view);
-        PUi.Setting id = new PUi.Setting(a, "ℹ️", "Title ID", null).value(titleId);
+        PUi.Setting id = new PUi.Setting(a, "ℹ️", "标题 ID", null).value(titleId);
         tile(id, "info");
         list.addView(id.view);
         Haptics.watch(body);

@@ -8,6 +8,7 @@
 | `baseline.txt` | 当前复刻所对齐的上游发布：tag 与 commit（同步上游时先看这里） |
 | `upstream-map.tsv` | 我们改过的每个上游文件 → ADR、模块、冲突风险、近 30 天上游提交数。`tools/sync_report.py` 据此预测冲突 |
 | `data/settings-labels-zh.tsv` | 设置页标签的英中对照（可机读），同步上游后重新套用 |
+| `data/state-words-zh.tsv` | 首页/副屏状态词英中对照及产出/消费方（状态词参与比较，改动需同步） |
 | `tools/` | `check_adr.py`（hook 调用）、`sync_report.py`（冲突预测）、`scan_literals.py`（中文字面量安全扫描）、`install-hooks.sh` |
 
 提交约定（trailer，放在 commit message 末尾，任选其一）：

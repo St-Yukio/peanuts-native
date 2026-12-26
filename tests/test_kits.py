@@ -104,7 +104,7 @@ class Wiring(unittest.TestCase):
         self.assertEqual(a.count('Kits.allowed(c)'), 3, 'the daily check, a check now and the check at the start wait for the yes')
         self.assertIn('if (!allowed(c))', read(BUILD / 'Kits.java'))
         lib = read(APP / 'src/main/java/dev/peanuts/ui/Library.java')
-        self.assertIn('"Allow build kit downloads"', lib, 'the build card asks')
+        self.assertIn('"允许下载构建套件"', lib, 'the build card asks')
         self.assertIn('{"off", "Off", ', read(APP / 'src/main/java/dev/peanuts/ui/KitsPage.java'), 'and Settings has the choice')
 
     def test_a_pending_fix_waits_for_its_kit(self):
@@ -140,7 +140,7 @@ class Wiring(unittest.TestCase):
     def test_card_and_settings(self):
         lib = read(APP / 'src/main/java/dev/peanuts/ui/Library.java')
         self.assertIn('case BuildListener.NO_KIT:', lib)
-        self.assertIn('"Use a kit file…"', lib)
+        self.assertIn('"使用套件文件…"', lib)
         self.assertIn('if (KitImportUi.result(a, request, result, data)) return true;', read(APP / 'src/main/java/dev/peanuts/ui/LibrarySettings.java'))
         self.assertIn('r("构建套件", "kit")', read(APP / 'src/main/java/dev/peanuts/ui/SettingsSections.java'))
         self.assertIn('dev.peanuts.build.KitsAhead', read(APP / 'src/main/AndroidManifest.xml'))
@@ -183,7 +183,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('Library.kitButtons(a, () -> lib.resumeBuild(t), t.titleId)', case[:case.index('break;')], "the Builds page and the game's Build area")
         helper = lib[lib.index('static View[] kitButtons('):]
         helper = helper[:helper.index('\n    }\n')]
-        self.assertIn('KitsAhead.allow(a, true)', helper[helper.index('"Allow build kit downloads"'):], 'the button allows downloads')
+        self.assertIn('KitsAhead.allow(a, true)', helper[helper.index('"允许下载构建套件"'):], 'the button allows downloads')
         self.assertIn('resume.run();', helper[helper.index('KitsAhead.allow(a, true)'):], 'and then the build goes on')
         self.assertIn('Tap Allow build kit downloads', read(BUILD / 'Kits.java'), 'the message names the button')
 

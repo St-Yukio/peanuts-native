@@ -1,0 +1,11 @@
+# 首页/副屏状态词英中对照（ADR 0007）：状态词是显示串也参与比较（BottomPanel、GameCatalogPage）——改一处必须同步改产出方与消费方
+# en	zh	producers	consumers
+Build needed	需要构建	Library(cardState/homeState/queueWords)	BottomPanel(danger), GameCatalogPage(state)
+Kit available	套件可用	Library(cardState), GameSheet(pnkBadge/primary), KitsUi.pnkImpactBadge	BottomPanel(danger), GameCatalogPage(state)
+Ready	就绪	Library(cardState/homeState/stepWords/buildCard)	GameCatalogPage(state, area)
+File gone	文件丢失	Library(homeState/cardState)	GameCatalogPage
+Wrong version	版本不符	Library(homeState/cardState)	GameCatalogPage
+Build stopped	构建已停止	Library(cardState/stepWords/buildCard chip)	-
+Building/构建中	构建中	Library(cardState/stepWords/buildCard), GameSheet(primary chip), KitsUi(progress)	-
+Build needed, the build kit changed	需要构建，构建套件已更换	Library(cardState)	-
+A fix is ready	修复已就绪	Library(cardState) / 构建套件修复提示	-

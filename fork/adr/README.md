@@ -46,3 +46,4 @@ commit 短 hash 列表
 | [0004](0004-fork-process-and-skill.md) | 采用渐进式披露 Skill + ADR 管理复刻开发 | active | 流程 |
 | [0005](0005-stage-c-ui-sample.md) | 阶段 C 样板：ui 包 11 个文件界面文案汉化 | active | P1-C |
 | [0006](0006-stage-c-ui-kits.md) | 阶段 C 第二批：套件（KitsUi 组）界面文案汉化 | active | P1-C |
+| [0007](0007-stage-c-ui-core.md) | 阶段 C 第三批（部分）：状态词统一 + BottomScreen + GameSheet/Library 对齐片段 | active | P1-C |

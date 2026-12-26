@@ -924,7 +924,7 @@ public final class BottomPanel extends Presentation {
             pill.setPadding(PUi.dp(c, 10), PUi.dp(c, 5), PUi.dp(c, 10), PUi.dp(c, 5));
             cardMark.addView(pill, PUi.wrap());
         } else {
-            boolean danger = k.kind == BottomScreen.Card.K_NO_PROFILE || (!"Build needed".equals(k.state) && !"Kit available".equals(k.state));   // fork-i18n-ok: state tokens stay English until KitsUi/BottomScreen are translated
+            boolean danger = k.kind == BottomScreen.Card.K_NO_PROFILE || (!"需要构建".equals(k.state) && !"套件可用".equals(k.state));   // fork-i18n-ok: state labels produced by Library/KitsUi/GameSheet, translated together
             TextView pill = PUi.text(c, k.state, 12, danger ? R.color.pn_danger : R.color.pn_on_primary, 700);
             pill.setSingleLine(true);
             pill.setBackground(ThemeParts.surface(c, danger ? ThemeParts.Part.PILL : ThemeParts.Part.PRIMARY, PUi.col(c, danger ? R.color.pn_danger_tint : R.color.pn_primary), PUi.dp(c, 999), 0, 0));

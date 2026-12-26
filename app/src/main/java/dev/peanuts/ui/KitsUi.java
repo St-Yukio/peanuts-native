@@ -423,7 +423,7 @@ final class KitsUi {
             case REBUILD_CODE:
                 return "有可用更新，需要重新构建";
             case FRESH_INSTALL:
-                return "Kit available";   // fork-i18n-ok (state token; Library/GameSheet/BottomScreen still produce it in English)
+                return "套件可用";
             default:
                 return null;
         }

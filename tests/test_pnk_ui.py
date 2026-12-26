@@ -180,15 +180,15 @@ class UpdateBadges(unittest.TestCase):
         self.assertIn('if (!k.building && st == NO_PROFILE && !feedFresh)', lib)
         self.assertIn('if (!feedNewerApp)', lib)
         self.assertIn('private void askPnkInstall(Row r, dev.peanuts.build.PnkFeedClient.FeedEntry fe)', lib)
-        self.assertIn('.setTitle("Kit available for " + r.name())', lib)
-        self.assertIn('.setPositiveButton("Get kit", (x, w) -> KitsUi.downloadPnkUpdate(a, fe, this::kits))', lib)
-        self.assertIn('if (feedFresh) return "Get kit";', lib)
+        self.assertIn('.setTitle("「" + r.name() + "」有可用套件")', lib)
+        self.assertIn('.setPositiveButton("获取套件", (x, w) -> KitsUi.downloadPnkUpdate(a, fe, this::kits))', lib)
+        self.assertIn('if (feedFresh) return "获取套件";', lib)
         self.assertIn('k.primary = tap;', lib)
-        self.assertIn('k.primaryLabel = "Get kit";', lib)
+        self.assertIn('k.primaryLabel = "获取套件";', lib)
 
         sheet = read_ui('GameSheet.java')
-        self.assertIn('if (KitsUi.pnkCanDownload(fe)) return "Kit available";', sheet)
-        self.assertIn('p.label = "Get kit";', sheet)
+        self.assertIn('if (KitsUi.pnkCanDownload(fe)) return "套件可用";', sheet)
+        self.assertIn('p.label = "获取套件";', sheet)
         self.assertIn('p.run = () -> KitsUi.downloadPnkUpdate(a, fe, this::afterPnkImported);', sheet)
 
         page = read_ui('GamePage.java')
@@ -248,7 +248,7 @@ class UpdateBadges(unittest.TestCase):
         self.assertIn('KitsUi.updateSyncButtons();', lib)
 
         panel = read_ui('BottomPanel.java')
-        self.assertIn('!"Kit available".equals(k.state)', panel)
+        self.assertIn('!"套件可用".equals(k.state)', panel)
 
         sheet = read_ui('GameSheet.java')
         self.assertIn('private static boolean feedEntryChanged(', sheet)
