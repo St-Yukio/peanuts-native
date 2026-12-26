@@ -971,7 +971,10 @@ public final class GamePage {
         if (key.equals(GameAreas.BUILD) && !wide) dock(a, p, f);
         if (key.equals(GameAreas.HELP) && got.details != null) PUi.add(body, detach(got.details), 12);
         if (key.equals(GameAreas.ADVANCED) && got.reset != null) PUi.add(body, detach(got.reset), 20, PUi.wrap());
-        if (key.equals(GameAreas.FILES) && got.remove != null) PUi.add(body, detach(got.remove), 20, PUi.wrap());
+        if (key.equals(GameAreas.FILES)) {
+            if (got.uninstall != null) PUi.add(body, detach(got.uninstall), 20, PUi.wrap());
+            if (got.remove != null) PUi.add(body, detach(got.remove), got.uninstall != null ? 10 : 20, PUi.wrap());
+        }
     }
 
     /** The area's groups in their order, each its label (not when it only repeats the area's name) over a card of its rows, and its line under it */
@@ -1030,7 +1033,7 @@ public final class GamePage {
         final Map<View, Integer> orderOf = new HashMap<>();   // a row's place in its group (GameAreas), for the order of the page
         final List<View> saves = new ArrayList<>(), gameFiles = new ArrayList<>();
         final Map<View, String[]> placeOf = new HashMap<>();   // a row: its title and its area (the second screen's explanation)
-        View recommend, shader, reset, details, remove, companion;
+        View recommend, shader, reset, details, remove, uninstall, companion;
         final Activity a;
         final Facts f;
 
@@ -1124,7 +1127,10 @@ public final class GamePage {
                     if ("游戏文件".equalsIgnoreCase(heading)) gameFiles.add(v);   // fork-i18n-ok: heading
                     continue;
                 }
-                if (v instanceof Button) { remove = v; continue; }
+                if (v instanceof Button) {
+                    if ("卸载游戏".contentEquals(((Button) v).getText())) uninstall = v; else remove = v;   // fork-i18n-ok: button text
+                    continue;
+                }
                 if ("游戏文件".equalsIgnoreCase(heading) && v instanceof LinearLayout && gameFiles.size() == 1) { gameFiles.add(v); filesIcons((LinearLayout) v); continue; }   // fork-i18n-ok: heading
                 if (v.getClass().getSimpleName().equals("Details")) { details = v; continue; }
                 if (!(v instanceof LinearLayout) || ((LinearLayout) v).getOrientation() != LinearLayout.VERTICAL) continue;

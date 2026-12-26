@@ -30,6 +30,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
   - `CheatSources`：`addFetched` 写 `origin=fetch`，新增 `fetchedSources`/`removeFetched`（只清理在线/一键载入来源，手动导入保留）。
 - **接入**：
   - `MainActivity.gameTab`（Storage 区底部）新增「卸载游戏」危险按钮 → `GameUninstall.ask(this, titleId, name, gameDir, packDir, () -> page(false))`；保留官方「从列表移除」。
+  - `GamePage.storage()`：识别「卸载游戏」按钮（原逻辑只挂载最后一个 Button，导致新增按钮被丢弃），在文件区底部依次挂载「卸载游戏」「从列表移除」。
   - `Library.listener.done` 构建成功时延迟调用 `GameUninstall.afterBuild(a, titleId, name)`（构建后询问删原件/默认策略；`Originals.afterBuildMode`）。
   - `LibrarySettings` 设置页加入「卸载时询问存档 / 不再询问时清理存档」「构建后询问删原件 / 不再询问时删除原件」四个开关（默认值与 c450 相同）。
 - **测试**：新增 `tests/test_uninstall.py`（入口/原始文件/NoMedia/偏好/设置/GamePagePort/CheatSources 接入断言）。
@@ -47,7 +48,11 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - `run_gradle_compile.sh`：BUILD SUCCESSFUL in 46s，EXIT=0。
 - `python -m unittest tests.test_uninstall`：5 tests OK。
 - 既有测试：`test_save_folder test_user_saves test_library_settings_busy test_game_page` 56 tests OK（1 skipped）。
-- 待实机：native 包安装后检查游戏页 Storage 区出现「卸载游戏」按钮、卸载确认框（默认保留原始文件/存档、取消无副作用）、设置 › 游戏库四个新开关；不在自动验证中执行真实卸载。
+- 实机（`adb` 1200x2608，`dev.yukio.peanuts` native 包）：
+  - 游戏页 → 文件区底部显示「卸载游戏」与「从列表移除」两个按钮（`GamePage` 挂载修复后确认）；
+  - 点击「卸载游戏」弹出确认框：列出原始游戏文件（马里奥奥德赛.xci 5.6 GB，默认不勾）、存档路径、两个默认未勾选的清理选项文字、取消/卸载按钮；点「取消」退出，无任何删除；
+  - 设置 › 游戏库（向下滚动）显示「卸载时询问存档 / 不再询问时清理存档（保留存档）」「构建后询问删原件 / 不再询问时删除原件（保留原件）」四个开关；
+  - 未执行真实卸载确认（避免删除用户数据）。
 
 ## 回滚
 - `git revert` 本批提交（新增 3 类 + 辅助方法/接入/测试/ADR/docs）。

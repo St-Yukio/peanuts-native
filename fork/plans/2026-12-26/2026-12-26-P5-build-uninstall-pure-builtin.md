@@ -149,4 +149,4 @@ adb install -r app/build/outputs/apk/debug/nxnative-debug.apk
 
 - 2026-12-26：P5 计划创建；尚未开始任何子批。
 - 2026-12-26：双屏伴侣 / 伴侣套件相关（原 P5-6）拆出到 [`2026-12-26-DEFERRED-companion-kits.md`](2026-12-26-DEFERRED-companion-kits.md)，暂缓（可能不做）；本计划活跃子批调整为 P5-1~P5-5。
-- 2026-12-26：**P5-1 卸载 + Originals 实现完成**（分支 `mod/p5-uninstall`，ADR 0033）：新增 `GameUninstall`/`Originals`/`NoMedia` 工具、`GamePagePort` 辅助、`PeanutsPrefs` 开关、`CheatSources` 在线来源清理；接入游戏页「卸载游戏」、构建后删原件提示、设置页开关；编译/扫描/测试通过，待实机界面验证。未移植 `SyncHub`/`Aliases` 联动部分（见 ADR 0033 适配说明）。
+- 2026-12-26：**P5-1 卸载 + Originals 实现完成**（分支 `mod/p5-uninstall`，ADR 0033）：新增 `GameUninstall`/`Originals`/`NoMedia` 工具、`GamePagePort` 辅助、`PeanutsPrefs` 开关、`CheatSources` 在线来源清理；接入游戏页「卸载游戏」、构建后删原件提示、设置页开关；编译/扫描/测试通过；实机确认「卸载游戏」按钮、确认框（原件清单/默认不勾/取消无删除）和设置页四个开关；已修 `GamePage.storage()` 只挂载最后一个按钮的问题。未移植 `SyncHub`/`Aliases` 联动部分（见 ADR 0033 适配说明）。
