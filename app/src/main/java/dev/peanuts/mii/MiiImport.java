@@ -59,7 +59,7 @@ public final class MiiImport {
                 if (bestInSave) break;
             }
         }
-        if (best == null) return new Found(new ArrayList<>(), "a zip without a Mii database");
+        if (best == null) return new Found(new ArrayList<>(), "zip 中没有 Mii 数据库");
         return parse(best);
     }
 
@@ -83,10 +83,10 @@ public final class MiiImport {
                 MiiStore.Mii m = fromStoreData(d, 4 + i * STORE_DATA);
                 if (m != null) out.add(m);
             }
-            return new Found(out, "a Mii database");
+            return new Found(out, "一个 Mii 数据库");
         }
-        if (d.length == STORE_DATA) { MiiStore.Mii m = fromStoreData(d, 0); if (m != null) out.add(m); return new Found(out, "a Mii"); }
-        if (d.length == MiiStore.CHARINFO) { MiiStore.Mii m = fromCharInfo(d, 0); if (m != null) out.add(m); return new Found(out, "a Mii"); }
+        if (d.length == STORE_DATA) { MiiStore.Mii m = fromStoreData(d, 0); if (m != null) out.add(m); return new Found(out, "一个 Mii"); }
+        if (d.length == MiiStore.CHARINFO) { MiiStore.Mii m = fromCharInfo(d, 0); if (m != null) out.add(m); return new Found(out, "一个 Mii"); }
         return new Found(out, "no Mii file");
     }
 

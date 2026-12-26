@@ -41,7 +41,7 @@ final class Shortcuts {
     static void pin(Context c, Game g) {
         ShortcutManager sm = c.getSystemService(ShortcutManager.class);
         if (sm == null || !sm.isRequestPinShortcutSupported()) {
-            dev.peanuts.ui.Toasts.makeText(c, "This launcher cannot pin shortcuts.", Toast.LENGTH_LONG).show();
+            dev.peanuts.ui.Toasts.makeText(c, "当前桌面启动器不支持固定快捷方式。", Toast.LENGTH_LONG).show();
             return;
         }
         ShortcutInfo info = new ShortcutInfo.Builder(c, id(g))
@@ -51,11 +51,11 @@ final class Shortcuts {
                 .setIntent(intent(c, g))
                 .build();
         try {
-            if (!sm.requestPinShortcut(info, null)) dev.peanuts.ui.Toasts.makeText(c, "The launcher did not accept the shortcut.", Toast.LENGTH_LONG).show();
+            if (!sm.requestPinShortcut(info, null)) dev.peanuts.ui.Toasts.makeText(c, "桌面启动器未接受该快捷方式。", Toast.LENGTH_LONG).show();
             else sm.updateShortcuts(Collections.singletonList(info));   // already pinned: a renamed game's label follows
         } catch (RuntimeException e) {
             android.util.Log.w("nxnative", "Shortcuts: pin " + g.titleId + " failed: " + e);
-            dev.peanuts.ui.Toasts.makeText(c, "Could not add the shortcut: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            dev.peanuts.ui.Toasts.makeText(c, "无法添加快捷方式：" + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 

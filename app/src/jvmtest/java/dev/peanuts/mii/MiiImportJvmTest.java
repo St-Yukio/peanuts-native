@@ -75,7 +75,7 @@ public final class MiiImportJvmTest {
         // the database
         byte[] db = database(mine);
         MiiImport.Found f = MiiImport.parse(db);
-        check(f.miis.size() == mine.size() && f.kind.equals("a Mii database"), "a database: every Mii in it");
+        check(f.miis.size() == mine.size() && f.kind.equals("一个 Mii 数据库"), "a database: every Mii in it");
         boolean all = true;
         for (int i = 0; i < mine.size() && i < f.miis.size(); i++) all &= same(mine.get(i), f.miis.get(i));
         check(all, "a database: every field, the name and the create ID as they were");

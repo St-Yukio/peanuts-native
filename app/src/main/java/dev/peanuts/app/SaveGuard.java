@@ -113,7 +113,7 @@ final class SaveGuard {
             long need = size(save) * 2 + SPARE_BYTES, free = usable(to);
             if (free >= 0 && free < need) {
                 err = "not enough free space: " + free + " bytes free, " + need + " wanted";
-                why = "there is not enough free space for a copy of the save.";
+                why = "可用空间不足，无法备份存档。";
             } else {
                 for (int i = 0; i < 3 && b == null; i++) {
                     try { b = SaveStore.backupRunning(save, to, SaveUi.stamp() + SUFFIX); err = null; }
@@ -123,7 +123,7 @@ final class SaveGuard {
                         try { Thread.sleep(400); } catch (InterruptedException ie) { break; }   // the game saved again during the copy (it only reads): again
                     }
                 }
-                if (b == null) why = err != null && err.contains("changed while") ? "the game kept saving while it was copied. It is tried again at its next save." : "the save was only read, never changed.";
+                if (b == null) why = err != null && err.contains("changed while") ? "复制期间游戏仍在保存，将在下次存档时重试。" : "存档仅被读取，未做任何改动。";
             }
             if (b != null) {
                 SaveBack.picture(a, id, b.name, picture);

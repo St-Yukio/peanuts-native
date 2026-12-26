@@ -60,15 +60,15 @@ final class SiteRules {
         return m;
     }
 
-    static final String SELF_REFUSED = "This phone cannot prove that this is the official app, so it cannot link to peanuts-native.dev yet. You can still share a log from Help.";
+    static final String SELF_REFUSED = "这台手机无法证明自己是官方应用，所以暂时不能关联到 peanuts-native.dev。你仍然可以在「帮助」中分享日志。";
 
     /** The site turned down the self-check (422 attestation_failed), which it does until it accepts phones without attestation keys */
     static boolean selfRefused(boolean self, int status, String code) { return self && status == 422 && "attestation_failed".equals(code); }
 
     /** The words for a link that failed on the phone: only a network error is the site not being reached */
     static String linkFailed(Exception e) {
-        return e instanceof java.io.IOException ? "peanuts-native.dev could not be reached. Check the connection and try again."
-                : "Linking failed on this phone (" + e.getClass().getSimpleName() + ").";
+        return e instanceof java.io.IOException ? "无法连接 peanuts-native.dev。请检查网络连接后重试。"
+                : "在这台手机上关联失败（" + e.getClass().getSimpleName() + "）。";
     }
 
     // ---- What an answer means for a waiting report ----

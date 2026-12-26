@@ -233,8 +233,8 @@ public final class Pop {
         h.setGravity(Gravity.CENTER_VERTICAL);
         InputDevice d = attached();
         int[] cb = keys.apply(d == null ? -1 : d.getId());
-        hint(h, printed(c, d, cb[0]), "Select");
-        hint(h, printed(c, d, cb[1]), "Back");
+        hint(h, printed(c, d, cb[0]), "选择");
+        hint(h, printed(c, d, cb[1]), "返回");
         h.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         return h;
     }

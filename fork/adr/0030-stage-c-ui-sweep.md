@@ -47,6 +47,22 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - `ui/SettingsPage.java`：开关值显示 开/关（其余两处中文已由之前批次覆盖）。
 - 验证：scan 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 50s，EXIT=0；`test_ingame_menus`、`test_settings_sections`、`test_game_page`、`test_first_import`、`test_users_page` 通过，`test_home_views` 为既有失败；覆盖率 5,799→5,818/9,496=61.3%。
 
+### 清扫块 3（2026-12-26）
+- `app/EditorBackdrop.java`：背景来源选项（上次游玩的游戏画面/自定义图片/无）。
+- `app/PanelLook.java`：面板尺寸名（小/标准/大）。
+- `ingame/Pop.java`：选择/返回按键提示。
+- `ui/GameScreen.java`：正在启动游戏/正在启动双屏伴侣/游玩中。
+- `app/LinkPlayConfig.java`：IPv4/主机地址/互联网 Tailscale 校验错误句。
+- `app/SaveGuard.java`：空间不足/复制期间仍在保存/只读未改动句。
+- `app/Shortcuts.java`、`launch/GameShortcuts.java`：固定快捷方式不支持/未被接受/无法添加提示。
+- `app/TimeOfDay.java`：手机时钟/选择日期和时间…/游戏内时间/日期和时间无效。
+- `app/TextInput.java`：至少 N 个字符。/输入文字/确定/取消。
+- `mii/MiiImport.java`：一个 Mii 数据库/一个 Mii/zip 中没有 Mii 数据库。
+- `users/NameHint.java`：名称说明两句与 N / 共 10 计数。
+- `app/SiteRules.java`：无法连接 peanuts-native.dev/关联失败句。
+- 测试适配：`NameHintJvmTest`、`MiiImportJvmTest`、`SiteJvmTest`。
+- 验证：scan 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 51s，EXIT=0；`test_local_name_hint`、`test_mii_import`、`test_site_link` 等通过；覆盖率 5,818→5,856/9,496=61.7%。
+
 ## 后续清扫规则
 - 只处理当前版本已有功能的 UI 文案；改版新增功能（SyncHub/在线获取/收藏/删除模式/来源管理等）跳过。
 - 每块完成后：`scan_literals` 0/0 → `run_gradle_compile.sh` → 相关测试 → 更新本 ADR/PLAN/upstream-map/inventory → 在 `mod/c2-ui-sweep` 提交并推送；最后合并入 `mod/p1-zh`。

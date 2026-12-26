@@ -70,8 +70,8 @@ public final class SiteJvmTest {
         check(SiteRules.selfRefused(true, 422, "attestation_failed"), "self refused");
         check(!SiteRules.selfRefused(false, 422, "attestation_failed"), "chain path keeps its text");
         check(!SiteRules.selfRefused(true, 429, ""), "other answers keep theirs");
-        same("peanuts-native.dev could not be reached. Check the connection and try again.", SiteRules.linkFailed(new java.net.SocketTimeoutException()), "network");
-        same("Linking failed on this phone (ProviderException).", SiteRules.linkFailed(new java.security.ProviderException("Out of keys")), "not network");
+        same("无法连接 peanuts-native.dev。请检查网络连接后重试。", SiteRules.linkFailed(new java.net.SocketTimeoutException()), "network");
+        same("在这台手机上关联失败（ProviderException）。", SiteRules.linkFailed(new java.security.ProviderException("Out of keys")), "not network");
     }
 
     private static void target() {

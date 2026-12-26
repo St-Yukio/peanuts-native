@@ -8,19 +8,19 @@ public final class NameHintJvmTest {
     }
 
     public static void main(String[] args) {
-        eq(NameHint.SEEN, "Games show this name. Others see it when you play together.", "P9's first sentence");
-        eq(NameHint.LONG, "Switch games show up to 10 characters. A longer name is kept, but a game may cut it.", "P9's second sentence");
-        eq(NameHint.count("Lena"), "4 of 10", "short");
-        eq(NameHint.count("Player"), "6 of 10", "the first user's name");
-        eq(NameHint.count(""), "0 of 10", "empty");
-        eq(NameHint.count(null), "0 of 10", "none");
-        eq(NameHint.count("Alexandria"), "10 of 10", "10 characters");
+        eq(NameHint.SEEN, "游戏内会显示这个名称，联机游玩时其他玩家也会看到它。", "P9's first sentence");
+        eq(NameHint.LONG, "Switch 游戏最多显示 10 个字符。更长的名称会保留，但游戏内可能会截断。", "P9's second sentence");
+        eq(NameHint.count("Lena"), "4 / 共 10", "short");
+        eq(NameHint.count("Player"), "6 / 共 10", "the first user's name");
+        eq(NameHint.count(""), "0 / 共 10", "empty");
+        eq(NameHint.count(null), "0 / 共 10", "none");
+        eq(NameHint.count("Alexandria"), "10 / 共 10", "10 characters");
         eq(NameHint.over("Alexandria"), false, "10 is not over");
-        eq(NameHint.count("Alexandrian"), "11 of 10", "11 characters");
+        eq(NameHint.count("Alexandrian"), "11 / 共 10", "11 characters");
         eq(NameHint.over("Alexandrian"), true, "11 is over");
-        eq(NameHint.count("  Alexandria  "), "10 of 10", "trimmed as Users.clean does");
-        eq(NameHint.count("Jürgen Müll"), "11 of 10", "11 characters, 13 bytes");
-        eq(NameHint.count("🍜🍜🍜🍜🍜🍜🍜🍜🍜🍜"), "10 of 10",
+        eq(NameHint.count("  Alexandria  "), "10 / 共 10", "trimmed as Users.clean does");
+        eq(NameHint.count("Jürgen Müll"), "11 / 共 10", "11 characters, 13 bytes");
+        eq(NameHint.count("🍜🍜🍜🍜🍜🍜🍜🍜🍜🍜"), "10 / 共 10",
                 "10 characters outside the BMP (20 UTF-16 units)");
         System.out.println("ok");
     }
