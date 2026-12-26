@@ -1,7 +1,7 @@
 # P5 更新计划：构建 / 卸载 / 纯净版 / 内置资产（模块 F、G、H、J）
 
-> 本文是 P5 批次的**详细执行计划**，术语与总体进度以 [`../PLAN.md`](../PLAN.md) 为准，改版功能依据见 [`../analysis/c450-changelog.txt`](../analysis/c450-changelog.txt)、[`../analysis/INVENTORY.md`](../analysis/INVENTORY.md) 与 [`../analysis/c450-delta.md`](../analysis/c450-delta.md)。
-> 当前状态：**未开始**（P4 模块 B/I 已完成于 `mod/p4-b-i`，见 [`../adr/0032-p4-b-i-online-cheats-mods-share.md`](../adr/0032-p4-b-i-online-cheats-mods-share.md)）。
+> 本文是 P5 批次的**详细执行计划**，术语与总体进度以 [`2026-12-26-PLAN.md`](2026-12-26-PLAN.md) 为准，改版功能依据见 [`../../analysis/c450-changelog.txt`](../../analysis/c450-changelog.txt)、[`../../analysis/INVENTORY.md`](../../analysis/INVENTORY.md) 与 [`../../analysis/c450-delta.md`](../../analysis/c450-delta.md)。
+> 当前状态：**未开始**（P4 模块 B/I 已完成于 `mod/p4-b-i`，见 [`../../adr/0032-p4-b-i-online-cheats-mods-share.md`](../../adr/0032-p4-b-i-online-cheats-mods-share.md)）。
 
 ## 1. 范围与总目标
 
@@ -15,7 +15,7 @@
 | **J** | 卸载 / 伴随版本 | `GameUninstall`(1205)、`CompanionVersions`(787) | 6 | 11,483 | 中 | 误删源文件/存档的风险；伴侣资产许可与版本逻辑 |
 
 **总体验收**：
-- 每个子批次按 ADR 规则提交（`Fork-ADR:` trailer），更新 `fork/PLAN.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md`、`.workbuddy/memory/`。
+- 每个子批次按 ADR 规则提交（`Fork-ADR:` trailer），更新 `fork/plans/2026-12-26/2026-12-26-PLAN.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md`、`.workbuddy/memory/`。
 - `python fork/tools/scan_literals.py --working` 0 error / 0 warning；`run_gradle_compile.sh` 通过；相关 Python/JVM 测试通过。
 - 需要真实构建/卸载/资产解包的批次必须用 **native 包**（`-PnxPackEngine=native -PnxPackStage=.../packer-stage`）实机验证，不能只靠 `fake` 引擎。
 - 不提交 `assets/builtin/`（`prod.keys`、`title.keys`、任天堂固件 zip、`Lossless.dll`），不提交从 APK 直接拷贝的反编译产物。
@@ -130,7 +130,7 @@
 | 5 | P5-5 内置资产（按策略） | `mod/p5-builtin` | 低中 | 先定密钥/固件/驱动来源策略 |
 | 6 | P5-6 伴侣版本 + 内置伴侣资产 | `mod/p5-companions` | 中 | 资产许可核对；依赖 P5-2 区域映射 |
 
-每个子批单独开 ADR（编号从 0033 起），提交带 `Fork-ADR:` trailer，更新 `fork/PLAN.md` §3、`fork/upstream-map.tsv`、本文件状态列（或在本文件末尾追加「执行记录」）。
+每个子批单独开 ADR（编号从 0033 起），提交带 `Fork-ADR:` trailer，更新 `fork/plans/2026-12-26/2026-12-26-PLAN.md` §3、`fork/upstream-map.tsv`、本文件状态列（或在本文件末尾追加「执行记录」）。
 
 ## 5. 验证命令（每个子批）
 

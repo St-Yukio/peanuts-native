@@ -29,7 +29,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 测试适配（10 个文件）：
   - 本批直接相关：`tests/test_build_queue.py`、`tests/test_builds_page.py`、`tests/test_reimport.py`、`tests/test_update_found.py`。
   - 同批回归暴露并修正的旧断言（属批 3/更早批次遗留，非本批引入）：`tests/test_local_home_card.py`、`packer/tests/test_android_preparetext.py`（Library 的「打开游戏页面」）、`tests/test_frontend_folder.py`、`tests/test_frontend_media.py`、`tests/test_game_search.py`。
-- `fork/PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`（Library 与 6 个新测试文件登记）、Skill `references/inventory.md` 同步更新。
+- `fork/plans/2026-12-26/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`（Library 与 6 个新测试文件登记）、Skill `references/inventory.md` 同步更新。
 
 ## 冲突风险与同步预案
 - 冲突风险：**high**。`Library.java` 上游近 30 天 7 次提交，改版对该文件改动量最大（+3172/-2014 行，且含大量新功能）。

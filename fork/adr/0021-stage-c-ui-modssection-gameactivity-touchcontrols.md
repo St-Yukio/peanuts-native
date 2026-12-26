@@ -17,7 +17,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - **`app/GameActivity.java`**：游戏内面板把手/暂停提示/后台被停提示/副屏恢复与隐藏提示、就绪检查（检查 GPU 行、缺少/黑屏/警告句、Android 12 说明、详情/不再显示/返回/就绪检查/关闭/复制报告、GPU/内存行）、prod.keys 缺失、无法启动、正在运行提示、存档占用、`capLabel`/`capNote`（游戏自带、重启应用、实验性、切换生效）、`当前：`、面板提示（手柄/菜单）、主机模式 note、存档相关错误与 toast（恢复未完成、无法创建、存档文件夹不可用、复制成功/失败、更新前后首次启动备份失败）。
 - **`app/TouchControls.java`**：编辑器工具栏 `TOOL`/`BAR`、`MODE_NAMES`/`STICK_NAMES`/`PRESS_NAMES`、控件名（左右摇杆/十字键/主界面/截图）、按压方式（默认/保持/连发/宏）、连发速率与对话框、空间不足提示、宏步骤列表与步骤对话框（按住/等待/毫秒/按键/移除）、布局列表（所有游戏通用布局/要编辑的布局/另存为/移除/保存）、外观/颜色/形状/按钮对话框、重置布局确认、`试一试`/此游戏/所有游戏/编辑提示、十字/圆形/按键/删除、配色标题与关闭。
 - 测试适配：`test_mod_play_gate`（等待句）、`test_touch_controls`（编辑器标签/另存为/配色/布局提示/色板）、`test_save_folder`（GameActivity 存档文件夹错误前缀）。
-- `fork/PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
+- `fork/plans/2026-12-26/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
 
 ## 冲突风险与同步预案
 - 冲突风险：**high**。上游 30 天：`GameActivity.java` 21 次、`TouchControls.java` 17 次、`ModsSection.java` 5 次；`tests/test_touch_controls.py` 17 次。

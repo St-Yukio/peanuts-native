@@ -19,7 +19,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - **`app/AdvancedPage.java`**：高级页头/全部重置/说明、搜索提示、实验性/开发者开关、空态提示、自动/保存/已改/实验性/适用情况/设置于/来自设置、数值范围提示与不接受值提示。
 - **`amiibo/AmiiboTab.java`**：搜索提示、当游戏寻找 amiibo 时选项（推荐我的一个/只让这个标签页亮起/立刻放上上次用的那个）、说明、状态句（游戏正在寻找/选一个来放置/在台座上/已就绪/尚未请求）、取下动作、分区头（你的/适用于此游戏/全部 amiibo）、空态与卡片描述、无支架提示。
 - 测试适配：`LogChoiceJvmTest`、`test_share_log_choice.py`。
-- `fork/PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
+- `fork/plans/2026-12-26/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
 
 ## 冲突风险与同步预案
 - 冲突风险：**med**。上游 30 天：`LogChoice` 5 次、`BuildLogUi` 6 次、`PadMapUi` 4 次、`AdvancedPage` 5 次、`AmiiboTab` 4 次。
