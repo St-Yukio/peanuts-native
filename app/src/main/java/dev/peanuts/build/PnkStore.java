@@ -130,7 +130,7 @@ public final class PnkStore {
     /** Validates `titleId` and returns its uppercase 16-hex-digit canonical form. */
     public static String requireTitleId(String titleId) {
         if (!isValidTitleId(titleId)) {
-            throw new IllegalArgumentException("Invalid title ID: " + titleId);
+            throw new IllegalArgumentException("标题 ID 无效：" + titleId);
         }
         return titleId.toUpperCase(Locale.ROOT);
     }
@@ -202,10 +202,10 @@ public final class PnkStore {
             String dirCanon = dir.getCanonicalPath();
             String prefix = rootCanon.endsWith(File.separator) ? rootCanon : rootCanon + File.separator;
             if (!dirCanon.startsWith(prefix)) {
-                throw new IllegalArgumentException("Kit directory escapes pnkRoot: " + dirCanon);
+                throw new IllegalArgumentException("套件目录越出了 pnkRoot：" + dirCanon);
             }
         } catch (IOException e) {
-            throw new IllegalArgumentException("Cannot resolve kit directory for " + id, e);
+            throw new IllegalArgumentException("无法确定 " + id, e);
         }
         return dir;
     }
@@ -652,7 +652,7 @@ public final class PnkStore {
     }
 
     /** What a kit that is not signed is refused for when it brings patch tables other than the app's own (Kits.tablesProblem, the #2063 rule) */
-    public static final String UNSIGNED_PATCHES = "it is not signed and changes the game's code patches (patches.tsv): only a signed kit may change them";
+    public static final String UNSIGNED_PATCHES = "它没有签名，却改了游戏的代码补丁（patches.tsv）：只有签名的套件才能改";
 
     /**
      * Why a kit of this tier cannot bring these patch tables, or null: a signed kit (tier 0 or 1) may; a kit that is not signed (tier 2, every kit while the
@@ -661,7 +661,7 @@ public final class PnkStore {
      */
     public static String patchesProblem(int tierLevel, byte[] kitPatches, String ownSha256) {
         if (kitPatches == null || tierLevel < 2) return null;
-        if (ownSha256 == null || ownSha256.isEmpty()) return "it is not signed and brings code patches (patches.tsv) for a game this app has none for: only a signed kit may add them";
+        if (ownSha256 == null || ownSha256.isEmpty()) return "它没有签名，却给一款本应用没有代码补丁的游戏带来了代码补丁（patches.tsv）：只有签名的套件才能添加";
         return sha256Hex(kitPatches).equals(ownSha256) ? null : UNSIGNED_PATCHES;
     }
 
@@ -691,12 +691,12 @@ public final class PnkStore {
         try {
             text = StandardCharsets.UTF_8.newDecoder().onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
                     .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT).decode(java.nio.ByteBuffer.wrap(kitGameTsv)).toString();
-        } catch (java.nio.charset.CharacterCodingException e) { return "its game.tsv is not UTF-8 text"; }
+        } catch (java.nio.charset.CharacterCodingException e) { return "它的 game.tsv 不是 UTF-8 文本"; }
         for (int i = 0; i < text.length(); i++) {   // games/game.py and patch_nso.py read lines with splitlines(), which also ends one at these
             char ch = text.charAt(i);
             boolean crlf = ch == '\r' && i + 1 < text.length() && text.charAt(i + 1) == '\n';
             if (ch < 0x20 && ch != '\t' && ch != '\n' && !crlf || ch == 0x7f || ch == 0x85 || ch == 0x2028 || ch == 0x2029)
-                return String.format(Locale.ROOT, "its game.tsv has a control character (U+%04X) that would end a line for the packer", (int) ch);
+                return String.format(Locale.ROOT, "它的 game.tsv 里有一个会让打包器换行的控制字符（U+%04X）", (int) ch);
         }
         int n = 0;
         for (String l : text.split("\n", -1)) {
@@ -704,7 +704,7 @@ public final class PnkStore {
             String line = l.endsWith("\r") ? l.substring(0, l.length() - 1) : l;
             if (line.trim().isEmpty() || line.trim().startsWith("#")) continue;
             String key = line.split("\t", -1)[0].trim();
-            if (!key.matches("[a-z][a-z0-9_]*")) return "its game.tsv has a row that is not a key and its values (line " + n + ")";
+            if (!key.matches("[a-z][a-z0-9_]*")) return "它的 game.tsv 里有一行不是「键和它的值」这种写法（第 " + n + ")";
             String value = line.indexOf('\t') < 0 ? "" : line.substring(line.indexOf('\t') + 1).trim();
             String bare = value.regionMatches(true, 0, "0x", 0, 2) ? value.substring(2) : value;
             if ((key.equals("title_id") || key.equals("program_id")) && !bare.equalsIgnoreCase(id)) return "它的 game.tsv 属于另一款游戏（" + key + " " + value + ")";
@@ -713,7 +713,7 @@ public final class PnkStore {
         Map<String, List<String>> mine = codeRows(kitGameTsv), theirs = codeRows(base);
         for (String key : CODE_KEYS)
             if (!mine.getOrDefault(key, Collections.emptyList()).equals(theirs.getOrDefault(key, Collections.emptyList())))
-                return "it is not signed and changes the game's " + key + " rows in game.tsv, which change the game's code or write into its memory: only a signed kit may change them";
+                return "它没有签名，却改了 game.tsv 里游戏的 " + key + " 行（这些行会改动游戏代码或写进它的内存）：只有签名的套件才能改";
         return null;
     }
 
@@ -942,7 +942,7 @@ public final class PnkStore {
                 try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(new java.io.BufferedOutputStream(Files.newOutputStream(tmp.toPath())))) {
                     zip.setLevel(java.util.zip.Deflater.BEST_SPEED);
                     File[] files = work.listFiles(File::isFile);
-                    if (files == null) throw new IOException("Cannot list the tables of " + id);
+                    if (files == null) throw new IOException("列不出 " + id);
                     Arrays.sort(files);
                     for (File f : files) {
                         zip.putNextEntry(new java.util.zip.ZipEntry("games/" + id + "/" + f.getName()));
@@ -1626,7 +1626,7 @@ public final class PnkStore {
         String childCanon = child.getCanonicalPath();
         String prefix = rootCanon.endsWith(File.separator) ? rootCanon : rootCanon + File.separator;
         if (!childCanon.startsWith(prefix)) {
-            throw new IOException("Path escapes target directory: " + name);
+            throw new IOException("路径越出了目标目录：" + name);
         }
         return child;
     }

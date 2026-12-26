@@ -56,10 +56,10 @@ public final class TouchColors extends Activity {
         frame.addView(new PeanutBackgroundView(this), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(frame);
         content = PUi.page(this, frame, 900);
-        content.addView(PUi.header(this, PUi.back(this, v -> finish()), "Colors", "For all games", null));
+        content.addView(PUi.header(this, PUi.back(this, v -> finish()), "配色", "适用于所有游戏", null));
         preview = TouchControls.withoutHost(this);
         PUi.add(content, TouchPage.previewBox(this, preview), 8);
-        PUi.add(content, PUi.small(this, "Pressed buttons are always white."), 6);
+        PUi.add(content, PUi.small(this, "按下时的按键固定为白色。"), 6);
         rows = new LinearLayout(this);
         rows.setOrientation(LinearLayout.VERTICAL);
         content.addView(rows);
@@ -71,14 +71,14 @@ public final class TouchColors extends Activity {
     private void fill() {
         rows.removeAllViews();
         ControlsDoc.Look now = look(this);
-        LinearLayout presets = TouchPage.card(this, rows, "Presets");
+        LinearLayout presets = TouchPage.card(this, rows, "预设");
         for (int k = 0; k < Colors.PRESETS.length; k++) {
             String p = Colors.PRESETS[k];
-            presets.addView(TouchPage.row(this, "prism", Colors.NAMES[k], p.equals(now.preset) && now.base == null && now.colors.isEmpty() ? "In use" : null,
+            presets.addView(TouchPage.row(this, "prism", Colors.NAMES[k], p.equals(now.preset) && now.base == null && now.colors.isEmpty() ? "使用中" : null,
                     v -> use(Colors.preset(p))).view);
         }
 
-        LinearLayout mine = TouchPage.card(this, rows, "Your designs");
+        LinearLayout mine = TouchPage.card(this, rows, "我的配色");
         for (Map.Entry<String, ControlsDoc.Look> e : designs().entrySet())
             mine.addView(TouchPage.row(this, "prism", e.getKey(), null, v -> new dev.peanuts.ui.Sheet(this).setTitle(e.getKey())
                     .setPositiveButton("Use", (d, b) -> use(e.getValue()))
@@ -88,17 +88,17 @@ public final class TouchColors extends Activity {
                         prefs().edit().putString("designs", Colors.writeDesigns(ds)).commit();
                         fill();
                     }))
-                    .setNegativeButton("Cancel", null).show()).chevron(this).view);
+                    .setNegativeButton("取消", null).show()).chevron(this).view);
         mine.addView(TouchPage.row(this, "add", "保存这套颜色", "存成自己的一套配色", v -> saveDesign()).view);
 
         LinearLayout custom = TouchPage.card(this, rows, "自定义");
-        custom.addView(TouchPage.row(this, "prism", "Base color", now.base != null ? now.base : "Each preset's own",
-                v -> pick(this, "Base color", now.base, "Each preset's own", c -> custom(l -> l.base = c))).chevron(this).view);
+        custom.addView(TouchPage.row(this, "prism", "基础色", now.base != null ? now.base : "各预设自带的",
+                v -> pick(this, "基础色", now.base, "各预设自带的", c -> custom(l -> l.base = c))).chevron(this).view);
         for (String id : ControlsDoc.IDS) {
             if (id.equals("home") || id.equals("capture")) continue;   // not drawn yet
             String own = now.colors.get(id);
-            custom.addView(TouchPage.row(this, "buttons", name(id), own != null ? own : "Base color",
-                    v -> pick(this, name(id), own, "Use base color", c -> custom(l -> { if (c == null) l.colors.remove(id); else l.colors.put(id, c); }))).chevron(this).view);
+            custom.addView(TouchPage.row(this, "buttons", name(id), own != null ? own : "基础色",
+                    v -> pick(this, name(id), own, "使用基础色", c -> custom(l -> { if (c == null) l.colors.remove(id); else l.colors.put(id, c); }))).chevron(this).view);
         }
 
         preview.reload();
@@ -155,7 +155,7 @@ public final class TouchColors extends Activity {
                     prefs().edit().putString("designs", Colors.writeDesigns(ds)).commit();
                     fill();
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton("取消", null).show();
     }
 
     /** A colour from the swatches or as #RRGGBB; picked gets "#RRGGBB", or null for the neutral button (none: Use base color, Each preset's own, As the others).
@@ -185,14 +185,14 @@ public final class TouchColors extends Activity {
         if (now != null) hex.setText(now);
         PUi.add(box, hex, 8);
         dlg[0] = new dev.peanuts.ui.Sheet(ctx).setTitle(title).setView(box)
-                .setPositiveButton("OK", (d, b) -> {
+                .setPositiveButton("确定", (d, b) -> {
                     String t = hex.getText().toString().trim();
                     if (!t.startsWith("#")) t = "#" + t;
                     if (t.matches("#[0-9A-Fa-f]{6}")) picked.accept(t.toUpperCase(java.util.Locale.ROOT));
-                    else if (!t.equals("#")) new dev.peanuts.ui.Sheet(ctx).setTitle("Not a color").setMessage("Nothing was changed. Write a color as # and six digits or letters A to F, for example #F08C14.")
-                            .setPositiveButton("OK", null).show();
+                    else if (!t.equals("#")) new dev.peanuts.ui.Sheet(ctx).setTitle("不是有效颜色").setMessage("没有改动。请按 # 加六位数字或 A 到 F 的字母来写颜色，例如 #F08C14。")
+                            .setPositiveButton("确定", null).show();
                 })
                 .setNeutralButton(none, (d, b) -> picked.accept(null))
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton("取消", null).show();
     }
 }
