@@ -1,0 +1,811 @@
+file	status	package	churn	add	del	mod_loc	official_loc	zh_chars	modules
+dev/peanuts/ui/Library.java	changed	dev/peanuts/ui	5186	3172	2014	9434	8276	2127	A,C,D,H,J
+dev/peanuts/app/PackService.java	changed	dev/peanuts/app	3442	2262	1180	7154	6072	692	A,C,F
+dev/peanuts/design/DesignWidgets.java	new	dev/peanuts/design	2598	2598	0	2598	0	78	D
+dev/peanuts/sync/SyncHub.java	new	dev/peanuts/sync	2572	2572	0	2572	0	1388	C,D,F,H
+dev/peanuts/build/Prepare.java	changed	dev/peanuts/build	2125	1022	1103	3230	3311	2056	F
+dev/peanuts/design/HomeLayout.java	new	dev/peanuts/design	1958	1958	0	1958	0	19	D
+dev/peanuts/app/MainActivity.java	changed	dev/peanuts/app	1762	1092	670	4374	3952	3409	A,B,C,D,E,F,G,H,I,J
+dev/peanuts/ui/GameSheet.java	changed	dev/peanuts/ui	1586	864	722	4285	4143	3166	A,D,I,J
+dev/peanuts/app/GameActivity.java	changed	dev/peanuts/app	1520	928	592	4402	4066	1080	A,B,D,E,F,G
+dev/peanuts/sync/SyncPage.java	new	dev/peanuts/sync	1392	1392	0	1392	0	2566	C,D,H
+dev/peanuts/mods/CheatsPage.java	changed	dev/peanuts/mods	1339	984	355	2517	1888	1420	A,B,D,H
+dev/peanuts/mods/ModsTab.java	changed	dev/peanuts/mods	1298	1097	201	2304	1408	647	B,D
+dev/peanuts/app/SidePanel.java	changed	dev/peanuts/app	1287	926	361	3391	2826	1589	B,D
+dev/peanuts/mods/CheatFetch.java	new	dev/peanuts/mods	1282	1282	0	1282	0	686	A,B,F
+dev/peanuts/cloud/WebDavClient.java	new	dev/peanuts/cloud	1223	1223	0	1223	0	357	C
+dev/peanuts/ui/AboutPage.java	changed	dev/peanuts/ui	1206	896	310	1733	1147	496	A,D,F,I
+dev/peanuts/ui/GameUninstall.java	new	dev/peanuts/ui	1205	1205	0	1205	0	1181	A,C,F,H,J
+dev/peanuts/app/SaveVault.java	new	dev/peanuts/app	1195	1195	0	1195	0	201	A,C,H
+dev/peanuts/design/DesignChrome.java	new	dev/peanuts/design	1077	1077	0	1077	0	0	D
+dev/peanuts/GameNames.java	new	dev/peanuts/GameNames.java	1047	1047	0	1047	0	3017	A,F
+dev/peanuts/mods/ModImporter.java	changed	dev/peanuts/mods	1012	659	353	1303	997	356	
+dev/peanuts/BuiltinAssets.java	new	dev/peanuts/BuiltinAssets.java	1009	1009	0	1009	0	12	G
+dev/peanuts/mods/CheatFile.java	changed	dev/peanuts/mods	972	601	371	1139	909	205	D
+dev/peanuts/ui/LibrarySettings.java	changed	dev/peanuts/ui	957	613	344	1866	1597	2257	C,F,H,J
+dev/peanuts/app/PadChannel.java	new	dev/peanuts/app	949	949	0	949	0	32	E,H
+dev/peanuts/build/BuildService.java	changed	dev/peanuts/build	880	479	401	2375	2297	1784	A,C,F,H
+dev/peanuts/build/BuildLogShare.java	changed	dev/peanuts/build	842	489	353	1288	1152	181	
+dev/peanuts/app/StickKeyDriver.java	new	dev/peanuts/app	820	820	0	820	0	0	E
+dev/peanuts/settings/ModsSection.java	changed	dev/peanuts/settings	787	557	230	2188	1861	1292	A,B,H
+dev/peanuts/ui/CompanionVersions.java	new	dev/peanuts/ui	787	787	0	787	0	295	J
+dev/peanuts/app/R.java	changed	dev/peanuts/app	779	397	382	486	471	0	
+dev/peanuts/mods/ModImportUi.java	changed	dev/peanuts/mods	764	484	280	1171	967	329	B,H
+dev/peanuts/design/SwitchRowStripView.java	new	dev/peanuts/design	749	749	0	749	0	0	D
+dev/peanuts/cloud/CloudSection.java	new	dev/peanuts/cloud	743	743	0	743	0	1727	C
+dev/peanuts/design/RingCarouselStripView.java	new	dev/peanuts/design	725	725	0	725	0	0	D
+dev/peanuts/app/GameSettings.java	changed	dev/peanuts/app	687	345	342	2558	2555	2178	A,D
+dev/peanuts/ui/GameCatalogPage.java	changed	dev/peanuts/ui	667	433	234	984	785	629	A,D,I
+dev/peanuts/controllers/ControllersActivity.java	changed	dev/peanuts/controllers	664	338	326	2867	2855	1290	D,E
+dev/peanuts/app/Rumble.java	changed	dev/peanuts/app	658	598	60	833	295	22	D,E
+dev/peanuts/ui/BuildsPage.java	changed	dev/peanuts/ui	652	351	301	1585	1535	975	A,D
+dev/peanuts/mods/CheatNames.java	new	dev/peanuts/mods	605	605	0	605	0	119	B
+dev/peanuts/ui/GamePage.java	changed	dev/peanuts/ui	574	394	180	2832	2618	405	A,D
+dev/peanuts/design/DesignTokens.java	new	dev/peanuts/design	548	548	0	548	0	0	D
+dev/peanuts/build/Originals.java	new	dev/peanuts/build	546	546	0	546	0	38	C,F,H
+dev/peanuts/build/RegionalResolver.java	new	dev/peanuts/build	514	514	0	514	0	343	F
+dev/peanuts/mods/ModFetch.java	new	dev/peanuts/mods	490	490	0	490	0	224	A,B
+dev/peanuts/app/DumpLayout.java	changed	dev/peanuts/app	489	325	164	1115	954	717	F
+dev/peanuts/ingame/Rail.java	changed	dev/peanuts/ingame	476	351	125	1064	838	28	D,F
+dev/peanuts/ui/SetupPage.java	changed	dev/peanuts/ui	446	243	203	1671	1631	1103	C,D,G
+dev/peanuts/app/PadFocus.java	changed	dev/peanuts/app	444	415	29	482	96	0	D,E
+dev/peanuts/app/InGamePanel.java	changed	dev/peanuts/app	426	276	150	2035	1909	322	A,D
+dev/peanuts/ui/LibraryScanner.java	changed	dev/peanuts/ui	416	367	49	1422	1104	18	A,F
+dev/peanuts/build/Kits.java	changed	dev/peanuts/build	402	270	132	2991	2853	1296	C
+dev/peanuts/online/NextendoText.java	changed	dev/peanuts/online	386	190	196	634	640	2030	C
+dev/peanuts/build/ModBuildService.java	changed	dev/peanuts/build	381	184	197	377	390	114	A,C
+dev/peanuts/ui/ShareLinks.java	new	dev/peanuts/ui	380	380	0	380	0	10	I
+dev/peanuts/app/SaveUi.java	changed	dev/peanuts/app	376	226	150	960	884	948	A,C,H
+dev/peanuts/app/HidRumble.java	new	dev/peanuts/app	367	367	0	367	0	0	D,E
+dev/peanuts/mods/CheatSources.java	changed	dev/peanuts/mods	367	352	15	1267	930	92	
+dev/peanuts/app/Profile.java	changed	dev/peanuts/app	365	342	23	1329	1010	150	F
+dev/peanuts/app/Lsfg.java	changed	dev/peanuts/app	340	254	86	639	471	231	G
+dev/peanuts/ui/HomeShelf.java	changed	dev/peanuts/ui	326	241	85	826	670	1	D
+dev/peanuts/ui/SettingsPage.java	changed	dev/peanuts/ui	320	198	122	2202	2126	137	D
+dev/peanuts/app/TouchPage.java	changed	dev/peanuts/app	309	153	156	1718	1721	1563	A,D
+dev/peanuts/build/Aliases.java	new	dev/peanuts/build	296	296	0	296	0	0	F
+dev/peanuts/build/SyncMerge.java	new	dev/peanuts/build	277	277	0	277	0	0	F
+dev/peanuts/app/TouchControls.java	changed	dev/peanuts/app	276	144	132	3733	3721	590	D
+dev/peanuts/cloud/SaveCloud.java	new	dev/peanuts/cloud	255	255	0	255	0	57	C
+dev/peanuts/build/GenericProfile.java	changed	dev/peanuts/build	249	204	45	837	678	92	
+dev/peanuts/mods/Pchtxt.java	new	dev/peanuts/mods	247	247	0	247	0	0	B
+dev/peanuts/ctl/Ctl.java	changed	dev/peanuts/ctl	240	139	101	1438	1400	1094	C
+dev/peanuts/ui/UpdatePage.java	changed	dev/peanuts/ui	237	109	128	1024	1043	613	A,D
+dev/peanuts/app/Ui.java	changed	dev/peanuts/app	235	98	137	1060	1099	46	D
+dev/peanuts/app/StickNav.java	new	dev/peanuts/app	231	231	0	231	0	0	D,E
+dev/peanuts/ui/KitsUi.java	changed	dev/peanuts/ui	228	115	113	1592	1590	1597	C,D
+dev/peanuts/app/PadRumbleStatus.java	new	dev/peanuts/app	227	227	0	227	0	873	E
+dev/peanuts/app/CheatsBridge.java	changed	dev/peanuts/app	225	199	26	727	554	374	
+dev/peanuts/app/PadNodes.java	new	dev/peanuts/app	222	222	0	222	0	0	E
+dev/peanuts/local/LocalText.java	changed	dev/peanuts/local	216	108	108	286	286	1345	
+dev/peanuts/cloud/CheatMerge.java	new	dev/peanuts/cloud	215	215	0	215	0	0	C
+dev/peanuts/ingame/PeanutsTab.java	changed	dev/peanuts/ingame	213	121	92	1028	999	616	D
+dev/peanuts/NoMediaGuard.java	new	dev/peanuts/NoMediaGuard.java	211	211	0	211	0	0	F,H
+dev/peanuts/amiibo/AmiiboPage.java	changed	dev/peanuts/amiibo	198	99	99	758	758	647	A,D
+dev/peanuts/PeanutsPrefs.java	changed	dev/peanuts/PeanutsPrefs.java	197	191	6	1082	897	4	
+dev/peanuts/app/Nup.java	changed	dev/peanuts/app	192	101	91	1172	1162	345	
+dev/peanuts/ui/SettingsHelp.java	changed	dev/peanuts/ui	192	101	91	153	143	5147	
+dev/peanuts/app/ReadinessActivity.java	changed	dev/peanuts/app	189	102	87	805	790	824	A,D
+dev/peanuts/app/PadHaptics.java	new	dev/peanuts/app	183	183	0	183	0	0	E,H
+dev/peanuts/sync/SyncBusy.java	new	dev/peanuts/sync	182	182	0	182	0	7	C
+dev/peanuts/ui/KitFile.java	changed	dev/peanuts/ui	182	76	106	1252	1282	1657	
+dev/peanuts/mods/CheatImportUi.java	changed	dev/peanuts/mods	179	106	73	413	380	822	B,D,H
+dev/peanuts/app/Ondevice.java	changed	dev/peanuts/app	177	97	80	1510	1493	1118	A,F
+dev/peanuts/ui/GameSearch.java	changed	dev/peanuts/ui	174	149	25	502	378	2	
+dev/peanuts/ui/StatsView.java	changed	dev/peanuts/ui	171	86	85	2889	2888	563	D
+dev/peanuts/app/FocusPart.java	new	dev/peanuts/app	170	170	0	170	0	0	D
+dev/peanuts/app/SaveStore.java	changed	dev/peanuts/app	170	95	75	1275	1255	502	C,H
+dev/peanuts/build/BuildTime.java	changed	dev/peanuts/build	168	107	61	261	215	38	
+dev/peanuts/cloud/DavAccount.java	new	dev/peanuts/cloud	162	162	0	162	0	114	C
+dev/peanuts/ui/PUi.java	changed	dev/peanuts/ui	162	43	119	805	881	37	D
+dev/peanuts/ui/KitsPage.java	changed	dev/peanuts/ui	153	80	73	1282	1275	509	C
+dev/peanuts/ui/ShareTable.java	new	dev/peanuts/ui	153	153	0	153	0	0	I
+dev/peanuts/app/CheatGuard.java	new	dev/peanuts/app	146	146	0	146	0	0	B
+dev/peanuts/cloud/BackupName.java	new	dev/peanuts/cloud	145	145	0	145	0	19	C
+dev/peanuts/NoMedia.java	new	dev/peanuts/NoMedia.java	141	141	0	141	0	0	H
+dev/peanuts/app/GamePagePort.java	changed	dev/peanuts/app	141	139	2	419	282	202	A,C,F
+dev/peanuts/app/NupCache.java	new	dev/peanuts/app	141	141	0	141	0	106	A,G
+dev/peanuts/ctl/CloudCmd.java	new	dev/peanuts/ctl	137	137	0	137	0	218	C,H
+dev/peanuts/overlay/Hud.java	changed	dev/peanuts/overlay	137	113	24	804	715	29	D
+dev/peanuts/amiibo/AmiiboTab.java	changed	dev/peanuts/amiibo	135	91	44	563	516	288	D
+dev/peanuts/app/RumbleRule.java	new	dev/peanuts/app	133	133	0	133	0	0	D,E
+dev/peanuts/ui/BottomPanel.java	changed	dev/peanuts/ui	131	67	64	2031	2028	86	A,D
+dev/peanuts/ui/Popups.java	changed	dev/peanuts/ui	130	56	74	1114	1132	163	D
+dev/peanuts/ui/GameHelp.java	changed	dev/peanuts/ui	124	65	59	101	95	2036	
+dev/peanuts/app/Folders.java	changed	dev/peanuts/app	123	71	52	621	602	812	A,F
+dev/peanuts/ui/FullBounds.java	new	dev/peanuts/ui	123	123	0	123	0	0	D
+dev/peanuts/ui/StartCover.java	changed	dev/peanuts/ui	122	70	52	609	591	76	A,D
+dev/peanuts/pack/OrigFill.java	changed	dev/peanuts/pack	121	55	66	510	521	451	
+dev/peanuts/ui/BuildPort.java	new	dev/peanuts/ui	121	121	0	121	0	28	F
+dev/peanuts/ui/CompanionPort.java	changed	dev/peanuts/ui	119	74	45	422	393	4	
+dev/peanuts/ui/DriverActivity.java	changed	dev/peanuts/ui	117	59	58	1264	1263	646	D
+dev/peanuts/ui/ThemePage.java	changed	dev/peanuts/ui	117	59	58	918	917	520	D
+dev/peanuts/mods/ModNames.java	new	dev/peanuts/mods	116	116	0	116	0	2	A
+dev/peanuts/app/BuildCheck.java	changed	dev/peanuts/app	114	38	76	418	456	215	
+dev/peanuts/app/PrepareText.java	changed	dev/peanuts/app	114	53	61	353	361	1305	
+dev/peanuts/app/Zstd.java	changed	dev/peanuts/app	114	57	57	915	915	416	
+dev/peanuts/ui/KitShelf.java	changed	dev/peanuts/ui	114	26	88	436	498	166	
+dev/peanuts/cloud/CloudConfig.java	new	dev/peanuts/cloud	111	111	0	111	0	46	C
+dev/peanuts/mii/MiiEditor.java	changed	dev/peanuts/mii	111	59	52	1494	1487	453	D
+dev/peanuts/ui/HomeSpec.java	new	dev/peanuts/ui	111	111	0	111	0	0	D
+dev/peanuts/app/Nsp.java	changed	dev/peanuts/app	108	54	54	964	964	514	
+dev/peanuts/cloud/CheatSync.java	new	dev/peanuts/cloud	108	108	0	108	0	0	C
+dev/peanuts/ctl/GameLive.java	changed	dev/peanuts/ctl	108	66	42	427	403	414	C
+dev/peanuts/ui/HomeViews.java	changed	dev/peanuts/ui	108	69	39	265	235	39	D
+dev/peanuts/build/GameListMerge.java	new	dev/peanuts/build	106	106	0	106	0	0	F
+dev/peanuts/ui/LogChoice.java	changed	dev/peanuts/ui	106	56	50	365	359	359	
+dev/peanuts/smooth/PlayerWords.java	changed	dev/peanuts/smooth	105	88	17	157	86	462	
+dev/peanuts/app/Readiness.java	changed	dev/peanuts/app	104	70	34	456	420	496	
+dev/peanuts/ui/HomeOrder.java	changed	dev/peanuts/ui	101	90	11	162	83	0	
+dev/peanuts/ui/KitVersions.java	changed	dev/peanuts/ui	101	51	50	750	749	271	D
+dev/peanuts/ui/CoverRing.java	new	dev/peanuts/ui	100	100	0	100	0	0	D
+dev/peanuts/build/PnkStore.java	changed	dev/peanuts/build	99	50	49	2977	2976	477	C
+dev/peanuts/app/PadMotion.java	changed	dev/peanuts/app	96	72	24	226	178	2	
+dev/peanuts/controllers/PadArt.java	changed	dev/peanuts/controllers	95	57	38	901	882	0	D
+dev/peanuts/ui/Backdrop.java	changed	dev/peanuts/ui	95	48	47	936	935	0	D
+dev/peanuts/mii/MiiStore.java	changed	dev/peanuts/mii	92	46	46	321	321	246	
+dev/peanuts/ui/GitHubText.java	changed	dev/peanuts/ui	92	21	71	928	978	2	
+dev/peanuts/ui/ShareRemote.java	new	dev/peanuts/ui	92	92	0	92	0	0	I
+dev/peanuts/GameNamesAsset.java	new	dev/peanuts/GameNamesAsset.java	91	91	0	91	0	0	A
+dev/peanuts/app/UserSaves.java	changed	dev/peanuts/app	90	53	37	684	668	464	A,C,D
+dev/peanuts/touch/ControlsDoc.java	changed	dev/peanuts/touch	90	46	44	880	878	410	D
+dev/peanuts/ui/GameAreas.java	changed	dev/peanuts/ui	89	49	40	245	236	637	
+dev/peanuts/ui/GamePictures.java	changed	dev/peanuts/ui	86	63	23	651	611	192	D,F
+dev/peanuts/app/ZhNames.java	new	dev/peanuts/app	85	85	0	85	0	410	A
+dev/peanuts/overlay/HudSettings.java	changed	dev/peanuts/overlay	84	55	29	581	555	240	F
+dev/peanuts/app/TouchSkins.java	changed	dev/peanuts/app	83	51	32	465	446	204	A
+dev/peanuts/app/Updater.java	changed	dev/peanuts/app	83	46	37	928	919	339	C
+dev/peanuts/pack/FirstImport.java	changed	dev/peanuts/pack	83	51	32	270	251	655	A
+dev/peanuts/app/Pack.java	changed	dev/peanuts/app	81	41	40	870	869	439	C
+dev/peanuts/ui/ModKitGet.java	changed	dev/peanuts/ui	80	27	53	261	287	241	
+dev/peanuts/ui/ModCatalogUi.java	changed	dev/peanuts/ui	78	40	38	412	410	300	A
+dev/peanuts/app/Prefs.java	changed	dev/peanuts/app	77	56	21	1251	1216	264	C,F
+dev/peanuts/ingame/KeyWrap.java	new	dev/peanuts/ingame	77	77	0	77	0	0	F
+dev/peanuts/app/DefaultSaves.java	changed	dev/peanuts/app	76	38	38	795	795	600	A
+dev/peanuts/app/Job.java	changed	dev/peanuts/app	76	40	36	1048	1044	354	A,F
+dev/peanuts/build/BuildPercent.java	changed	dev/peanuts/build	76	55	21	490	456	0	C
+dev/peanuts/update/NotesZh.java	new	dev/peanuts/update	76	76	0	76	0	0	A
+dev/peanuts/build/PnkFeedClient.java	changed	dev/peanuts/build	75	38	37	1553	1552	283	C
+dev/peanuts/app/PackZip.java	changed	dev/peanuts/app	74	37	37	558	558	364	
+dev/peanuts/update/Problem.java	changed	dev/peanuts/update	74	37	37	136	136	867	
+dev/peanuts/app/AdvancedPage.java	changed	dev/peanuts/app	73	37	36	521	520	275	D
+dev/peanuts/mods/CheatValues.java	changed	dev/peanuts/mods	73	71	2	262	193	4	
+dev/peanuts/ui/Themes.java	changed	dev/peanuts/ui	72	44	28	378	362	205	
+dev/peanuts/users/UsersPage.java	changed	dev/peanuts/users	72	36	36	865	865	263	D
+dev/peanuts/controllers/SetupSteps.java	changed	dev/peanuts/controllers	71	36	35	369	368	241	C
+dev/peanuts/app/LogDigest.java	changed	dev/peanuts/app	69	35	34	1260	1259	420	C
+dev/peanuts/touch/Pnc.java	changed	dev/peanuts/touch	68	35	33	1191	1189	366	D
+dev/peanuts/app/PadMapUi.java	changed	dev/peanuts/app	66	37	29	579	571	96	A,D
+dev/peanuts/app/SaveZip.java	changed	dev/peanuts/app	66	46	20	356	330	245	
+dev/peanuts/ui/BuildLogUi.java	changed	dev/peanuts/ui	66	33	33	656	656	297	A
+dev/peanuts/app/ModsPanel.java	changed	dev/peanuts/app	65	49	16	291	258	25	D
+dev/peanuts/app/SiteReports.java	changed	dev/peanuts/app	65	33	32	537	536	305	D
+dev/peanuts/app/AdvancedTable.java	changed	dev/peanuts/app	64	60	4	338	282	16	A
+dev/peanuts/app/GpuDriver.java	changed	dev/peanuts/app	63	42	21	513	492	162	G
+dev/peanuts/app/Overlay.java	changed	dev/peanuts/app	63	37	26	520	509	77	C,D
+dev/peanuts/mii/MiiActivity.java	changed	dev/peanuts/mii	63	32	31	623	622	352	D
+dev/peanuts/ui/LibraryFolders.java	changed	dev/peanuts/ui	63	32	31	549	548	137	D
+dev/peanuts/mods/CheatStatus.java	changed	dev/peanuts/mods	62	18	44	154	180	172	
+dev/peanuts/ui/BuildSteps.java	changed	dev/peanuts/ui	59	36	23	195	182	266	A
+dev/peanuts/app/SiteLink.java	changed	dev/peanuts/app	58	29	29	644	644	406	
+dev/peanuts/build/KitRun.java	changed	dev/peanuts/build	58	16	42	271	297	30	
+dev/peanuts/ui/KitImportUi.java	changed	dev/peanuts/ui	58	29	29	507	507	566	
+dev/peanuts/ui/Motion.java	changed	dev/peanuts/ui	58	30	28	496	494	0	D
+dev/peanuts/ctl/Request.java	changed	dev/peanuts/ctl	57	40	17	311	288	140	
+dev/peanuts/ui/DeviceScreens.java	changed	dev/peanuts/ui	57	37	20	192	175	222	
+dev/peanuts/build/RuntimeShaderMap.java	changed	dev/peanuts/build	56	40	16	381	357	142	
+dev/peanuts/app/PackUi.java	changed	dev/peanuts/app	55	33	22	324	313	406	A
+dev/peanuts/ui/LayoutChoice.java	changed	dev/peanuts/ui	55	30	25	239	234	90	D
+dev/peanuts/ui/Winter.java	changed	dev/peanuts/ui	55	31	24	847	840	0	D
+dev/peanuts/app/SiteSend.java	changed	dev/peanuts/app	54	27	27	545	545	280	
+dev/peanuts/app/StorageUi.java	changed	dev/peanuts/app	54	30	24	292	286	278	A
+dev/peanuts/folders/FolderKinds.java	changed	dev/peanuts/folders	54	26	28	332	334	855	
+dev/peanuts/ui/KitAsk.java	changed	dev/peanuts/ui	54	27	27	424	424	701	
+dev/peanuts/launch/ReadinessGate.java	new	dev/peanuts/launch	53	53	0	53	0	0	F
+dev/peanuts/ui/HomeDock.java	changed	dev/peanuts/ui	53	36	17	604	585	6	D
+dev/peanuts/build/BuildQueue.java	changed	dev/peanuts/build	51	30	21	853	844	233	A,C
+dev/peanuts/mods/ModShareActivity.java	changed	dev/peanuts/mods	51	26	25	694	693	315	
+dev/peanuts/ui/PackImportUi.java	changed	dev/peanuts/ui	51	26	25	331	330	351	A
+dev/peanuts/controllers/JoinScreen.java	changed	dev/peanuts/controllers	50	25	25	576	576	104	
+dev/peanuts/ui/ThemeParts.java	changed	dev/peanuts/ui	49	14	35	288	309	0	D
+dev/peanuts/ui/Upstream.java	changed	dev/peanuts/ui	49	46	3	352	309	19	F
+dev/peanuts/build/Compressed.java	changed	dev/peanuts/build	48	24	24	165	165	927	
+dev/peanuts/ui/Haptics.java	changed	dev/peanuts/ui	48	10	38	282	310	0	E
+dev/peanuts/app/ExitNotice.java	changed	dev/peanuts/app	47	23	24	235	236	323	
+dev/peanuts/build/ThreeWay.java	new	dev/peanuts/build	47	47	0	47	0	0	F
+dev/peanuts/display/RunningDisplayMode.java	changed	dev/peanuts/display	45	27	18	180	171	0	D
+dev/peanuts/sync/SyncNote.java	new	dev/peanuts/sync	45	45	0	45	0	9	C
+dev/peanuts/app/StorageScan.java	changed	dev/peanuts/app	44	22	22	585	585	406	
+dev/peanuts/app/TouchColors.java	changed	dev/peanuts/app	44	22	22	393	393	149	
+dev/peanuts/ingame/PlayersList.java	changed	dev/peanuts/ingame	44	22	22	176	176	253	
+dev/peanuts/setup/SetupSteps.java	changed	dev/peanuts/setup	44	7	37	155	185	0	
+dev/peanuts/mii/MiiGl.java	changed	dev/peanuts/mii	43	22	21	1190	1189	0	D
+dev/peanuts/ui/QuickButton.java	changed	dev/peanuts/ui	42	22	20	216	214	238	
+dev/peanuts/app/NxApp.java	changed	dev/peanuts/app	41	40	1	68	29	0	A,C,F,G,H,I
+dev/peanuts/app/SaveGuard.java	changed	dev/peanuts/app	41	24	17	381	374	74	H
+dev/peanuts/ingame/Bars.java	changed	dev/peanuts/ingame	41	21	20	529	528	0	D
+dev/peanuts/app/Cheats.java	changed	dev/peanuts/app	40	20	20	682	682	234	
+dev/peanuts/build/BuildPipeline.java	changed	dev/peanuts/build	40	22	18	1055	1051	145	C
+dev/peanuts/ui/SettingsSections.java	changed	dev/peanuts/ui	40	20	20	287	287	1045	
+dev/peanuts/ui/CtlPort.java	changed	dev/peanuts/ui	39	19	20	387	388	219	
+dev/peanuts/ui/Feel.java	changed	dev/peanuts/ui	39	36	3	338	305	0	
+dev/peanuts/ui/KitRow.java	changed	dev/peanuts/ui	39	20	19	538	537	67	D
+dev/peanuts/app/GameCopy.java	changed	dev/peanuts/app	38	19	19	458	458	181	
+dev/peanuts/ingame/Session.java	changed	dev/peanuts/ingame	38	20	18	644	642	47	D
+dev/peanuts/sync/SyncApply.java	new	dev/peanuts/sync	38	38	0	38	0	0	C,H
+dev/peanuts/ui/LibrarySort.java	changed	dev/peanuts/ui	38	30	8	105	83	39	
+io/github/davdxpx/mistel/mncf/toml/Toml.java	changed	io/github/davdxpx/mistel/mncf/toml	38	6	32	866	892	0	
+dev/peanuts/ingame/PlayersTab.java	changed	dev/peanuts/ingame	37	19	18	768	767	74	D
+dev/peanuts/ingame/SessionCard.java	changed	dev/peanuts/ingame	37	19	18	347	346	50	D
+dev/peanuts/ui/PanelRows.java	new	dev/peanuts/ui	37	37	0	37	0	0	D
+dev/peanuts/app/DriverFetch.java	changed	dev/peanuts/app	36	18	18	374	374	107	
+dev/peanuts/companion/Companion.java	changed	dev/peanuts/companion	35	17	18	1025	1026	56	A,C
+dev/peanuts/companion/Installer.java	changed	dev/peanuts/companion	35	21	14	773	766	191	H
+dev/peanuts/ui/CoverMarks.java	changed	dev/peanuts/ui	35	18	17	522	521	5	D
+dev/peanuts/ui/FocusGlide.java	changed	dev/peanuts/ui	35	28	7	323	302	0	D
+dev/peanuts/app/PadPanel.java	changed	dev/peanuts/app	34	26	8	341	323	15	D
+dev/peanuts/app/SavesFolder.java	changed	dev/peanuts/app	34	17	17	259	259	533	
+dev/peanuts/ctl/Settings.java	changed	dev/peanuts/ctl	34	17	17	239	239	106	
+dev/peanuts/mods/MncfWords.java	changed	dev/peanuts/mods	34	17	17	63	63	290	
+dev/peanuts/touch/SkinZip.java	changed	dev/peanuts/touch	34	17	17	592	592	186	
+dev/peanuts/app/ScreenMode.java	changed	dev/peanuts/app	33	17	16	207	206	136	A
+dev/peanuts/app/ExitWatch.java	changed	dev/peanuts/app	32	16	16	730	730	74	
+dev/peanuts/controllers/PadView.java	changed	dev/peanuts/controllers	32	17	15	631	629	0	D
+dev/peanuts/companion/CompanionFile.java	changed	dev/peanuts/companion	31	16	15	371	370	154	
+dev/peanuts/users/WhoPlaysActivity.java	changed	dev/peanuts/users	31	17	14	497	494	117	A
+dev/peanuts/build/Reimport.java	changed	dev/peanuts/build	30	15	15	219	219	453	
+dev/peanuts/ui/Hammer.java	changed	dev/peanuts/ui	30	14	16	204	206	0	D
+dev/peanuts/app/ControlsPainter.java	changed	dev/peanuts/app	29	15	14	492	491	0	D
+dev/peanuts/app/ShaderLibs.java	changed	dev/peanuts/app	29	21	8	666	653	136	
+dev/peanuts/build/RuntimeShaders.java	changed	dev/peanuts/build	29	16	13	269	266	222	
+dev/peanuts/build/SyncKeys.java	new	dev/peanuts/build	29	29	0	29	0	0	F
+dev/peanuts/controllers/PadSetup.java	changed	dev/peanuts/controllers	29	15	14	492	491	57	D
+dev/peanuts/ingame/GameMenu.java	changed	dev/peanuts/ingame	29	15	14	674	673	48	D
+dev/peanuts/touch/LegacyLayout.java	changed	dev/peanuts/touch	29	15	14	223	222	0	D
+dev/peanuts/ui/AmiiboShow.java	changed	dev/peanuts/ui	29	15	14	432	431	6	D
+dev/peanuts/amiibo/AmiiboTag.java	changed	dev/peanuts/amiibo	28	19	9	62	52	0	
+dev/peanuts/app/LinkPlay.java	changed	dev/peanuts/app	28	14	14	170	170	162	
+dev/peanuts/build/ModdedBuild.java	changed	dev/peanuts/build	28	14	14	299	299	260	
+dev/peanuts/ui/GameCatalog.java	changed	dev/peanuts/ui	28	21	7	302	288	19	A
+dev/peanuts/ui/UpdateHint.java	changed	dev/peanuts/ui	28	14	14	135	135	42	
+dev/peanuts/users/PictureActivity.java	changed	dev/peanuts/users	28	14	14	523	523	96	D
+dev/peanuts/build/ModBuildPipeline.java	changed	dev/peanuts/build	27	16	11	172	167	99	C
+dev/peanuts/ctl/CompanionCmd.java	changed	dev/peanuts/ctl	27	13	14	155	156	133	
+dev/peanuts/ui/KitTests.java	changed	dev/peanuts/ui	27	14	13	142	141	77	D
+dev/peanuts/app/Json.java	changed	dev/peanuts/app	26	13	13	237	237	61	
+dev/peanuts/ingame/Doctor.java	changed	dev/peanuts/ingame	26	14	12	63	61	133	D
+dev/peanuts/ingame/Power.java	changed	dev/peanuts/ingame	26	13	13	171	171	106	
+dev/peanuts/local/PlayTogether.java	changed	dev/peanuts/local	26	14	12	958	956	68	A,D
+dev/peanuts/ui/GlassSwitch.java	changed	dev/peanuts/ui	26	15	11	291	287	0	D
+dev/peanuts/ui/PcBar.java	changed	dev/peanuts/ui	26	13	13	292	292	75	
+dev/peanuts/amiibo/AmiiboCard.java	changed	dev/peanuts/amiibo	25	13	12	420	419	52	D
+dev/peanuts/amiibo/AmiiboImport.java	changed	dev/peanuts/amiibo	25	11	14	173	176	40	
+dev/peanuts/build/PnkImporter.java	changed	dev/peanuts/build	25	13	12	586	585	80	C
+dev/peanuts/build/Upstream.java	changed	dev/peanuts/build	25	24	1	444	421	0	F
+dev/peanuts/ui/SetupPeanut.java	changed	dev/peanuts/ui	25	13	12	253	252	0	D
+dev/peanuts/app/DriverZip.java	changed	dev/peanuts/app	24	12	12	202	202	132	
+dev/peanuts/app/Recommend.java	changed	dev/peanuts/app	24	12	12	523	523	45	
+dev/peanuts/app/SaveMigrate.java	changed	dev/peanuts/app	24	12	12	242	242	114	
+dev/peanuts/app/UsersUi.java	changed	dev/peanuts/app	24	12	12	151	151	121	
+dev/peanuts/build/ModKits.java	changed	dev/peanuts/build	24	12	12	656	656	86	
+dev/peanuts/pack/PackImport.java	changed	dev/peanuts/pack	24	12	12	253	253	81	
+dev/peanuts/ui/ModKitUi.java	changed	dev/peanuts/ui	24	12	12	239	239	116	
+dev/peanuts/app/FocusRadius.java	new	dev/peanuts/app	23	23	0	23	0	0	D
+dev/peanuts/app/Users.java	changed	dev/peanuts/app	23	12	11	200	199	0	
+dev/peanuts/build/PnkTrust.java	changed	dev/peanuts/build	23	12	11	340	339	72	C
+dev/peanuts/build/ShaderUpgrade.java	changed	dev/peanuts/build	23	12	11	416	415	66	C
+dev/peanuts/ingame/Look.java	changed	dev/peanuts/ingame	23	5	18	159	172	0	D
+dev/peanuts/ingame/SaveTimeline.java	changed	dev/peanuts/ingame	23	12	11	332	331	97	D
+dev/peanuts/local/RoomsView.java	changed	dev/peanuts/local	23	12	11	609	608	40	D
+dev/peanuts/ui/GameStats.java	changed	dev/peanuts/ui	23	12	11	253	252	9	D
+dev/peanuts/ui/PeanutArt.java	changed	dev/peanuts/ui	23	12	11	191	190	0	D
+dev/peanuts/ui/PrepareCover.java	changed	dev/peanuts/ui	23	12	11	263	262	111	D
+dev/peanuts/users/ProfileButton.java	changed	dev/peanuts/users	23	12	11	310	309	56	D
+dev/peanuts/app/DumpCheck.java	changed	dev/peanuts/app	22	11	11	165	165	164	
+dev/peanuts/app/ReleasePage.java	changed	dev/peanuts/app	22	11	11	221	221	142	
+dev/peanuts/app/RomfsCheck.java	changed	dev/peanuts/app	22	11	11	129	129	88	
+dev/peanuts/build/UpdateFound.java	changed	dev/peanuts/build	22	6	16	100	110	76	
+dev/peanuts/companion/CompanionImport.java	changed	dev/peanuts/companion	22	11	11	202	202	132	
+dev/peanuts/ctl/Json.java	changed	dev/peanuts/ctl	22	11	11	285	285	68	
+dev/peanuts/local/LocalStart.java	changed	dev/peanuts/local	22	12	10	453	451	75	A,C
+dev/peanuts/mods/Bntx.java	changed	dev/peanuts/mods	22	11	11	477	477	0	
+dev/peanuts/build/BuildLogBundle.java	changed	dev/peanuts/build	21	11	10	735	734	33	C
+dev/peanuts/controllers/JoinState.java	changed	dev/peanuts/controllers	21	10	11	159	160	71	
+dev/peanuts/ingame/OverlayLook.java	changed	dev/peanuts/ingame	21	11	10	384	383	23	D
+dev/peanuts/ui/CustomTheme.java	changed	dev/peanuts/ui	21	11	10	454	453	64	D
+dev/peanuts/app/FrontendLaunch.java	changed	dev/peanuts/app	20	10	10	374	374	186	
+dev/peanuts/app/ResPresets.java	changed	dev/peanuts/app	20	10	10	202	202	73	
+dev/peanuts/app/SaveBack.java	changed	dev/peanuts/app	20	10	10	177	177	114	
+dev/peanuts/app/SavePick.java	changed	dev/peanuts/app	20	13	7	50	44	36	
+dev/peanuts/companion/CompanionPage.java	changed	dev/peanuts/companion	20	16	4	548	536	6	E
+dev/peanuts/ingame/FpsLine.java	changed	dev/peanuts/ingame	20	11	9	189	187	11	D
+dev/peanuts/ingame/Pop.java	changed	dev/peanuts/ingame	20	7	13	433	439	7	D
+dev/peanuts/ui/ClearDataPage.java	changed	dev/peanuts/ui	20	10	10	171	171	179	
+dev/peanuts/ui/StartView.java	changed	dev/peanuts/ui	20	10	10	230	230	0	D
+dev/peanuts/app/BuildConfig.java	changed	dev/peanuts/app	19	11	8	38	35	0	
+dev/peanuts/app/PadMap.java	changed	dev/peanuts/app	19	8	11	210	213	58	
+dev/peanuts/app/ProgramSwitchActivity.java	changed	dev/peanuts/app	19	11	8	234	231	94	A
+dev/peanuts/app/ResScale.java	changed	dev/peanuts/app	19	10	9	124	123	61	A
+dev/peanuts/companion/ArrangeScreens.java	changed	dev/peanuts/companion	19	10	9	408	407	62	D
+dev/peanuts/ingame/LiveCard.java	changed	dev/peanuts/ingame	19	10	9	245	244	5	D
+dev/peanuts/app/PickedNup.java	changed	dev/peanuts/app	18	9	9	241	241	168	
+dev/peanuts/companion/Games.java	changed	dev/peanuts/companion	18	9	9	68	68	0	
+dev/peanuts/ingame/GameRows.java	changed	dev/peanuts/ingame	18	9	9	293	293	44	
+dev/peanuts/local/RoomCode.java	changed	dev/peanuts/local	18	9	9	267	267	111	
+dev/peanuts/mods/PortInstall.java	changed	dev/peanuts/mods	18	9	9	623	623	120	
+dev/peanuts/ui/LaunchPose.java	changed	dev/peanuts/ui	18	10	8	240	238	0	D
+dev/peanuts/app/PackPolicy.java	changed	dev/peanuts/app	17	8	9	111	112	51	C
+dev/peanuts/app/SelftestActivity.java	changed	dev/peanuts/app	17	9	8	114	113	59	D
+dev/peanuts/ctl/Up.java	changed	dev/peanuts/ctl	17	9	8	462	461	81	F
+dev/peanuts/local/LocalPage.java	changed	dev/peanuts/local	17	10	7	534	531	6	D
+dev/peanuts/GameHold.java	changed	dev/peanuts/GameHold.java	16	10	6	148	144	43	A
+dev/peanuts/app/GameActivity$$ExternalSyntheticLambda10.java	new	dev/peanuts/app	16	16	0	16	0	0	
+dev/peanuts/app/GameActivity$$ExternalSyntheticLambda34.java	new	dev/peanuts/app	16	16	0	16	0	0	
+dev/peanuts/app/GameActivity$$ExternalSyntheticLambda67.java	new	dev/peanuts/app	16	16	0	16	0	0	
+dev/peanuts/app/InGamePeanuts.java	changed	dev/peanuts/app	16	8	8	469	469	27	
+dev/peanuts/app/MainActivity$$ExternalSyntheticLambda72.java	new	dev/peanuts/app	16	16	0	16	0	0	
+dev/peanuts/app/SiteRules.java	changed	dev/peanuts/app	16	8	8	485	485	72	B
+dev/peanuts/app/SiteUpload.java	changed	dev/peanuts/app	16	8	8	407	407	132	
+dev/peanuts/launch/GameShortcuts.java	changed	dev/peanuts/launch	16	9	7	102	100	37	A
+dev/peanuts/mods/Sarc.java	changed	dev/peanuts/mods	16	8	8	314	314	35	
+dev/peanuts/pack/PackUpgrade.java	changed	dev/peanuts/pack	16	8	8	239	239	170	
+dev/peanuts/ui/BackgroundFlow.java	changed	dev/peanuts/ui	16	6	10	151	155	0	
+dev/peanuts/ui/GameSheet$$ExternalSyntheticLambda0.java	new	dev/peanuts/ui	16	16	0	16	0	0	
+dev/peanuts/ui/GameSheet$$ExternalSyntheticLambda1.java	new	dev/peanuts/ui	16	16	0	16	0	0	
+dev/peanuts/ui/KitReport.java	changed	dev/peanuts/ui	16	8	8	110	110	93	
+dev/peanuts/ui/Library$$ExternalSyntheticLambda114.java	new	dev/peanuts/ui	16	16	0	16	0	0	
+dev/peanuts/amiibo/AmiiboSwitch.java	changed	dev/peanuts/amiibo	15	12	3	105	96	30	
+dev/peanuts/app/CheatsUi.java	changed	dev/peanuts/app	15	8	7	272	271	50	A
+dev/peanuts/design/HomeLayout$$ExternalSyntheticLambda8.java	new	dev/peanuts/design	15	15	0	15	0	0	D
+dev/peanuts/mods/Bflyt.java	changed	dev/peanuts/mods	15	8	7	332	331	18	D
+dev/peanuts/online/AccountPage.java	changed	dev/peanuts/online	15	8	7	639	638	12	D
+dev/peanuts/touch/OverlayImport.java	changed	dev/peanuts/touch	15	8	7	352	351	55	D
+dev/peanuts/touch/PressFeel.java	changed	dev/peanuts/touch	15	7	8	216	217	53	
+dev/peanuts/ui/Glass.java	changed	dev/peanuts/ui	15	8	7	642	641	0	D
+dev/peanuts/ui/Sheet.java	changed	dev/peanuts/ui	15	11	4	753	746	0	D
+dev/peanuts/amiibo/AmiiboStand.java	changed	dev/peanuts/amiibo	14	10	4	260	254	0	
+dev/peanuts/app/PackCheck.java	changed	dev/peanuts/app	14	7	7	419	419	72	
+dev/peanuts/build/BuildWatch.java	changed	dev/peanuts/build	14	11	3	667	659	12	C
+dev/peanuts/build/NspDirect.java	changed	dev/peanuts/build	14	7	7	619	619	37	
+dev/peanuts/ingame/Row.java	changed	dev/peanuts/ingame	14	8	6	440	438	1	D
+dev/peanuts/launch/FrontendFolder.java	changed	dev/peanuts/launch	14	7	7	585	585	77	
+dev/peanuts/launch/PlayLedger.java	changed	dev/peanuts/launch	14	7	7	120	120	21	
+dev/peanuts/mods/ModShaders.java	changed	dev/peanuts/mods	14	7	7	119	119	94	
+dev/peanuts/smooth/SmoothItems.java	changed	dev/peanuts/smooth	14	7	7	58	58	150	
+dev/peanuts/ui/KitWork.java	changed	dev/peanuts/ui	14	7	7	443	443	87	
+dev/peanuts/NoMediaGuard$$ExternalSyntheticLambda0.java	new	dev/peanuts/NoMediaGuard$$ExternalSyntheticLambda0.java	13	13	0	13	0	0	H
+dev/peanuts/app/SaveVault$$ExternalSyntheticLambda4.java	new	dev/peanuts/app	13	13	0	13	0	0	C
+dev/peanuts/build/Originals$$ExternalSyntheticLambda0.java	new	dev/peanuts/build	13	13	0	13	0	0	F
+dev/peanuts/ingame/OnlineCard.java	changed	dev/peanuts/ingame	13	7	6	246	245	49	
+dev/peanuts/mods/ModImporter$$ExternalSyntheticLambda0.java	new	dev/peanuts/mods	13	13	0	13	0	0	
+dev/peanuts/sync/SyncHub$$ExternalSyntheticLambda1.java	new	dev/peanuts/sync	13	13	0	13	0	0	C
+dev/peanuts/amiibo/AmiiboWatch.java	changed	dev/peanuts/amiibo	12	3	9	543	549	0	
+dev/peanuts/app/ControllersBridge.java	changed	dev/peanuts/app	12	9	3	53	47	0	F
+dev/peanuts/app/DlssTune.java	changed	dev/peanuts/app	12	6	6	114	114	45	
+dev/peanuts/app/FixFinder.java	changed	dev/peanuts/app	12	6	6	135	135	30	
+dev/peanuts/app/Folders$$ExternalSyntheticLambda16.java	new	dev/peanuts/app	12	12	0	12	0	0	
+dev/peanuts/app/PickedPath.java	changed	dev/peanuts/app	12	6	6	69	69	92	
+dev/peanuts/app/Shortcuts.java	changed	dev/peanuts/app	12	7	5	75	73	37	A
+dev/peanuts/app/Xbox360Report.java	changed	dev/peanuts/app	12	6	6	83	83	0	
+dev/peanuts/build/BuildReuse.java	changed	dev/peanuts/build	12	6	6	115	115	35	
+dev/peanuts/build/KitStage.java	changed	dev/peanuts/build	12	6	6	34	34	90	
+dev/peanuts/build/ShaderCapture.java	changed	dev/peanuts/build	12	6	6	131	131	111	
+dev/peanuts/mii/MiiImport.java	changed	dev/peanuts/mii	12	6	6	255	255	20	
+dev/peanuts/mii/MiiLook.java	changed	dev/peanuts/mii	12	7	5	232	230	0	D
+dev/peanuts/mods/CheatFile$$ExternalSyntheticLambda3.java	new	dev/peanuts/mods	12	12	0	12	0	0	
+dev/peanuts/online/OnlineAccount.java	changed	dev/peanuts/online	12	7	5	321	319	4	D
+dev/peanuts/settings/ModsSection$$ExternalSyntheticLambda31.java	new	dev/peanuts/settings	12	12	0	12	0	0	
+dev/peanuts/ui/ReleaseView.java	changed	dev/peanuts/ui	12	6	6	369	369	10	D
+dev/peanuts/ui/SmallerApp.java	changed	dev/peanuts/ui	12	6	6	111	111	111	
+dev/peanuts/PureMode.java	new	dev/peanuts/PureMode.java	11	11	0	11	0	0	H
+dev/peanuts/app/EmulatorSave.java	changed	dev/peanuts/app	11	4	7	195	198	80	
+dev/peanuts/app/FrameRateCaps.java	changed	dev/peanuts/app	11	6	5	391	390	0	
+dev/peanuts/app/ReleaseImages.java	changed	dev/peanuts/app	11	5	6	303	304	8	
+dev/peanuts/app/RewriteKey.java	changed	dev/peanuts/app	11	6	5	546	545	18	F
+dev/peanuts/ingame/FloatingCard.java	changed	dev/peanuts/ingame	11	6	5	125	124	0	D
+dev/peanuts/mii/MiiParts.java	changed	dev/peanuts/mii	11	6	5	445	444	0	
+dev/peanuts/overlay/FrameStats.java	changed	dev/peanuts/overlay	11	6	5	153	152	0	D
+dev/peanuts/overlay/RowSpan.java	changed	dev/peanuts/overlay	11	6	5	108	107	0	D
+dev/peanuts/touch/Armsx2Import.java	changed	dev/peanuts/touch	11	6	5	169	168	24	D
+dev/peanuts/ui/PopupPills.java	changed	dev/peanuts/ui	11	6	5	305	304	0	D
+dev/peanuts/ui/ScreensOff.java	changed	dev/peanuts/ui	11	6	5	153	152	17	D
+dev/peanuts/ui/Strip.java	changed	dev/peanuts/ui	11	6	5	184	183	0	D
+dev/peanuts/ui/ThemeRing.java	changed	dev/peanuts/ui	11	6	5	163	162	0	D
+dev/peanuts/app/FakeEngine.java	changed	dev/peanuts/app	10	5	5	253	253	0	
+dev/peanuts/app/GameFile.java	changed	dev/peanuts/app	10	5	5	57	57	84	
+dev/peanuts/app/GameFilesBridge.java	changed	dev/peanuts/app	10	5	5	65	65	93	
+dev/peanuts/app/LinkPlayConfig.java	changed	dev/peanuts/app	10	5	5	161	161	79	
+dev/peanuts/app/ModCheats.java	changed	dev/peanuts/app	10	5	5	307	307	14	
+dev/peanuts/app/PackNative.java	changed	dev/peanuts/app	10	5	5	231	231	27	
+dev/peanuts/build/BuildRequest.java	changed	dev/peanuts/build	10	5	5	126	126	100	
+dev/peanuts/build/BuiltWith.java	changed	dev/peanuts/build	10	5	5	156	156	108	
+dev/peanuts/build/ProfilePairs.java	changed	dev/peanuts/build	10	5	5	245	245	30	
+dev/peanuts/build/SpaceEstimate.java	changed	dev/peanuts/build	10	5	5	83	83	60	
+dev/peanuts/ctl/Status.java	changed	dev/peanuts/ctl	10	5	5	390	390	0	C
+dev/peanuts/display/RunningDisplayPolicy.java	changed	dev/peanuts/display	10	6	4	208	206	0	D
+dev/peanuts/ingame/SaveNames.java	changed	dev/peanuts/ingame	10	5	5	56	56	26	
+dev/peanuts/launch/PlayTime.java	changed	dev/peanuts/launch	10	6	4	261	259	14	A
+dev/peanuts/mods/CheatsPage$$ExternalSyntheticLambda23.java	new	dev/peanuts/mods	10	10	0	10	0	0	
+dev/peanuts/mods/Msbt.java	changed	dev/peanuts/mods	10	5	5	280	280	23	
+dev/peanuts/online/OnlineArea.java	changed	dev/peanuts/online	10	5	5	406	406	44	
+dev/peanuts/ui/MaliDriver.java	changed	dev/peanuts/ui	10	5	5	39	39	255	
+dev/peanuts/ui/PlayTogetherCard.java	changed	dev/peanuts/ui	10	5	5	27	27	42	
+dev/peanuts/app/GameUpscaler.java	changed	dev/peanuts/app	9	5	4	214	213	57	D
+dev/peanuts/app/Signer.java	changed	dev/peanuts/app	9	5	4	74	73	3	C
+dev/peanuts/ingame/BottomMenu.java	changed	dev/peanuts/ingame	9	5	4	81	80	0	D
+dev/peanuts/ingame/Cards.java	changed	dev/peanuts/ingame	9	5	4	169	168	0	D
+dev/peanuts/online/FriendsPage.java	changed	dev/peanuts/online	9	5	4	681	680	6	D
+dev/peanuts/overlay/HistogramSpan.java	changed	dev/peanuts/overlay	9	5	4	144	143	0	D
+dev/peanuts/touch/EditorModel.java	changed	dev/peanuts/touch	9	5	4	343	342	0	D
+dev/peanuts/ui/FlipCovers.java	changed	dev/peanuts/ui	9	5	4	289	288	0	D
+dev/peanuts/ui/LetterRail.java	changed	dev/peanuts/ui	9	5	4	161	160	6	D
+dev/peanuts/app/FrameGenChoice.java	changed	dev/peanuts/app	8	4	4	135	135	6	
+dev/peanuts/app/KnownDrivers.java	changed	dev/peanuts/app	8	4	4	92	92	74	
+dev/peanuts/app/Native.java	changed	dev/peanuts/app	8	5	3	176	174	22	
+dev/peanuts/app/PanelLook.java	changed	dev/peanuts/app	8	5	3	36	34	4	D
+dev/peanuts/app/PictureFit.java	changed	dev/peanuts/app	8	5	3	63	61	0	D
+dev/peanuts/app/SiteOutbox.java	changed	dev/peanuts/app	8	4	4	164	164	16	
+dev/peanuts/app/SkipNotice.java	changed	dev/peanuts/app	8	4	4	55	55	93	
+dev/peanuts/app/TimeOfDay.java	changed	dev/peanuts/app	8	4	4	105	105	27	
+dev/peanuts/build/FileChoice.java	changed	dev/peanuts/build	8	4	4	142	142	119	
+dev/peanuts/build/ModBuild.java	changed	dev/peanuts/build	8	4	4	139	139	113	
+dev/peanuts/build/ShaderUpgradeUi.java	changed	dev/peanuts/build	8	4	4	235	235	8	
+dev/peanuts/folders/FolderKind.java	changed	dev/peanuts/folders	8	4	4	92	92	48	
+dev/peanuts/mods/CheatPick.java	changed	dev/peanuts/mods	8	4	4	245	245	30	
+dev/peanuts/online/HistoryPage.java	changed	dev/peanuts/online	8	5	3	110	108	0	A,D
+dev/peanuts/ui/AboutData.java	changed	dev/peanuts/ui	8	4	4	16	16	112	
+dev/peanuts/ui/BottomScreen.java	changed	dev/peanuts/ui	8	4	4	1110	1110	12	
+dev/peanuts/ui/FontGate.java	changed	dev/peanuts/ui	8	4	4	72	72	42	
+dev/peanuts/ui/ScreensCard.java	changed	dev/peanuts/ui	8	4	4	357	357	19	
+dev/peanuts/ui/Spring.java	changed	dev/peanuts/ui	8	5	3	28	26	0	D
+dev/peanuts/update/ApkDownload.java	changed	dev/peanuts/update	8	4	4	459	459	25	
+dev/peanuts/update/Updates.java	changed	dev/peanuts/update	8	4	4	846	846	23	
+dev/peanuts/users/NameHint.java	changed	dev/peanuts/users	8	4	4	24	24	51	
+dev/peanuts/users/Yaz0.java	changed	dev/peanuts/users	8	4	4	63	63	19	
+dev/peanuts/app/PeanutBackgroundView.java	changed	dev/peanuts/app	7	4	3	325	324	0	D
+dev/peanuts/app/SiteApi.java	changed	dev/peanuts/app	7	3	4	217	218	9	
+dev/peanuts/app/StickFloat.java	changed	dev/peanuts/app	7	4	3	103	102	0	D
+dev/peanuts/build/AutoRelax.java	changed	dev/peanuts/build	7	6	1	23	18	105	
+dev/peanuts/build/OldKit.java	changed	dev/peanuts/build	7	4	3	235	234	8	C
+dev/peanuts/companion/BesideLayout.java	changed	dev/peanuts/companion	7	4	3	145	144	0	D
+dev/peanuts/companion/Catalog.java	changed	dev/peanuts/companion	7	3	4	297	298	0	
+dev/peanuts/companion/CompanionCrt.java	changed	dev/peanuts/companion	7	4	3	78	77	0	D
+dev/peanuts/online/SignInPage.java	changed	dev/peanuts/online	7	4	3	191	190	2	D
+dev/peanuts/overlay/PillBg.java	changed	dev/peanuts/overlay	7	4	3	69	68	0	D
+dev/peanuts/ui/CrackingPeanut.java	changed	dev/peanuts/ui	7	4	3	79	78	0	D
+dev/peanuts/ui/GitHubTextStyle.java	changed	dev/peanuts/ui	7	4	3	419	418	2	D
+dev/peanuts/ui/LaunchLift.java	changed	dev/peanuts/ui	7	4	3	237	236	0	D
+dev/peanuts/ui/PanelPolish.java	changed	dev/peanuts/ui	7	4	3	455	454	0	D
+dev/peanuts/ui/Toasts.java	changed	dev/peanuts/ui	7	4	3	156	155	4	D
+dev/peanuts/users/UserFace.java	changed	dev/peanuts/users	7	4	3	102	101	0	D
+dev/peanuts/amiibo/AmiiboStore.java	changed	dev/peanuts/amiibo	6	3	3	378	378	8	
+dev/peanuts/app/DrsSlider.java	changed	dev/peanuts/app	6	3	3	79	79	13	
+dev/peanuts/app/GameLanguage.java	changed	dev/peanuts/app	6	3	3	211	211	89	
+dev/peanuts/app/GameOrientation.java	changed	dev/peanuts/app	6	4	2	28	26	0	D
+dev/peanuts/app/LogProvider.java	changed	dev/peanuts/app	6	3	3	117	117	0	
+dev/peanuts/app/PathUtil.java	changed	dev/peanuts/app	6	3	3	112	112	52	
+dev/peanuts/app/StepSlider.java	changed	dev/peanuts/app	6	3	3	70	70	4	
+dev/peanuts/app/TextInput.java	changed	dev/peanuts/app	6	3	3	306	306	11	
+dev/peanuts/app/UserPicker.java	changed	dev/peanuts/app	6	3	3	169	169	8	
+dev/peanuts/build/CheckDue.java	changed	dev/peanuts/build	6	3	3	272	272	53	
+dev/peanuts/build/Companions.java	changed	dev/peanuts/build	6	3	3	251	251	36	
+dev/peanuts/build/ModShadersUi.java	changed	dev/peanuts/build	6	3	3	227	227	15	
+dev/peanuts/build/ProfileManifest.java	changed	dev/peanuts/build	6	3	3	139	139	0	
+dev/peanuts/build/ReuseCheck.java	changed	dev/peanuts/build	6	3	3	171	171	47	
+dev/peanuts/ingame/Notches.java	changed	dev/peanuts/ingame	6	4	2	46	44	0	D
+dev/peanuts/mods/CheatImport.java	changed	dev/peanuts/mods	6	3	3	371	371	10	
+dev/peanuts/mods/ModImportHold.java	changed	dev/peanuts/mods	6	3	3	98	98	23	
+dev/peanuts/mods/ModStore.java	changed	dev/peanuts/mods	6	3	3	775	775	8	
+dev/peanuts/online/NextendoApi.java	changed	dev/peanuts/online	6	3	3	305	305	1	
+dev/peanuts/screens/TvPicture.java	changed	dev/peanuts/screens	6	3	3	74	74	8	
+dev/peanuts/smooth/DevView.java	changed	dev/peanuts/smooth	6	3	3	69	69	5	
+dev/peanuts/touch/Colors.java	changed	dev/peanuts/touch	6	3	3	189	189	16	
+dev/peanuts/ui/DriverMatch.java	changed	dev/peanuts/ui	6	3	3	111	111	2	
+dev/peanuts/ui/GameScreen.java	changed	dev/peanuts/ui	6	3	3	304	304	17	
+dev/peanuts/ui/ImporterPort.java	changed	dev/peanuts/ui	6	3	3	170	170	11	
+dev/peanuts/ui/NupIcon.java	changed	dev/peanuts/ui	6	3	3	120	120	10	
+dev/peanuts/ui/StatsConfig.java	changed	dev/peanuts/ui	6	3	3	142	142	52	
+dev/peanuts/users/UserImages.java	changed	dev/peanuts/users	6	3	3	127	127	8	
+dev/peanuts/users/UserPictures.java	changed	dev/peanuts/users	6	3	3	162	162	24	
+dev/peanuts/app/Edition.java	changed	dev/peanuts/app	5	3	2	137	136	1	A
+dev/peanuts/app/Errors.java	changed	dev/peanuts/app	5	3	2	129	128	0	C
+dev/peanuts/app/ShaderResults.java	changed	dev/peanuts/app	5	3	2	114	113	0	C
+dev/peanuts/companion/CompanionBeside.java	changed	dev/peanuts/companion	5	3	2	207	206	0	A
+dev/peanuts/companion/CompanionScreen.java	changed	dev/peanuts/companion	5	3	2	254	253	0	A
+dev/peanuts/ctl/Result.java	changed	dev/peanuts/ctl	5	3	2	58	57	0	C
+dev/peanuts/ingame/PowerPlan.java	changed	dev/peanuts/ingame	5	3	2	96	95	0	D
+dev/peanuts/mii/MiiView.java	changed	dev/peanuts/mii	5	3	2	142	141	0	D
+dev/peanuts/settings/SectionUi.java	changed	dev/peanuts/settings	5	3	2	180	179	0	D
+dev/peanuts/ui/Crack.java	changed	dev/peanuts/ui	5	3	2	38	37	0	D
+dev/peanuts/ui/CrackedCount.java	changed	dev/peanuts/ui	5	3	2	186	185	0	D
+dev/peanuts/ui/CrackedPeanut.java	changed	dev/peanuts/ui	5	3	2	98	97	0	D
+dev/peanuts/ui/KitPhone.java	changed	dev/peanuts/ui	5	3	2	30	29	0	C
+dev/peanuts/ui/PopupQueue.java	changed	dev/peanuts/ui	5	3	2	270	269	0	D
+dev/peanuts/ui/Slide.java	changed	dev/peanuts/ui	5	3	2	245	244	0	D
+dev/peanuts/update/HttpWeb.java	changed	dev/peanuts/update	5	2	3	71	72	0	
+dev/peanuts/users/UsersPort.java	changed	dev/peanuts/users	5	3	2	111	110	0	
+io/github/davdxpx/mistel/mncf/Py.java	changed	io/github/davdxpx/mistel/mncf	5	3	2	449	448	0	
+dev/peanuts/GameReturn.java	changed	dev/peanuts/GameReturn.java	4	2	2	109	109	8	
+dev/peanuts/app/AdvancedSettings.java	changed	dev/peanuts/app	4	2	2	157	157	2	
+dev/peanuts/app/CopyPlan.java	changed	dev/peanuts/app	4	2	2	58	58	22	
+dev/peanuts/app/CrtFilter.java	changed	dev/peanuts/app	4	2	2	84	84	35	
+dev/peanuts/app/CtrlScreen.java	changed	dev/peanuts/app	4	2	2	216	216	24	
+dev/peanuts/app/EditorBackdrop.java	changed	dev/peanuts/app	4	2	2	173	173	15	
+dev/peanuts/app/FixOffer.java	changed	dev/peanuts/app	4	2	2	101	101	2	
+dev/peanuts/app/GameCapture.java	changed	dev/peanuts/app	4	2	2	255	255	18	
+dev/peanuts/app/GameFonts.java	changed	dev/peanuts/app	4	2	2	37	37	4	
+dev/peanuts/app/MemText.java	changed	dev/peanuts/app	4	2	2	57	57	4	
+dev/peanuts/app/Outputs.java	changed	dev/peanuts/app	4	2	2	200	200	4	
+dev/peanuts/app/PackFind.java	changed	dev/peanuts/app	4	2	2	198	198	0	
+dev/peanuts/app/RewriteBeside.java	changed	dev/peanuts/app	4	2	2	178	178	1	
+dev/peanuts/app/SceneRes.java	changed	dev/peanuts/app	4	2	2	144	144	4	
+dev/peanuts/app/Skins.java	changed	dev/peanuts/app	4	2	2	99	99	9	
+dev/peanuts/app/UpdateCheck.java	changed	dev/peanuts/app	4	2	2	327	327	6	
+dev/peanuts/app/UserSaveDirs.java	changed	dev/peanuts/app	4	2	2	72	72	30	
+dev/peanuts/build/BuildHistory.java	changed	dev/peanuts/build	4	2	2	319	319	4	
+dev/peanuts/build/KitNotes.java	changed	dev/peanuts/build	4	2	2	142	142	1	
+dev/peanuts/build/KitTestReport.java	changed	dev/peanuts/build	4	2	2	69	69	27	
+dev/peanuts/build/KitsAhead.java	changed	dev/peanuts/build	4	2	2	591	591	4	
+dev/peanuts/build/PnkFeed.java	changed	dev/peanuts/build	4	2	2	155	155	10	
+dev/peanuts/build/VersionFolder.java	changed	dev/peanuts/build	4	2	2	21	21	62	
+dev/peanuts/ingame/FilterPick.java	changed	dev/peanuts/ingame	4	2	2	529	529	4	
+dev/peanuts/mods/MncfMain.java	changed	dev/peanuts/mods	4	2	2	190	190	2	
+dev/peanuts/mods/VariantMerge.java	changed	dev/peanuts/mods	4	2	2	548	548	4	
+dev/peanuts/online/NextendoAccount.java	changed	dev/peanuts/online	4	2	2	799	799	2	
+dev/peanuts/touch/ControllerSettings.java	changed	dev/peanuts/touch	4	2	2	102	102	8	
+dev/peanuts/touch/Defaults.java	changed	dev/peanuts/touch	4	2	2	101	101	0	
+dev/peanuts/touch/Presets.java	changed	dev/peanuts/touch	4	2	2	171	171	4	
+dev/peanuts/ui/BottomScreen$3$$ExternalSyntheticLambda0.java	changed	dev/peanuts/ui	4	2	2	10	10	0	
+dev/peanuts/ui/Cracked.java	changed	dev/peanuts/ui	4	2	2	184	184	0	
+dev/peanuts/ui/DriverPort.java	changed	dev/peanuts/ui	4	2	2	199	199	10	
+dev/peanuts/ui/KitRows.java	changed	dev/peanuts/ui	4	2	2	153	153	16	
+dev/peanuts/ui/Shade.java	changed	dev/peanuts/ui	4	2	2	158	158	0	
+dev/peanuts/ui/Steps.java	changed	dev/peanuts/ui	4	2	2	134	134	3	
+dev/peanuts/ui/WarmNotice.java	changed	dev/peanuts/ui	4	2	2	19	19	34	
+dev/peanuts/update/ApkCheck.java	changed	dev/peanuts/update	4	2	2	79	79	31	
+dev/peanuts/app/GpuGl.java	changed	dev/peanuts/app	3	2	1	84	83	0	
+dev/peanuts/build/BuildListener.java	changed	dev/peanuts/build	3	2	1	33	32	0	
+dev/peanuts/Bridge.java	changed	dev/peanuts/Bridge.java	2	1	1	235	235	0	
+dev/peanuts/InternalBroadcast.java	changed	dev/peanuts/InternalBroadcast.java	2	1	1	23	23	0	
+dev/peanuts/amiibo/AmiiboBin.java	changed	dev/peanuts/amiibo	2	1	1	80	80	0	
+dev/peanuts/amiibo/AmiiboDb.java	changed	dev/peanuts/amiibo	2	1	1	313	313	0	
+dev/peanuts/amiibo/AmiiboFiles.java	changed	dev/peanuts/amiibo	2	1	1	171	171	0	
+dev/peanuts/amiibo/AmiiboPictures.java	changed	dev/peanuts/amiibo	2	1	1	224	224	0	
+dev/peanuts/app/AdbControl.java	changed	dev/peanuts/app	2	1	1	30	30	0	
+dev/peanuts/app/AppStorage.java	changed	dev/peanuts/app	2	1	1	58	58	0	
+dev/peanuts/app/AudioFocus.java	changed	dev/peanuts/app	2	1	1	43	43	0	
+dev/peanuts/app/CpuCores.java	changed	dev/peanuts/app	2	1	1	52	52	0	
+dev/peanuts/app/CrtBridge.java	changed	dev/peanuts/app	2	1	1	16	16	0	
+dev/peanuts/app/DriverLaunch.java	changed	dev/peanuts/app	2	1	1	20	20	0	
+dev/peanuts/app/DumpLayout$$ExternalSyntheticBackport0.java	changed	dev/peanuts/app	2	1	1	51	51	0	
+dev/peanuts/app/DumpLayout$$ExternalSyntheticLambda4.java	changed	dev/peanuts/app	2	1	1	13	13	0	
+dev/peanuts/app/Frontend.java	changed	dev/peanuts/app	2	1	1	165	165	0	
+dev/peanuts/app/FrontendLaunch$$ExternalSyntheticLambda4.java	changed	dev/peanuts/app	2	1	1	12	12	0	
+dev/peanuts/app/Game.java	changed	dev/peanuts/app	2	1	1	236	236	0	
+dev/peanuts/app/GameList.java	changed	dev/peanuts/app	2	1	1	167	167	0	
+dev/peanuts/app/GameMeta.java	changed	dev/peanuts/app	2	1	1	157	157	0	
+dev/peanuts/app/GamePagePort$$ExternalSyntheticLambda1.java	changed	dev/peanuts/app	2	1	1	16	16	0	
+dev/peanuts/app/GpuHere.java	changed	dev/peanuts/app	2	1	1	41	41	0	
+dev/peanuts/app/KeyCache.java	changed	dev/peanuts/app	2	1	1	123	123	0	
+dev/peanuts/app/Nacp.java	changed	dev/peanuts/app	2	1	1	192	192	0	
+dev/peanuts/app/OnlineBridge.java	changed	dev/peanuts/app	2	1	1	17	17	0	
+dev/peanuts/app/OverlayInset.java	changed	dev/peanuts/app	2	1	1	33	33	0	
+dev/peanuts/app/Pack$$ExternalSyntheticLambda1.java	changed	dev/peanuts/app	2	1	1	13	13	0	
+dev/peanuts/app/PackEngine.java	changed	dev/peanuts/app	2	1	1	54	54	0	
+dev/peanuts/app/PadOrder.java	changed	dev/peanuts/app	2	1	1	284	284	0	
+dev/peanuts/app/PeanutGrid.java	changed	dev/peanuts/app	2	1	1	66	66	0	
+dev/peanuts/app/PressHaptics.java	changed	dev/peanuts/app	2	1	1	140	140	0	
+dev/peanuts/app/ReleaseNotes.java	changed	dev/peanuts/app	2	1	1	351	351	0	
+dev/peanuts/app/RewriteBesidePlan.java	changed	dev/peanuts/app	2	1	1	38	38	0	
+dev/peanuts/app/RunVersions.java	changed	dev/peanuts/app	2	1	1	173	173	0	
+dev/peanuts/app/SaveCompare.java	changed	dev/peanuts/app	2	1	1	46	46	0	
+dev/peanuts/app/ScreenShape.java	changed	dev/peanuts/app	2	1	1	38	38	0	
+dev/peanuts/app/Streams.java	changed	dev/peanuts/app	2	1	1	66	66	0	
+dev/peanuts/app/TileGrid.java	changed	dev/peanuts/app	2	1	1	101	101	0	
+dev/peanuts/app/TouchEditor.java	changed	dev/peanuts/app	2	1	1	98	98	0	
+dev/peanuts/app/TouchTry.java	changed	dev/peanuts/app	2	1	1	73	73	0	
+dev/peanuts/app/UntestedVersionSkip.java	changed	dev/peanuts/app	2	1	1	14	14	0	
+dev/peanuts/app/UsbAttach.java	changed	dev/peanuts/app	2	1	1	13	13	0	
+dev/peanuts/app/UsbPad.java	changed	dev/peanuts/app	2	1	1	435	435	0	
+dev/peanuts/app/Verdict.java	changed	dev/peanuts/app	2	1	1	63	63	0	
+dev/peanuts/build/BuildLog.java	changed	dev/peanuts/build	2	1	1	170	170	0	
+dev/peanuts/build/BuildLogProvider.java	changed	dev/peanuts/build	2	1	1	82	82	0	
+dev/peanuts/build/BuildMemory.java	changed	dev/peanuts/build	2	1	1	84	84	0	
+dev/peanuts/build/BuildService$$ExternalSyntheticLambda17.java	changed	dev/peanuts/build	2	1	1	16	16	0	
+dev/peanuts/build/BuildService$$ExternalSyntheticLambda19.java	changed	dev/peanuts/build	2	1	1	13	13	0	
+dev/peanuts/build/GameEnv.java	changed	dev/peanuts/build	2	1	1	114	114	0	
+dev/peanuts/build/Importer.java	changed	dev/peanuts/build	2	1	1	165	165	0	
+dev/peanuts/build/Kits$$ExternalSyntheticLambda9.java	changed	dev/peanuts/build	2	1	1	15	15	0	
+dev/peanuts/build/ModBuildRequest.java	changed	dev/peanuts/build	2	1	1	15	15	0	
+dev/peanuts/build/OtherApp.java	changed	dev/peanuts/build	2	1	1	30	30	0	
+dev/peanuts/build/OwnEnv.java	changed	dev/peanuts/build	2	1	1	45	45	0	
+dev/peanuts/build/PackFits.java	changed	dev/peanuts/build	2	1	1	236	236	0	
+dev/peanuts/build/PackNote.java	changed	dev/peanuts/build	2	1	1	119	119	0	
+dev/peanuts/build/PnkFeedClient$$ExternalSyntheticLambda0.java	changed	dev/peanuts/build	2	1	1	13	13	0	
+dev/peanuts/build/PnkMigration.java	changed	dev/peanuts/build	2	1	1	300	300	0	
+dev/peanuts/build/PnkNative.java	changed	dev/peanuts/build	2	1	1	143	143	0	
+dev/peanuts/build/PnkStore$$ExternalSyntheticLambda10.java	changed	dev/peanuts/build	2	1	1	13	13	0	
+dev/peanuts/companion/CompanionDialog.java	changed	dev/peanuts/companion	2	1	1	54	54	0	
+dev/peanuts/companion/CompanionPresentation.java	changed	dev/peanuts/companion	2	1	1	41	41	0	
+dev/peanuts/companion/ScreenKeys.java	changed	dev/peanuts/companion	2	1	1	36	36	0	
+dev/peanuts/companion/ScreenPlace.java	changed	dev/peanuts/companion	2	1	1	28	28	0	
+dev/peanuts/companion/ScreenTurn.java	changed	dev/peanuts/companion	2	1	1	33	33	0	
+dev/peanuts/controllers/BackAsMinus.java	changed	dev/peanuts/controllers	2	1	1	41	41	0	
+dev/peanuts/controllers/PadKind.java	changed	dev/peanuts/controllers	2	1	1	90	90	0	
+dev/peanuts/controllers/PadPrefs.java	changed	dev/peanuts/controllers	2	1	1	93	93	0	
+dev/peanuts/ctl/Command.java	changed	dev/peanuts/ctl	2	1	1	54	54	0	
+dev/peanuts/ctl/ExitRecord.java	changed	dev/peanuts/ctl	2	1	1	61	61	0	
+dev/peanuts/ctl/GameLink.java	changed	dev/peanuts/ctl	2	1	1	210	210	0	
+dev/peanuts/ctl/PcLink.java	changed	dev/peanuts/ctl	2	1	1	262	262	0	
+dev/peanuts/ctl/PcWatch$$ExternalSyntheticLambda1.java	changed	dev/peanuts/ctl	2	1	1	10	10	0	
+dev/peanuts/ctl/PcWatch.java	changed	dev/peanuts/ctl	2	1	1	348	348	0	
+dev/peanuts/display/MotionRotation.java	changed	dev/peanuts/display	2	1	1	29	29	0	
+dev/peanuts/display/RotationWatch.java	changed	dev/peanuts/display	2	1	1	85	85	0	
+dev/peanuts/folders/FolderList.java	changed	dev/peanuts/folders	2	1	1	153	153	0	
+dev/peanuts/folders/FrontendMedia.java	changed	dev/peanuts/folders	2	1	1	176	176	0	
+dev/peanuts/importer/Native.java	changed	dev/peanuts/importer	2	1	1	36	36	0	
+dev/peanuts/ingame/BottomScreen.java	changed	dev/peanuts/ingame	2	1	1	57	57	0	
+dev/peanuts/ingame/FloatingCard$$ExternalSyntheticLambda0.java	changed	dev/peanuts/ingame	2	1	1	16	16	0	
+dev/peanuts/ingame/FrameTimes.java	changed	dev/peanuts/ingame	2	1	1	35	35	0	
+dev/peanuts/ingame/ReportProvider.java	changed	dev/peanuts/ingame	2	1	1	89	89	0	
+dev/peanuts/ingame/Row$$ExternalSyntheticLambda0.java	changed	dev/peanuts/ingame	2	1	1	18	18	0	
+dev/peanuts/launch/FrontendEntry.java	changed	dev/peanuts/launch	2	1	1	101	101	0	
+dev/peanuts/launch/RecentGames.java	changed	dev/peanuts/launch	2	1	1	135	135	0	
+dev/peanuts/launch/ShortcutArt.java	changed	dev/peanuts/launch	2	1	1	59	59	0	
+dev/peanuts/local/ArmedStart.java	changed	dev/peanuts/local	2	1	1	120	120	0	
+dev/peanuts/local/LanAddress.java	changed	dev/peanuts/local	2	1	1	76	76	0	
+dev/peanuts/local/LdnGames.java	changed	dev/peanuts/local	2	1	1	177	177	0	
+dev/peanuts/local/LocalGame.java	changed	dev/peanuts/local	2	1	1	196	196	0	
+dev/peanuts/local/ModsFingerprint.java	changed	dev/peanuts/local	2	1	1	351	351	0	
+dev/peanuts/local/PlayTogether$$ExternalSyntheticLambda7.java	changed	dev/peanuts/local	2	1	1	12	12	0	
+dev/peanuts/local/PlayerId.java	changed	dev/peanuts/local	2	1	1	52	52	0	
+dev/peanuts/local/RoomBeacon$$ExternalSyntheticLambda0.java	changed	dev/peanuts/local	2	1	1	10	10	0	
+dev/peanuts/local/RoomBeacon.java	changed	dev/peanuts/local	2	1	1	154	154	0	
+dev/peanuts/local/RoomBrowser.java	changed	dev/peanuts/local	2	1	1	739	739	0	
+dev/peanuts/local/RoomCompat.java	changed	dev/peanuts/local	2	1	1	93	93	0	
+dev/peanuts/local/RoomState.java	changed	dev/peanuts/local	2	1	1	199	199	0	
+dev/peanuts/local/RoomTxt.java	changed	dev/peanuts/local	2	1	1	220	220	0	
+dev/peanuts/local/ScannedGames.java	changed	dev/peanuts/local	2	1	1	44	44	0	
+dev/peanuts/mii/MiiEditState.java	changed	dev/peanuts/mii	2	1	1	63	63	0	
+dev/peanuts/mii/MiiGlRetry.java	changed	dev/peanuts/mii	2	1	1	50	50	0	
+dev/peanuts/mii/MiiPixels.java	changed	dev/peanuts/mii	2	1	1	421	421	0	
+dev/peanuts/mii/Tegra.java	changed	dev/peanuts/mii	2	1	1	64	64	0	
+dev/peanuts/mods/Bflan.java	changed	dev/peanuts/mods	2	1	1	339	339	0	
+dev/peanuts/mods/MncfBuild.java	changed	dev/peanuts/mods	2	1	1	546	546	0	
+dev/peanuts/mods/MncfConvert.java	changed	dev/peanuts/mods	2	1	1	29	29	0	
+dev/peanuts/mods/ModCatalog.java	changed	dev/peanuts/mods	2	1	1	191	191	0	
+dev/peanuts/mods/ModImportUi$$ExternalSyntheticLambda5.java	changed	dev/peanuts/mods	2	1	1	16	16	0	
+dev/peanuts/mods/ModPort.java	changed	dev/peanuts/mods	2	1	1	846	846	0	
+dev/peanuts/mods/ModRuntime.java	changed	dev/peanuts/mods	2	1	1	206	206	0	
+dev/peanuts/mods/ModShare.java	changed	dev/peanuts/mods	2	1	1	81	81	0	
+dev/peanuts/mods/ModShareActivity$$ExternalSyntheticLambda3.java	changed	dev/peanuts/mods	2	1	1	16	16	0	
+dev/peanuts/mods/ModSource.java	changed	dev/peanuts/mods	2	1	1	32	32	0	
+dev/peanuts/online/Confirmed.java	changed	dev/peanuts/online	2	1	1	20	20	0	
+dev/peanuts/online/Ed25519.java	changed	dev/peanuts/online	2	1	1	120	120	0	
+dev/peanuts/online/Nextendo.java	changed	dev/peanuts/online	2	1	1	715	715	0	
+dev/peanuts/online/NextendoCatalog.java	changed	dev/peanuts/online	2	1	1	252	252	0	
+dev/peanuts/online/NextendoFriends.java	changed	dev/peanuts/online	2	1	1	298	298	0	
+dev/peanuts/online/NextendoHistory.java	changed	dev/peanuts/online	2	1	1	52	52	0	
+dev/peanuts/online/NextendoImages.java	changed	dev/peanuts/online	2	1	1	43	43	0	
+dev/peanuts/online/NextendoJson.java	changed	dev/peanuts/online	2	1	1	309	309	0	
+dev/peanuts/online/NextendoProfile.java	changed	dev/peanuts/online	2	1	1	79	79	0	
+dev/peanuts/online/NextendoProvider.java	changed	dev/peanuts/online	2	1	1	108	108	0	
+dev/peanuts/online/NextendoSession.java	changed	dev/peanuts/online	2	1	1	92	92	0	
+dev/peanuts/online/NextendoSignIn.java	changed	dev/peanuts/online	2	1	1	316	316	0	
+dev/peanuts/online/NextendoStore.java	changed	dev/peanuts/online	2	1	1	269	269	0	
+dev/peanuts/online/OnlineBeat.java	changed	dev/peanuts/online	2	1	1	101	101	0	
+dev/peanuts/online/OnlineEnv.java	changed	dev/peanuts/online	2	1	1	16	16	0	
+dev/peanuts/online/OnlineStatus.java	changed	dev/peanuts/online	2	1	1	162	162	0	
+dev/peanuts/online/SignInBack.java	changed	dev/peanuts/online	2	1	1	21	21	0	
+dev/peanuts/overlay/ChipSpan.java	changed	dev/peanuts/overlay	2	1	1	69	69	0	
+dev/peanuts/overlay/IconSpan.java	changed	dev/peanuts/overlay	2	1	1	108	108	0	
+dev/peanuts/overlay/SocTemp.java	changed	dev/peanuts/overlay	2	1	1	96	96	0	
+dev/peanuts/overlay/SocZones.java	changed	dev/peanuts/overlay	2	1	1	84	84	0	
+dev/peanuts/pack/Upstream.java	changed	dev/peanuts/pack	2	1	1	165	165	0	
+dev/peanuts/play/OnlineRun.java	changed	dev/peanuts/play	2	1	1	66	66	0	
+dev/peanuts/play/PlayMode.java	changed	dev/peanuts/play	2	1	1	189	189	0	
+dev/peanuts/screens/ScreenRole.java	changed	dev/peanuts/screens	2	1	1	93	93	0	
+dev/peanuts/screens/Screens.java	changed	dev/peanuts/screens	2	1	1	247	247	0	
+dev/peanuts/settings/CompanionSection.java	changed	dev/peanuts/settings	2	1	1	153	153	0	
+dev/peanuts/shaders/HostCounts.java	changed	dev/peanuts/shaders	2	1	1	38	38	0	
+dev/peanuts/shaders/HostWatch.java	changed	dev/peanuts/shaders	2	1	1	75	75	0	
+dev/peanuts/shaders/ShaderWatch.java	changed	dev/peanuts/shaders	2	1	1	168	168	0	
+dev/peanuts/smooth/Smooth.java	changed	dev/peanuts/smooth	2	1	1	30	30	0	
+dev/peanuts/touch/AutoHide.java	changed	dev/peanuts/touch	2	1	1	89	89	0	
+dev/peanuts/touch/GameLayouts.java	changed	dev/peanuts/touch	2	1	1	81	81	0	
+dev/peanuts/touch/KitLayouts.java	changed	dev/peanuts/touch	2	1	1	230	230	0	
+dev/peanuts/touch/TimedButtons.java	changed	dev/peanuts/touch	2	1	1	115	115	0	
+dev/peanuts/ui/AdvancedPort.java	changed	dev/peanuts/ui	2	1	1	96	96	0	
+dev/peanuts/ui/Ambient.java	changed	dev/peanuts/ui	2	1	1	72	72	0	
+dev/peanuts/ui/AppScreens.java	changed	dev/peanuts/ui	2	1	1	72	72	0	
+dev/peanuts/ui/BackgroundTap.java	changed	dev/peanuts/ui	2	1	1	34	34	0	
+dev/peanuts/ui/BottomScreen$$ExternalSyntheticLambda9.java	changed	dev/peanuts/ui	2	1	1	10	10	0	
+dev/peanuts/ui/CardRooms.java	changed	dev/peanuts/ui	2	1	1	114	114	0	
+dev/peanuts/ui/CompanionNotes.java	changed	dev/peanuts/ui	2	1	1	107	107	0	
+dev/peanuts/ui/DeviceStats.java	changed	dev/peanuts/ui	2	1	1	199	199	0	
+dev/peanuts/ui/FocusFrame.java	changed	dev/peanuts/ui	2	1	1	89	89	0	
+dev/peanuts/ui/GameArt.java	changed	dev/peanuts/ui	2	1	1	187	187	0	
+dev/peanuts/ui/GameControls.java	changed	dev/peanuts/ui	2	1	1	74	74	0	
+dev/peanuts/ui/HomeBar.java	changed	dev/peanuts/ui	2	1	1	222	222	0	
+dev/peanuts/ui/HomeFilters.java	changed	dev/peanuts/ui	2	1	1	45	45	0	
+dev/peanuts/ui/HomePinch.java	changed	dev/peanuts/ui	2	1	1	86	86	0	
+dev/peanuts/ui/Icons.java	changed	dev/peanuts/ui	2	1	1	88	88	0	
+dev/peanuts/ui/KitImportUi$$ExternalSyntheticLambda6.java	changed	dev/peanuts/ui	2	1	1	10	10	0	
+dev/peanuts/ui/KitWork$$ExternalSyntheticLambda3.java	changed	dev/peanuts/ui	2	1	1	10	10	0	
+dev/peanuts/ui/KitsPage$$ExternalSyntheticLambda5.java	changed	dev/peanuts/ui	2	1	1	16	16	0	
+dev/peanuts/ui/LazyGrid.java	changed	dev/peanuts/ui	2	1	1	194	194	0	
+dev/peanuts/ui/LibraryScanner$$ExternalSyntheticLambda0.java	changed	dev/peanuts/ui	2	1	1	13	13	0	
+dev/peanuts/ui/LibraryWalk.java	changed	dev/peanuts/ui	2	1	1	139	139	0	
+dev/peanuts/ui/MenuFeel.java	changed	dev/peanuts/ui	2	1	1	114	114	0	
+dev/peanuts/ui/OffMain.java	changed	dev/peanuts/ui	2	1	1	81	81	0	
+dev/peanuts/ui/PadGlyphs.java	changed	dev/peanuts/ui	2	1	1	46	46	0	
+dev/peanuts/ui/Pads.java	changed	dev/peanuts/ui	2	1	1	87	87	0	
+dev/peanuts/ui/PagePlace.java	changed	dev/peanuts/ui	2	1	1	212	212	0	
+dev/peanuts/ui/PlacePick.java	changed	dev/peanuts/ui	2	1	1	51	51	0	
+dev/peanuts/ui/Popups$Screen$$ExternalSyntheticLambda1.java	changed	dev/peanuts/ui	2	1	1	12	12	0	
+dev/peanuts/ui/Presses.java	changed	dev/peanuts/ui	2	1	1	26	26	0	
+dev/peanuts/ui/SettingsSearch.java	changed	dev/peanuts/ui	2	1	1	70	70	0	
+dev/peanuts/ui/Sounds.java	changed	dev/peanuts/ui	2	1	1	163	163	0	
+dev/peanuts/ui/SystemBars.java	changed	dev/peanuts/ui	2	1	1	102	102	0	
+dev/peanuts/ui/ThemeStart.java	changed	dev/peanuts/ui	2	1	1	53	53	0	
+dev/peanuts/ui/ThemeUnlock.java	changed	dev/peanuts/ui	2	1	1	101	101	0	
+dev/peanuts/ui/UiPort.java	changed	dev/peanuts/ui	2	1	1	50	50	0	
+dev/peanuts/ui/UiTones.java	changed	dev/peanuts/ui	2	1	1	42	42	0	
+dev/peanuts/ui/UpdatePage$$ExternalSyntheticLambda29.java	changed	dev/peanuts/ui	2	1	1	16	16	0	
+dev/peanuts/update/Install.java	changed	dev/peanuts/update	2	1	1	260	260	0	
+dev/peanuts/update/Offer.java	changed	dev/peanuts/update	2	1	1	32	32	0	
+dev/peanuts/update/Shown.java	changed	dev/peanuts/update	2	1	1	24	24	0	
+dev/peanuts/update/TestRelease.java	changed	dev/peanuts/update	2	1	1	132	132	0	
+dev/peanuts/users/Bottom.java	changed	dev/peanuts/users	2	1	1	237	237	0	
+dev/peanuts/users/FirmwarePictures.java	changed	dev/peanuts/users	2	1	1	86	86	0	
+dev/peanuts/users/TileGrid.java	changed	dev/peanuts/users	2	1	1	87	87	0	
+dev/peanuts/users/UsersPage$$ExternalSyntheticLambda10.java	changed	dev/peanuts/users	2	1	1	12	12	0	
+dev/peanuts/users/UsersPage$$ExternalSyntheticLambda22.java	changed	dev/peanuts/users	2	1	1	19	19	0	
+dev/peanuts/users/UsersPrefs.java	changed	dev/peanuts/users	2	1	1	44	44	0	
+dev/peanuts/users/WhoPlays.java	changed	dev/peanuts/users	2	1	1	57	57	0	
+io/github/davdxpx/mistel/mncf/Arm64.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	115	115	0	
+io/github/davdxpx/mistel/mncf/Atmosphere.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	1062	1062	0	
+io/github/davdxpx/mistel/mncf/AtmosphereException.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	10	10	0	
+io/github/davdxpx/mistel/mncf/Build.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	30	30	0	
+io/github/davdxpx/mistel/mncf/Cheat.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	200	200	0	
+io/github/davdxpx/mistel/mncf/CheatReport.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	71	71	0	
+io/github/davdxpx/mistel/mncf/CheatResult.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	50	50	0	
+io/github/davdxpx/mistel/mncf/Choices.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	104	104	0	
+io/github/davdxpx/mistel/mncf/CodeModule.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	346	346	0	
+io/github/davdxpx/mistel/mncf/CodeModuleException.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	10	10	0	
+io/github/davdxpx/mistel/mncf/Conversion.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	28	28	0	
+io/github/davdxpx/mistel/mncf/ConversionReport.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	58	58	0	
+io/github/davdxpx/mistel/mncf/ConvertException.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	22	22	0	
+io/github/davdxpx/mistel/mncf/Converter.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	2279	2279	0	
+io/github/davdxpx/mistel/mncf/Ed25519.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	142	142	0	
+io/github/davdxpx/mistel/mncf/Encode.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	157	157	0	
+io/github/davdxpx/mistel/mncf/Evaluation.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	33	33	0	
+io/github/davdxpx/mistel/mncf/Evaluator.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	1165	1165	0	
+io/github/davdxpx/mistel/mncf/GuestMemory.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	6	6	0	
+io/github/davdxpx/mistel/mncf/Lz4.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	86	86	0	
+io/github/davdxpx/mistel/mncf/Lz4Exception.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	10	10	0	
+io/github/davdxpx/mistel/mncf/Mncf.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	80	80	0	
+io/github/davdxpx/mistel/mncf/MncfException.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	22	22	0	
+io/github/davdxpx/mistel/mncf/MncfFile.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	215	215	0	
+io/github/davdxpx/mistel/mncf/Model.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	188	188	0	
+io/github/davdxpx/mistel/mncf/Module.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	125	125	0	
+io/github/davdxpx/mistel/mncf/Patch.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	53	53	0	
+io/github/davdxpx/mistel/mncf/Patterns.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	511	511	0	
+io/github/davdxpx/mistel/mncf/Platform.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	131	131	0	
+io/github/davdxpx/mistel/mncf/Preset.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	38	38	0	
+io/github/davdxpx/mistel/mncf/Release.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	60	60	0	
+io/github/davdxpx/mistel/mncf/ResolvedOp.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	178	178	0	
+io/github/davdxpx/mistel/mncf/Runtime.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	278	278	0	
+io/github/davdxpx/mistel/mncf/Schema.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	1325	1325	0	
+io/github/davdxpx/mistel/mncf/SignatureResult.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	63	63	0	
+io/github/davdxpx/mistel/mncf/Signatures.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	219	219	0	
+io/github/davdxpx/mistel/mncf/Source.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	74	74	0	
+io/github/davdxpx/mistel/mncf/TrustList.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	121	121	0	
+io/github/davdxpx/mistel/mncf/Update.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	24	24	0	
+io/github/davdxpx/mistel/mncf/UpdateKeys.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	362	362	0	
+io/github/davdxpx/mistel/mncf/Utf8.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	70	70	0	
+io/github/davdxpx/mistel/mncf/ValueSpec.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	72	72	0	
+io/github/davdxpx/mistel/mncf/Values.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	363	363	0	
+io/github/davdxpx/mistel/mncf/Writer.java	changed	io/github/davdxpx/mistel/mncf	2	1	1	424	424	0	
+io/github/davdxpx/mistel/mncf/toml/TomlDateTime.java	changed	io/github/davdxpx/mistel/mncf/toml	2	1	1	93	93	0	
+io/github/davdxpx/mistel/mncf/toml/TomlException.java	changed	io/github/davdxpx/mistel/mncf/toml	2	1	1	28	28	0	

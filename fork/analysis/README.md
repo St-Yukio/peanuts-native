@@ -1,0 +1,24 @@
+# fork/analysis/ — 复刻分析产物（完整版，后续工作的依赖）
+
+这里存放复刻工作的原始分析清单与对照数据，来自对 **改版 0.2.3c443（`443.apk`，共存版）** 与 **官方 0.2.3 发布 APK（tag `v0.2.3-1`）** 的逐文件/反编译对比。它们不随 APK 分发，只作为仓库内的开发依赖；术语与进度见 [`../PLAN.md`](../PLAN.md)。
+
+| 文件 | 内容 | 用法 |
+|---|---|---|
+| `INVENTORY.md` | 完整复刻清单（未精简）：规模总览、模块 A–J、65 个新类职责表、Top 40 改动文件、资产/资源明细、2 个原生库改动、54 版本时间线、P0–P7 批次建议、风险红线、方法备注 | 开工前查改哪个模块/文件、属于哪批、注意事项 |
+| `inventory-files.tsv` | 810 行文件级明细：`file / status(new|changed) / package / churn / add / del / mod_loc / official_loc / zh_chars / modules` | 按包/改动量筛选，规划批次与冲突风险评估 |
+| `inventory-new-classes.tsv` | 65 个新增顶层类：`class_file / module / loc / ref_files` | 评估一个功能涉及多少现有文件 |
+| `443-changelog.txt` | 改版作者公开的用户向更新日志（54 个 c 版本，c343–c443） | 把功能映射到改版版本；核对行为与优先级 |
+
+## 重新生成所需的工作区产物（不进仓库）
+
+分析是在工作区（与仓库同级）完成的，若需重算需要保留：
+
+- `443.apk`（改版）与 `official-0.2.3.apk`（官方发布包）——仅用于对比，不入库；
+- `apk_jadx/`、`apk_jadx_official/`：jadx 反编译源码（改版 / 官方）；`apktool_443/`、`apktool_official/`：apktool 资源解码；
+- `inventory-files.tsv` 等由 Python 脚本对比两份反编译树与 zip 条目生成（脚本为一次性分析脚本，未固化；规则：文件级 `difflib` 行 churn、`zh_chars` 为中文字符数、`modules` 按引用的新类分组，详见 `INVENTORY.md` §9）。
+
+## 注意
+
+- `INVENTORY.md` 是 2026-12-26 的基线快照（相对 `v0.2.3-1`）；后续批次进度以 `fork/PLAN.md` 为准，本目录保持“分析证据”不变，除非重新做全量对比。
+- `INVENTORY.md` 第 5 节原生库结论、第 4 节待办已更新为 apktool 对比后的结果。
+- 本目录不包含 `assets/builtin/`（keys/固件/Lossless.dll）等禁止入库的内容。

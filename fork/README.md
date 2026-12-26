@@ -5,6 +5,7 @@
 | 路径 | 作用 |
 |---|---|
 | `PLAN.md` | **计划、术语表（模块 A–J、阶段 P0–P7、P1-A/B/C、批 N）与进度总表**：仓库内唯一事实来源 |
+| `analysis/` | 复刻分析产物（完整版）：`INVENTORY.md` 清单、`inventory-files.tsv`、`inventory-new-classes.tsv`、`443-changelog.txt`；说明见 `analysis/README.md` |
 | `adr/` | 架构决策记录（ADR）：每次改动上游文件的 commit 必须带一条 ADR 或更新已有 ADR（见 `adr/README.md`、`tools/check_adr.py`） |
 | `baseline.txt` | 当前复刻所对齐的上游发布：tag 与 commit（同步上游时先看这里） |
 | `upstream-map.tsv` | 我们改过的每个上游文件 → ADR、模块、冲突风险、近 30 天上游提交数。`tools/sync_report.py` 据此预测冲突 |

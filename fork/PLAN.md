@@ -1,7 +1,7 @@
 # fork/PLAN.md — 复刻计划、术语表与进度总表
 
 本文件是**仓库内的单一事实来源**：术语（P0–P7、P1-A/B/C、批 N、模块 A–J）、当前进度、每批对应哪个 ADR/分支/提交，都看这里。
-更细的原始分析（65 个新类职责表、文件级清单、资产明细、原生库改动）在工作区的 `INVENTORY.md`（分析产物，不随仓库提交）；Agent Skill 只是引用本文件与 ADR。
+更细的原始分析（65 个新类职责表、文件级清单、资产明细、原生库改动）也已入库到 `fork/analysis/INVENTORY.md`（另有 `inventory-files.tsv`、`inventory-new-classes.tsv`、`443-changelog.txt`）；Agent Skill 只是引用本文件、ADR 与 `fork/analysis/`。
 
 ## 1. 基本事实
 
@@ -9,7 +9,7 @@
 |---|---|
 | 上游仓库 | `igawa6/peanuts-native`（远端 `upstream`，只读） |
 | 复刻基线 | tag `v0.2.3-1`，commit `cd676cc6d68df43675f784ad2942ad8f6ce42a57`（见 `fork/baseline.txt`） |
-| 对照改版 | 花生汉化版 0.2.3c443（`443.apk`，共存版 `dev.nxnative.android.peanuts.co`，含 54 个 c 版本变更日志 `443.txt`） |
+| 对照改版 | 花生汉化版 0.2.3c443（`443.apk`，共存版 `dev.nxnative.android.peanuts.co`；更新日志副本见 `fork/analysis/443-changelog.txt`） |
 | 本 fork | `St-Yukio/peanuts-native`（远端 `origin`） |
 | 包名/显示名 | 共存包名 `dev.yukio.peanuts`；应用名 `Peanuts Native`；图标背景红 `#FFD32F2F`；签名自建 key |
 | 主线分支 | `main` 同步上游；`mod/c443` 复刻起点（= v0.2.3-1）；**`mod/p1-zh` 当前集成主线**（含 ADR 0001–0008）；各批次用 `mod/c2-*` 等 topic 分支，验收后快进合入 `mod/p1-zh` |
@@ -109,7 +109,7 @@
 | `fork/data/settings-labels-zh.tsv` | 设置页标签英中对照（同步后重放用） |
 | `fork/data/state-words-zh.tsv` | 状态词英中对照及产出/消费方 |
 | `fork/tools/` | `check_adr.py`、`sync_report.py`、`scan_literals.py`、`install-hooks.sh` |
-| 工作区 `INVENTORY.md`、`inventory-files.tsv`、`inventory-new-classes.tsv` | 原始分析产物（不进仓库）：模块 A–J 细表、65 新类职责、文件级改动清单 |
+| `fork/analysis/INVENTORY.md`、`inventory-files.tsv`、`inventory-new-classes.tsv`、`443-changelog.txt` | 复刻分析产物（完整版，已入库）：模块 A–J 细表、65 新类职责、文件级改动清单、改版更新日志；说明见 `analysis/README.md` |
 | Skill `.workbuddy/skills/peanuts-fork/` | Agent 工作流与 references（引用本文件与 ADR） |
 
 ## 6. 维护约定
