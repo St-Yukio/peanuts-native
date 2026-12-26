@@ -35,8 +35,8 @@ final class SiteOutbox {
 
     /** Adds a job (log: null for none); returns the ids of the older jobs dropped to stay at the cap */
     List<String> put(String id, String json, Body log) throws IOException {
-        if (!id.matches("[0-9a-f-]{1,40}")) throw new IOException("not a job id");
-        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot make the outbox");
+        if (!id.matches("[0-9a-f-]{1,40}")) throw new IOException("不是任务 ID");
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建发件箱");
         if (log != null) write(new File(dir, id + LOG), log);
         write(new File(dir, id + JOB), o -> o.write(json.getBytes(StandardCharsets.UTF_8)));
         List<String> dropped = new ArrayList<>();

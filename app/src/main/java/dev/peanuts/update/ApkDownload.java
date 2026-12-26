@@ -170,7 +170,7 @@ public final class ApkDownload {
                 if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
                     String to = a.header("Location");
                     if (to == null || hop >= REDIRECTS) throw new Problem(Problem.Why.SERVER, "HTTP " + code + (to == null ? " without a location" : ": too many"));
-                    try { url = URI.create(url).resolve(to.trim()).toString(); } catch (IllegalArgumentException e) { throw new Problem(Problem.Why.HOST, "a location that is no address"); }
+                    try { url = URI.create(url).resolve(to.trim()).toString(); } catch (IllegalArgumentException e) { throw new Problem(Problem.Why.HOST, "跳转地址不是一个有效的网址"); }
                     continue;
                 }
                 if (code == 416 && from > 0) {   // GitHub has no such part: from the start
@@ -182,7 +182,7 @@ public final class ApkDownload {
                 if (code == 404 || code == 410) throw new Problem(Problem.Why.GONE, "HTTP " + code);
                 if (code != 200 && code != 206) throw new Problem(Problem.Why.SERVER, "HTTP " + code);
                 String type = a.header("Content-Type");
-                if (type != null && type.toLowerCase(Locale.ROOT).startsWith("text/html")) throw new Problem(Problem.Why.HOST, "a page, not a file");
+                if (type != null && type.toLowerCase(Locale.ROOT).startsWith("text/html")) throw new Problem(Problem.Why.HOST, "跳到的是网页，不是文件");
                 if (code == 206) {
                     String range = a.header("Content-Range");
                     if (range == null || !range.trim().startsWith("bytes " + from + "-") || !range.trim().endsWith("/" + w.size)) {   // another part, or of another file
@@ -220,7 +220,7 @@ public final class ApkDownload {
                 if (n + k > size) {   // more than the release says: not its file
                     out.close();
                     part.delete();
-                    throw new Problem(Problem.Why.MISMATCH, "more than " + size + " bytes");
+                    throw new Problem(Problem.Why.MISMATCH, "超过 " + size + " B");
                 }
                 try { out.write(b, 0, k); } catch (IOException e) { throw full(e, size - n); }
                 n += k;

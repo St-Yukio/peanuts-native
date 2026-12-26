@@ -197,15 +197,15 @@ public final class DriverActivity extends Activity {
         if (gameTitleId != null)
             list.addView(choice(defaultTitle, "跟随本游戏的推荐，或使用应用默认。", useDefault, null, true));
         boolean useSystem = !useDefault && pickedDriver(drivers, chosen) == null;
-        list.addView(choice("系统", gpu != null ? "手机自带的 GPU 驱动（" + gpu + "）。" : "手机自带的 GPU 驱动。", useSystem, null, false));
+        list.addView(choice("系统", gpu != null ? "此手机自带的 GPU 驱动（" + gpu + "." : "手机自带的 GPU 驱动。", useSystem, null, false));
         for (DriverPort.Driver d : drivers) list.addView(choice(d.name, withProblem(about(d), problem(d)), d.dir.getName().equals(chosen), d, false));
 
         PUi.add(content, PUi.section(this, "添加驱动"), PUi.SECTION_GAP);
         String family = DriverMatch.family(gpu);
-        if (gpu != null) PUi.add(content, PUi.small(this, "本机 GPU 为 " + gpu + "。"
+        if (gpu != null) PUi.add(content, PUi.small(this, "本机 GPU 为 " + gpu + ". "
                 + (family == null ? "请查看每个发行版支持的 GPU。"
                 : family.equals(DriverMatch.MALI) ? MaliDriver.hint()
-                : "请寻找为 Adreno " + family + " 制作的驱动。")), 8);
+                : "寻找为 Adreno 制作的驱动 " + family + ".")), 8);
         LinearLayout sources = PUi.add(content, PUi.listCard(this), 8);
         String[][] all = new String[0][];
         try { all = DriverPort.sources(); } catch (ReflectiveOperationException | RuntimeException e) { Log.w(TAG, "driver sources: " + e); }

@@ -54,7 +54,7 @@ class ModCheats(unittest.TestCase):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def run_install(self, shipped, folder, on, dirs, full=False):
-        r = subprocess.run(['java', '-cp', str(self.out), 'dev.peanuts.app.ModCheatsTest', str(shipped) if shipped else '-', str(folder), BUILD, ','.join(on), *map(str, dirs)],
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.out), 'dev.peanuts.app.ModCheatsTest', str(shipped) if shipped else '-', str(folder), BUILD, ','.join(on), *map(str, dirs)],
                            capture_output=True, text=True, check=True)
         lines = r.stdout.split('\n')
         if lines[0] == 'none' or not full: return lines[0]
@@ -150,7 +150,7 @@ class ModCheats(unittest.TestCase):
     def test_the_log_line_counts_the_master_codes(self):
         d = self.case('master-log')
         f = d / f'{BUILD}.txt'; f.write_text('{One}\n04000000 00000010 00000001\n{Two}\n04000000 00000020 00000001\n[A]\n04000000 00000030 00000001\n', encoding='utf-8')
-        r = subprocess.run(['java', '-cp', str(self.out), 'dev.peanuts.app.ModCheatsTest', str(f), str(d / 'cheats'), BUILD, ''], capture_output=True, text=True, check=True)
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.out), 'dev.peanuts.app.ModCheatsTest', str(f), str(d / 'cheats'), BUILD, ''], capture_output=True, text=True, check=True)
         self.assertEqual(r.stdout.split('\n')[0], 'A|')
         self.assertEqual(r.stdout.split('\n')[3], 'masters, 2 master codes')
         self.assertIn('+ ModCheats.masters(l);', (PKG / 'GameActivity.java').read_text(encoding='utf-8'))

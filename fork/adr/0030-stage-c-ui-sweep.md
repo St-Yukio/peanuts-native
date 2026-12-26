@@ -69,6 +69,15 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 测试：未涉及 JVM 断言改动；`scan_literals` 0/0，`run_gradle_compile.sh` BUILD SUCCESSFUL in 54s。
 - 覆盖率：5,856→5,907/9,496=62.2%（+51）。
 
+### 清扫块 5（2026-12-26，批量 50 文件）
+- 覆盖 50 个源码文件：`CompanionPage`、`FilterPick`、`Bflyt`、`AmiiboShow`、`Pop`、`LibraryScanner`、`ScreensOff`、`ApkDownload`、`ReuseCheck`、`VersionFolder`、`DriverZip`、`CheatImport`、`ModImportHold`、`ControllerSettings`、`KitRows`、`DrsSlider`、`PadPanel`、`BuildWatch`、`ModShadersUi`、`FolderKind`、`CheatPick`、`OverlayImport`、`DriverActivity`、`GameStats`、`ReleaseView`、`ScreensCard`、`Updates`、`Yaz0`、`ModCheats`、`ReleaseImages`、`RewriteKey`、`SiteOutbox`、`CheatsUi`、`CopyPlan`、`BuildLogBundle`、`FontGate`、`KitTestReport`、`GameFilesBridge`、`KnownDrivers`、`PackCheck`、`Msbt`、`FpsLine`、`SavePick`、`SiteRules`、`Native`、`Companions`、`Toasts`、`AmiiboStore`、`VariantMerge`、`KitsAhead`。
+- 主要类别：通用 IO 异常句（无法创建/无法删除/无法写入/压缩包内文件检查等）、构建与更新错误句（RomFS/密钥/驱动/包检查/版本文件夹/着色器转换）、模块错误句（BFLYT/MSBT/Yaz0/Overlay/金手指/站点规则）、界面与无障碍文案（过滤、amiibo 展示、屏幕、设置项、统计时长、字体门禁、测试报告、通知标题等）。
+- 比较串新增中文匹配：`BuildWatch.full` 与 `stopsAtOnce` 追加中文存储满/导入步骤匹配，均带 `fork-i18n-ok` 注释；`CheatPick` 错误句同时接受中文句号结尾。
+- 跳过项（改版新增或纯日志/已覆盖片段）：`BuildSteps` 的 regional_ask 文案、`AmiiboTab` 无限使用、`SetupPage` 四步欢迎语、`GameAreas` 新增行、`ControllersActivity` 已译长句、`Rumble`/`ImporterPort`/`Updates` 的日志行等。
+- 测试适配：`CollectionSaveJvmTest`、`SiteJvmTest`、`CheatLoaderJvmTest`、`ControllerSettingsJvmTest`、`OverlayImportJvmTest`、`Yaz0JvmTest`；`tests/test_amiibo.py`、`test_folder_list.py`、`test_version_folder.py`、`test_nsp_direct_java.py`；为 Windows 下含中文源码的编译/运行补充 `-encoding UTF-8` 与 `-Dfile.encoding=UTF-8`（`test_generic_profile_install.py`、`test_mod_hardening.py`、`test_mod_importer.py`、`test_mod_cheats.py`）。
+- 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 54s，EXIT=0；相关测试集合（app_update/build_queue/cheat_loader/cheat_status/companion_screen/compressed/controllers_page/crt_bottom/dialogs/driver_page/folder_list/frontend_folder/generic_profile_install/ingame_menus/kits/mod_catalog/mod_cheats/mod_hardening/mod_importer/mod_kits/mod_shaders_java/mod_share/nsp_direct_java/peanuts_tab/pnk_ui/reuse_check/save_folder/screens_page/shader_upgrade/site_link/smooth_experience/touch_controls/tv_screens/users_page/version_folder）；本块涉及项通过，剩余失败为既有旧断言或 Windows 路径/改版新增项（ColorsJvmTest、Armsx2ImportJvmTest 等）。
+- 覆盖率：5,907→6,025/9,496=63.4%（+118 条命中；剩余文件 307→266）。
+
 ## 后续清扫规则
 - 只处理当前版本已有功能的 UI 文案；改版新增功能（SyncHub/在线获取/收藏/删除模式/来源管理等）跳过。
 - 每块完成后：`scan_literals` 0/0 → `run_gradle_compile.sh` → 相关测试 → 更新本 ADR/PLAN/upstream-map/inventory → 在 `mod/c2-ui-sweep` 提交并推送；最后合并入 `mod/p1-zh`。

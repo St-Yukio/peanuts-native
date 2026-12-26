@@ -71,7 +71,7 @@ final class CheatsUi {
             if (w <= imported.size()) {
                 File f = imported.get(w - 1);
                 new dev.peanuts.ui.Sheet(a).setTitle(a.getString(R.string.cheats_remove) + " " + f.getName() + "?")
-                        .setMessage("Its cheats leave the in-game panel from the next start. The game's own file stays.")
+                        .setMessage("从下次启动起，其金手指将移出游戏内面板。游戏自带文件会保留。")
                         .setPositiveButton(a.getString(R.string.cheats_remove), (x, y) -> { Cheats.remove(folder, f.getName()); again.run(); })
                         .setNegativeButton("Cancel", null).show();
                 return;
@@ -101,7 +101,7 @@ final class CheatsUi {
             } else if (request == PICK_ZIP) {
                 Cheats.ZipContent c;
                 try (InputStream in = cr.openInputStream(doc)) {
-                    if (in == null) throw new IOException("the zip cannot be opened");
+                    if (in == null) throw new IOException("无法打开该 zip");
                     c = Cheats.readZip(in, g.titleId, builds);
                 }
                 int n = Cheats.takeZip(folder, c, builds);
@@ -111,7 +111,7 @@ final class CheatsUi {
             } else {
                 String build = builds.isEmpty() ? "" : builds.iterator().next();
                 try (OutputStream os = cr.openOutputStream(doc)) {
-                    if (os == null) throw new IOException("the place picked cannot be written");
+                    if (os == null) throw new IOException("所选位置无法写入");
                     Cheats.exportZip(os, g.titleId, build, folder, Prefs.cheats(a, g.titleId), Prefs.cheatsOn(a, g.titleId));
                 }
                 dev.peanuts.ui.Toasts.makeText(a, a.getString(R.string.cheats_exported), Toast.LENGTH_LONG).show();
@@ -125,7 +125,7 @@ final class CheatsUi {
 
     private static byte[] read(ContentResolver cr, Uri doc) throws IOException {
         try (InputStream in = cr.openInputStream(doc)) {
-            if (in == null) throw new IOException("the file cannot be opened");
+            if (in == null) throw new IOException("无法打开该文件");
             ByteArrayOutputStream o = new ByteArrayOutputStream();
             byte[] b = new byte[8192];
             for (int n; (n = in.read(b)) > 0; ) { o.write(b, 0, n); if (o.size() > Cheats.MAX_FILE) break; }   // checkImport refuses it by its size

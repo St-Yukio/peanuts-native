@@ -599,7 +599,7 @@ final class LibraryScanner {
             File dir = out.getParentFile();
             if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建 " + dir);
             tmp = File.createTempFile(out.getName() + ".", ".tmp", dir);
-            try (FileOutputStream o = new FileOutputStream(tmp)) { if (!bm.compress(Bitmap.CompressFormat.PNG, 100, o)) throw new IOException("the PNG encoder refused it"); }
+            try (FileOutputStream o = new FileOutputStream(tmp)) { if (!bm.compress(Bitmap.CompressFormat.PNG, 100, o)) throw new IOException("PNG 编码器拒绝了该图片"); }
             if (!tmp.renameTo(out)) throw new IOException("无法重命名 " + tmp.getName());
             tmp = null;
             return true;

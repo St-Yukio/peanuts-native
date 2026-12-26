@@ -35,7 +35,7 @@ public final class ReuseCheck {
     /** PackService ACTION_START's extra: run the done job's full check (PackService.checkKept) */
     public static final String EXTRA_CHECK = "pn_check";
     /** The packer's notification while it checks */
-    public static final String NOTE = "Making every shader again, to compare with the ones kept from before. Starting a game stops this, and it goes on another time.";
+    public static final String NOTE = "正在重新制作每一个着色器，以便与之前沿用的对比。启动游戏会中断此过程，下次再继续。";
     static final String TODO = CheckDue.TODO;
 
     static File reuseDir(File noBackup, String titleId) { return new File(noBackup, "reuse/" + titleId); }
@@ -57,7 +57,7 @@ public final class ReuseCheck {
 
     /** Battery the check needs at least, plugged in: a port that does not keep up under load (a computer's) drains the phone while the check translates */
     static final int MIN_PCT = 40;
-    static final String NOT_PLUGGED = "not plugged in with " + MIN_PCT + " % or more";
+    static final String NOT_PLUGGED = "未接通电源，或电量低于 " + MIN_PCT + " %";
 
     /**
      * Whether the phone is plugged in with at least MIN_PCT % (plugged, not "charging": with a charge limit or bypass charging the phone runs from the charger and

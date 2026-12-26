@@ -190,7 +190,7 @@ public final class SiteJvmTest {
         same(List.of(), SiteRules.changes(seen, SiteRules.marks(Json.parse(r1.replace("[{\"mine\":true}]", "[{\"mine\":true},{\"mine\":true}]")))), "own reply: no notice");
         String r2 = r1.replace("[{\"mine\":true}]", "[{\"mine\":true},{\"mine\":false,\"team\":true}]").replace("Not reviewed", "Confirmed")
                 .replace("\"fixed_in\":[]", "\"fixed_in\":[\"0.2.0\"]");
-        same(List.of("Game A: a new reply", "Game A: Confirmed", "Game B: fixed in 0.2.0"), SiteRules.changes(seen, SiteRules.marks(Json.parse(r2))), "news");
+        same(List.of("Game A：有新回复", "Game A: Confirmed", "Game B：已在 0.2.0 中修复"), SiteRules.changes(seen, SiteRules.marks(Json.parse(r2))), "news");
         String r3 = r1.substring(0, r1.length() - 2) + ",{\"id\":9,\"game\":\"Game C\",\"review_label\":\"Confirmed\",\"replies\":[{\"mine\":false}]}]}";
         same(List.of(), SiteRules.changes(seen, SiteRules.marks(Json.parse(r3))), "a report sent since is no news");
         // retests: only the exact version string, not answered yet, sane ids

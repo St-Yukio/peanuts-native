@@ -114,7 +114,7 @@ class ModHardeningTest(unittest.TestCase):
         cls.classes.mkdir()
         runner = cls.root / 'ModHardeningTest.java'
         runner.write_text(RUNNER)
-        subprocess.run(['javac', '-d', str(cls.classes)] + [str(s) for s in SRCS] + [str(runner)], check=True, capture_output=True, text=True)
+        subprocess.run(['javac', '-encoding', 'UTF-8', '-d', str(cls.classes)] + [str(s) for s in SRCS] + [str(runner)], check=True, capture_output=True, text=True)
 
     @classmethod
     def tearDownClass(cls):
@@ -126,7 +126,7 @@ class ModHardeningTest(unittest.TestCase):
         self.mods.mkdir()
 
     def run_cmd(self, *args):
-        r = subprocess.run(['java', '-cp', str(self.classes), 'dev.peanuts.mods.ModHardeningTest', *map(str, args)], check=True, capture_output=True, text=True)
+        r = subprocess.run(['java', '-Dfile.encoding=UTF-8', '-cp', str(self.classes), 'dev.peanuts.mods.ModHardeningTest', *map(str, args)], check=True, capture_output=True, text=True)
         return r.stdout.strip()
 
     def make(self, name, kind, enabled=True, order=0):

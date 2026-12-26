@@ -65,8 +65,8 @@ class Words(unittest.TestCase):
 
     def test_where_the_files_go(self):
         why = self.out['extracted'][1]
-        self.assertEqual(why, 'extracted has one version\'s exefs and romfs folders at its top, and Build looks for them in a folder named base. '
-                              'Make a folder named base in extracted, move exefs and romfs into it, then Rescan and build again.')
+        self.assertEqual(why, 'extracted 的顶层直接放着单个版本的 exefs 和 romfs 文件夹，而「构建」需要在名为 base 的文件夹下查找它们。'
+                              '请在 extracted 中新建一个名为 base 的文件夹，把 exefs 和 romfs 移进去，然后重新扫描并再次构建。')
         for ch in ('—', '–', '·', '!'):   # UI-RULES.md: no dashes, no middle dot, no exclamation
             self.assertNotIn(ch, why)
 
@@ -85,7 +85,7 @@ class Source(unittest.TestCase):
         """Upstream's Prepare does not start from one version's folder (DumpLayout.versions); when it does, this message has to go"""
         dl = (UP / 'DumpLayout.java').read_text(encoding='utf-8')
         self.assertIn('a one-version folder (exefs/ at its top) has no version number: not here', dl)
-        self.assertIn('This folder holds one version\'s files. Pick the folder above it, the one that holds a folder named base.', dl)
+        self.assertIn('这个文件夹里只放着一个版本的文件。请选择它的上一级文件夹，也就是包含名为 base 的文件夹的那一层。', dl)
 
 
 if __name__ == '__main__':

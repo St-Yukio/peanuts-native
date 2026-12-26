@@ -235,7 +235,7 @@ class InGame(unittest.TestCase):
         self.assertIn('float left = cx - baseX * pw, top = bottom - baseY * ph;', show, 'its base on the ring\'s centre')
         self.assertIn('PeanutArt', show, 'the About peanut')
         self.assertIn('Haptics.Word.HEAVY', show, 'one firm tick')
-        self.assertIn('c.drawText("ON THE STAND",', show, 'the line says what happened')
+        self.assertIn('c.drawText("已放置于底座",', show, 'the line says what happened')
         self.assertIn('c.drawText(name,', show, 'the amiibo\'s name')
         self.assertIn('public void skip()', show, 'any button skips it')
         watch = (PKG / 'AmiiboWatch.java').read_text(encoding='utf-8')

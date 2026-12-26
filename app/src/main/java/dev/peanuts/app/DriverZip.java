@@ -69,10 +69,10 @@ final class DriverZip {
     /** Unpacks the zip into root/&lt;name from its meta.json, else fallbackName&gt;/ and returns that folder; throws with the reason, leaving root as it was */
     static File install(File root, InputStream zin, String fallbackName, MetaReader meta) throws IOException {
         synchronized (LOCK) {
-            if (!root.isDirectory() && !root.mkdirs()) throw new IOException("cannot create " + root);
+            if (!root.isDirectory() && !root.mkdirs()) throw new IOException("无法创建 " + root);
             recover(root);
             File tmp = new File(root, INSTALLING);
-            if (!tmp.mkdirs()) throw new IOException("cannot create " + tmp);
+            if (!tmp.mkdirs()) throw new IOException("无法创建 " + tmp);
             try {
                 return unpack(root, tmp, zin, fallbackName, meta);
             } catch (IOException e) {

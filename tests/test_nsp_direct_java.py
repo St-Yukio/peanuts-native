@@ -287,14 +287,14 @@ public final class NspDirectJvmTest {
             check(GameFilesBridge.romfsFile(direct, packDir, "UI/None/message.sarc", keysOk) == null, "GameFilesBridge: null for a file the direct game does not have");
             String big = "";
             try { GameFilesBridge.romfsFile(direct, packDir, "UI/Big/message.sarc", keysOk); } catch (IOException e) { big = e.getMessage(); }
-            check(big.contains("MB or more") && big.contains("Turn off Load NSP / XCI directly") && big.endsWith("then try again."), "GameFilesBridge refuses a file the read may have cut short, saying what to do");
+            check(big.contains("MB 或更大") && big.contains("请关闭「直接加载 NSP / XCI」") && big.endsWith("重新构建游戏后再试。"), "GameFilesBridge refuses a file the read may have cut short, saying what to do");
             String bad = "";
             try { GameFilesBridge.romfsFile(direct, packDir, "UI/Bad/message.sarc", keysOk); } catch (IOException e) { bad = e.getMessage(); }
             check(bad.contains("does not decrypt"), "GameFilesBridge: a read that fails is an error, not a file the game lacks");
             asked[0] = -1;
             String keys = "";
             try { GameFilesBridge.romfsFile(direct, packDir, "UI/USen/message.sarc", () -> false); } catch (IOException e) { keys = e.getMessage(); }
-            check(keys.startsWith("Your keys did not load") && keys.endsWith("then try again.") && asked[0] == -1, "GameFilesBridge: keys that do not load stop the install before any read");
+            check(keys.startsWith("你的密钥没有加载") && keys.endsWith("选好密钥后重试。") && asked[0] == -1, "GameFilesBridge: keys that do not load stop the install before any read");
         } finally {
             NspDirect.setReaderForTest(null);
         }

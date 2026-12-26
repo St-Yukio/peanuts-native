@@ -82,7 +82,7 @@ class Keep(unittest.TestCase):
         self.assertIn('SettingsPage.adopt(r, titleOf(r));', folders, 'a row added later has its icon and explanation')
         self.assertIn('SettingsPage.drop(r);', folders)
         self.assertIn('k.hooks.removeNote()', folders)
-        self.assertIn('Remove takes the folder off the list. The files in it stay where they are.', (FOLDERS / 'FolderKind.java').read_text(encoding='utf-8'))
+        self.assertIn('移除只是将该文件夹从列表中删除。其中的文件保持原位。', (FOLDERS / 'FolderKind.java').read_text(encoding='utf-8'))
         self.assertNotRegex(folders, r'\.delete\(\)', 'removing a folder never deletes a file')
 
 

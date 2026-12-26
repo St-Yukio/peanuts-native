@@ -265,7 +265,7 @@ public final class AmiiboShow extends View {
             text.setTextSize(dp(11));
             text.setLetterSpacing(0.14f);
             text.setColor(Color.argb(Math.round(255 * a * words), 0xCD, 0xB4, 0x8C));
-            c.drawText("ON THE STAND", cx, cy + ry + dp(34), text);   // what happened, in the show's small capitals; no title beside amiibo
+            c.drawText("已放置于底座", cx, cy + ry + dp(34), text);   // what happened, in the show's small capitals; no title beside amiibo
             text.setLetterSpacing(0f);
             text.setTextSize(dp(18));
             text.setColor(Color.argb(Math.round(255 * a * words), 0xE8, 0xEA, 0xED));

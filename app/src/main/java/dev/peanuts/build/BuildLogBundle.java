@@ -261,7 +261,7 @@ public final class BuildLogBundle {
             this.head = Math.min(head, perFile);
             this.total = total;
             File d = out.getAbsoluteFile().getParentFile();
-            if (d != null && !d.isDirectory() && !d.mkdirs()) throw new IOException("cannot make " + d);
+            if (d != null && !d.isDirectory() && !d.mkdirs()) throw new IOException("无法创建 " + d);
             if (!part.createNewFile()) throw new IOException("another export is writing " + out.getName());
             try { z = new ZipOutputStream(new FileOutputStream(part)); }
             catch (IOException | RuntimeException e) { part.delete(); throw e; }
@@ -269,7 +269,7 @@ public final class BuildLogBundle {
         }
 
         private ZipEntry entry(String path, long time) throws IOException {
-            if (!paths.add(path)) throw new IOException("twice in the zip: " + path);
+            if (!paths.add(path)) throw new IOException("压缩包里出现了两次：" + path);
             ZipEntry e = new ZipEntry(path);
             if (time > 0) e.setTime(time);
             return e;
@@ -277,7 +277,7 @@ public final class BuildLogBundle {
 
         /** A text the bundle makes itself (the summary, the app's own messages); refused like a file when its name is not allowed */
         public void text(String path, String text) throws IOException {
-            if (!allowed(path)) throw new IOException("not a bundle file: " + path);
+            if (!allowed(path)) throw new IOException("不是构建日志包里的文件：" + path);
             byte[] b = text.getBytes(StandardCharsets.UTF_8);
             z.putNextEntry(entry(path, System.currentTimeMillis()));
             z.write(b);
@@ -346,7 +346,7 @@ public final class BuildLogBundle {
         /** Closes the zip and gives it its name; the zip */
         public File finish() throws IOException {
             z.close();
-            if (out.exists()) throw new IOException("a bundle already exists: " + out);
+            if (out.exists()) throw new IOException("构建日志包已经存在：" + out);
             if (!part.renameTo(out)) throw new IOException("cannot name " + out);
             done = true;
             return out;

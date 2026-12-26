@@ -355,7 +355,7 @@ public final class BuildWatch {
 
     /** Whether a tool's or the importer's error says the storage is full (strerror's words for ENOSPC, or the packer's own sentence for them, PrepareText) */
     static boolean full(String... texts) {
-        for (String t : texts) if (t != null && (t.contains("No space left") || t.contains("ENOSPC") || t.contains("The storage is full"))) return true;
+        for (String t : texts) if (t != null && (t.contains("No space left") || t.contains("ENOSPC") || t.contains("存储空间已满") || t.contains("空间不足") || t.contains("The storage is full"))) return true;   // fork-i18n-ok: storage-full messages in Chinese
         return false;
     }
 
@@ -365,7 +365,7 @@ public final class BuildWatch {
      * another thread is not the importer's: the game runs again, as after any other end
      */
     static boolean stopsAtOnce(int reason, String step, String thread) {
-        return reason == CRASH_NATIVE && "import".equals(step) && (thread == null || thread.startsWith(IMPORT_THREAD));
+        return reason == CRASH_NATIVE && ("import".equals(step) || "导入".equals(step)) && (thread == null || thread.startsWith(IMPORT_THREAD));   // fork-i18n-ok: import step in Chinese
     }
 
     /**

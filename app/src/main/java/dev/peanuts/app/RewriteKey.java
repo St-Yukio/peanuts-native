@@ -121,7 +121,7 @@ final class RewriteKey {
         Map<String, List<byte[]>> files = new java.util.HashMap<>();
         for (String f : rewriter) {
             byte[] cur = tools.get("packer/" + f);
-            if (cur == null) throw new IOException("the APK's tools have no packer/" + f);
+            if (cur == null) throw new IOException("APK 内置工具缺少 packer/" + f);
             List<byte[]> alt = new ArrayList<>();
             alt.add(cur);
             String pre = EQUIV + f + ".";   // <file>.<commit>
@@ -169,7 +169,7 @@ final class RewriteKey {
         byte[] pt = tools.get(gameDir + "patches.tsv");
         if (pt != null) part(all, "patches.tsv", pt);
         byte[] gt = tools.get(gameDir + "game.tsv");
-        if (gt == null) throw new IOException("the APK's tools have no " + gameDir + "game.tsv");
+        if (gt == null) throw new IOException("APK 内置工具缺少 " + gameDir + "game.tsv");
         if (sdk) {
             java.util.Set<String> builds = sdkBuilds(module, buildId(head.bytes()), gt);
             byte[] rows = sdkRows(tools.get("packer/" + SDK_DATA), builds);
@@ -235,7 +235,7 @@ final class RewriteKey {
         Map<String, byte[]> sorted = new java.util.TreeMap<>(tools);
         for (String f : rewriter) {
             byte[] cur = tools.get("packer/" + f);
-            if (cur == null) throw new IOException("the APK's tools have no packer/" + f);
+            if (cur == null) throw new IOException("APK 内置工具缺少 packer/" + f);
             part(h, "packer/" + f, cur);
             String pre = EQUIV + f + ".";
             for (Map.Entry<String, byte[]> e : sorted.entrySet()) {

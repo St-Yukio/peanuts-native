@@ -71,8 +71,8 @@ public final class ModShadersUi {
         bar.setIndeterminate(true);
         bar.setMax(1000);
         box.group(bar);
-        AlertDialog wait = PUi.sheet(a, "Translating mod shaders", box).setCancelable(false)
-                .setNegativeButton(play ? "Play without them" : "Not now", (d, w) -> {
+        AlertDialog wait = PUi.sheet(a, "正在转换 Mod 着色器", box).setCancelable(false)
+                .setNegativeButton(play ? "不带它们游玩" : "暂不", (d, w) -> {
                     try { if (service[0] != null) service[0].send(Message.obtain(null, 8)); } catch (RemoteException e) { /* the packer is gone: its answer ends the wait */ }   // PackService.MSG_MOD_SHADERS_STOP
                 }).create();
 
@@ -127,7 +127,7 @@ public final class ModShadersUi {
                 if (ended.get()) return;
                 if (System.currentTimeMillis() - t0 > WAIT_MS) {   // a tool that never answers: stopped, and the start goes on
                     try { if (service[0] != null) service[0].send(Message.obtain(null, 8)); } catch (RemoteException e) { /* gone */ }
-                    end.accept(ModShaders.STOPPED, "no answer within " + WAIT_MS / 60_000 + " min");
+                    end.accept(ModShaders.STOPPED, "no answer within " + WAIT_MS / 60_000 + " 分钟");
                     return;
                 }
                 String t = log.lastModified() >= t0 - 1000 ? ShaderUpgrade.read(log) : null;

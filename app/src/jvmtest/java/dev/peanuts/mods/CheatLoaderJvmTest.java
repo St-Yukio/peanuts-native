@@ -354,7 +354,7 @@ public final class CheatLoaderJvmTest {
         twice.put("backup/" + B + ".txt", SMALL.replace("\n", "\r\n"));
         check(fromZip(twice, "a.zip").forGame.size() == 1, "one file in two places is added once");
         check(fromZip(Map.of(B + ".txt", SITE), B + ".zip").name.equals("example-cheats"), "a build ID as the name: the credit's site");
-        check(fromZip(Map.of(B + ".txt", SMALL), B + ".txt").name.equals("Cheats"), "nothing better: Cheats");
+        check(fromZip(Map.of(B + ".txt", SMALL), B + ".txt").name.equals("金手指"), "nothing better: 金手指");
         check(CheatImport.layout(TID + ".txt")[1] != null && CheatImport.read(List.of(new CheatImport.In(TID + ".txt", u(SMALL))), List.of(TID + ".txt"), TID, Set.of(TID), "t").forGame.isEmpty(),
                 "a file named by the title ID is not a build's");
         // a folder

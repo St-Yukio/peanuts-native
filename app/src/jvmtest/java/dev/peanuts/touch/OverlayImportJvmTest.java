@@ -101,11 +101,11 @@ public final class OverlayImportJvmTest {
         ControlsDoc.read(full.write());   // accepted
 
         // refused, in the player's words
-        refused("{\"format\": \"peanuts-controls\"}", "neither");   // never reaches here for JSON in the app, but says what it is
-        refused("hello = 1", "neither");
-        refused("overlays = 1\noverlay0_descs = 1\noverlay0_desc0 = \"a,500,300,radial,40,40\"", "pixels");
-        refused("overlays = 1\noverlay0_normalized = true\noverlay0_descs = 1\noverlay0_desc0 = \"toggle_fast_forward,0.5,0.5,radial,0.05,0.05\"", "no buttons");
-        refused("overlays = 1\noverlay0_normalized = true\noverlay0_descs = 1\noverlay0_desc0 = \"a,NaN,0.5,radial,0.05,0.05\"", "no buttons");
+        refused("{\"format\": \"peanuts-controls\"}", "既不是");   // never reaches here for JSON in the app, but says what it is
+        refused("hello = 1", "既不是");
+        refused("overlays = 1\noverlay0_descs = 1\noverlay0_desc0 = \"a,500,300,radial,40,40\"", "像素坐标");
+        refused("overlays = 1\noverlay0_normalized = true\noverlay0_descs = 1\noverlay0_desc0 = \"toggle_fast_forward,0.5,0.5,radial,0.05,0.05\"", "没有任何手柄按键");
+        refused("overlays = 1\noverlay0_normalized = true\noverlay0_descs = 1\noverlay0_desc0 = \"a,NaN,0.5,radial,0.05,0.05\"", "没有任何手柄按键");
         check(OverlayImport.looksLike("overlays = 1") && !OverlayImport.looksLike("  {\"format\": 1}"), "JSON is ours, the rest an overlay");
         System.out.println("ok");
     }

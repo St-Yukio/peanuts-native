@@ -141,7 +141,7 @@ public final class KitsAhead extends JobService {
         if (!now.equals(before)) {
             try {
                 File d = f.getParentFile();
-                if (!d.isDirectory() && !d.mkdirs()) throw new IOException("cannot make " + d);
+                if (!d.isDirectory() && !d.mkdirs()) throw new IOException("无法创建 " + d);
                 Files.write(f.toPath(), String.join("\n", now).getBytes(StandardCharsets.UTF_8));
             } catch (IOException e) { Log.w(TAG, "library: " + e); }
         }

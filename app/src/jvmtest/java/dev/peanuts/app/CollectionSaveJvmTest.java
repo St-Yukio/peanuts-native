@@ -52,8 +52,8 @@ public final class CollectionSaveJvmTest {
 
         check(APP.equals(SavePick.collection(CARD)) && SavePick.collection(APP) == null && SavePick.collection("040015100B514001") == null, "collection");
         check(SavePick.saveId(APP, "").equals(APP), "a game of its own");
-        check(SavePick.sharedNote(List.of("A", "B", "C")).endsWith("This changes it for A, B and C too.") && SavePick.sharedNote(List.of("A")).endsWith("for A too.")
-                && SavePick.sharedNote(List.of()).endsWith("for its other games too."), "whose save changes");
+        check(SavePick.sharedNote(List.of("A", "B", "C")).endsWith("这个合集的游戏共用一份存档，A、B 和 C 的存档也会跟着改变。") && SavePick.sharedNote(List.of("A")).endsWith("这个合集的游戏共用一份存档，A 的存档也会跟着改变。")
+                && SavePick.sharedNote(List.of()).endsWith("这个合集的游戏共用一份存档，其他游戏的存档也会跟着改变。"), "whose save changes");
         System.out.println("ok");
     }
 }

@@ -50,19 +50,19 @@ public final class Yaz0JvmTest {
         byte[] notYaz = yaz0(new byte[4]);
         notYaz[3] = '1';
         refused(notYaz, 16, "not Yaz0", "another magic");
-        refused(yaz0(new byte[17]), 16, "more than 16", "a size past the limit");
+        refused(yaz0(new byte[17]), 16, "超过 16", "a size past the limit");
         byte[] huge = yaz0(new byte[0]);
         huge[4] = (byte) 0xff; huge[5] = (byte) 0xff; huge[6] = (byte) 0xff; huge[7] = (byte) 0xf0;   // a u32 size near 4 GiB, never a negative array
-        refused(huge, 1 << 20, "more than", "a size near 4 GiB");
+        refused(huge, 1 << 20, "超过", "a size near 4 GiB");
         try { check(Yaz0.decode(yaz0(new byte[16]), 16).length == 16, "a size at the limit is fine"); } catch (IOException e) { check(false, "a size at the limit: " + e.getMessage()); }
 
         // hand-made streams: header with size n, then groups
-        refused(stream(4, 0x00, 0x10, 0x00), 64, "before the start", "a reference at the start points before it");
-        refused(stream(4, 0x80, 'A', 0x10, 0x01), 64, "before the start", "a reference two bytes back after one byte points before the start");
-        refused(stream(4, 0xc0, 'A', 'B', 0x10, 0x02), 64, "before the start", "a reference three back after two");
-        refused(stream(8, 0x80, 'A'), 64, "ends early", "the input ends before the size is reached");
-        refused(stream(8, 0x80, 'A', 0x00), 64, "ends early", "a reference cut after its first byte");
-        refused(stream(30, 0x80, 'A', 0x00, 0x00), 64, "ends early", "a long reference without its length byte");
+        refused(stream(4, 0x00, 0x10, 0x00), 64, "起始位置之前", "a reference at the start points before it");
+        refused(stream(4, 0x80, 'A', 0x10, 0x01), 64, "起始位置之前", "a reference two bytes back after one byte points before the start");
+        refused(stream(4, 0xc0, 'A', 'B', 0x10, 0x02), 64, "起始位置之前", "a reference three back after two");
+        refused(stream(8, 0x80, 'A'), 64, "数据提前结束", "the input ends before the size is reached");
+        refused(stream(8, 0x80, 'A', 0x00), 64, "数据提前结束", "a reference cut after its first byte");
+        refused(stream(30, 0x80, 'A', 0x00, 0x00), 64, "数据提前结束", "a long reference without its length byte");
         try {
             byte[] out = Yaz0.decode(stream(3, 0x80, 'A', 0xf0, 0x00), 64);   // a reference of 17 when two bytes are left
             check(out.length == 3 && out[0] == 'A' && out[1] == 'A' && out[2] == 'A', "a reference past the end stops at the size");

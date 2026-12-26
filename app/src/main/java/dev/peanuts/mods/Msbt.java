@@ -28,16 +28,16 @@ public final class Msbt {
     private Msbt(ByteOrder order, byte[] head) { this.order = order; this.head = head; }
 
     public static Msbt read(byte[] b) throws IOException {
-        if (b.length < 0x20 || !new String(b, 0, 8, StandardCharsets.US_ASCII).equals("MsgStdBn")) throw new IOException("not an MSBT file");
+        if (b.length < 0x20 || !new String(b, 0, 8, StandardCharsets.US_ASCII).equals("MsgStdBn")) throw new IOException("不是 MSBT 文件");
         ByteOrder order = (b[8] & 0xff) == 0xFF ? ByteOrder.LITTLE_ENDIAN : ByteOrder.BIG_ENDIAN;
-        if (b[0xC] != 1) throw new IOException("MSBT: not UTF-16 text");
+        if (b[0xC] != 1) throw new IOException("MSBT：不是 UTF-16 文本");
         ByteBuffer x = ByteBuffer.wrap(b).order(order);
         Msbt m = new Msbt(order, java.util.Arrays.copyOf(b, 0x20));
         int n = x.getShort(0xE) & 0xffff, p = 0x20;
         for (int s = 0; s < n; s++) {
             String mg = new String(b, p, 4, StandardCharsets.US_ASCII);
             int size = x.getInt(p + 4);
-            if (size < 0 || p + 16 + size > b.length) throw new IOException("MSBT: a section outside the file");
+            if (size < 0 || p + 16 + size > b.length) throw new IOException("MSBT：有一个段越出了文件范围");
             byte[] bd = java.util.Arrays.copyOfRange(b, p + 16, p + 16 + size);
             m.magic.add(mg);
             m.body.add(bd);
@@ -70,7 +70,7 @@ public final class Msbt {
             }
             p = (p + 16 + size + 15) & ~15;
         }
-        if (m.txt < 0 || m.lbl < 0 || m.buckets.isEmpty()) throw new IOException("MSBT: no TXT2 or LBL1 section");
+        if (m.txt < 0 || m.lbl < 0 || m.buckets.isEmpty()) throw new IOException("MSBT：没有 TXT2 或 LBL1 段");
         return m;
     }
 

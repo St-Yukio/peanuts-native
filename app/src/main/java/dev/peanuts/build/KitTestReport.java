@@ -9,10 +9,10 @@ public final class KitTestReport {
 
     /** The answers to "How does it run?": the words a player picks, and the report's status */
     public static final String[][] ANSWERS = {
-            {"I can play it", "playable"},
-            {"I can play it, but something is wrong", "ingame"},
-            {"Only the menus or the opening", "menus"},
-            {"It does not start, or it closes", "broken"}};
+            {"能正常游玩", "playable"},
+            {"能玩，但有问题", "ingame"},
+            {"只能进菜单或开场", "menus"},
+            {"无法启动，或会闪退", "broken"}};
 
     public static String block(String name, String titleId, String device, String gpu, String driver, String gameVersion, String kitVersion, String app, String status, long playedMs, String day) {
         StringBuilder b = new StringBuilder("# ").append(line(name)).append(", ").append(titleId).append("\n[[device_reports]]\n");

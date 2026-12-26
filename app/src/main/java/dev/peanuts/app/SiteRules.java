@@ -333,10 +333,10 @@ final class SiteRules {
             Object was = ((Map<?, ?>) seen).get(e.getKey());
             if (!(was instanceof java.util.List) || ((java.util.List<?>) was).size() != 4) continue;
             java.util.List<?> a = (java.util.List<?>) was, b = (java.util.List<?>) e.getValue();
-            String game = String.valueOf(b.get(0)).isEmpty() ? "Report " + e.getKey() : String.valueOf(b.get(0));
-            if (((Number) b.get(3)).longValue() > (a.get(3) instanceof Number ? ((Number) a.get(3)).longValue() : 0)) out.add(game + ": a new reply");
+            String game = String.valueOf(b.get(0)).isEmpty() ? "报告 " + e.getKey() : String.valueOf(b.get(0));
+            if (((Number) b.get(3)).longValue() > (a.get(3) instanceof Number ? ((Number) a.get(3)).longValue() : 0)) out.add(game + "：有新回复");
             if (!b.get(1).equals(a.get(1)) && !String.valueOf(b.get(1)).isEmpty()) out.add(game + ": " + b.get(1));
-            if (!b.get(2).equals(a.get(2)) && !String.valueOf(b.get(2)).isEmpty()) out.add(game + ": fixed in " + b.get(2));
+            if (!b.get(2).equals(a.get(2)) && !String.valueOf(b.get(2)).isEmpty()) out.add(game + "：已在 " + b.get(2) + " 中修复");
         }
         return out;
     }

@@ -26,7 +26,7 @@ final class Bflyt {
 
     static Bflyt read(byte[] b) throws IOException {
         ByteBuffer x = le(b);
-        if (b.length < 0x14 || x.getInt(0) != 0x54594C46 || (x.getShort(4) & 0xffff) != 0xFEFF) throw new IOException("not a little-endian BFLYT file");
+        if (b.length < 0x14 || x.getInt(0) != 0x54594C46 || (x.getShort(4) & 0xffff) != 0xFEFF) throw new IOException("不是小端的 BFLYT 文件");
         Bflyt f = new Bflyt(b);
         int n = x.getShort(0x10) & 0xffff, p = x.getShort(6) & 0xffff;
         for (int s = 0; s < n; s++) {

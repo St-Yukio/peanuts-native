@@ -180,7 +180,7 @@ public final class Pop {
         if (on) {
             ImageView check = new ImageView(c);
             check.setImageDrawable(Look.line(c, "check"));
-            check.setContentDescription("Chosen");
+            check.setContentDescription("已选中");
             o.addView(check, new LinearLayout.LayoutParams(Look.dp(c, 22), Look.dp(c, 22)));
         }
         return o;

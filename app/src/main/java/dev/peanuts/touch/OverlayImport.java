@@ -41,14 +41,14 @@ public final class OverlayImport {
     public static Result read(String text, float w, float h) {
         Map<String, String> kv = keys(text);
         int overlays = count(kv.get("overlays"), MAX_OVERLAYS);
-        if (overlays == 0) throw new IllegalArgumentException("This file is neither a Peanuts controller (.pnc) nor a RetroArch overlay.");
+        if (overlays == 0) throw new IllegalArgumentException("这个文件既不是 Peanuts 的控制器布局（.pnc），也不是 RetroArch 的 overlay。");
         Result best = null;
         for (int i = 0; i < overlays; i++) {
             Result r = overlay(kv, "overlay" + i + "_", w, h);
             if (r != null && (best == null || r.taken > best.taken)) best = r;
         }
-        if (best == null) throw new IllegalArgumentException("This RetroArch overlay places its buttons in pixels of its picture. Only overlays with normalized positions can be read.");
-        if (best.taken == 0) throw new IllegalArgumentException("This RetroArch overlay has no buttons of a controller.");
+        if (best == null) throw new IllegalArgumentException("这个 RetroArch overlay 用图片的像素坐标放置按键。只有用归一化坐标的 overlay 才读得了。");
+        if (best.taken == 0) throw new IllegalArgumentException("这个 RetroArch overlay 里没有任何手柄按键。");
         return best;
     }
 
