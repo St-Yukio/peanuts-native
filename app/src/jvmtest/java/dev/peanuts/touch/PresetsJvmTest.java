@@ -27,7 +27,7 @@ public final class PresetsJvmTest {
         check(s.active.name.equals("Menus") && s.others.size() == 1 && s.others.get(0).name.equals("Racing"), "Save as keeps the one before");
         check(s.active.screens.equals(s.others.get(0).screens), "a copy of the layout in use");
         check(Presets.saveAs(s, s.active, "racing").active.name.equals("racing") && Presets.saveAs(s, s.active, "Racing").active.name.equals("Racing 2"), "a name taken gets a number; case counts");
-        check(Presets.saveAs(s, s.active, "").active.name.equals("My layout") && Presets.clean("x".repeat(60)).length() == Presets.MAX_NAME, "an empty name; a long one cut");
+        check(Presets.saveAs(s, s.active, "").active.name.equals("我的布局") && Presets.clean("x".repeat(60)).length() == Presets.MAX_NAME, "an empty name; a long one cut");
         // the names sorted, case ignored
         s = Presets.saveAs(s, s.active, "boss fights");
         check(Presets.names(s).equals(List.of("boss fights", "Menus", "Racing")), "names sorted: " + Presets.names(s));

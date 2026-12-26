@@ -201,3 +201,17 @@ app/src/main/java/dev/peanuts/ui/BuildLogUi.java	0029	ui-strings	med	6	upstream 
 app/src/main/java/dev/peanuts/app/PadMapUi.java	0029	ui-strings	med	4	upstream 4 commits/30d
 app/src/main/java/dev/peanuts/amiibo/AmiiboTab.java	0029	ui-strings	med	4	upstream 4 commits/30d
 app/src/jvmtest/java/dev/peanuts/ui/LogChoiceJvmTest.java	0029	tests	low	2	upstream 2 commits/30d
+app/src/main/java/dev/peanuts/app/FixOffer.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/app/SceneRes.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/touch/Presets.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/ui/LetterRail.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/ui/Steps.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/ui/GitHubText.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/app/Skins.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/app/SiteApi.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/app/UpdateCheck.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/build/PnkFeed.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/build/OldKit.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/main/java/dev/peanuts/ui/HomeShelf.java	0030	ui-strings	low	1	upstream 1 commits/30d
+app/src/jvmtest/java/dev/peanuts/ui/GitHubTextJvmTest.java	0030	tests	low	1	upstream 1 commits/30d
+app/src/jvmtest/java/dev/peanuts/touch/PresetsJvmTest.java	0030	tests	low	1	upstream 1 commits/30d

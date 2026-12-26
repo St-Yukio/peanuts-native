@@ -178,7 +178,7 @@ public final class KitImportUi {
                         end();
                     });
                 }, "kit-yes").start())
-                .setNegativeButton("Cancel", (d, w) -> { Kits.declineUnsigned(app, u.sha256); end(); })
+                .setNegativeButton("取消", (d, w) -> { Kits.declineUnsigned(app, u.sha256); end(); })
                 .setOnCancelListener(d -> { Kits.declineUnsigned(app, u.sha256); end(); })
                 .show();
     }

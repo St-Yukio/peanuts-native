@@ -74,7 +74,7 @@ public final class OldKit {
             if (!answer.optBoolean("ok", false)) throw new PnkImporter.PnkException(answer.optString("code", ""), answer.optString("error", ""));
             return out;
         } catch (JSONException e) {
-            throw new PnkImporter.PnkException("json", "The kit could not be converted.");
+            throw new PnkImporter.PnkException("json", "这个套件没能转换。");
         } finally {
             delete(dir);
         }

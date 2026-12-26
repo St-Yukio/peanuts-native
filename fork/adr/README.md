@@ -71,3 +71,4 @@ commit 短 hash 列表
 | [0027](0027-stage-c-ui-core3-amiibo-saves-dump.md) | 阶段 C 批 3s（核心 3）：AmiiboPage / Problem / Folders / UserSaves / DefaultSaves / DumpLayout 界面中文化 | active | P1-C |
 | [0028](0028-stage-c-ui-sec1-folders-help-controls.md) | 阶段 C 批 3t（次级 1）：FolderKinds / SettingsHelp / SetupSteps / PlayerWords / ControlsDoc / CheatFile / ModImportUi 界面中文化 | active | P1-C |
 | [0029](0029-stage-c-ui-sec2-logs-padmap-advanced-amiibo.md) | 阶段 C 批 3u（次级 2）：LogChoice / BuildLogUi / PadMapUi / AdvancedPage / AmiiboTab 界面中文化 | active | P1-C |
+| [0030](0030-stage-c-ui-sweep.md) | 阶段 C 批 3v（小文件清扫）：长期分支 `mod/c2-ui-sweep` 上按块收尾剩余 1–10 条文件 | active | P1-C |

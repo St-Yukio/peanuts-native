@@ -70,7 +70,7 @@ public final class PnkFeed {
         Objects.requireNonNull(feedJson, "feedJson");
         byte[] bytes = feedJson.getBytes(StandardCharsets.UTF_8);
         if (bytes.length > MAX_CACHED_FEED_BYTES) {
-            throw new IOException("Feed JSON exceeds " + (MAX_CACHED_FEED_BYTES >> 20) + " MiB limit.");
+            throw new IOException("套件源的 JSON 超过了 " + (MAX_CACHED_FEED_BYTES >> 20) + " MiB 的上限。");
         }
         writeAtomic(cacheFile, bytes, "pnk-feed-");
     }

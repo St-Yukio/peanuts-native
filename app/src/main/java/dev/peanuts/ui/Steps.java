@@ -64,7 +64,7 @@ final class Steps {
         ProgressBar p = new ProgressBar(c, null, android.R.attr.progressBarStyleSmall);
         p.setIndeterminateTintList(ColorStateList.valueOf(PUi.col(c, R.color.pn_primary)));
         p.setMinimumWidth(PUi.dp(c, dp));
-        p.setContentDescription("Working");
+        p.setContentDescription("处理中");
         return p;
     }
 

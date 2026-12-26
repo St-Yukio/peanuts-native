@@ -69,7 +69,7 @@ final class SiteApi {
             h.setRequestProperty("Accept", "application/json");
             if (headers != null) for (Map.Entry<String, String> e : headers.entrySet()) h.setRequestProperty(e.getKey(), e.getValue());
             if (token != null) {
-                if (!token.matches("[\\x21-\\x7E]{1,4096}")) throw new IOException("a token that does not read");
+                if (!token.matches("[\\x21-\\x7E]{1,4096}")) throw new IOException("令牌的格式无法识别");
                 long ts = System.currentTimeMillis() / 1000 + clock.offsetS();
                 byte[] sig;
                 try { sig = signer.sign(SiteRules.message(method, SiteRules.target(url.toString()), ts, body)); }

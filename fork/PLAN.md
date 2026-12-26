@@ -77,7 +77,8 @@
 | 批 3s（核心 3：amiibo / 更新问题 / 文件夹 / 存档 / 转储布局） | `AmiiboPage`、`AmiiboSwitch`、`Problem`、`Folders`、`UserSaves`、`DefaultSaves`、`DumpLayout` 界面文案中文化 | 0027 | 完成 |
 | 批 3t（次级 1：文件夹设置 / 帮助 / 控制器设置 / 金手指与 Mod 组件） | `FolderKinds`、`SettingsHelp`、`SetupSteps`、`PlayerWords`、`ControlsDoc`、`CheatFile`、`ModImportUi` 界面文案中文化 | 0028 | 完成 |
 | 批 3u（次级 2：日志分享 / 按键映射 / 高级开关 / amiibo 面板） | `LogChoice`、`BuildLogUi`、`PadMapUi`、`AdvancedPage`、`AmiiboTab` 界面文案中文化 | 0029 | 完成 |
-| 小文件清扫（剩余 1–10 条文件） | 其余约 282 个小文件按包名批量收尾（`CheatsPage`、`LibrarySettings`、`ModCatalogUi`、`PlayersList`、`UsersPage`、`Pack*`、`Nsp/Nup`、`Zstd`、`Storage*`、`Site*`、`Updater` 等剩余项一并复核） | 待建 | 待做 |
+| 批 3v（小文件清扫） | 长期分支 `mod/c2-ui-sweep` 按块清扫剩余 1–10 条文件（块 1 已完成 13 文件） | 0030 | 进行中 |
+| 小文件清扫（剩余 1–10 条文件） | 长期分支 `mod/c2-ui-sweep` 持续清扫（块 1 完成 13 文件；余约 223 个小文件，`CheatsPage`/`LibrarySettings`/`ModCatalogUi`/`PlayersList`/`UsersPage` 等大剩余项逐项复核改版新增跳过） | 0030 | 进行中 |
 
 ## 3. 进度总表（截至 2026-12-26）
 
@@ -110,6 +111,7 @@
 | P1-C 批 3s（核心 3：AmiiboPage/AmiiboSwitch/Problem/Folders/UserSaves/DefaultSaves/DumpLayout） | 完成 | `mod/c2-ui-core-b3`（已并入 `mod/p1-zh`） | 见 `git log` | 0027 |
 | P1-C 批 3t（次级 1：FolderKinds/SettingsHelp/SetupSteps/PlayerWords/ControlsDoc/CheatFile/ModImportUi） | 完成 | `mod/c2-ui-sec1`（已并入 `mod/p1-zh`） | 见 `git log` | 0028 |
 | P1-C 批 3u（次级 2：LogChoice/BuildLogUi/PadMapUi/AdvancedPage/AmiiboTab） | 完成 | `mod/c2-ui-sec2`（已并入 `mod/p1-zh`） | 见 `git log` | 0029 |
+| P1-C 批 3v（小文件清扫） | 进行中 | `mod/c2-ui-sweep`（长期分支，待清扫完合并） | 见 `git log` | 0030 |
 | 文档：计划/术语/进度入库（本文件） | 完成 | `fork/plan-docs`（并入） | 见 `git log` | 0008 |
 | P1-C 批 4+（其余 UI 文案） | 待做 | — | — | — |
 | P2 / P4 / P5 / P6 / P7 | 待做 | — | — | — |
@@ -119,8 +121,8 @@
 | 指标 | 数值 |
 |---|---|
 | 官方 0.2.3 既有文件的汉化需求 | 385 文件 / 9,496 条不同中文字符串 |
-| 当前仓库已命中 | **5,788 条（61.0%）**（批 3u 后按同文件口径重算；批 3u：LogChoice 56/57、BuildLogUi 27/28、PadMapUi 26/26、AdvancedPage 26/32、AmiiboTab 25/28） |
-| 基本完成（≥90%）/ 部分（2–90%）/ 几乎未动（≤2%） | 57 / 46 / 282 文件 |
+| 当前仓库已命中 | **5,799 条（61.1%）**（清扫块 1 后；整体按同文件口径） |
+| 基本完成（≥90%）/ 部分（2–90%）/ 几乎未动（≤2%） | 57 / 46 / 282 文件（清扫块 1 将 11 个文件从 0→1 条；10 条以下文件未计入此三档变化说明） |
 
 > 该统计把多行拼接长句按 dex 合并后的整串比对，命中会略偏低；每次批次后由 `fork/tools/` 与工作区脚本重算并更新本表。
 
@@ -157,6 +159,7 @@
 | 0027 | P1-C 批 3s（核心 3）：AmiiboPage / Problem / Folders / UserSaves / DefaultSaves / DumpLayout 界面中文化 |
 | 0028 | P1-C 批 3t（次级 1）：FolderKinds / SettingsHelp / SetupSteps / PlayerWords / ControlsDoc / CheatFile / ModImportUi 界面中文化 |
 | 0029 | P1-C 批 3u（次级 2）：LogChoice / BuildLogUi / PadMapUi / AdvancedPage / AmiiboTab 界面中文化 |
+| 0030 | P1-C 批 3v（小文件清扫）：长期分支 `mod/c2-ui-sweep` 按块收尾剩余小文件（进行中） |
 
 ## 5. 文档地图
 

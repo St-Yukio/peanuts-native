@@ -75,6 +75,6 @@ final class Skins {
                 throw new IllegalArgumentException(e.getValue() + " is " + wh[0] + " x " + wh[1] + " pixels; a skin's pictures are at most " + MAX_SIDE + " x " + MAX_SIDE + ".");
             if (wh[0] > 0 && !e.getKey().equals(SkinZip.PREVIEW)) any = true;
         }
-        if (!any) throw new IllegalArgumentException("None of its pictures can be read.");
+        if (!any) throw new IllegalArgumentException("它的图片都读不出来。");
     }
 }

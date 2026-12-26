@@ -1,0 +1,51 @@
+# ADR 0030: 阶段 C 批 3v（小文件清扫）——长期分支上的零散 1–10 条文件收尾（进行中）
+
+## 状态
+active（2026-12-26，进行中；按用户确认改为单一长期分支 `mod/c2-ui-sweep`，仍保留 ADR/scan/编译测试/`Fork-ADR:` trailer）
+
+## 批次与模块
+P1-C（小文件清扫：剩余 1–10 条文件，按包名分批清扫）/ 模块 A（界面文案）
+
+## 上游基线
+v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
+
+## 背景与动机
+- 核心 3 批 + 次级 2 批完成后，余下约 236 个文件各剩 1–10 条改版中文；用户确认改为在一个长期分支上持续清扫，保留 ADR、`scan_literals`、编译测试与 `Fork-ADR:` trailer。
+
+## 改动
+### 清扫块 1（2026-12-26）
+- `app/FixOffer.java`：Undo → 撤销。
+- `app/SceneRes.java`：Game default → 游戏默认。
+- `touch/Presets.java`：默认布局名 My layout → 我的布局（并同步 `PresetsJvmTest`）。
+- `ui/LetterRail.java`：Jump to a letter → 跳到某个字母。
+- `ui/Steps.java`：Working → 处理中。
+- `ui/GitHubText.java`：折叠块默认标题 Details → 详情（并同步 `GitHubTextJvmTest`）。
+- `app/Skins.java`：皮肤图片读取失败句 → 它的图片都读不出来。
+- `app/SiteApi.java`：令牌格式错误句 → 令牌的格式无法识别。
+- `app/UpdateCheck.java`：发布列表解析错误句 → 不是发布列表。
+- `build/PnkFeed.java`：缓存上限错误句 → 套件源的 JSON 超过了 N MiB 的上限。
+- `build/OldKit.java`：旧套件转换失败句 → 这个套件没能转换。
+- `ui/HomeShelf.java`：封面无障碍计数 → `N / 共 M`。
+- `ui/KitImportUi.java`：取消按钮 → 取消。
+- 测试适配：`GitHubTextJvmTest`、`PresetsJvmTest`。
+
+## 冲突风险与同步预案
+- 冲突风险：**low**，均为 1 条改版的零散文案；上游变动时按常规逐文件复核。
+- 同步预案：小文件每文件通常仅 1 条，改版新增项不改；异常/日志边界不破。
+
+### 后续清扫规则
+- 只处理当前版本已有功能的 UI 文案；改版新增功能（SyncHub/在线获取/收藏/删除模式/来源管理等）跳过。
+- 每块完成后：`scan_literals` 0/0 → `run_gradle_compile.sh` → 相关测试 → 更新本 ADR/PLAN/upstream-map/inventory → 在 `mod/c2-ui-sweep` 提交并推送；最后合并入 `mod/p1-zh`。
+- 内部异常/日志类字符串保持英文或按既有边界处理，不把日志入口改中文。
+
+## 验证（清扫块 1）
+- `python fork/tools/scan_literals.py --working`：0 error / 0 warning。
+- `run_gradle_compile.sh`：**BUILD SUCCESSFUL in 49s，EXIT=0**。
+- 相关测试：`test_github_text`、`test_touch_controls`、`test_pnk_ui`、`test_kits`、`test_old_kit`、`test_pnk_feed_client`、`test_ingame_menus` 等；除既有 `test_pnk_ui`（GamePage 旧英文断言）外，本块涉及的 `test_github_text`、`test_touch_controls` 适配后通过。
+- 覆盖率：整体 5,788→**5,799/9,496（61.1%）**（块 1 +11 条命中；`PnkFeed`/`KitImportUi` 的长句被改版拆/并导致同口径未命中，未强改）。
+
+## 回滚
+- `git revert` 对应清扫提交（按块记录在下方「相关提交」）。
+
+## 相关提交
+- 块 1：`launcher: Chinese UI strings: small-file sweep block 1 (UI labels and error sentences)`
