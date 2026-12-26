@@ -73,7 +73,8 @@
 | 批 3o（就绪检查 / 游戏目录详情 / 关于页） | `ReadinessActivity`、`GameCatalogPage`、`AboutPage` 界面文案中文化 | 0023 | 完成 |
 | 批 3p（游戏库设置 / Mod 与金手指导入 / 构建套件页） | `LibrarySettings`、`CheatImportUi`、`KitsPage` 界面文案中文化（SetupPage 固件前缀、Settings 行标题与 BY_VALUE 同步） | 0024 | 完成 |
 | 批 3q（核心 1：游戏内面板 / Mii） | `ModsTab`、`PeanutsTab`、`InGamePanel`、`MiiEditor`、`MiiActivity`、`MiiStore` 界面文案中文化 | 0025 | 完成 |
-| 核心 2（伴侣控制 / 统计 / 驱动 / 游戏与更新页） | `Ctl`、`GameLive`、`StatsView`、`DriverActivity`、`GamePage`、`UpdatePage` | 待建 | 待做 |
+| 批 3r（核心 2：控制 / 统计 / 驱动 / 游戏页 / 更新页） | `Ctl`、`GameLive`、`StatsView`、`DriverActivity`、`GamePage`、`UpdatePage` 界面文案中文化 | 0026 | 完成 |
+| 核心 3（amiibo / 更新问题 / 文件夹 / 存档） | `AmiiboPage`、`Problem`、`Folders`、`UserSaves`、`DefaultSaves`、`DumpLayout` | 待建 | 待做 |
 
 ## 3. 进度总表（截至 2026-12-26）
 
@@ -102,6 +103,7 @@
 | P1-C 批 3o（ReadinessActivity/GameCatalogPage/AboutPage） | 完成 | `mod/c2-ui-batch3o`（已并入 `mod/p1-zh`） | 见 `git log` | 0023 |
 | P1-C 批 3p（LibrarySettings/CheatImportUi/KitsPage） | 完成 | `mod/c2-ui-batch3p`（已并入 `mod/p1-zh`） | 见 `git log` | 0024 |
 | P1-C 批 3q（核心 1：ModsTab/PeanutsTab/InGamePanel/Mii 系列） | 完成 | `mod/c2-ui-core1`（已并入 `mod/p1-zh`） | 见 `git log` | 0025 |
+| P1-C 批 3r（核心 2：Ctl/GameLive/StatsView/DriverActivity/GamePage/UpdatePage） | 完成 | `mod/c2-ui-core-b2`（已并入 `mod/p1-zh`） | 见 `git log` | 0026 |
 | 文档：计划/术语/进度入库（本文件） | 完成 | `fork/plan-docs`（并入） | 见 `git log` | 0008 |
 | P1-C 批 4+（其余 UI 文案） | 待做 | — | — | — |
 | P2 / P4 / P5 / P6 / P7 | 待做 | — | — | — |
@@ -111,8 +113,8 @@
 | 指标 | 数值 |
 |---|---|
 | 官方 0.2.3 既有文件的汉化需求 | 385 文件 / 9,496 条不同中文字符串 |
-| 当前仓库已命中 | **4,781 条（50.3%）**（批 3q 后按同文件口径重算；批 3q：ModsTab 30/86、PeanutsTab 72/79、InGamePanel 34/44、MiiEditor 70/72、MiiActivity 43/49、MiiStore 46/46） |
-| 基本完成（≥90%）/ 部分（2–90%）/ 几乎未动（≤2%） | 44 / 37 / 304 文件 |
+| 当前仓库已命中 | **5,126 条（54.0%）**（批 3r 后按同文件口径重算；批 3r：Ctl 58/70、GameLive 43/44、StatsView 66/69、DriverActivity 66/69、GamePage 56/61、UpdatePage 56/58） |
+| 基本完成（≥90%）/ 部分（2–90%）/ 几乎未动（≤2%） | 49 / 38 / 298 文件 |
 
 > 该统计把多行拼接长句按 dex 合并后的整串比对，命中会略偏低；每次批次后由 `fork/tools/` 与工作区脚本重算并更新本表。
 
@@ -145,6 +147,7 @@
 | 0023 | P1-C 批 3o：ReadinessActivity / GameCatalogPage / AboutPage 界面中文化 |
 | 0024 | P1-C 批 3p：LibrarySettings / CheatImportUi / KitsPage 界面中文化 |
 | 0025 | P1-C 批 3q（核心 1）：ModsTab / PeanutsTab / InGamePanel / Mii 系列界面中文化 |
+| 0026 | P1-C 批 3r（核心 2）：Ctl / GameLive / StatsView / DriverActivity / GamePage / UpdatePage 界面中文化 |
 
 ## 5. 文档地图
 

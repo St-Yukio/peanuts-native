@@ -174,7 +174,7 @@ public final class CtlTest {
         @Override public int consoleMode() { return mode; }
         @Override public boolean consoleMode(int m) { calls.add("mode " + m); mode = m; return modeLive; }
         @Override public int[] caps() { return limited ? new int[] {-2, 120, 90, 0, 45, 40, 30, 20} : new int[] {0, 120, 90, 60, 45, 40, 30, 20, 15}; }
-        @Override public String capLabel(int v) { return limited ? (v == -2 ? "Game owned" : (v <= 0 ? 60 : v) + " fps") : v == 0 ? "Game owned" : v + " fps"; }
+        @Override public String capLabel(int v) { return limited ? (v == -2 ? "游戏自带" : (v <= 0 ? 60 : v) + " fps") : v == 0 ? "游戏自带" : v + " fps"; }
         @Override public boolean capOffered(int v) { return !limited || v != 120 && v != 90; }
         @Override public int cap() { return picked; }
         @Override public int capRunning() { return limited && (picked == -2 || picked > 60) ? 0 : picked; }
@@ -469,7 +469,7 @@ class CtlTest(unittest.TestCase):
         r = self.live('do=fps_cap', 'value=30')
         self.assertEqual(r['calls'], ['cap 30'])
         res = r['result']
-        self.assertEqual((res['id'], res['cmd'], res['ok'], res['pending'], res['message']), ('g1', 'game', True, False, 'The frame rate cap is 30 fps now.'))
+        self.assertEqual((res['id'], res['cmd'], res['ok'], res['pending'], res['message']), ('g1', 'game', True, False, '帧率上限为 30 fps，现在生效。'))
         self.assertEqual(res['data'], {'title_id': TITLE, 'cap': '30', 'cap_label': '30 fps', 'running': '30', 'running_label': '30 fps', 'effective': 'now'})
         r = self.live('do=fps_cap', 'value=own')
         self.assertEqual((r['calls'], r['result']['data']['cap'], r['result']['data']['effective']), (['cap 0'], 'own', 'now'))
@@ -478,27 +478,27 @@ class CtlTest(unittest.TestCase):
         self.assertEqual((r['calls'], r['result']['data']['cap_label'], r['result']['data']['effective']), (['cap 0'], '60 fps', 'now'))
         r = self.live('do=fps_cap', 'value=own', limited=True)
         self.assertEqual(r['calls'], ['cap -2'])
-        self.assertEqual(r['result']['message'], 'The frame rate cap is Game owned. It applies at the next start. Until then the game runs at 60 fps.')
+        self.assertEqual(r['result']['message'], '帧率上限为 游戏自带。将在下次启动时生效。在此之前，游戏运行帧率为 60 fps。')
         self.assertEqual((r['result']['data']['cap'], r['result']['data']['running'], r['result']['data']['effective']), ('own', '60', 'next_start'))
         r = self.live('do=fps_cap', 'value=120', limited=True)
         self.assertEqual(r['calls'], [])   # refused before anything changes
         res = r['result']
         self.assertEqual((res['ok'], res['error']), (False, 'not_offered'))
-        self.assertEqual(res['message'], 'This game does not offer 120 fps. It offers own, 60, 45, 40, 30, 20.')
+        self.assertEqual(res['message'], '该游戏不提供 120 fps。可用选项为 own, 60, 45, 40, 30, 20。')
         self.assertEqual([c['value'] for c in res['data']['offered']], ['own', '60', '45', '40', '30', '20'])
         self.assertEqual(res['data']['offered'][1], {'value': '60', 'label': '60 fps'})
         self.assertEqual(self.live('do=fps_cap', 'value=25')['result']['error'], 'not_offered')   # not in the menu at all
         # default: the game's own choice removed, the default applied live, then removed again so the default stays the default
         r = self.live('do=fps_cap', 'value=default')
         self.assertEqual((r['calls'], r['stored']), (['forget', 'cap 30', 'forget'], 'default'))
-        self.assertEqual(r['result']['message'], 'The frame rate cap is back to the default, 30 fps, now.')
+        self.assertEqual(r['result']['message'], '帧率上限已恢复为默认值（30 fps），现在生效。')
         self.assertEqual((r['result']['data']['stored'], r['result']['data']['effective']), ('default', 'now'))
 
     def test_game_live_console_mode_and_screen(self):
         r = self.live('do=console_mode', 'value=handheld')
-        self.assertEqual((r['calls'], r['result']['message'], r['result']['data']['effective']), (['mode 1'], 'The console mode is handheld now.', 'now'))
+        self.assertEqual((r['calls'], r['result']['message'], r['result']['data']['effective']), (['mode 1'], '现在是掌机模式，立即生效。', 'now'))
         r = self.live('do=console_mode', 'value=docked', mode='handheld', mode_live=False)
-        self.assertEqual((r['result']['message'], r['result']['data']['effective']), ('The console mode is set to docked. It applies at the next start.', 'next_start'))
+        self.assertEqual((r['result']['message'], r['result']['data']['effective']), ('已设为主机模式。将在下次启动时生效。', 'next_start'))
         r = self.live('do=console_mode', 'value=docked', mode='fixed')
         self.assertEqual((r['calls'], r['result']['error']), ([], 'not_for_this_game'))
         r = self.live('do=second_screen', 'value=off')
@@ -515,9 +515,9 @@ class CtlTest(unittest.TestCase):
         d = r['result']['data']
         self.assertEqual(r['calls'], [])
         self.assertEqual((d['console_mode'], d['cap'], d['cap_label'], d['running'], d['second_screen']), ('docked', '60', '60 fps', '60', 'off'))
-        self.assertEqual(d['caps'][0], {'value': 'own', 'label': 'Game owned', 'offered': True})
+        self.assertEqual(d['caps'][0], {'value': 'own', 'label': '游戏自带', 'offered': True})
         self.assertEqual([c['value'] for c in d['caps'] if not c['offered']], ['120', '90'])
-        self.assertEqual(r['result']['message'], 'Console mode docked. Frame rate cap 60 fps. Second screen hidden.')
+        self.assertEqual(r['result']['message'], '现在是主机模式。帧率上限为 60 fps。第二屏幕已隐藏。')
         self.assertEqual(self.live('do=controls', 'title_id=0100000000010000')['result']['error'], 'other_game')
         self.assertEqual(self.live('do=controls', 'title_id=' + TITLE.lower())['result']['ok'], True)
         self.assertEqual(self.run_cmd('nolive', 'cmd=game', 'do=controls').split(), ['not_ready', 'no_answer', 'internal'])

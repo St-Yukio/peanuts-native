@@ -146,7 +146,7 @@ tests/test_save_folder.py	0021	tests	med	6	upstream 6 commits/30d
 app/src/main/java/dev/peanuts/app/MainActivity.java	0022	ui-strings	high	16	upstream 16 commits/30d
 app/src/main/java/dev/peanuts/ui/GameAreas.java	0022	ui-strings	med	5	upstream 5 commits/30d
 app/src/main/java/dev/peanuts/ui/GameHelp.java	0022	ui-strings	med	6	upstream 6 commits/30d
-tests/test_game_page.py	0022	tests	med	5	upstream 5 commits/30d
+tests/test_game_page.py	0022,0026	tests	med	5	upstream 5 commits/30d
 tests/test_game_page_online.py	0022	tests	low	0	new-file-or-untouched
 app/src/jvmtest/java/dev/peanuts/ui/GameAreasJvmTest.java	0022	tests	low	1	upstream 1 commits/30d
 app/src/jvmtest/java/dev/peanuts/ui/SettingsSectionsJvmTest.java	0003,0022,0024	tests	med	3	upstream 3 commits/30d
@@ -171,3 +171,7 @@ app/src/main/java/dev/peanuts/mii/MiiEditor.java	0025	ui-strings	med	6	upstream 
 app/src/main/java/dev/peanuts/mii/MiiActivity.java	0025	ui-strings	med	3	upstream 3 commits/30d
 app/src/main/java/dev/peanuts/mii/MiiStore.java	0025	ui-strings	low	2	upstream 2 commits/30d
 tests/test_controllers_join.py	0025	tests	med	3	upstream 3 commits/30d
+app/src/main/java/dev/peanuts/ctl/Ctl.java	0026	ui-strings	high	12	upstream 12 commits/30d
+app/src/main/java/dev/peanuts/ctl/GameLive.java	0026	ui-strings	med	6	upstream 6 commits/30d
+app/src/main/java/dev/peanuts/ui/StatsView.java	0026	ui-strings	high	10	upstream 10 commits/30d
+app/src/main/java/dev/peanuts/ui/DriverActivity.java	0026	ui-strings	med	7	upstream 7 commits/30d

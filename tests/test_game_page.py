@@ -94,7 +94,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('if (ev.getAction() == KeyEvent.ACTION_DOWN && ev.getRepeatCount() == 0 && code == KeyEvent.KEYCODE_BUTTON_Y) {', lib,
                       "the cover's Y acts at the press, which the page never sees: PressesJvmTest plays that order")
         ys = [l.strip() for l in page.splitlines() if '"Y"' in l]
-        self.assertTrue(all('PLAY = {"Y", "Play"}' in l or 'new String[] {"Y", playLabel}' in l for l in ys),
+        self.assertTrue(all('PLAY = {"Y", "游玩"}' in l or 'new String[] {"Y", playLabel}' in l for l in ys),
                         f'Y only in the keys of the second screen (Play, or the Build area button), no Y glyph on the button: {ys}')
 
     def test_presses_constants_match_android(self):

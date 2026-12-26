@@ -69,7 +69,7 @@ public final class GameLive {
             case "fps_cap": {
                 String v = r.need("value").toLowerCase(Locale.ROOT);
                 if (!v.equals("own") && !v.equals("default") && !v.matches("[0-9]{1,3}"))
-                    throw new Request.Bad("bad_args", "value is a frame rate such as 30, own or default, not " + v);
+                    throw new Request.Bad("bad_args", "取值应为帧率数字（如 30）、own 或 default，而不是 " + v);
                 break;
             }
             case "console_mode": r.need("value"); r.word("value", MODES); break;
@@ -77,7 +77,7 @@ public final class GameLive {
             case "amiibo": {
                 String v = r.need("value").toLowerCase(Locale.ROOT);
                 if (!v.equals("status") && !v.equals("off") && !v.matches("[0-9a-f]{16}") && !v.matches("own:[0-9a-f]{16}-[0-9a-f]{14}"))
-                    throw new Request.Bad("bad_args", "value is status, off, an amiibo ID of 16 hex digits or own:<key>, not " + v);
+                    throw new Request.Bad("bad_args", "取值应为 status、off、16 位十六进制数的 amiibo ID 或 own:<key>，而不是 " + v);
                 break;
             }
             default: break;   // controls: nothing to give
@@ -103,15 +103,15 @@ public final class GameLive {
         } catch (Request.Bad e) {
             res.fail(e.code, e.getMessage());
         } catch (RuntimeException e) {
-            res.fail("internal", "the game refused: " + e);
+            res.fail("internal", "游戏侧拒绝：" + e);
         }
         return Json.write(res.toMap());
     }
 
     static void run(Request r, Live live, Result res) throws Request.Bad {
-        if (live == null) throw new Request.Bad("not_ready", "The game's screen is not ready yet. Try again in a moment.");
+        if (live == null) throw new Request.Bad("not_ready", "游戏画面尚未就绪，请稍等片刻再试。");
         String act = r.action(), want = r.titleId(false), id = live.titleId();
-        if (want != null && id != null && !want.equalsIgnoreCase(id)) throw new Request.Bad("other_game", "The game that runs is " + id + ", not " + want + ".");
+        if (want != null && id != null && !want.equalsIgnoreCase(id)) throw new Request.Bad("other_game", "当前运行的游戏是 " + id + "，而非 " + want + ".");
         res.put("title_id", id);
         switch (act) {
             case "fps_cap": fpsCap(r.need("value").toLowerCase(Locale.ROOT), live, res); break;
@@ -119,7 +119,7 @@ public final class GameLive {
             case "second_screen": secondScreen(r.word("value", SCREEN), live, res); break;
             case "controls": controls(live, res); break;
             case "amiibo": amiibo(r.need("value").toLowerCase(Locale.ROOT), live, res); break;
-            default: throw new Request.Bad("bad_args", "do is " + String.join(", ", ACTIONS) + " here, not " + act);
+            default: throw new Request.Bad("bad_args", "此处 do 应为 " + String.join(", ", ACTIONS) + "，而不是 " + act);
         }
     }
 
@@ -128,7 +128,7 @@ public final class GameLive {
     /** A cap label as the word adb gives: "Game owned" is own, "30 fps" is 30 */
     static String capWord(String label) {
         if (label == null) return null;
-        if (label.equalsIgnoreCase("Game owned")) return "own";
+        if (label.equalsIgnoreCase("游戏自带")) return "own";   // fork-i18n-ok: cap label
         return label.endsWith(" fps") ? label.substring(0, label.length() - 4) : label;
     }
 
@@ -165,7 +165,7 @@ public final class GameLive {
             Integer d = live.defaultCap();
             boolean apply = d != null && live.capOffered(d);
             if (apply) { live.cap(d); live.forgetCap(); }   // the stats page's call, then the game's own choice removed again: the default stays the default
-            capAnswer(live, res, apply, "The frame rate cap is back to the default");
+            capAnswer(live, res, apply, "帧率上限已恢复为默认值");
             res.put("stored", "default");
             return;
         }
@@ -173,11 +173,11 @@ public final class GameLive {
         if (v == null || !live.capOffered(v)) {
             res.put("offered", capList(live, true));
             String why = v == null ? null : live.capWhy(v);   // the display's limit: the game has the cap, this screen cannot show it
-            String what = value.equals("own") ? "Game owned" : value + " fps";
-            throw new Request.Bad("not_offered", (why != null ? what + " is not offered here. " + why : "This game does not offer " + what + ".") + " It offers " + offeredText(live) + ".");
+            String what = value.equals("own") ? "游戏自带" : value + " fps";
+            throw new Request.Bad("not_offered", (why != null ? what + " 在此不可用。" + why : "该游戏不提供 " + what + "。") + "可用选项为 " + offeredText(live) + "。");
         }
         live.cap(v);
-        capAnswer(live, res, true, "The frame rate cap is " + live.capLabel(v));
+        capAnswer(live, res, true, "帧率上限为 " + live.capLabel(v));
     }
 
     /** The cap as it stands after a change: now when the game runs at the picked cap (the stats page's restart rule), else at the next start */
@@ -185,31 +185,33 @@ public final class GameLive {
         int picked = live.cap(), run = live.capRunning();
         boolean now = applied && picked == run;
         String pl = picked == -1 ? null : live.capLabel(picked), rl = live.capLabel(run);
-        res.ok(now ? what + (what.endsWith("default") ? ", " + pl + ", now." : " now.")
-                   : what + ". It applies at the next start." + (rl == null ? "" : " Until then the game runs at " + rl + "."));
+        res.ok(now ? what + (what.endsWith("默认值") ? "（" + pl + "），现在生效。" : "，现在生效。")   // fork-i18n-ok: suffix
+                   : what + "。将在下次启动时生效。" + (rl == null ? "" : "在此之前，游戏运行帧率为 " + rl + "。"));
         res.put("cap", capWord(pl)).put("cap_label", pl).put("running", capWord(rl)).put("running_label", rl).put("effective", now ? "now" : "next_start");
     }
 
     // ---- the console mode ----
 
     private static void consoleMode(String value, Live live, Result res) throws Request.Bad {
-        if (live.consoleMode() < 0) throw new Request.Bad("not_for_this_game", "This game's Resolution sets the console mode.");
+        if (live.consoleMode() < 0) throw new Request.Bad("not_for_this_game", "该游戏的「分辨率」设置用于切换主机模式。");
         boolean now = live.consoleMode(MODES.indexOf(value));
-        res.ok(now ? "The console mode is " + value + " now." : "The console mode is set to " + value + ". It applies at the next start.")
+        res.ok(now ? "现在是" + modeName(value) + "，立即生效。" : "已设为" + modeName(value) + "。将在下次启动时生效。")
                 .put("console_mode", value).put("effective", now ? "now" : "next_start");
     }
 
     static String modeWord(int m) { return m == 0 ? "docked" : m == 1 ? "handheld" : "fixed"; }
 
+    static String modeName(String w) { return w.equals("handheld") ? "掌机模式" : "主机模式"; }   // fork-i18n-ok: mode word
+
     // ---- the second screen ----
 
     private static void secondScreen(String value, Live live, Result res) throws Request.Bad {
         Boolean was = live.screenShown();
-        if (was == null) throw new Request.Bad("no_second_screen", "The second screen cannot be changed now: there is no second display, or the game is not in front.");
+        if (was == null) throw new Request.Bad("no_second_screen", "现在无法更改副屏：没有第二块显示屏，或游戏不在前台。");
         boolean change = value.equals("toggle") || value.equals("on") != was;
         Boolean is = change ? live.toggleScreen() : was;
-        if (is == null) throw new Request.Bad("no_second_screen", "The second screen cannot be changed now: there is no second display, or the game is not in front.");
-        res.ok(is ? "The second screen shows the game's page or companion." : "The second screen is hidden. Android's own screen is there until it is shown again.")
+        if (is == null) throw new Request.Bad("no_second_screen", "现在无法更改副屏：没有第二块显示屏，或游戏不在前台。");
+        res.ok(is ? "第二屏幕显示游戏页面或双屏伴侣。" : "第二屏幕已隐藏。重新显示之前，该处显示的是 Android 自带画面。")
                 .put("second_screen", is ? "on" : "off").put("changed", change);
     }
 
@@ -219,8 +221,8 @@ public final class GameLive {
         int mode = live.consoleMode(), picked = live.cap(), run = live.capRunning();
         String pl = picked == -1 ? null : live.capLabel(picked), rl = live.capLabel(run);
         Boolean shown = live.screenShown();
-        res.ok("Console mode " + modeWord(mode) + ". Frame rate cap " + (pl == null ? "not one of the menu's" : pl) + (rl != null && !rl.equals(pl) ? ", running at " + rl : "")
-                + ". Second screen " + (shown == null ? "not there" : shown ? "shown" : "hidden") + ".");
+        res.ok((mode < 0 ? "主机模式由游戏的「分辨率」设置决定" : "现在是" + modeName(modeWord(mode))) + "。帧率上限" + (pl == null ? "不在菜单选项之列" : "为 " + pl) + (rl == null || rl.equals(pl) ? "" : "，实际运行帧率为 " + rl)
+                + "。第二屏幕" + (shown == null ? "未接入" : shown ? "显示中" : "已隐藏") + "。");
         res.put("console_mode", modeWord(mode)).put("cap", capWord(pl)).put("cap_label", pl).put("running", capWord(rl)).put("running_label", rl)
                 .put("caps", capList(live, false)).put("second_screen", shown == null ? null : shown ? "on" : "off");
     }
@@ -230,19 +232,19 @@ public final class GameLive {
     /** status: the stand; off: the amiibo taken off; an ID or own:&lt;key&gt;: placed (data.placed found or ready), then the stand. Refused in a game amiibo is off for */
     static void amiibo(String v, Live live, Result res) throws Request.Bad {
         String before = live.amiiboStatus();
-        if (before == null || before.isEmpty()) throw new Request.Bad("not_for_this_game", "This game's host has no amiibo stand.");
+        if (before == null || before.isEmpty()) throw new Request.Bad("not_for_this_game", "此游戏的房主没有 amiibo 台座。");
         if (!("\n" + before).contains("\nenabled=1\n"))
-            throw new Request.Bad("not_for_this_game", "amiibo is off for this game: turn it on in the game's Game options or in Settings › Users › amiibo, then start the game again.");
+            throw new Request.Bad("not_for_this_game", "这个游戏没有开启 amiibo：请在游戏的「游戏选项」或在「设置 › 用户 › amiibo」里开启，然后重新启动游戏。");
         if (v.equals("off")) { live.amiiboOff(); res.put("placed", "off"); }
         else if (!v.equals("status")) {
             int got = live.amiiboPlace(v);
-            if (got == 0) throw new Request.Bad("not_offered", "No amiibo " + v + " here, or the game has no amiibo stand.");
+            if (got == 0) throw new Request.Bad("not_offered", "这里没有 amiibo " + v + "，或者游戏没有 amiibo 台座。");
             res.put("placed", got == 1 ? "found" : "ready");
         }
         String text = live.amiiboStatus();
-        if (text == null || text.isEmpty()) throw new Request.Bad("not_for_this_game", "This game's host has no amiibo stand.");
+        if (text == null || text.isEmpty()) throw new Request.Bad("not_for_this_game", "此游戏的房主没有 amiibo 台座。");
         for (String line : text.split("\n")) { int i = line.indexOf('='); if (i > 0) res.put("amiibo_" + line.substring(0, i), line.substring(i + 1)); }
-        res.ok(v.equals("status") ? "The amiibo stand as the game has it." : v.equals("off") ? "The amiibo is off the stand." : "The amiibo is on the stand.");
+        res.ok(v.equals("status") ? "amiibo 台座的当前状态。" : v.equals("off") ? "已将 amiibo 从台座上拿下。" : "已将 amiibo 放上台座。");
     }
 
     // ---- back in the launcher ----
@@ -250,12 +252,12 @@ public final class GameLive {
     /** The game's answer (null: none came) into the command's result */
     @SuppressWarnings("unchecked")
     static void take(String answer, Result res) {
-        if (answer == null) { res.fail("no_answer", "The game did not answer. Its screen may still be starting, or it is stopping."); return; }
+        if (answer == null) { res.fail("no_answer", "游戏没有响应。其画面可能仍在启动中，或正在停止。"); return; }
         Map<String, Object> m;
         try {
             m = (Map<String, Object>) Json.read(answer);
         } catch (RuntimeException e) {
-            res.fail("internal", "the game's answer does not read: " + e.getMessage());
+            res.fail("internal", "游戏返回的内容无法解析：" + e.getMessage());
             return;
         }
         Object data = m.get("data");
