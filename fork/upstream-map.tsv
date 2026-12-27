@@ -575,3 +575,4 @@ app/src/main/java/dev/peanuts/controllers/ControllersActivity.java	0041	ui-strin
 app/src/main/java/dev/peanuts/controllers/PadSetup.java	0041	ui-strings	low	1	remove RUMBLE constants (keep legacy field)
 tests/test_rumble_strength.py	0041	tests	low	0	new-file-or-untouched
 tests/test_controllers_join.py	0041	tests	low	0	rumble strength assertion
+peanuts-docs/reference/advanced_settings.tsv	0042	c450-sync	low	0	DM_VK_UBWC_RAWVIEW advanced toggle row (c450)

@@ -601,7 +601,7 @@ DM_VK_TU_FLUSHALL	developer	Graphics			text			both
 DM_VK_TU_UBWC_HINT	developer	Graphics			text			both						
 DM_VK_UBM_HASH	developer	Graphics			text			both						
 DM_VK_UBWC	developer	Graphics			text			both						
-DM_VK_UBWC_RAWVIEW	developer	Graphics			text			both						
+DM_VK_UBWC_RAWVIEW	advanced	Graphics	UBWC compression off	roads or ground draw as black or grey blocks (Turnip on Adreno 7xx)	toggle	Off=0;On=1	On	both						
 DM_VK_UB_DEFER	developer	Graphics			text			both						
 DM_VK_UB_DEFER_OUTSIDE	developer	Graphics			text			both						
 DM_VK_UB_INC	developer	Graphics			text			both						
