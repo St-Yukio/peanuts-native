@@ -18,6 +18,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - **P5-2 数据补全**
   - `games/0100CD4012DCA000/`、`games/0100FC60185AE000/`：导入 c450 `tools.zip` 的完整 profile 文件与 `game.tsv`（含 `0100FC60185AE000/patches.py`；保留仓库重写的 `README.md`，不引入 `README.nx2android.md`）；两游戏的大表随后按 `scripts/tables.py sweep --base HEAD` 移出 `games/` 写入 `kits/tables/` manifest 与本地 store。
   - 删除 P5-2 移除火影美版后遗留的 `kits/tables/0100D2D0190A4000.tsv`（无对应 profile，`tables.py check` 报红）。
+  - 两游戏 `README.md` 补 `games table row` 行（`sdk=10.4.1 | engine=Koei Tecmo KTGL`；`name=Mario + Rabbids Sparks of Hope, Asian release | sdk=13.3.5 | engine=Ubisoft Snowdrop`），并运行 `scripts/games_table.py` 重生成 `games/README.md`（补两行、移除已删的火影美版行）；`tests/test_games_table.py` 恢复通过。
   - `kits/games/<ID>.tsv`：9 个 P5-2 新游戏补 `1.0.0` 版本与摘要（`scripts/kits.py next` 草稿 + `kit_digest`）；`01003D100E9C6000`（巫师3 欧版）`1.0.3` 摘要更新为含 4.05 构建行的树并补说明「Builds version 4.05 too.」；`kits.py next --check` 全绿。
   - `packer/docs_patches.py`：`PATCH_LEDGER` 为 `0100FC60185AE000` 的两条 Snowdrop 补丁登记 `compat` 分类与证据说明。
 - **约束与测试同步**
