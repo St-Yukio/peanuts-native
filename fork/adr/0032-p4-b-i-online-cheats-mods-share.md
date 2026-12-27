@@ -65,3 +65,6 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 ## 相关提交
 - P4-1：`da222efd0 mods: port c450 cheat name repair (CheatNames) and wire display points`
 - P4-2/3/4：`1dc9a4ee4 mods/ui: port online cheat fetch, online mod fetch and cloud share cards`
+
+## 后续调整
+- 2026-12-27：`CheatGuard` 与 `Pchtxt` 正式移入暂缓计划，见 [`2026-12-26-DEFERRED-companion-kits.md`](../plans/2026-12-26-replication/2026-12-26-DEFERRED-companion-kits.md) §6（原因同本 ADR「暂未移植」：c450 中未完整接线/无引用，仓库已有 `ModImporter`/`ModBuild`/`packer/ips.py` 路径）；模块 B 的已完成项保持 `CheatNames`/`CheatFetch`/`ModFetch`。

@@ -1,5 +1,6 @@
 package dev.peanuts.app;
 
+import dev.peanuts.NoMediaGuard;
 import android.app.Activity;
 import android.content.Context;
 import android.os.FileObserver;
@@ -127,6 +128,7 @@ final class SaveGuard {
             }
             if (b != null) {
                 SaveBack.picture(a, id, b.name, picture);
+                NoMediaGuard.hideSaveContainer(a, to);
                 for (String gone : prune(to, SaveBack.kept(a, id))) SaveBack.forget(a, id, gone);
                 Native.note("save guard: the game saved, backed up (" + b.files + " files, " + b.bytes + " bytes)");
             } else {

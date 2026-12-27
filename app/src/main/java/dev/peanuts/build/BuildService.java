@@ -19,6 +19,7 @@ import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.Log;
 
+import dev.peanuts.NoMediaGuard;
 import dev.peanuts.PeanutsPrefs;
 
 import java.io.File;
@@ -1008,6 +1009,9 @@ public final class BuildService extends Service {
                 } catch (IOException ignored) { /* manifest already verified */ }
             }
             if (existed) markPacksStale(r, directDir);
+            NoMediaGuard.hide(this, directDir);
+            File destination = destination(r);
+            if (destination != null && destination.isDirectory()) NoMediaGuard.hide(this, destination);
             long took = Math.max(1, System.currentTimeMillis() - t0);
             log("import: direct NSP/XCI ready in " + String.format(Locale.ROOT, "%.2f", took / 1000.0) + " s (zero RomFS copied)");
             progress("import", percent.finish(BuildPercent.IMPORT, SystemClock.elapsedRealtime()), "游戏代码已提取（直读）");
@@ -1197,7 +1201,14 @@ public final class BuildService extends Service {
         try {
             File dir = r.buildDestination == null ? null : destination(r);
             File pack = dir == null ? null : new File(dir, "pack");
-            return p.run(dump, r.titleId, pack, buildAnyway, (pct, detail) -> progress("prepare", pct, detail));
+            File run = p.run(dump, r.titleId, pack, buildAnyway, (pct, detail) -> progress("prepare", pct, detail));
+            try {
+                File work = Upstream.workOf(dump, r.titleId);
+                if (work != null && work.isDirectory()) NoMediaGuard.hide(this, work);
+            } catch (ReflectiveOperationException ignored) { }
+            File destination = destination(r);
+            if (destination != null && destination.isDirectory()) NoMediaGuard.hide(this, destination);
+            return run;
         } finally {
             prepare = null;
         }

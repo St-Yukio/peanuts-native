@@ -9,17 +9,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** The launcher's game list (dev.peanuts.app.Game, package-private) read through reflection, so no upstream class needs a hook. */
-final class Games {
-    static final class Entry {
-        final String titleId, name, gameDir, packDir;
+public final class Games {
+    public static final class Entry {
+        public final String titleId, name, gameDir, packDir;
         Entry(String titleId, String name, String gameDir, String packDir) { this.titleId = titleId; this.name = name; this.gameDir = gameDir; this.packDir = packDir; }
         /** Where this title's companion packages live: <game>/<title ID>-work/peanuts (beside android-pack), or null without a pack */
-        File companionRoot() { return packDir == null || packDir.isEmpty() ? null : new File(new File(packDir).getParentFile(), "peanuts"); }
+        public File companionRoot() { return packDir == null || packDir.isEmpty() ? null : new File(new File(packDir).getParentFile(), "peanuts"); }
     }
 
     private Games() {}
 
-    static List<Entry> load(Context c) {
+    public static List<Entry> load(Context c) {
         List<Entry> out = new ArrayList<>();
         try {
             Class<?> game = Class.forName("dev.peanuts.app.Game");

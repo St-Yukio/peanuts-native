@@ -1,6 +1,6 @@
-# 2026-12-26-DEFERRED：双屏伴侣 / 伴侣套件相关功能（暂缓，可能不做）
+# 2026-12-26-DEFERRED：暂缓功能归档（双屏伴侣 / 伴侣套件 / PureMode / CheatGuard·Pchtxt，可能不做）
 
-> 状态：**伴侣相关部分暂缓（可能不做）**，2026-12-26 从 P5 计划（原 P5-6）与 c444–c450 同步计划中拆出归档；混合功能只暂缓伴侣分支，其余部分仍在活跃 P5。
+> 状态：**伴侣相关部分暂缓（可能不做）**，2026-12-26 从 P5 计划（原 P5-6）与 c444–c450 同步计划中拆出归档；混合功能只暂缓伴侣分支，其余部分仍在活跃 P5。2026-12-27 追加：**PureMode / 纯净版**（原 P5-4 剩余部分，见 §5）与 **CheatGuard / Pchtxt**（原 P4 模块 B 剩余，见 §6）移入本文档暂缓。
 > 关联文档：总体计划 [`2026-12-26-PLAN.md`](2026-12-26-PLAN.md)；活跃的 P5 计划 [`2026-12-26-P5-build-uninstall-pure-builtin.md`](2026-12-26-P5-build-uninstall-pure-builtin.md)。
 > 说明：仓库**已有的官方 0.2.3 双屏伴侣基础功能**（`companion/Catalog`、`Companion`、`CompanionFile`、`CompanionImport`、`Installer`、`ui/CompanionPort`、`settings/CompanionSection` 等）及已完成的 P1-C 汉化保持不变；本文只涵盖**改版新增/增强的伴侣套件功能**。
 
@@ -67,3 +67,18 @@
 - 不改现有官方伴侣基础功能（保持 0.2.3 原状与已完成汉化）；
 - 混合功能/文件只跳过上述伴侣分支（见 §1.4），非伴侣部分按 P5 活跃计划照常移植；
 - c450 同步计划中纯伴侣行标为「暂缓（可能不做）」，混合行仅标注伴侣子项暂缓。
+
+
+## 5. PureMode / 纯净版（自 P5-4 移入，2026-12-27 暂缓）
+- **范围**：`app/PureMode.java`（11 行，BuildConfig/构建属性级开关）；纯净版三种构建变体（普通/共存/安兔兔包名版）及签名/变体校验；`PadChannel`/`PadHaptics` 中 6 处 `PureMode.on()` 分支（纯净版下 `nodeFor()` 返回 null、`prepareAsync`/`maybeRetry` 跳过、不安装 `peanuts_pad_rumble` 模块、`PadHaptics` 不走 HD 通道回退普通震动）；`assets/pad/peanuts_pad_rumble-v3.1.zip` 是否随纯净版打包；对双版本同步、网盘同步、在线 Mod/金手指目录、HD 震动、卸载清理助手等入口的隐藏。
+- **已保留的活跃部分**：P5-4 只保留 `NoMediaGuard`（无媒体防护）；`NoMedia` 工具已在 P5-1 移植。
+- **恢复实现前要决定**：
+  1. `PureMode` 开关方式（BuildConfig 字段 / 构建属性 / flavor），避免散落硬编码；
+  2. 是否需要纯净版三种变体与独立打包/发布流程；
+  3. `PadChannel`/`PadHaptics` 随 E 落地时再一并接 `PureMode.on()` 分支与 rumble 资产策略。
+- **不移植时现状**：`PureMode`/`PadChannel`/`PadHaptics` 均不存在，`NoMediaGuard` 照常工作，不影响正式版功能。
+
+## 6. CheatGuard / Pchtxt（自 P4 模块 B 移入，2026-12-27 暂缓）
+- **范围**：`app/CheatGuard.java`（146 行，金手指导致启动失败的保护/回滚提示）、`mods/Pchtxt.java`（247 行，pchtxt → ips 转换新格式支持）。
+- **暂缓原因（ADR 0032 结论）**：c450 中 `Pchtxt` 无引用；`CheatGuard` 的 `launching`/`firstFrame`/`tick` 无调用点，仅 `succeeded`/`failedLast`/`clear` 被引用，守护提示未完整接线；仓库已有 `ModImporter`/`ModBuild` 识别与 `packer/ips.py` 转换路径，在线金手指（`CheatFetch`）与在线 Mod（`ModFetch`）已完成，不受影响。
+- **恢复实现前要决定**：是否先在改版侧确认 `CheatGuard` 完整接线与触发场景；`Pchtxt` 是否确有必要替代 `packer/ips.py`/现有导入路径。

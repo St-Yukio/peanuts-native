@@ -551,3 +551,10 @@ tests/test_builds_page.py	0038	tests	low	0	P1 sync
 tests/test_pnk_feed_client.py	0038	tests	low	0	P1 sync
 tests/test_pnk_ui.py	0038	tests	low	0	P1/P5-3 sync
 tests/test_mod_kits.py	0038	tests	low	0	P1 sync
+app/src/main/java/dev/peanuts/NoMediaGuard.java	0039	new-class	low	0	P5-4 no-media guard
+app/src/main/java/dev/peanuts/companion/Games.java	0039	companion	low	0	P5-4 public for NoMediaGuard
+app/src/main/java/dev/peanuts/app/NxApp.java	0039	launch	low	0	P5-4 protectApp
+app/src/main/java/dev/peanuts/app/SaveGuard.java	0039	ui	low	0	P5-4 hideSaveContainer
+app/src/main/java/dev/peanuts/app/SaveUi.java	0039,0026	ui	low	0	P5-4 hideSaveContainer
+app/src/main/java/dev/peanuts/build/BuildService.java	0037,0039,0015	build	med	0	P5-3/P5-4
+fork/plans/2026-12-26-replication/2026-12-26-DEFERRED-companion-kits.md	0039	docs	low	0	PureMode/CheatGuard/Pchtxt deferred

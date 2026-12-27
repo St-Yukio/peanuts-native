@@ -14,6 +14,7 @@ public final class NxApp extends Application {
         dev.peanuts.GameNames.attach(this);   // Chinese game names: cheats/zh-game-names.tsv and cheats/zh-game-ids.tsv, read in the background
         dev.peanuts.build.PnkTrust.ensure(this);   // load bundled root_keys.toml and cached trust lists in every process (:pack included)
         dev.peanuts.build.PnkStore.setRemoveListener(dev.peanuts.app.TouchPage::dropKitControls);   // drop kit controller layouts when a kit is removed
+        dev.peanuts.NoMediaGuard.protectApp(this);   // .nomedia in the app's folders, so the media scanner keeps them out of the gallery (NoMediaGuard)
         dev.peanuts.ui.SystemBars.install(this);   // landscape: the launcher's pages without Android's status and navigation bars, as a game
         dev.peanuts.ui.ShareLinks.refresh(this);   // cloud drive share links: bundled quark.json / cached share-links.json, then updated in the background
     }

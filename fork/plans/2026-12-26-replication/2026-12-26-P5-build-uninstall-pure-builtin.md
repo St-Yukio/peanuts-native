@@ -1,7 +1,7 @@
 # P5 更新计划：构建 / 卸载 / 纯净版 / 内置资产（模块 F、G、H、J）
 
 > 本文是 P5 批次的**详细执行计划**，术语与总体进度以 [`2026-12-26-PLAN.md`](2026-12-26-PLAN.md) 为准，改版功能依据见 [`../../analysis/c450-changelog.txt`](../../analysis/c450-changelog.txt)、[`2026-12-26-INVENTORY.md`](2026-12-26-INVENTORY.md) 与 [`../../analysis/c450-delta.md`](../../analysis/c450-delta.md)。
-> 当前状态：**进行中**：P5-1 已完成（`mod/p5-uninstall`，ADR 0033）；P5-2 已完成（`mod/p5-regional`，ADR 0034）；P5-2 后续内置封面包已完成（`mod/p5-covers`，ADR 0035）；P5-3 已完成（`mod/p5-build`，ADR 0037）；P5-4~P5-5 待做（P4 模块 B/I 已完成于 `mod/p4-b-i`，见 [`../../adr/0032-p4-b-i-online-cheats-mods-share.md`](../../adr/0032-p4-b-i-online-cheats-mods-share.md)）。
+> 当前状态：**进行中**：P5-1 已完成（`mod/p5-uninstall`，ADR 0033）；P5-2 已完成（`mod/p5-regional`，ADR 0034）；P5-2 后续内置封面包已完成（`mod/p5-covers`，ADR 0035）；P5-3 已完成（`mod/p5-build`，ADR 0037）；P5-4 进行中（只做 `NoMediaGuard`，`mod/p5-nomedia`，ADR 0039；`PureMode`/纯净版已移入暂缓）；P5-5 待做。P4 模块 B/I 已完成于 `mod/p4-b-i`（ADR 0032），其中 `CheatGuard`/`Pchtxt` 已移入暂缓。
 > 说明：**只把涉及双屏伴侣/伴侣套件的分支拆出暂缓（可能不做）**，见 [`2026-12-26-DEFERRED-companion-kits.md`](2026-12-26-DEFERRED-companion-kits.md)；共享文件（`KitAsk`/`KitShelf`/`KitVersions`/`GameSheet`/`NoMediaGuard` 等）的非伴侣部分仍在活跃的 P5-1~P5-5 照常移植，不整文件跳过。
 
 ## 1. 范围与总目标
@@ -71,17 +71,19 @@
 - **依赖**：`assets/kits/own-versions.tsv` 来自 c450 包；构建必须用 native 包 + 真机验证；与 P4-1 已接入的 `CheatsBridge`/`GameSheet` 文案无冲突（注意 `正在完成图形设置` 官方已有同名字符串用于 ShaderCapture，需区分新步骤逻辑）。
 - **验收**：native 包真机实测：普通游戏构建、两遍构建游戏（如《以撒的结合》类需要本机生成着色器）、套件保护确认流程；相关 JVM/Python 构建测试（`test_builds_page`、`test_kits`、`test_first_import` 等）。
 
-### P5-4 无媒体防护 + 纯净版（H `NoMedia` / `NoMediaGuard` / `PureMode`）
-**目标**：隐私/整洁（防媒体扫描）与纯净版构建模式。
+### P5-4 无媒体防护（H `NoMedia` / `NoMediaGuard`）
+**状态**：进行中（2026-12-27，分支 `mod/p5-nomedia`，ADR 0039）。`PureMode`/纯净版已移入暂缓，见 [`2026-12-26-DEFERRED-companion-kits.md`](2026-12-26-DEFERRED-companion-kits.md) §5。
 
-- **新增类**：`PureMode`（11，开关）、`NoMedia`（141）、`NoMediaGuard`（211）。
-- **主要改动文件**：`Library`、`MainActivity`、`BuildService`、`NxApp`、`GameActivity`、`Folders`、`SettingsPage`/`LibrarySettings`、`GamePage`/`GameSheet`、在线/同步/HD 震动入口相关类。
+**目标**：防止 Android 媒体扫描器把应用存档/工作目录/构建产物/截图等收进相册与媒体库。
+
+- **新增/改动类**：`NoMediaGuard`（211，c450 版）；`NoMedia` 工具已在 P5-1 提前移植；`companion/Games` 按 c450 将 `Games`/`Entry`/`load`/`companionRoot` 改为 `public` 供读取游戏列表。
+- **主要改动文件**：`NxApp`（每进程 `protectApp`）、`SaveGuard`/`SaveUi`（共享存档容器 `hideSaveContainer`）、`BuildService`（直接导入与 Prepare 后的目录 `hide`）。经核对 c450 没有在 `Library`/`MainActivity`/`GameActivity`/`Folders`/`SettingsPage` 等直接调用 `NoMediaGuard`。
 - **功能点**：
-  - `NoMedia`/`NoMediaGuard`：识别无媒体目录、防止 Android 媒体扫描器把应用存档/工作目录/游戏产物/截图等收入相册/媒体库（放置 `.nomedia`/拦截媒体扫描）。其中 `NoMediaGuard` 对 `dev.peanuts.companion.Games` / `companionRoot()` 的**伴侣目录隐藏分支**属于伴侣相关，暂缓并按 DEFERRED 文档保留现状；其余媒体防护照常做。
-  - `PureMode`：纯净版开关。纯净版保留界面与游戏名汉化、游戏构建、本地 Mod/金手指导入、单游戏存档备份恢复、网盘链接、固件与驱动；去掉双版本同步、网盘同步、在线 Mod/金手指目录、HD 震动模块、卸载清理助手等联网/扩展功能。
-  - **与 E 的耦合点（必须同步处理）**：`app/PadChannel` 与 `app/PadHaptics` 中 6 处 `PureMode.on()` 分支——纯净版下 `nodeFor()` 返回 null、`prepareAsync`/`maybeRetry` 跳过、不安装 `peanuts_pad_rumble` 模块、`PadHaptics` 不走 HD 通道回退普通震动；同时决定 `assets/pad/peanuts_pad_rumble-v3.1.zip` 是否随纯净版打进包。
-  - 变体/签名：纯净版有普通/共存/安兔兔包名版三种构建变体，签名与变体校验按变体分别处理（本 fork 可按自有包名/构建参数实现，不照搬签名）。
-- **依赖**：`PureMode` 的开关方式需先定（BuildConfig 字段或构建属性，避免散落硬编码）；`NoMediaGuard` 可独立先做。
+  - `NoMediaGuard.hide` / `hideSaveContainer`：在目录放 `.nomedia` 并通知 `MediaScannerConnection` 重扫（`NoMedia.hide` 已有）；
+  - `NoMediaGuard.protectApp`：后台线程保护应用外部 files/cache 目录；主进程额外 `sweepKnown`：构建文件夹下游戏目录、各游戏 home 的 `mods`/`save-backups`/`<ID>-work`/`peanuts`、`PeanutsPrefs.gameDirs` 下的 `save-backups`/`mods`/`direct`/`-work`、launcher prefs 的 `folder_save_*`（公共存档容器）与 `folder_pack_*`（`peanuts` 目录）、游戏列表各游戏的 save-backups/mods/-work；
+  - **暂缓的伴侣分支**：不隐藏 `Games.Entry.companionRoot()` 的伴侣目录，`companion/Installer` 安装伴侣包时的 `hide` 不接；
+  - `PureMode`、三种纯净版变体/签名、`PadChannel`/`PadHaptics` 的 `PureMode.on()` 分支、`peanuts_pad_rumble` 打包决策全部移入暂缓（DEFERRED §5）。
+- **依赖**：无；`NoMedia` 工具 P5-1 已具备。
 - **验收**：`NoMediaGuard` 实机检查媒体库不出现应用目录文件；纯净版构建关闭在线/同步/HD 震动入口；`scan_literals`、相关测试。
 
 ### P5-5 内置资产（G `BuiltinAssets` / `NupCache`）
@@ -121,7 +123,7 @@
 | 1 | P5-1 卸载 + `Originals` | `mod/p5-uninstall` | 中 | 无 |
 | 2 | P5-2 区域版 + 列表合并 | `mod/p5-regional` | 中高 | 可与 P5-1 并行，`Originals` 无强依赖 |
 | 3 | P5-3 构建/套件/第二遍进度 | `mod/p5-build` | 中 | 需要 native 包实机；依赖 P4/现有 Kits |
-| 4 | P5-4 `NoMediaGuard` + `PureMode` | `mod/p5-pure` | 中 | 与 E 的 `PadChannel`/`PadHaptics` 同步改 |
+| 4 | P5-4 `NoMediaGuard`（`PureMode` 已移入暂缓） | `mod/p5-nomedia` | 低中 | 无（`NoMedia` 工具 P5-1 已有） |
 | 5 | P5-5 内置资产（按策略） | `mod/p5-builtin` | 低中 | 先定密钥/固件/驱动来源策略 |
 
 每个子批单独开 ADR（编号从 0033 起），提交带 `Fork-ADR:` trailer，更新 `fork/plans/2026-12-26-replication/2026-12-26-PLAN.md` §3、`fork/upstream-map.tsv`、本文件状态列（或在本文件末尾追加「执行记录」）。
@@ -145,7 +147,7 @@ adb install -r app/build/outputs/apk/debug/nxnative-debug.apk
 ## 6. 待确认的决策
 
 1. **内置资产策略**：P5-5 选方案 A（不内置，只管理用户自备）/ B（本地打包用用户自备文件）/ C（只内置开源资源）。
-2. **纯净版是否要做**：若不做，可把 `PureMode` 简化为不启用，仅保留 `NoMediaGuard` 与 `PadChannel/PadHaptics` 的可选开关；若要做，确定变体方式（BuildConfig/构建属性/独立 flavor）。
+2. **纯净版是否要做**：已移入暂缓（P5-4 只做 `NoMediaGuard`）；`PureMode` 开关、纯净版变体与 `PadChannel`/`PadHaptics` 耦合见 DEFERRED 文档 §5。
 3. **区域版数据范围**：是否只做 c450 提及的亚洲版/火影合并等，还是完整导入改版 `peanuts_games.json` 与 `assets/profiles/` 差异。
 > 原「伴侣内置资产是否随包分发」决策已随伴侣套件功能移入 [`2026-12-26-DEFERRED-companion-kits.md`](2026-12-26-DEFERRED-companion-kits.md)。
 
@@ -158,3 +160,4 @@ adb install -r app/build/outputs/apk/debug/nxnative-debug.apk
 - 2026-12-27：P5-2 补充修复：`GameSearch` 移植 c450 中文名搜索（`Why.ZH`、`Game.zh/zhCompact`、`fold` 保留 CJK/中英边界分词、`zh()` 和/与分隔、`hasHan` 中文分支），`GameCatalog.all` 传 `GameNames.catalog` 中文名，`AboutPage` 命中提示「由中文名找到」；修复搜索「三」不出现三国志14；`tests/test_game_search` 通过，native 包重打安装成功。
 - 2026-12-27：**P5-2 后续：内置封面包 + 别名封面回落 + 游戏介绍完成**（分支 `mod/p5-covers`，ADR 0035）：导入 c450 `assets/covers/`（200 webp + `info.json`，约 4.5 MB）；`GamePictures.builtin`（`{titleId, Aliases.source(titleId)}`）；`LibraryScanner.icon` 无图标时回落内置封面（titleId/baseOf/alias 候选取 PNG）；`GameCatalogPage` 未安装/无图标封面与 `writeUp`「游戏介绍/玩法特色」；`GamePage` 回落；`AboutPage` 缩略图采样/缓存/重试与别名回落；`tests/test_p5_covers.py` 4 项通过；native 包构建成功，后续真机验证由用户手动执行（路径在交付说明）。5 款 c450 无封面条目保持首字母。
 - 2026-12-27：**P5-3 构建套件保护 / 第二遍进度 / 构建进度修复完成**（分支 `mod/p5-build`，ADR 0037）：套件保护（`assets/kits/own-versions.tsv` 206 行、`Kits.ownVersions/readOwnVersions/parseOwnVersions/ownChange`、`KitAsk.keepOwn`、`KitVersions` 切换确认、`KitsPage.updateAll` 跳过并提示、`GamePage` 官方覆盖提示、蝙蝠侠 `game.tsv` `baseline 3` + 套件说明 `1.0.2`）；第二遍「正在完成图形设置」（`BuildHistory.CAPTURE=4` 与旧记录迁移、`BuildPipeline.captureStage/rewind`、`BuildService` 捕获步骤、`BuildSteps` 名称/显示条件）；构建进度修复（`BuildTime` 同游戏优先与 `CAPTURE` 估算、`BuildPercent` 计数速度/计数归零不回退/按计数百分比/扣除等待时间）；模块 F 新类 `ReadinessGate`（`GameActivity`/`StartCover.holdMotion`）、`KeyWrap`（纯布局类，Rail 按键条基线无此改造未接线）、`BuildPort`；`tests/test_p5_build.py` 11 项与 JVM 构建用例通过，编译/扫描 0/0。既有 P5-2/P1 遗留失败见 ADR 0037「验证」。
+- 2026-12-27：**P5-4 无媒体防护（仅 `NoMediaGuard`）实现完成**（分支 `mod/p5-nomedia`，ADR 0039）：新增 `NoMediaGuard`（`hide`/`hideSaveContainer`/`protectApp` 主进程扫描构建目录/游戏 home/launcher 存档容器/游戏目录/直接读取目录）；`companion/Games` 公开；接入 `NxApp`（每进程 `protectApp`）、`SaveGuard`/`SaveUi`（共享存档容器 3 处）、`BuildService`（直接导入与 Prepare 后 4 处 `hide`）；跳过 `companionRoot()` 与 `companion/Installer` 伴侣分支；`PureMode`/纯净版（DEFERRED §5）与 `CheatGuard`/`Pchtxt`（DEFERRED §6）移入暂缓；`tests/test_nomedia_guard.py` 与 `test_uninstall` 通过，扫描 0/0、编译成功；真机待用户手动验证。

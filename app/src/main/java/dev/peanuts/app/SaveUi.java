@@ -1,5 +1,7 @@
 package dev.peanuts.app;
 
+import dev.peanuts.NoMediaGuard;
+
 import android.app.AlertDialog;
 import android.content.ContentResolver;
 import android.content.Context;
@@ -129,6 +131,7 @@ final class SaveUi {
         run(a, g, "正在备份 " + UserSaves.saveOf(a, g, "save") + "…", () -> UserSaves.locked(a, g, save, () -> SaveStore.backup(save, to, stamp())), (r, err) -> {   // whose; the game's lock for another user's
             if (err != null) { Ui.explain(a, "备份未完成", "无法备份存档。过程中只读取了存档，未做任何改动。", err + "\n存档：" + save).setPositiveButton("确定", null).show(); return; }
             SaveStore.Backup b = (SaveStore.Backup) r;
+            NoMediaGuard.hideSaveContainer(a, to);
             Ui.explain(a, "存档已备份", b.files + " 个文件，" + SaveStore.size(b.bytes) + (b.device ? "，含主机共用存档" : "") + "，已逐文件校验。 "
                     + "本应用不会删除任何备份。", b.dir.getPath()).setPositiveButton("确定", null).show();
         });
@@ -166,6 +169,7 @@ final class SaveUi {
                             return;
                         }
                         SaveStore.Backup b = (SaveStore.Backup) r;
+                        NoMediaGuard.hideSaveContainer(a, to);
                         Ui.explain(a, "存档数据已删除", g.name + " 将从头开始" + whom + "。旧存档（" + b.files + " 个文件，" + SaveStore.size(b.bytes)
                                 + "）已保存在「恢复存档」中。", b.dir.getPath()).setPositiveButton("确定", null).show();
                     });
