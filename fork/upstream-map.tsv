@@ -535,3 +535,19 @@ app/src/main/java/dev/peanuts/ui/BuildPort.java	0037	new-class	low	0	new (c443)
 games/0100E870163CA000/game.tsv	0037	game	low	0	P5-3 baseline 3
 kits/games/0100E870163CA000.tsv	0037	kits	low	0	P5-3 kit notes 1.0.2
 tests/test_p5_build.py	0037	tests	low	0	P5-3 tests
+games/0100CD4012DCA000/	0038	game	low	0	P5-2 full c450 profile
+games/0100FC60185AE000/	0038	game	low	0	P5-2 full c450 profile
+kits/tables/0100CD4012DCA000.tsv	0038	tables	low	0	P5-2 tables manifest
+kits/tables/0100FC60185AE000.tsv	0038	tables	low	0	P5-2 tables manifest
+kits/games/	0037,0038	kits	low	0	P5-2/3 kit notes (9 new + Witcher 1.0.3)
+packer/docs_patches.py	0038	docs	low	0	0100FC60185AE000 ledger
+scripts/check_game_ids.py	0038	guard	low	0	GameNames.java data exemption
+app/src/main/java/dev/peanuts/pack/ImportGuard.java	0038	new-class	low	0	P5-1 hook without upstream name
+app/src/main/java/dev/peanuts/app/GamePagePort.java	0033,0038	launch	low	0	ImportGuard
+app/src/main/java/dev/peanuts/build/PnkFeedClient.java	0038	feed	low	0	localized size-limit message
+tests/test_first_import.py	0038	tests	low	0	RegionalResolver + Context stub
+tests/test_build_queue.py	0038	tests	low	0	P1 sync
+tests/test_builds_page.py	0038	tests	low	0	P1 sync
+tests/test_pnk_feed_client.py	0038	tests	low	0	P1 sync
+tests/test_pnk_ui.py	0038	tests	low	0	P1/P5-3 sync
+tests/test_mod_kits.py	0038	tests	low	0	P1 sync

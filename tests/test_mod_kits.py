@@ -307,7 +307,7 @@ class Wiring(unittest.TestCase):
         self.assertLess(body.index('ReuseCheck.gameRunning(app)'), body.index('change.run('), 'never while a game runs')
         for call in ('ModKits.apply(', 'PortInstall.convert('):
             self.assertIn('() -> dev.peanuts.build.ReuseCheck.gameRunning(app)', s[s.index(call):][:200], 'and asked again before the mod itself changes')
-        self.assertIn('The mod stays as it was.', body)
+        self.assertIn('Mod 保持原样。', body)
         ui = read(JAVA / 'ui/ModKitUi.java')
         self.assertEqual(ui.count('change.accept('), 2, 'Update and Go back, nothing else changes a mod')
         self.assertNotRegex(s[s.index('private void checkKits()'):s.index('private void changeKit(')], r'changeKit|ModKits\.apply', 'a check never applies')

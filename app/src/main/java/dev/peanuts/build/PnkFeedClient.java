@@ -1127,7 +1127,7 @@ public final class PnkFeedClient {
             if (progress != null && progress.stopped()) throw new IOException("Cancelled.");
             total += n;
             if (total > maxBytes) {
-                throw new IOException("Response exceeds size limit.");
+                throw new IOException("响应超过了大小上限。");
             }
             out.write(buf, 0, n);
             if (progress != null) progress.at(total, contentLen);

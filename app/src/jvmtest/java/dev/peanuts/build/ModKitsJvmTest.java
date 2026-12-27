@@ -114,10 +114,10 @@ public final class ModKitsJvmTest {
         check(ModKits.recipe(z, k).version.equals("1.1.0"), "a kit");
         check(wrong(zip("kit.tsv", tsv("1.1.0", 1, RECIPE), ENTRY, RECIPE, Kits.KIT_GAMES + ID + "/patches.py", "print(1)"), k).contains("patches.py"), "code in a kit");
         check(wrong(zip("kit.tsv", tsv("1.1.0", 1, RECIPE), ENTRY, RECIPE, "../x.tsv", "x"), k).contains("../x.tsv"), "a file outside its folder");
-        check(wrong(zip("kit.tsv", tsv("1.1.0", 1, RECIPE)), k).contains("not a mod kit"), "no recipe");
-        check(wrong(zip("kit.tsv", tsv("1.1.0", 1, RECIPE), ENTRY, RECIPE + "drop\tx\n"), k).contains("kit.tsv is not of"), "a changed recipe");
-        check(wrong(kit("1.2.0", 1, RECIPE), k).contains("kit.tsv is not of") && wrong(kit("1.1.0", 2, RECIPE), k).contains("kit.tsv is not of"), "another version, another level");
-        check(wrong("not a zip".getBytes(StandardCharsets.UTF_8), k).contains("not a mod kit"), "no zip");
+        check(wrong(zip("kit.tsv", tsv("1.1.0", 1, RECIPE)), k).contains("不是 Mod 套件"), "no recipe");
+        check(wrong(zip("kit.tsv", tsv("1.1.0", 1, RECIPE), ENTRY, RECIPE + "drop\tx\n"), k).contains("它的 kit.tsv 与"), "a changed recipe");
+        check(wrong(kit("1.2.0", 1, RECIPE), k).contains("它的 kit.tsv 与") && wrong(kit("1.1.0", 2, RECIPE), k).contains("它的 kit.tsv 与"), "another version, another level");
+        check(wrong("not a zip".getBytes(StandardCharsets.UTF_8), k).contains("不是 Mod 套件"), "no zip");
         for (String row : new String[] {"move\tromfs/a\texefs/main", "move\tromfs/a\tromfs/skyline/plugins/x.nro", "gamefile\tCourse/x\tromfs/../../x"}) {
             byte[] evil = kit("1.1.0", 1, RECIPE + row + "\n");
             check(wrong(evil, of("1.1.0", 1, evil)).contains("never code") || row.contains(".."), "a recipe that writes " + row);
@@ -135,7 +135,7 @@ public final class ModKitsJvmTest {
         cut[cut.length / 2] ^= 1;
         Files.write(new File(cache, k.sha256 + ".zip").toPath(), cut);
         check(!ModKits.here(c, k) && ModKits.here(c, ID, PORT, log).version.equals(first), "a damaged kit in the cache");
-        try { ModKits.take(c, k, cut); throw new AssertionError("taken"); } catch (IOException e) { check(e.getMessage().contains("checksum"), "a changed download: " + e.getMessage()); }
+        try { ModKits.take(c, k, cut); throw new AssertionError("taken"); } catch (IOException e) { check(e.getMessage().contains("校验和"), "a changed download: " + e.getMessage()); }
         ModKits.take(c, k, z);
         check(ModKits.here(c, k) && ModKits.here(c, ID, PORT, log).version.equals("1.1.0") && ModKits.port(c, base).version.equals(first), "the new one, and the old one to go back to");
         check(ModKits.notes(c, ID, PORT).get(0).text.equals("Better."), "the newest version's notes first");
@@ -147,7 +147,7 @@ public final class ModKitsJvmTest {
         check(two != null && !two.runs() && ModKits.newest(c, ID, PORT, false).version.equals("1.1.0") && ModKits.needsApp(c, ID, PORT).version.equals("2.0.0"), "a level too high");
         Files.write(new File(cache, two.sha256 + ".zip").toPath(), z2);
         check(ModKits.here(c, ID, PORT, log).version.equals("1.1.0"), "also when its kit is here");
-        try { ModKits.port(c, two); throw new AssertionError("run"); } catch (IOException e) { check(e.getMessage().contains("newer app"), "never run"); }
+        try { ModKits.port(c, two); throw new AssertionError("run"); } catch (IOException e) { check(e.getMessage().contains("需要更新版本的应用"), "never run"); }
 
         // a list of the releases that is damaged counts for nothing: the APK's
         Files.write(new File(Kits.dir(c), "modkits.tsv").toPath(), (good + "junk\n").getBytes(StandardCharsets.UTF_8));
@@ -179,13 +179,13 @@ public final class ModKitsJvmTest {
         Kits.ahead(c, java.util.Collections.singletonList(ID), log);
         check(LOG.isEmpty() && !Kits.allow(c, false), "and none ahead: " + LOG);
         check(!Kits.allowed(c) && !ModKits.refresh(c, log) && LOG.get(0).contains("not allowed"), "nothing before the yes: " + LOG);
-        try { ModKits.download(c, k); throw new AssertionError("downloaded"); } catch (IOException e) { check(e.getMessage().contains("not allowed"), "no download either"); }
+        try { ModKits.download(c, k); throw new AssertionError("downloaded"); } catch (IOException e) { check(e.getMessage().contains("没有允许下载套件"), "no download either"); }
         Files.write(new File(Kits.dir(c), "modkits.tsv").toPath(), good.getBytes(StandardCharsets.UTF_8));
         new File(cache, k.sha256 + ".zip").delete();
         check(ModKits.importBytes(c, cut) == null && !ModKits.here(c, k), "a kit file no list names");
         check(ModKits.importBytes(c, z).version.equals("1.1.0") && ModKits.here(c, k), "a kit file a list names");
         Files.write(new File(Kits.dir(c), "modkits.tsv").toPath(), (good + row("2.0.0", ModPort.LEVEL + 1, z2)).getBytes(StandardCharsets.UTF_8));
-        try { ModKits.importBytes(c, z2); throw new AssertionError("taken"); } catch (IOException e) { check(e.getMessage().equals("Version 2.0.0 of this mod kit needs a newer Peanuts Native."), "too new by hand: " + e.getMessage()); }
+        try { ModKits.importBytes(c, z2); throw new AssertionError("taken"); } catch (IOException e) { check(e.getMessage().equals("这个 Mod 套件的版本 2.0.0 需要更新版本的 Peanuts Native。"), "too new by hand: " + e.getMessage()); }
 
         // an update of the app brings the newest kit only: the one a mod was installed with stays, to go back to
         File baked = new File(assets, "kits/mods/" + base.file);

@@ -18,7 +18,7 @@ import java.util.List;
  * <li>a run the process did not live through: back to the front, and stopped after MAX_TRIES starts while the rest goes on;</li>
  * <li>a failed or stopped item does not stop the queue; the batch's summary names it;</li>
  * <li>removing, Cancel all, the same game asked twice, a game that runs asked again;</li>
- * <li>the batch's places ("2 of 5") and a new batch once the queue ran empty;</li>
+ * <li>the batch's places ("2 / 共 5") and a new batch once the queue ran empty;</li>
  * <li>a damaged file: what reads is kept, nothing throws;</li>
  * <li>Build all of 50 games: one write of the file, the same queue as 50 adds one by one, and the same file after a restart;</li>
  * <li>Builds › Up next (the Builds page): Move up, Move down and Build next change the order and the places, never the running game, and keep
@@ -194,7 +194,7 @@ public final class BuildQueueJvmTest {
         same(BuildListener.OTHER, s.code, "its code");
         check(s.message.contains("意外退出了 " + BuildQueue.MAX_TRIES + " 次"), "it says why: " + s.message);
         same(b.id, last.next().id, "the queue goes on with the next");
-        same("1 of 2", last.placeText(s), "it keeps its place in the batch");
+        same("1 / 共 2", last.placeText(s), "it keeps its place in the batch");
         check(!new BuildQueue(f).get(b.id).cut, "the mark is not in the file: a queue read again marks only what still ran");   // #348
     }
 
@@ -261,7 +261,7 @@ public final class BuildQueueJvmTest {
         check(q.remove(b.id), "a waiting one is");
         same(Arrays.asList(C), ids(q.waiting()), "removed");
         check(new BuildQueue(f).get(b.id) == null, "removed for good");
-        same("2 of 2", q.placeText(c), "the places close up");
+        same("2 / 共 2", q.placeText(c), "the places close up");
         check(!q.remove(999), "an unknown id");
         q.requeue(a.id);
         same(Arrays.asList(A, C), ids(q.waiting()), "requeued: first again");
@@ -301,19 +301,19 @@ public final class BuildQueueJvmTest {
         check(q.of(c.request.titleId.toLowerCase()) != null, "title IDs compare without case");
     }
 
-    /** "2 of 5", a batch of one, and a new batch once the queue ran empty */
+    /** "2 / 共 5", a batch of one, and a new batch once the queue ran empty */
     private static void batches(File root) throws IOException {
         File f = fresh(root, "batches");
         BuildQueue q = new BuildQueue(f);
         BuildQueue.Item a = q.add(req(A, "Mario Kart", root), false, now++);
         same("", q.placeText(a), "a batch of one has no place to say");
         BuildQueue.Item b = q.add(req(B, "Animal Crossing", root), false, now++);
-        same("1 of 2", q.placeText(a), "two: the first");
-        same("2 of 2", q.placeText(b), "two: the second");
+        same("1 / 共 2", q.placeText(a), "two: the first");
+        same("2 / 共 2", q.placeText(b), "two: the second");
         q.start(a.id, now++);
         q.finish(a.id, true, "", "ok", now++);
         BuildQueue.Item c = q.add(req(C, "Kirby", root), false, now++);
-        same("3 of 3", q.placeText(c), "added while the batch runs: it joins it");
+        same("3 / 共 3", q.placeText(c), "added while the batch runs: it joins it");
         q.start(b.id, now++);
         q.finish(b.id, false, BuildListener.TOOL_STOPPED, "Rewriting the game's code stopped.", now++);
         q.start(c.id, now++);
@@ -385,7 +385,7 @@ public final class BuildQueueJvmTest {
             same(anyway.get(k), got.get(k).buildAnyway, "Build anyway kept with its request");
             same(one.placeText(one.get(got.get(k).id)), all.placeText(got.get(k)), "the same places");
         }
-        same("2 of 51", all.placeText(got.get(0)), "the first of them goes second");
+        same("2 / 共 51", all.placeText(got.get(0)), "the first of them goes second");
         same(new String(Files.readAllBytes(f1.toPath()), StandardCharsets.UTF_8), new String(Files.readAllBytes(f2.toPath()), StandardCharsets.UTF_8), "the same file");
         // a killed app goes on with all of them, in order, the running one first again
         BuildQueue again = new BuildQueue(f2);
@@ -419,14 +419,14 @@ public final class BuildQueueJvmTest {
         check(!q.move(d.id, 1), "the last has nobody after it");
         check(q.move(d.id, -1), "Zelda moves up");
         same(Arrays.asList(B, D, C), ids(q.waiting()), "Zelda before Kirby");
-        same("3 of 4", q.placeText(q.get(d.id)), "its place follows");
-        same("4 of 4", q.placeText(q.get(c.id)), "and Kirby's");
+        same("3 / 共 4", q.placeText(q.get(d.id)), "its place follows");
+        same("4 / 共 4", q.placeText(q.get(c.id)), "and Kirby's");
         check(q.move(b.id, 1), "Animal Crossing moves down");
         same(Arrays.asList(D, B, C), ids(q.waiting()), "down one");
         check(q.first(c.id), "Build next");
         same(Arrays.asList(C, D, B), ids(q.waiting()), "Kirby builds next");
         same(c.id, q.next().id, "it is next");
-        same("2 of 4", q.placeText(q.get(c.id)), "right after the running game");
+        same("2 / 共 4", q.placeText(q.get(c.id)), "right after the running game");
         check(!q.first(c.id), "next already");
         same(a.id, q.running().id, "the running game stays");
         BuildQueue again = new BuildQueue(f);

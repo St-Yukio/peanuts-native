@@ -345,6 +345,8 @@ PATCH_LEDGER = [   # (title ID, the BINDING entry's 'what', entry {'class', 'why
     ('0100ECD018EBE000', 'frame step floor 2 → 1 vsync, and its frame step', {'class': 'enhance', 'why': '60 fps: the console runs it at 30'}),
     ('0100F2C0115B6000', '60 fps frame step and render scale', {'class': 'enhance', 'why': '60 fps and a render scale choice'}),
     ('0100FF500E34A000', 'party follow above 30 fps: arrive speed-cut cap', {'class': 'enhance', 'why': 'party members follow at 60 fps as they do at 30: the console runs it at 30'}),
+    ('0100FC60185AE000', 'Snowdrop three-pool allocator: 12 GB of ranges → 3 GB', {'class': 'compat', 'why': "the game's own page allocator reserves 12 GB of adjacent address ranges unchecked and writes to NULL when a reservation fails (games/0100FC60185AE000/patches.py, the opening quest's context push at main+0x2c534a8); an iPhone's guest block cannot hold it and the host's is smaller, so the cut fits the same pools in 3 GB with no core work to retire it"}),
+    ('0100FC60185AE000', 'unused 272-byte slot pool: 4,194,304 → 65,536 slots', {'class': 'compat', 'why': "the game's startup builds a 4,194,304-slot pool that no code in this build allocates from; with it the regions reach the end of the host's 4.375 GB alias region and the first context push writes to NULL + 0x78 (the same opening quest failure); 65,536 slots keep the pool in 17 MB"}),
 ]
 
 

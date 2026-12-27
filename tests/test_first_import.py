@@ -24,7 +24,7 @@ UP = APP / 'main/java/dev/peanuts/app'
 OND = APP / 'ondevice/java/dev/peanuts/app'
 OWN = APP / 'main/java/dev/peanuts'
 SRC = [OWN / 'pack' / n for n in ('FirstImport.java', 'PackImport.java', 'Upstream.java')]
-REAL = [UP / f'{n}.java' for n in ('PackZip', 'Pack', 'DumpLayout', 'BuildCheck', 'RomfsCheck', 'Nup', 'Nsp', 'Zstd', 'Profile', 'ShaderLibs', 'SaveStore', 'PackFind', 'Streams')]   # Streams: Android 12 (PackZip reads through it)
+REAL = [UP / f'{n}.java' for n in ('PackZip', 'Pack', 'DumpLayout', 'BuildCheck', 'RomfsCheck', 'Nup', 'Nsp', 'Zstd', 'Profile', 'ShaderLibs', 'SaveStore', 'PackFind', 'Streams')] + [OWN / 'build/RegionalResolver.java']   # Streams: Android 12 (PackZip reads through it); RegionalResolver: DumpLayout's main build check (P5-2)
 TEST = APP / 'jvmtest/java/dev/peanuts/pack/FirstImportJvmTest.java'
 
 BUILD_CONFIG = '''package dev.peanuts.app;
@@ -36,7 +36,8 @@ public final class BuildConfig {
 
 # Stand-ins for upstream's classes that need Android: each method has the parameters of upstream's (checked by Reflection.test_names); their state is public
 STUBS = {
-    'android/content/Context.java': 'package android.content;\npublic abstract class Context {}\n',
+    'android/content/Context.java': 'package android.content;\npublic abstract class Context { public android.content.res.AssetManager getAssets() { return null; } }\n',
+    'android/content/res/AssetManager.java': 'package android.content.res;\npublic class AssetManager { public java.io.InputStream open(String name) throws java.io.IOException { throw new java.io.IOException(name); } }\n',
     'android/util/Log.java': '''package android.util;
 public final class Log {
     public static int i(String t, String m) { return 0; }

@@ -151,7 +151,7 @@ public final class PortInstallJvmTest {
         File run = install("run", "1.0.0");
         TreeMap<String, String> still = all(run);
         try { PortInstall.update(run, port("2.0.0"), files, () -> true); throw new AssertionError("changed under a game"); }
-        catch (IOException x) { check(x.getMessage().startsWith("A game was started") && all(run).equals(still) && !PortInstall.pending(run), "a game runs: " + x.getMessage()); }
+        catch (IOException x) { check(x.getMessage().startsWith("有游戏正在运行") && all(run).equals(still) && !PortInstall.pending(run), "a game runs: " + x.getMessage()); }
 
         // the shaders of files that were not installed before are to be looked for again (ModShaders); with the same files what was made stays
         File lib = new File(run, "shaders/v-9/dmsh_vk.lib");
@@ -182,7 +182,7 @@ public final class PortInstallJvmTest {
         check(PortInstall.receipt(raw).before.isEmpty(), "there is no way back to a mod whose code cannot run");
         PortInstall.update(raw, port("2.0.0"), files, null);
         check(seen(raw).equals(two), "and it updates");
-        try { PortInstall.convert(raw, ID, port("1.0.0"), files, null); throw new AssertionError("twice"); } catch (IOException x) { check(x.getMessage().startsWith("This mod is converted already"), x.getMessage()); }
+        try { PortInstall.convert(raw, ID, port("1.0.0"), files, null); throw new AssertionError("twice"); } catch (IOException x) { check(x.getMessage().startsWith("这个 Mod 已经转换过了。"), x.getMessage()); }
         for (int stop = 0; stop < 40; stop += 3) {   // stopped on the way after the decision: whole all the same
             File s = raw("rawstop" + stop);
             List<String[]> moves = new ArrayList<>();
@@ -296,16 +296,16 @@ public final class PortInstallJvmTest {
 
         // what cannot be updated says why and stays as it is
         File e = install("e", "1.0.0");
-        check(refused(e, port("2.0.0"), null).startsWith("Build the game first"), "no game files");
+        check(refused(e, port("2.0.0"), null).startsWith("请先构建游戏。"), "no game files");
         ModPort other = ModPort.parse("other.tsv", "name\tX\nmatch\tromfs/Course\n");
-        check(refused(e, other, files).startsWith("This mod was added before"), "another port's");
+        check(refused(e, other, files).startsWith("这个 Mod 是在转换功能可更新之前添加的。"), "another port's");
         ModPort release = ModPort.parse("pack.tsv", "name\tX\nmatch\tromfs/Course/Nine\n");
-        check(refused(e, release, files).startsWith("This version is for another release"), "another release of the mod");
-        check(refused(e, ModPort.parse("pack.tsv", "name\tX\nmatch\tromfs/Course\ndrop\t**\n"), files).startsWith("This version would leave nothing"), "a version that installs nothing");
+        check(refused(e, release, files).startsWith("这个版本对应的是该 Mod 的另一个发行版。"), "another release of the mod");
+        check(refused(e, ModPort.parse("pack.tsv", "name\tX\nmatch\tromfs/Course\ndrop\t**\n"), files).startsWith("换成这个版本后，这个 Mod 什么都不会剩下。"), "a version that installs nothing");
         new File(e, "romfs/Course/B/a.bin").delete();
-        check(refused(e, port("2.0.0"), files).startsWith("A file of the mod is missing"), "a file the player took away");
+        check(refused(e, port("2.0.0"), files).startsWith("该 Mod 缺少一个文件（"), "a file the player took away");
         ModStore.deleteQuietly(new File(e, ".port"));
-        check(PortInstall.receipt(e) == null && refused(e, port("2.0.0"), files).startsWith("This mod was added before"), "a mod from before mod kits");
+        check(PortInstall.receipt(e) == null && refused(e, port("2.0.0"), files).startsWith("这个 Mod 是在转换功能可更新之前添加的。"), "a mod from before mod kits");
 
         // a recipe never brings code along, whatever its rows say
         for (String bad : new String[] {"move\tromfs/a\texefs/main", "move\tromfs/a\tromfs/skyline/plugins/x", "move\tromfs/a\tromfs/x.nro", "gamefile\tx\t../x", "move\tromfs/a\tromfs/../../x", "gamefile\tx\tromfs\\..\\x",

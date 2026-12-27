@@ -128,7 +128,7 @@ class Wiring(unittest.TestCase):
             self.assertIn(words, page, words)
         self.assertIn('android.R.attr.progressBarStyleSmall', page, 'the step that runs turns (no hourglass)')
         self.assertIn('else if (s == n.stage) t.setText(n.stagePercent >= 0 ? n.stagePercent + " %" : "");', page, 'its own percent beside it')
-        self.assertIn('GamePagePort.showSettings(a, "Folders")', page, 'the build folder stays in Settings › Library: one place')
+        self.assertIn('GamePagePort.showSettings(a, "文件夹")', page, 'the build folder stays in Settings › Library: one place')
         self.assertIn('long wait = BuildQueue.startsIn(BuildPipeline.waitReason(), java.util.Calendar.getInstance());', page, "Up next's time counts the night's wait")
         self.assertIn('if (wait >= 0) head.addView(PUi.small(a, "预计全部完成于 "', page, 'no time while the queue waits for the charger')
 
@@ -179,7 +179,7 @@ class Wiring(unittest.TestCase):
         page = read(UI / 'BuildsPage.java')
         self.assertIn('"等待中：等接充电器"', page)
         self.assertIn('"等待中：等夜间时段"', page)
-        self.assertIn('GamePagePort.showSettings(a, "Builds")', page, 'the wait card opens where to turn it off')
+        self.assertIn('GamePagePort.showSettings(a, "构建")', page, 'the wait card opens where to turn it off')
 
 
 if __name__ == '__main__':

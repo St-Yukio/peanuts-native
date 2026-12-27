@@ -189,14 +189,14 @@ class Wiring(unittest.TestCase):
         self.assertIn('UI.postDelayed(show, BUILD_ALL_SHEET_MS);', ask)
         self.assertIn('static final long BUILD_ALL_SHEET_MS = 100;', lib, 'at once (only a check over within 100 ms shows none)')
         self.assertIn('bar.setProgress(done)', ask)
-        self.assertIn('String line = checkingText(n, total, t.name);', ask, 'the sheet names how far it is and the game it reads')
+        self.assertIn('String line = checkingText(n, total, t.shown());', ask, 'the sheet names how far it is and the game it reads')
         self.assertIn('"正在检查已构建游戏：" + (done + 1) + " / " + total', lib)
         # nothing that reads files before the sheet: asksFirst (settings, the update choice) and the packs run in the thread
         head = ask[:ask.index('new Thread(')]
         self.assertNotIn('asksFirst(', head, 'asksFirst runs off the main thread')
         self.assertNotIn('BuildPipeline.', head)
         body = ask[ask.index('new Thread('):]
-        self.assertIn('if (asksFirst(t)) asks.add(t.name);', body)
+        self.assertIn('if (asksFirst(t)) asks.add(t.shown());', body)
         # a pack known from Home's check or an earlier start (PackFits) is not read again; only the unknown ones are, and counted
         self.assertIn('Boolean f = packFits.get(t.packDir.getPath());', head)
         self.assertIn('if (f == null) f = BuildPipeline.fitsKnown(app, t.launch, t.titleId, t.packDir);', body)

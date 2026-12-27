@@ -292,7 +292,7 @@ public final class PnkFeedClientJvmTest {
                     PnkFeed.MAX_CACHED_FEED_BYTES,
                     null);
         } catch (IOException expected) {
-            overDeclared = expected.getMessage().contains("size limit");
+            overDeclared = expected.getMessage().contains("大小上限");
         }
         check(overDeclared, "declared oversized content length rejected");
         byte[] smallCapData = new byte[1025];
@@ -301,7 +301,7 @@ public final class PnkFeedClientJvmTest {
             PnkFeedClient.readBoundedStream(
                     new ByteArrayInputStream(smallCapData), -1L, 1024L, null);
         } catch (IOException expected) {
-            overStream = expected.getMessage().contains("size limit");
+            overStream = expected.getMessage().contains("大小上限");
         }
         check(overStream, "streaming body exceeding cap rejected");
 
@@ -411,17 +411,17 @@ public final class PnkFeedClientJvmTest {
                 && older.versions.get(2).stage("1.1") == null, "the stage of a kit version");
         // The same for one phone: its own GPU and driver, else its family, else another driver, else another GPU
         java.util.function.Function<String[], String> says = f -> tried.says("1.1", new KitRun.Phone(f[0], f[1], f[2])).words();
-        for (String[] w : new String[][] {{"Adreno 740", "adreno-7xx", "turnip", "Tested on your GPU"}, {"Adreno 730", "adreno-7xx", "turnip", "Tested on Adreno 7xx"},
-                {"Adreno 750", "adreno-7xx", "qualcomm", "Needs Turnip"}, {"Adreno 740", "adreno-7xx", "qualcomm", "Needs Turnip"},
-                {"Mali-G57", "mali", "arm", "Experimental with PanVK"}, {"Xclipse 940", "xclipse", "samsung", "Tested on Adreno 7xx"}, {"Adreno 740", "adreno-7xx", null, "Tested with Turnip"},
-                {null, null, null, "Tested on Adreno 7xx"}, {"NewGPU 2", "a later one", "a later one", "Played on NewGPU 1"}})
+        for (String[] w : new String[][] {{"Adreno 740", "adreno-7xx", "turnip", "已测试（与你的设备相同）"}, {"Adreno 730", "adreno-7xx", "turnip", "已测试，Adreno 7xx"},
+                {"Adreno 750", "adreno-7xx", "qualcomm", "需要 Turnip"}, {"Adreno 740", "adreno-7xx", "qualcomm", "需要 Turnip"},
+                {"Mali-G57", "mali", "arm", "实验性，PanVK"}, {"Xclipse 940", "xclipse", "samsung", "已测试，Adreno 7xx"}, {"Adreno 740", "adreno-7xx", null, "已测试，Turnip"},
+                {null, null, null, "已测试，Adreno 7xx"}, {"NewGPU 2", "a later one", "a later one", "玩过，NewGPU 1"}})
             check(w[3].equals(says.apply(w)), String.join(" ", w[3], "for", w[0], w[2], "is", says.apply(w)));
         check(tried.says("1.1", new KitRun.Phone("Adreno 750", "adreno-7xx", "qualcomm")).asks() && !tried.says("1.1", new KitRun.Phone("Xclipse 940", "xclipse", "samsung")).asks(), "only what is known of a phone like this one asks");
-        check("Does not run on your GPU".equals(KitRun.says(tried.runs.get("1.1").subList(1, 2), KitStage.VERIFIED, new KitRun.Phone("Adreno 750", "adreno-7xx", "qualcomm")).words()), "no other driver to name");
+        check("不能运行（与你的设备相同）".equals(KitRun.says(tried.runs.get("1.1").subList(1, 2), KitStage.VERIFIED, new KitRun.Phone("Adreno 750", "adreno-7xx", "qualcomm")).words()), "no other driver to name");
         check(!tried.says("1.1", new KitRun.Phone("Mali-G57", "mali", "arm")).asks(), "experimental with another driver, but tested elsewhere: it does not ask");
         KitRun.Says nowhere = KitRun.says(tried.runs.get("1.1").subList(1, 2), KitStage.BROKEN, new KitRun.Phone("Mali-G57", "mali", "panvk"));
-        check(nowhere.asks() && !nowhere.here() && "Does not run".equals(nowhere.words()), "every report says it does not run: it asks on any phone");
-        check("Untested".equals(tried.says("1.0", new KitRun.Phone("Adreno 740", "adreno-7xx", "turnip")).words()) && older.versions.get(2).says("1.1", null) == null, "no runs, and a feed that says nothing");
+        check(nowhere.asks() && !nowhere.here() && "不能运行".equals(nowhere.words()), "every report says it does not run: it asks on any phone");
+        check("未测试".equals(tried.says("1.0", new KitRun.Phone("Adreno 740", "adreno-7xx", "turnip")).words()) && older.versions.get(2).says("1.1", null) == null, "no runs, and a feed that says nothing");
         java.util.List<java.util.List<KitRun>> byFamily = KitRun.families(tried.runs.get("1.1"), new KitRun.Phone("Mali-G57", "mali", "panvk"));
         check(byFamily.size() == 3 && "Mali".equals(byFamily.get(0).get(0).family()) && byFamily.get(1).size() == 2 && byFamily.get(1).get(0).stage == KitStage.VERIFIED
                 && "Adreno 7xx".equals(KitRun.families(tried.runs.get("1.1"), null).get(0).get(0).family()) && "Adreno 7xx".equals(KitRun.families(tried.runs.get("1.1"), new KitRun.Phone("Xclipse 940", "xclipse", "samsung")).get(0).get(0).family()),
@@ -555,7 +555,7 @@ public final class PnkFeedClientJvmTest {
         };
         Prefs.failNextCommit = true;
         String commitErr = PnkTrust.applyRemote(ctx, del3, null, rootToml, del3Verifier);
-        check(commitErr != null && commitErr.contains("persist"), "commit failure reported");
+        check(commitErr != null && commitErr.contains("保存"), "commit failure reported");
         check("serial = 2\n".equals(Files.readString(delCache.toPath(), StandardCharsets.UTF_8)),
                 "del cache rolled back when prefs commit failed");
         check(PnkTrust.trustStatus(ctx).delegationsSerial == 2L, "prefs serial unchanged on commit failure");
@@ -566,7 +566,7 @@ public final class PnkFeedClientJvmTest {
         try {
             PnkFeedClient.fetchKitToStage(stageDir, betaEntry, null, (u, d, m, p) -> Files.writeString(d.toPath(), "x"));
         } catch (IOException expected) {
-            refusedNewApp = expected.getMessage().contains("newer app");
+            refusedNewApp = expected.getMessage().contains("需要更新版本的应用");
         }
         check(refusedNewApp, "fetchKitToStage must refuse NEEDS_NEWER_APP");
 
@@ -918,12 +918,12 @@ public final class PnkFeedClientJvmTest {
         PnkFeedClient.FeedSnapshot autoRefused = PnkFeedClient.syncFeed(ctx, null);
         check(!autoRefused.signatureVerified
                 && autoRefused.error != null
-                && autoRefused.error.contains("turned off"),
+                && autoRefused.error.contains("关闭"),
                 "syncFeed refuses when feedAllowed is false");
         PnkFeedClient.FeedSnapshot manualEntered = PnkFeedClient.syncFeedManual(ctx, null);
         check(!manualEntered.signatureVerified
                 && manualEntered.error != null
-                && manualEntered.error.contains("Invalid feed URL")
+                && manualEntered.error.contains("套件源地址无效")
                 && manualEntered.error.contains("HTTPS"),
                 "syncFeedManual bypasses auto-sync toggle and still enforces HTTPS");
         Prefs.open(ctx, "pnk_feed").edit().remove("feed_base_url").remove("last_error").commit();

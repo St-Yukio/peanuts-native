@@ -69,7 +69,8 @@ class SettingsAndFeedUi(unittest.TestCase):
         self.assertIn('if (file) return e != null && e.hasUpdate ? State.SIGNED', shelf)
         page = read_ui('KitsPage.java')
         update = page[page.index('private void updateAll() {'):]
-        self.assertIn('i.state == KitShelf.State.UPDATE)', update[:update.index('KitRow.start(')], 'Update all leaves a file\'s kit to its own question')
+        self.assertIn('Kits.ownChange(i.titleId) == null', update[:update.index('KitRow.start(')], 'Update all leaves an own-changed kit to its own question')
+        self.assertIn('i.companion || Kits.ownChange(i.titleId) == null', update)
 
     def test_two_pages_of_the_same_parts(self):
         page = read_ui('KitsPage.java')
@@ -194,7 +195,7 @@ class UpdateBadges(unittest.TestCase):
         page = read_ui('GamePage.java')
         self.assertIn('KitsUi.pnkHasLibraryNotice(entry)', page)
         self.assertIn('if ((f.sheet != null && f.sheet.unknown()) || !KitsUi.pnkCanDownload(entry))', page)
-        self.assertIn('? "Get kit"', page)
+        self.assertIn('? "获取套件"', page)
         self.assertIn('entry.impact == dev.peanuts.build.PnkFeedClient.UpdateImpact.FRESH_INSTALL', page)
 
     def test_sync_icon_button_first_start_prompt_and_ui_polishes(self):

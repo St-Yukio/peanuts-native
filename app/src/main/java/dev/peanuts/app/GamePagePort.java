@@ -4,7 +4,7 @@ import android.content.Context;
 import dev.peanuts.build.BuildPipeline;
 import dev.peanuts.build.BuildQueue;
 import dev.peanuts.build.ModBuildPipeline;
-import dev.peanuts.pack.PackImport;
+import dev.peanuts.pack.ImportGuard;
 import android.widget.LinearLayout;
 
 import java.io.File;
@@ -253,7 +253,7 @@ public final class GamePagePort {
         }
         if (BuildPipeline.queued(titleId) != null) return "此游戏在构建队列中：请先在构建页把它移出队列，再卸载。";
         if (ModBuildPipeline.running() != 0 && titleId != null && titleId.equalsIgnoreCase(ModBuildPipeline.runningTitle())) return "此游戏的 Mod 构建正在进行：请等待完成或先停止它。";
-        if (titleId != null && PackImport.busy(titleId)) return "正在导入这个游戏的游戏包：请等它完成后再卸载。";
+        if (titleId != null && ImportGuard.busy(titleId)) return "正在导入这个游戏的游戏包：请等它完成后再卸载。";
         return null;
     }
 

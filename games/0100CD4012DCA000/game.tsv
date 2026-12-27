@@ -1,23 +1,45 @@
-# Game profile of Sangokushi 14 with Power Up Kit (Asia), build 1.1.1 (v786432): reconstructed from the c450 runtime profile (minimal fields)
+# 三國志14 with 威力加強版 (ROMANCE OF THE THREE KINGDOMS XIV with Power-Up Kit, Asia / 港服中文)
+# 0100CD4012DCA000, update v786432 = 1.1.1, SDK 10.4.1 (KTGL / NVN)
+# The Asian release of the game the Western profile 0100ED7012DB2000 covers: the same engine, memory layout and
+# shader set, with Simplified and Traditional Chinese assets in the SC / TC folders instead of the EN ones.
+# The shader tables are the Korean profile's (01006C5012DCE000) for every RomFS shader (55,263 of 55,383, byte for
+# byte the same keys) and this build's own for the 120 in main; see README.md.
+# Title ID and version read from the update's own content record with the app's importer (nximport_cli probe):
+#   title 0100cd4012dca800  app 0100cd4012dca000  kind update  version 786432  name "三國志14 with 威力加強版"
+
 # ---- Identity ----
 title_id	0100CD4012DCA000
 program_id	0100CD4012DCA000
 
 # ---- App ----
 name	Sangokushi 14 with Power Up Kit (Asia)
-app_category	public.app-category.strategy-games
+ipa	0100cd4012dca000.ipa
+app_category	public.app-category.games
 
 # ---- Versions ----
-build	v786432	1.1.1	main=33e595cff4fcb98133aec71353632f03
+# the same modules as the Korean profile for subsdk0 and sdk (84e50460…, d9add76f…): main differs, as the build does
+build	v786432	1.1.1	main=33e595cff4fcb98133aec71353632f03	subsdk0=84e50460493a12f26100e5150fbff271	sdk=d9add76fc264863d85fbbd1d70076c76
 package	v786432
 shader_versions	v786432
 
 # ---- Files ----
+# every module main imports from
 modules	main subsdk0 sdk
+# the RomFS directory no other title has
 romfs_marker	0002/ScreenLayout.rdb.bin
 
 # ---- Memory ----
+# 4 GB layout, as the Korean profile and the Western one
 mem_reserve	0x100000000
 mem_alias	0x10000000
-sys_resource	0x0
+mem_stack	0x10000000
+app_pool	0xCD500000
+# the rewritten modules of this build take more than the default 64 MB (80 MB, as the Western profile on the same engine)
 mem_used	0x5000000
+# the NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon
+sys_resource	0x0
+
+# ---- Shader split ----
+# the same groups as the Korean profile, with this release's SC / TC folders in place of its KO one
+shader_groups	/0002/=0002 /DLC_PATCH/=dlcpatch /0003/=0003 /0010_SC/=0010sc /0004/=0004 /0000/=0000 /0003_SC/=0003sc /0003_TC/=0003tc /0001_SC/=0001sc /0001_TC/=0001tc /0010_TC/=0010tc
+shader_note	Sangokushi 14 with Power Up Kit (Asia) 1.1.1 shaders
