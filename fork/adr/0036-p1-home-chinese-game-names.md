@@ -35,7 +35,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - `scan_literals --working`：0 error / 0 warning。
 - `run_gradle_compile.sh`：BUILD SUCCESSFUL（52s）。
 - `tests.test_home_zh_names`、`tests.test_home_more`、`tests.test_home_filters`、`tests.test_library_walk`、`tests.test_library_settings_busy`、`tests.test_game_page`、`tests.test_p5_covers`、`tests.test_p5_regional`、`tests.test_game_search` 通过（JDK PATH 下 JVM 用例通过）。
-- 既有与本批无关的 `tests.test_home_views` 失败：`test_one_bar`（P1 已把 FAQ/Settings 文案汉化，测试仍断言英文）与 `test_jvm`（P1 已将游玩时长格式本地化为「小时/分钟」，JVM 测试仍断言 `h/min`）；`test_build_all_only_with_something_to_build` 已适配 `t.shown()`。
+- `tests.test_home_views` 适配：修复两个 P1 汉化遗留的既有失败——`test_one_bar` 改断言 `设置` 与 `更新`（P1 已汉化 Settings/Update），`test_jvm` 的 `HomeViewsJvmTest` 时长断言改为「3 小时 43 分钟 / 7 分钟 / 12 分钟」（`PlayLedger.text` 已中文化）；`test_build_all_only_with_something_to_build` 已适配 `t.shown()`。全部 `test_home_views` 测试通过。
 - 真机验证由用户手动执行（路径见交付说明）。
 
 ## 回滚
