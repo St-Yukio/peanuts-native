@@ -29,5 +29,8 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）；当前 `main` 已同步
 ## 回滚
 - `git revert` 本提交；需要恢复 upstream push URL 时执行 `git remote set-url --push upstream https://github.com/igawa6/peanuts-native.git`。
 
+## 同步记录
+- 2026-12-27：`main`（上游 `075173975` / v0.2.3-2）以 `--no-ff` 合入 `mod/p5-build`，无冲突；带入 6 个文件（`CONTRIBUTORS.md`/`release/contributors.tsv` 署名，`release/games.tsv`/`release/games.json`/`app/src/main/res/raw/peanuts_games.json`/`peanuts-docs/players/supported-games.md` 将《Donkey Kong Country: Tropical Freeze》`0100C1F0051B6000` 的 `companion` 标为 `yes`）；`scripts/games_catalog.py` 校验 205 游戏一致。`mod/p1-zh` 尚未合并。
+
 ## 相关提交
 - 本提交：`docs: upstream sync and branch policy (ADR 0031)`
