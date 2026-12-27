@@ -1234,7 +1234,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (r != 0) throw new IOException("宿主未能启动（" + r + (r == -1 ? "：此进程中已经尝试过启动" : "") + ")");
             // Rumble (Game settings, Settings) once the host has its environment and the log (Native.start): its DM_RUMBLE / DM_RUMBLE_GAIN are read then, and the
             // setup lines reach the game's log. Pads registered before get their vibrator now
-            if (Prefs.rumble(this, id)) { rumble = new Rumble(this); rumble.own(d -> usbPads == null ? null : usbPads.motor(d)); if (!rumble.start()) rumble = null; else for (int p : pads) rumble.route(p); }
+            if (Prefs.rumble(this, id)) { rumble = new Rumble(this, id); rumble.own(d -> usbPads == null ? null : usbPads.motor(d)); if (!rumble.start()) rumble = null; else for (int p : pads) rumble.route(p); }
             // Whether this game picks its own frame rate (the host's cap status: no rate it can hold), remembered for its Game settings, which then offer no cap.
             // Read once the game has run a while (the host finds the game's limiter after it starts); the in-game panel updates it too
             ui.postDelayed(this::noteOwnRate, 30000);
@@ -1342,7 +1342,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         Prefs.rumble(this, titleId(), on);
         if (!started) return;
         if (rumble == null && on) {
-            Rumble r = new Rumble(this);
+            Rumble r = new Rumble(this, titleId());
             if (r.start()) { rumble = r; for (int p : pads) r.route(p); }
         }
         if (rumble != null) { rumble.mute(!on); Native.note("rumble: " + (on ? "on" : "off") + " (the in-game panel)"); }

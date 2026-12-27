@@ -19,12 +19,19 @@ final class StepSlider {
 
     /** A dialog with the slider; with dflt non-null a "Default (...)" switch first (on: set.accept(null)). done after OK */
     static void dialog(Context c, String label, String suffix, String[] names, int index, String left, String right, String dflt, boolean own, Consumer<Integer> set, Runnable done) {
+        dialog(c, label, suffix, names, index, left, right, dflt, own, set, done, null);
+    }
+
+    /** As above, and each step the thumb picks goes to preview as well (a sample of what is being picked), before OK */
+    static void dialog(Context c, String label, String suffix, String[] names, int index, String left, String right, String dflt, boolean own, Consumer<Integer> set,
+                       Runnable done, IntConsumer preview) {
         dev.peanuts.ui.Sheet.Body box = new dev.peanuts.ui.Sheet.Body(c);
         int[] cur = {index};
         AlertDialog[] dlg = new AlertDialog[1];
         LinearLayout slider = dev.peanuts.ui.Sheet.slider(c, null, names, index, left, right, i -> {
             cur[0] = i;
             if (dlg[0] != null) dev.peanuts.ui.Sheet.title(dlg[0], title(label, names, i) + suffix);
+            if (preview != null) preview.accept(i);
         });
         CheckBox def = null;
         if (dflt != null) {

@@ -52,6 +52,11 @@ public final class Prefs {
     static void rumbleDefault(Context c, boolean on) { of(c).edit().putBoolean("rumble", on).commit(); }
     static boolean rumble(Context c, String titleId) { return of(c).getBoolean(gameKey("rumble", titleId), rumble(c)); }
     static void rumble(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("rumble", titleId), on).commit(); }
+    /** Rumble strength (Vibe, Rumble): this game's own share of the motor, 0..100 %, else Vibe.DEFAULT_PCT; kept per title ID */
+    static int rumblePct(Context c, String titleId) { return Math.max(0, Math.min(100, of(c).getInt(gameKey("rumble_pct", titleId), Vibe.DEFAULT_PCT))); }
+    static void rumblePct(Context c, String titleId, int pct) { of(c).edit().putInt(gameKey("rumble_pct", titleId), Math.max(0, Math.min(100, pct))).commit(); }
+    static boolean rumblePctOwn(Context c, String titleId) { return of(c).contains(gameKey("rumble_pct", titleId)); }
+    static void rumblePctClear(Context c, String titleId) { of(c).edit().remove(gameKey("rumble_pct", titleId)).commit(); }
     /** Use fast cores (Native.pinThreads): the main screen's default (off: not measured yet, and it may work against the ADPF hint session of vka_perf.c), then each game's own */
     static boolean pinThreads(Context c) { return of(c).getBoolean("pin_threads", false); }
     static void pinThreadsDefault(Context c, boolean on) { of(c).edit().putBoolean("pin_threads", on).commit(); }

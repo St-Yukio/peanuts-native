@@ -311,6 +311,7 @@ final class GameSettings {
 
         // ---- Controls ----
         controls.add(new Ui.Setting(a, "📳", "震动", null).toggle(a, Prefs.rumble(a, id), (b, on) -> Prefs.rumble(a, id, on)).says("用手柄震；没有手柄时用平板", "关闭震动"));
+        controls.add(new Ui.Setting(a, "🎚️", "震动强度", v -> rumblePct(a, g, again)).value(Prefs.rumblePct(a, id) + "%").note("游戏振动在手机或手柄上的强弱；不影响屏幕虚拟按键的触感").chevron(a));
         controls.add(new Ui.Setting(a, "🕹️", "按键映射", v -> PadMapUi.forGame(a, g, again)).value(PadMapUi.label(a, id)).chevron(a));
         controls.add(new Ui.Setting(a, "🎮", "屏幕控制器", v -> TouchPage.open(a, id, g.name)).value(TouchPage.gameLabel(a, id)).chevron(a));   // this game's own settings and layout
         java.util.Map<String, ?> touch = Prefs.open(a, "touch_controls").getAll();
@@ -964,6 +965,12 @@ final class GameSettings {
     private static void motionSens(MainActivity a, Game g, Runnable done) {   // the phone's gyro scale (Prefs.MOTION_PCT, DM_MOTION_SENS); read when the game starts
         StepSlider.dialog(a, "体感灵敏度", " · " + g.name, Prefs.MOTION_NAMES, Prefs.motionSens(a, g.titleId), "较慢", "较快",
                           Prefs.MOTION_NAMES[Prefs.MOTION_DEFAULT], Prefs.ownMotionSens(a, g.titleId), v -> Prefs.motionSens(a, g.titleId, v), done);
+    }
+    private static void rumblePct(MainActivity a, Game g, Runnable done) {   // this game's rumble strength (Prefs.rumblePct, Vibe), 0..100 % in steps of 5, default 20 %; live
+        StepSlider.dialog(a, "震动强度", " · " + g.name, Vibe.STEP_NAMES, Prefs.rumblePct(a, g.titleId) / Vibe.STEP, "较弱", "较强",
+                          Vibe.DEFAULT_PCT + "%", Prefs.rumblePctOwn(a, g.titleId),
+                          v -> { if (v == null) Prefs.rumblePctClear(a, g.titleId); else Prefs.rumblePct(a, g.titleId, v * Vibe.STEP); },
+                          done, i -> Vibe.preview(a, 70, 1f, i * Vibe.STEP));
     }
     private static void drs(MainActivity a, Game g, Runnable done) {   // the render size's range (Prefs.DRS), from the next start; the in-game panel changes it live
         DrsSlider.dialog(a, " · " + g.name, Prefs.drs(a, g.titleId), firstLabel(recLabel(Prefs.DRS_NAMES, Recommend.DRS_VALUES, Prefs.rec(a, g.titleId, Recommend.DRS)), Prefs.DRS_NAMES[Prefs.drs(a)]), Prefs.ownDrs(a, g.titleId), v -> Prefs.drs(a, g.titleId, v), done);

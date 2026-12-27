@@ -814,6 +814,16 @@ final class SidePanel extends FrameLayout {
         }
         // Rumble: the game's vibration on the controller or the phone, this game's setting (Game settings › Rumble), applied at once (GameActivity.rumble)
         k.toggle(0, "rumble", "震动", "游戏在控制器或手机上的振动。", Prefs.rumble(act, g), on -> { if (ga != null) ga.rumble(on); else Prefs.rumble(act, g, on); });
+        // Rumble strength (Prefs.rumblePct, Vibe): this game's 0 to 100 % in steps of 5, under Rumble, as the motion sensitivity row; each step felt as it is picked
+        String[] strengthEnds = new String[Vibe.STEP_NAMES.length];
+        java.util.Arrays.fill(strengthEnds, "");
+        strengthEnds[0] = "较弱";
+        strengthEnds[strengthEnds.length - 1] = "较强";
+        k.notches(0, "haptics", "震动强度", "游戏振动在手机或手柄上的强弱。", strengthEnds, Prefs.rumblePct(act, g) / Vibe.STEP, i -> Vibe.STEP_NAMES[i], i -> {
+            int pct = i * Vibe.STEP;
+            Prefs.rumblePct(act, g, pct);
+            Vibe.preview(act, 70, 1f, pct);
+        });
         String[] ends = new String[Prefs.MOTION_NAMES.length];   // the phone's gyro scale (Prefs.MOTION_PCT), applied at each step and kept for the game (the same setting as Game settings › Controls)
         java.util.Arrays.fill(ends, "");
         ends[0] = "较慢";

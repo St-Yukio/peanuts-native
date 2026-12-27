@@ -111,8 +111,7 @@ public final class ControllersActivity extends Activity implements InputManager.
     private final Set<Integer> pageDown = new HashSet<>();   // keys that went down on the page: only their release acts (not one held over from the set-up); in Test every button, the keys held
     private TextView testLine;     // Test every button: what was pressed last
     private TextView statusText;
-    private PUi.Setting rumbleRow, motionRow;
-    private boolean rumbleActive;
+    private PUi.Setting motionRow;
     private final List<TextView> doneCapValues = new ArrayList<>();
 
     public static void open(Context c) { open(c, null, null); }
@@ -354,9 +353,7 @@ public final class ControllersActivity extends Activity implements InputManager.
         wizardPrompt = null;
         testLine = null;
         statusText = null;
-        rumbleRow = null;
         motionRow = null;
-        rumbleActive = false;
         pageDown.clear();
         frame.removeViews(1, frame.getChildCount() - 1);
         content = PUi.page(this, frame, land() ? 960 : 760);
@@ -481,9 +478,6 @@ public final class ControllersActivity extends Activity implements InputManager.
             list.addView(buttons);
             list.addView(item(s.setUp ? "重新设置" : "开始设置", s.setUp ? "每个键按一次" : "尚未设置。把每个键按一次，约一分钟", v -> startWizard(d)));
             list.addView(item("摇杆", "死区 " + PadSetup.percent(s.dzLeft) + " 和 " + PadSetup.percent(s.dzRight) + (s.invert() == 0 ? "" : "。右摇杆已反转"), v -> { mode = STICKS; render(); }));
-            rumbleActive = vibrator(d) != null;
-            rumbleRow = setting("震动", rumbleActive ? PadSetup.RUMBLE_NAMES[s.rumble] : sentOnByAyn(d) ? "AYN Thor 的映射服务转发时不震" : "这只手柄不支持震动", rumbleActive ? v -> rumble(d) : null);
-            list.addView(rumbleRow.view);
             motionRow = setting("动效", motionLine(d), null);
             list.addView(motionRow.view);
             buttons.setFocusedByDefault(true);   // a controller's first press after a touch lands here, not on Back
@@ -662,26 +656,6 @@ public final class ControllersActivity extends Activity implements InputManager.
                 statusText.setText(state);
                 statusText.setVisibility(state.isEmpty() ? View.GONE : View.VISIBLE);
             }
-            if (rumbleRow != null) {
-                boolean hasRumble = vibrator(d) != null;
-                if (hasRumble != rumbleActive) {
-                    rumbleActive = hasRumble;
-                    if (hasRumble) {
-                        PadSetup s = PadPrefs.get(this, d);
-                        rumbleRow.value(PadSetup.RUMBLE_NAMES[s.rumble]);
-                        rumbleRow.view.setOnClickListener(Feel.row(v -> rumble(d)));
-                        rumbleRow.view.setClickable(true);
-                        rumbleRow.view.setFocusable(true);
-                        if (rumbleRow.view.getChildCount() == 1) rumbleRow.chevron(this);
-                    } else {
-                        rumbleRow.value(sentOnByAyn(d) ? "AYN Thor 的映射服务转发时不震" : "这只手柄不支持震动");
-                        rumbleRow.view.setOnClickListener(null);
-                        rumbleRow.view.setClickable(false);
-                        rumbleRow.view.setFocusable(false);
-                        if (rumbleRow.view.getChildCount() > 1) rumbleRow.view.removeViewAt(rumbleRow.view.getChildCount() - 1);
-                    }
-                }
-            }
             if (motionRow != null) motionRow.value(motionLine(d));
         } else if (mode == DONE && !doneCapValues.isEmpty()) {
             InputDevice d = wizardDevice();
@@ -753,19 +727,8 @@ public final class ControllersActivity extends Activity implements InputManager.
         }).setNegativeButton("取消", null).show();
     }
 
-    private void rumble(InputDevice d) {
-        PadSetup s = PadPrefs.get(this, d);
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.addView(PUi.small(this, "这只手柄在游戏里的震动强度。选一档就能试出手感。"));
-        PUi.add(box, new PUi.Segmented(this, PadSetup.RUMBLE_NAMES, s.rumble, i -> { PadSetup t = PadPrefs.get(this, d); t.rumble = i; PadPrefs.put(this, d, t); test(d, i); }), 10);
-        PUi.sheet(this, "震动", box).setPositiveButton("完成", (x, w) -> render()).setOnCancelListener(x -> render()).show();
-    }
-
-    private void test(InputDevice d, int level) {
-        Vibrator v = vibrator(d);
-        if (v != null && level > 0) v.vibrate(VibrationEffect.createOneShot(250, Math.min(255, Math.round(170 * PadSetup.RUMBLE[level]))));
-    }
+    // ---- Find, Change ----
+    // (a controller's strength is the game's own Rumble strength: Game settings › Controls and the in-game panel's Controls tab; there is no level here)
 
     // ---- Buttons: which button of the controller presses which Switch button ----
 

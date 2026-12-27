@@ -82,3 +82,4 @@ commit 短 hash 列表
 | [0038](0038-test-sync-and-p5-2-data-followup.md) | 收尾：P5-2 两游戏完整 profile/9 个套件说明/巫师3 1.0.3 摘要、`GameNames` 豁免、`ImportGuard`、P1/P5-3 测试同步 | active | 收尾 |
 | [0039](0039-p5-nomedia-guard.md) | P5-4 无媒体防护（`NoMediaGuard` + 4 个接入点、`companion/Games` 公开；`PureMode`/`CheatGuard`/`Pchtxt` 移入暂缓） | active | P5 |
 | [0040](0040-ingame-footbar-merge.md) | c442 游戏内菜单底栏合并（消除原版空白遮挡、手柄提示常显、键条 `Rail.keys`/`KeysFlowLayout`/`KeyWrap`） | active | P1-C/UI |
+| [0041](0041-rumble-strength.md) | 每游戏「震动强度」滑块（游戏设置 + 游戏内控制页）+ `Vibe` 振动输出重做（旧版 0.2.x 功能移植），默认 20%、手柄预览/线性输出、移除控制器页旧档位 | active | 旧版功能移植 |

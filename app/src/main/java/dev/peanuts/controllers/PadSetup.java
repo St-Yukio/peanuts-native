@@ -5,13 +5,10 @@ import java.util.Locale;
 /**
  * One controller model's own setup (the Controllers page and its set-up): the layout its face buttons are labelled in, whether A is the button labelled A
  * or the one on the right as on a Switch, its button map (the host's DM_PAD_MAP form, "" for the default), each stick's dead zone and range, whether the
- * right stick is inverted, and how strong it rumbles. Kept per model (vendor, product, name: two of the same controller share it). Plain Java, so ControllersJvmTest checks it on the JVM.
+ * right stick is inverted, and its rumble level from older versions (kept only so saved setups decode). Kept per model (vendor, product, name: two of the same controller share it). Plain Java, so ControllersJvmTest checks it on the JVM.
  */
 public final class PadSetup {
     public static final int UNKNOWN = 0, XBOX = 1, NINTENDO = 2, PLAYSTATION = 3;
-    /** Rumble strength: off, weak, normal, strong; the factor on the game's rumble */
-    public static final float[] RUMBLE = {0f, 0.5f, 1f, 1.5f};
-    public static final String[] RUMBLE_NAMES = {"关", "弱", "标准", "强"};
 
     public int layout = UNKNOWN;
     public boolean aByLabel = true;          // Xbox and PlayStation layouts: A is the button labelled A (or the bottom one); false: the right one, as on a Switch
@@ -19,7 +16,7 @@ public final class PadSetup {
     public float dzLeft = -1, dzRight = -1;  // 0..0.9; -1: the default (10 %)
     public float rangeLeft = 1, rangeRight = 1;   // 0.5..1.5
     public boolean invertRightY, invertRightX;    // the right stick's up / down and left / right, turned over for games
-    public int rumble = 2;
+    public int rumble = 2;   // the old Off/Weak/Normal/Strong level: kept only so saved setups decode; a game's strength is its own Rumble strength (Vibe)
     public boolean setUp;                    // the set-up ran to its end
 
     /**

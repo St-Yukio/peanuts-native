@@ -33,11 +33,17 @@ final class Rumble {
     private final class Vib implements Motor {
         final Vibrator v;
         Vib(Vibrator v) { this.v = v; }
-        // Finite 2 s one-shot (non-repeating) so a missed cancel can never leave a motor stuck forever
-        // Android 12: vibrate(effect, VibrationAttributes) is API 33; below it the vibrator's default usage
+        // Finite 2 s one-shot (non-repeating) so a missed cancel can never leave a motor stuck forever.
+        // A controller's own motor: a plain one-shot with an amplitude (its firmware drops waveforms and attributes)
         @Override public void vibrate(int amp) {
-            if (android.os.Build.VERSION.SDK_INT >= 33) v.vibrate(VibrationEffect.createOneShot(2_000, amp), attrs);
-            else v.vibrate(VibrationEffect.createOneShot(2_000, amp));
+            if (amp <= 0) { v.cancel(); return; }
+            v.vibrate(VibrationEffect.createOneShot(PAD_MS, amp));
+        }
+        // The phone's motor: Android 12: vibrate(effect, VibrationAttributes) is API 33; below it the vibrator's default usage
+        void vibratePhone(int amp, int pct) {
+            VibrationEffect fx = Vibe.wave(2_000, amp, pct);
+            if (android.os.Build.VERSION.SDK_INT >= 33) v.vibrate(fx, attrs);
+            else v.vibrate(fx);
         }
         @Override public void cancel() { v.cancel(); }
         @Override public boolean equals(Object o) { return o instanceof Vib && ((Vib) o).v == v; }
@@ -49,20 +55,23 @@ final class Rumble {
     private final Map<Integer, Motor> byPlayer = new HashMap<>();   // under this
     private volatile java.util.function.IntFunction<Motor> own;   // a device's own motors that are no Android vibrator (UsbPad.motor), null for none
     private final VibrationAttributes attrs = android.os.Build.VERSION.SDK_INT >= 33 ? new VibrationAttributes.Builder().setUsage(VibrationAttributes.USAGE_MEDIA).build() : null;   // Android 12 (API 33 class; null below)
-    private static final int TICK_MS = 40, STEP = 6;   // the envelope's rate, and the least amplitude change (of 255) worth a new vibration
+    private static final int TICK_MS = 40;   // the envelope's rate
     private static final float DECAY = 0.6f;            // a tick's fall once the game goes quiet: about 0.2 s from full to off
     /** Per vibrator (only player 1 falls back to the phone's): the value now, the peak since the last tick, the level sent (0..1, under this) */
     private static final class Env { float now, peak, out; int amp; long sentAt; }
-    private static final long RENEW_NS = 1_000_000_000L;   // renew 2 s one-shot every 1 s while a steady rumble holds
+    private static final long RENEW_NS = 1_000_000_000L;   // renew the phone's 2 s effect every 1 s while a steady rumble holds
+    private static final int PAD_MS = 400;                // a controller's own motor: the one-shot it answers, renewed before it ends
+    private static final long PAD_RENEW_NS = 250_000_000L;
     private final Map<Motor, Env> env = new HashMap<>();
     private ScheduledExecutorService ticker;
     private volatile boolean muted;   // the in-game panel's Rumble off (mute): the game's changes are dropped until it is on again
 
     private final Context context;
-    private final Map<Integer, Float> gain = new HashMap<>();   // each player's controller's strength (the Controllers page), under this
+    private final String titleId;   // this game's own rumble strength (Prefs.rumblePct, Vibe)
 
-    Rumble(Context c) {
+    Rumble(Context c, String titleId) {
         context = c.getApplicationContext();
+        this.titleId = titleId;
         VibratorManager vm = c.getSystemService(VibratorManager.class);
         Vibrator v = vm != null ? vm.getDefaultVibrator() : null;
         phoneVibrator = v != null && v.hasVibrator() ? v : null;
@@ -76,7 +85,7 @@ final class Rumble {
     boolean start() {
         if (!Native.setRumbleListener(this)) return false;
         set(0, phone);
-        Native.note("rumble: " + (phone != null ? "the phone's vibrator" + (phoneVibrator.hasAmplitudeControl() ? "" : " (no amplitude control: full strength)") : "no vibrator in the phone"));
+        Native.note("rumble: " + (phone != null ? "the phone's vibrator" + (phoneVibrator.hasAmplitudeControl() ? "" : " (no amplitude control: strength by bursts)") : "no vibrator in the phone"));
         return true;
     }
 
@@ -87,7 +96,6 @@ final class Rumble {
         java.util.function.IntFunction<Motor> f = own;
         Motor m = f == null ? null : f.apply(device);
         if (m != null) {
-            synchronized (this) { gain.put(p, 1f); }
             if (set(p, m)) Native.note("rumble: player " + (p + 1) + " on the USB controller's motors");
             return;
         }
@@ -96,8 +104,6 @@ final class Rumble {
         VibratorManager vm = d.getVibratorManager();
         int[] ids = vm.getVibratorIds();
         Motor v = ids.length > 0 ? new Vib(vm.getDefaultVibrator()) : (p == 0 ? phone : null);
-        float g = dev.peanuts.controllers.PadSetup.RUMBLE[dev.peanuts.controllers.PadPrefs.get(context, d).rumble];
-        synchronized (this) { gain.put(p, g); }
         if (set(p, v)) Native.note("rumble: player " + (p + 1) + " (" + d.getName() + ") on " + (v == null ? "no vibrator" : ids.length > 0 ? "the controller's vibrator" : "the phone's vibrator"));
     }
 
@@ -132,8 +138,7 @@ final class Rumble {
             v = byPlayer.get(player);
             if (v == null) return;
             Env e = env.get(v); if (e == null) env.put(v, e = new Env());
-            Float g = gain.get(player);
-            e.now = Math.max(0, Math.min(1, intensity * (g == null ? 1f : g))); e.peak = Math.max(e.peak, e.now);
+            e.now = Math.max(0, Math.min(1, intensity)); e.peak = Math.max(e.peak, e.now);
             if (ticker == null && e.now > 0) {
                 ticker = Executors.newSingleThreadScheduledExecutor(r -> { Thread t = new Thread(r, "rumble"); t.setDaemon(true); return t; });
                 ticker.scheduleAtFixedRate(this::tick, 0, TICK_MS, TimeUnit.MILLISECONDS);
@@ -141,25 +146,50 @@ final class Rumble {
         }
     }
 
-    /** Every TICK_MS: each vibrator to its envelope (the peak since the last tick, else the level easing off) */
+    /** Whether a motor is the phone's own vibrator (player 1 without a controller, or a handheld's built-in pad whose motor is the phone's) */
+    private boolean phoneMotor(Motor m) {
+        if (m == phone) return true;
+        return m instanceof Vib && ((Vib) m).v == phoneVibrator;
+    }
+
+    /** Every TICK_MS: each motor to its envelope (the peak since the last tick, else the level easing off), at this game's strength (Prefs.rumblePct) */
     private void tick() {
         Map<Motor, Integer> send = new HashMap<>();
         long nowNs = System.nanoTime();
+        int pct = Prefs.rumblePct(context, titleId);   // read every tick: the sliders apply at once
         synchronized (this) {
             for (Map.Entry<Motor, Env> m : env.entrySet()) {
+                Motor motor = m.getKey();
                 Env e = m.getValue();
                 float target = Math.max(e.peak, e.now); e.peak = 0;
                 e.out = Math.max(target, e.out * DECAY);
                 if (e.out < 0.02f) e.out = 0;
-                int amp = e.out <= 0 ? 0 : Math.max(1, Math.min(255, Math.round(255 * (float)Math.sqrt(e.out))));
-                boolean renew = amp != 0 && e.amp != 0 && nowNs - e.sentAt >= RENEW_NS;
-                if (!renew && (amp == e.amp || (amp != 0 && e.amp != 0 && Math.abs(amp - e.amp) < STEP))) continue;
-                e.amp = amp; e.sentAt = nowNs; send.put(m.getKey(), amp);
+                if (phoneMotor(motor)) {
+                    int raw = e.out <= 0 ? 0 : Math.max(1, Math.min(255, Math.round(255 * (float)Math.sqrt(e.out))));
+                    int amp = Vibe.phoneAmp(raw, pct);
+                    boolean renew = amp != 0 && e.amp != 0 && nowNs - e.sentAt >= RENEW_NS;   // renew the 2 s effect every 1 s while a steady rumble holds
+                    // The least change worth a new vibration is relative, not a flat 6 of 255: at the low settings a whole step is only a few of 255 and a
+                    // flat gate would keep the last setting's pattern running (the slider would seem not to work), so the gate shrinks with amp
+                    int least = Math.max(2, Math.round(amp * 0.04f));
+                    if (!renew && (amp == e.amp || (amp != 0 && e.amp != 0 && Math.abs(amp - e.amp) < least))) continue;
+                    e.amp = amp; e.sentAt = nowNs; send.put(motor, amp);
+                } else {
+                    // A controller's own motor: a plain 400 ms one-shot (its firmware drops a waveform, its amplitudes and attributes), renewed every 250 ms
+                    // while the game keeps rumbling; linear, as its coarse steps would lose a 1.5-power curve at the low settings
+                    int amp = Vibe.padAmp(e.out, pct);
+                    if (amp == 0 && e.amp == 0) continue;
+                    if (amp != 0 && e.amp != 0 && nowNs - e.sentAt < PAD_RENEW_NS
+                            && (amp == e.amp || Math.abs(amp - e.amp) < Math.max(2, Math.round(amp * 0.04f)))) continue;
+                    e.amp = amp; e.sentAt = nowNs; send.put(motor, amp);
+                }
             }
         }
         for (Map.Entry<Motor, Integer> m : send.entrySet()) {
-            if (m.getValue() == 0) m.getKey().cancel();
-            else m.getKey().vibrate(m.getValue());
+            Motor motor = m.getKey();
+            int amp = m.getValue();
+            if (amp == 0) motor.cancel();
+            else if (motor instanceof Vib && phoneMotor(motor)) ((Vib) motor).vibratePhone(amp, pct);
+            else motor.vibrate(amp);
         }
     }
 
