@@ -31,7 +31,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 
 ## 冲突风险与同步预案
 - 冲突风险：**low–med**。`games/` 新增 profile 数据来自 c450 包；`scripts/check_game_ids.py` 与 `packer/docs_patches.py` 是上游维护脚本，合并上游后保留 `GameNames.java` 豁免与 `0100FC60185AE000` ledger 条目；其余为测试同步。`GamePagePort` 的 `ImportGuard` 保持 upstream 文件零 `PackImport` 引用。
-- 同步预案：上游若修正 `check_game_ids` 对数据表的处理，可去掉本 fork 豁免；`0100CD4012DCA000`/`0100FC60185AE000` 进入上游正式游戏表时以完整 profile 为准并迁移大表 manifest。
+- 同步预案：上游若修正 `check_game_ids` 对数据表的处理，可去掉 yukio版 豁免；`0100CD4012DCA000`/`0100FC60185AE000` 进入上游正式游戏表时以完整 profile 为准并迁移大表 manifest。
 
 ## 验证
 - `python fork/tools/scan_literals.py --working`：0 error / 0 warning。

@@ -1,12 +1,12 @@
 # P5 更新计划：构建 / 卸载 / 纯净版 / 内置资产（模块 F、G、H、J）
 
-> 本文是 P5 批次的**详细执行计划**，术语与总体进度以 [`2026-12-26-PLAN.md`](2026-12-26-PLAN.md) 为准，改版功能依据见 [`../../analysis/c450-changelog.txt`](../../analysis/c450-changelog.txt)、[`2026-12-26-INVENTORY.md`](2026-12-26-INVENTORY.md) 与 [`../../analysis/c450-delta.md`](../../analysis/c450-delta.md)。
+> 本文是 P5 批次的**详细执行计划**，术语与总体进度以 [`2026-12-26-PLAN.md`](2026-12-26-PLAN.md) 为准，橙子版功能依据见 [`../../analysis/c450-changelog.txt`](../../analysis/c450-changelog.txt)、[`2026-12-26-INVENTORY.md`](2026-12-26-INVENTORY.md) 与 [`../../analysis/c450-delta.md`](../../analysis/c450-delta.md)。
 > 当前状态：**进行中**：P5-1 已完成（`mod/p5-uninstall`，ADR 0033）；P5-2 已完成（`mod/p5-regional`，ADR 0034）；P5-2 后续内置封面包已完成（`mod/p5-covers`，ADR 0035）；P5-3 已完成（`mod/p5-build`，ADR 0037）；P5-4 进行中（只做 `NoMediaGuard`，`mod/p5-nomedia`，ADR 0039；`PureMode`/纯净版已移入暂缓）；P5-5 待做。P4 模块 B/I 已完成于 `mod/p4-b-i`（ADR 0032），其中 `CheatGuard`/`Pchtxt` 已移入暂缓。
 > 说明：**只把涉及双屏伴侣/伴侣套件的分支拆出暂缓（可能不做）**，见 [`2026-12-26-DEFERRED-companion-kits.md`](2026-12-26-DEFERRED-companion-kits.md)；共享文件（`KitAsk`/`KitShelf`/`KitVersions`/`GameSheet`/`NoMediaGuard` 等）的非伴侣部分仍在活跃的 P5-1~P5-5 照常移植，不整文件跳过。
 
 ## 1. 范围与总目标
 
-把改版 c443–c450 中的四组“构建与系统级”功能移植到本 fork：
+把橙子版 c443–c450 中的四组“构建与系统级”功能移植到yukio版：
 
 | 模块 | 名称 | 新增类（行数） | 关联文件 | churn | 难度 | 主要风险 |
 |---|---|---|---:|---:|---|---|
@@ -28,7 +28,7 @@
 
 - **新增类**：`ui/GameUninstall`（1205）、`build/Originals`（546）。
 - **主要改动文件**：`GameSheet`（卸载入口/确认框，c443 起游戏页新增卸载入口）、`Library`、`Folders`、`BuildService`/`Prepare`（构建进行中的卸载保护）、`CheatsBridge`/`CheatSources`（清理在线来源）、`MainActivity`。
-- **功能点（来自改版 c359–c450 日志）**：
+- **功能点（来自橙子版 c359–c450 日志）**：
   - 卸载确认框单独列出**原始游戏文件**（本体、升级包、DLC 源文件）的名字、大小、位置；独立勾选、**默认不勾**；不勾只删游戏记录与构建产物，源文件保留；完成后提示保留了哪些文件与占用空间。
   - 合集游戏只删非共用文件，保留与其他游戏共用的部分；文件夹形式游戏可真正卸载。
   - 勾选“同时清理游戏存档”时：只删该游戏自己的存档；公共存档文件夹不误删其他游戏存档；存档目录名存在前缀关系时不误删；恢复/换档遗留临时文件一并清理；完成提示写清清理的是“当前存档位置”。
@@ -37,7 +37,7 @@
   - 卸载时默认清理“在线下载/一键载入”的金手指来源（弹窗可取消勾选），手动导入的保留；某个来源清理失败不影响其余来源。
   - 修复：构建服务后台进程残留导致永远提示“准备正在进行”；“不再询问”设置真正生效（默认保留/删除存档的不同处理）。
   - `Originals` 提供原件识别与可删判定（本体/升级档/DLC/`.nup`/转储目录），供卸载、清理空间、重新导入复用。
-- **依赖**：与 `Book`/`Game`/`GameList`（官方现有）及 `Library` 扫描结果对接；不依赖 E/F 其它子批。
+- **依赖**：与 `Book`/`Game`/`GameList`（原版现有）及 `Library` 扫描结果对接；不依赖 E/F 其它子批。
 - **验收**：构造多游戏/合集/共用 pack/前缀存档名的测试数据（或单元测试 + 实机），逐一验证不误删；相关 Python/JVM 测试；`scan_literals` 0/0。
 
 ### P5-2 区域版解析与游戏列表合并（F `RegionalResolver` / `Aliases` / `GameListMerge` / `SyncKeys` / `SyncMerge` / `ThreeWay`）
@@ -53,22 +53,22 @@
   - c446 火影忍者 疾风传 终极风暴 羁绊：美版 `0100D2D0190A4000` 并入欧版卡片、亚版 `0100D010190A8000` 按“同构建已验证”按欧版处理；c450 移除美版 `covers/profiles/seed` 资产。
   - `GameListMerge` 记录合并/移除关系；`SyncKeys`/`SyncMerge`/`ThreeWay` 支撑同步（与模块 C 共用的数据层，本批先落纯 Java 部分，供后续 C 调用）。
 - **依赖**：P5-1 的 `Originals` 可并行；与模块 C（同步）共用 `SyncMerge/ThreeWay/SyncKeys`，需保持接口通用。
-- **风险**：区域判定规则改版仍迭代（c443→c450 多次修正），需完整带入 c450 版本逻辑与数据；与上游 `GameNames`/`GameList` 冲突高。
+- **风险**：区域判定规则橙子版仍迭代（c443→c450 多次修正），需完整带入 c450 版本逻辑与数据；与上游 `GameNames`/`GameList` 冲突高。
 - **验收**：区域版识别/归并/回落测试；游戏列表合并/移除；`GameCatalogPage` 区域版本展示；`ShareLinks.kinIndex` 可切到新 Resolver；`scan_literals`。
 
 ### P5-3 构建管线 / 套件保护 / 第二遍进度（F 构建部分）
 **状态**：完成（2026-12-27，分支 `mod/p5-build`，ADR 0037）。
 
-**目标**：补齐改版对构建系统的局部修正与 c444–c450 新增构建体验。
+**目标**：补齐橙子版对构建系统的局部修正与 c444–c450 新增构建体验。
 
 - **新增/改动类**：`build/BuildPort`（121）、`launch/ReadinessGate`（53）；改动 `build/BuildHistory`、`BuildPipeline`、`BuildService`、`BuildTime`、`BuildSteps`、`BuildsPage`、`Prepare`、`PackService`、`Kits`/`KitsAhead`/`KitRun`/`KitAsk`/`KitFile`/`KitShelf`/`KitRows`/`KitRow`/`KitsPage`、`PnkFeedClient`、`BuildCheck`、`SetupSteps`、`SetupPage`、`GamePage`、`GameSheet`，以及 `ingame/KeyWrap`（游戏内菜单按键提示自动换行）。
-  - **混合文件注意**：`KitAsk`/`KitShelf`/`KitVersions`/`KitRows`/`GameSheet` 同时含“双屏伴侣”分支（内置汉化版、保留/切换官方版、跨区说明、从文件安装等），这些伴侣分支按 [`2026-12-26-DEFERRED-companion-kits.md`](2026-12-26-DEFERRED-companion-kits.md) §1.4 **只跳过伴侣部分**；构建套件保护、构建进度、卸载、网盘等非伴侣改动照常移植。
+  - **混合文件注意**：`KitAsk`/`KitShelf`/`KitVersions`/`KitRows`/`GameSheet` 同时含“双屏伴侣”分支（内置汉化版、保留/切换原版版、跨区说明、从文件安装等），这些伴侣分支按 [`2026-12-26-DEFERRED-companion-kits.md`](2026-12-26-DEFERRED-companion-kits.md) §1.4 **只跳过伴侣部分**；构建套件保护、构建进度、卸载、网盘等非伴侣改动照常移植。
 - **功能点**：
   - **构建进度修复**（c443）：按本机同游戏历史构建时间/文件扫描实际速度估算剩余时间，避免“正在查找着色器”卡 99%；暂停/继续时从重新扫描的计数开始、进度不回退；步骤百分比有文件计数时按计数显示；“代码”步骤用时不再计入等待时间。
-  - **构建套件保护**（c448）：应用自带配置不再显示“还不在本设备上”/多余“获取套件”；改过内置配置的游戏（巫师3 欧版、异度神剑2 日版）更新/切换官方套件前确认“保留汉化版/切换到官方版”，“全部更新”跳过；官方套件覆盖后游戏页提示可移除；《蝙蝠侠 阿卡姆疯人院》内置配置同步官方 1.0.2；新增 `assets/kits/own-versions.tsv`。
+  - **构建套件保护**（c448）：应用自带配置不再显示“还不在本设备上”/多余“获取套件”；改过内置配置的游戏（巫师3 欧版、异度神剑2 日版）更新/切换原版套件前确认“保留汉化版/切换到官方版”，“全部更新”跳过；原版套件覆盖后游戏页提示可移除；《蝙蝠侠 阿卡姆疯人院》内置配置同步原版 1.0.2；新增 `assets/kits/own-versions.tsv`。
   - **第二遍构建“正在完成图形设置”**（c450）：着色器需本机生成的游戏构建分两遍，第二遍“正在查找着色器/正在为本机生成着色器/收尾中”如实显示并新增“正在完成图形设置”步骤，进度/剩余时间同步更新；构建记录新增该步骤用时并计入估算，兼容旧记录。
   - `ReadinessGate` 首帧门与就绪检查；`BuildPort` 构建管线端口/桩（为后续重构提供接口）。
-- **依赖**：`assets/kits/own-versions.tsv` 来自 c450 包；构建必须用 native 包 + 真机验证；与 P4-1 已接入的 `CheatsBridge`/`GameSheet` 文案无冲突（注意 `正在完成图形设置` 官方已有同名字符串用于 ShaderCapture，需区分新步骤逻辑）。
+- **依赖**：`assets/kits/own-versions.tsv` 来自 c450 包；构建必须用 native 包 + 真机验证；与 P4-1 已接入的 `CheatsBridge`/`GameSheet` 文案无冲突（注意 `正在完成图形设置` 原版已有同名字符串用于 ShaderCapture，需区分新步骤逻辑）。
 - **验收**：native 包真机实测：普通游戏构建、两遍构建游戏（如《以撒的结合》类需要本机生成着色器）、套件保护确认流程；相关 JVM/Python 构建测试（`test_builds_page`、`test_kits`、`test_first_import` 等）。
 
 ### P5-4 无媒体防护（H `NoMedia` / `NoMediaGuard`）
@@ -114,7 +114,7 @@
 | `assets/kits/own-versions.tsv` | — | F（P5-3） | 来自 c450 包，可入库 |
 | `assets/companions/*.dsmod.zip` + `catalog.json` | 8.1 MB / 2 个 | 已暂缓（原 J/P5-6） | 暂不引入；见 DEFERRED 文档（GPL/OFL 许可核对后再决定） |
 | `assets/pad/peanuts_pad_rumble-v3.1.zip` | 10 KB | E/H 交界 | 纯净版变体决定是否打包；非 P5 必需 |
-| `res/raw/peanuts_games.json` / `assets/covers/` | 改版目录/封面包 | F（P5-2） | 走 `scripts/games_catalog.py`/数据脚本，不手改产物 |
+| `res/raw/peanuts_games.json` / `assets/covers/` | 橙子版目录/封面包 | F（P5-2） | 走 `scripts/games_catalog.py`/数据脚本，不手改产物 |
 
 ## 4. 建议排期与分支
 
@@ -148,7 +148,7 @@ adb install -r app/build/outputs/apk/debug/nxnative-debug.apk
 
 1. **内置资产策略**：P5-5 选方案 A（不内置，只管理用户自备）/ B（本地打包用用户自备文件）/ C（只内置开源资源）。
 2. **纯净版是否要做**：已移入暂缓（P5-4 只做 `NoMediaGuard`）；`PureMode` 开关、纯净版变体与 `PadChannel`/`PadHaptics` 耦合见 DEFERRED 文档 §5。
-3. **区域版数据范围**：是否只做 c450 提及的亚洲版/火影合并等，还是完整导入改版 `peanuts_games.json` 与 `assets/profiles/` 差异。
+3. **区域版数据范围**：是否只做 c450 提及的亚洲版/火影合并等，还是完整导入橙子版 `peanuts_games.json` 与 `assets/profiles/` 差异。
 > 原「伴侣内置资产是否随包分发」决策已随伴侣套件功能移入 [`2026-12-26-DEFERRED-companion-kits.md`](2026-12-26-DEFERRED-companion-kits.md)。
 
 ## 7. 进度记录（执行时追加）
@@ -159,5 +159,5 @@ adb install -r app/build/outputs/apk/debug/nxnative-debug.apk
 - 2026-12-27：**P5-2 区域版解析与游戏列表合并实现完成**（分支 `mod/p5-regional`，ADR 0034）：新增 `RegionalResolver`/`Aliases`/`GameListMerge`/`SyncKeys`/`SyncMerge`/`ThreeWay`；`Profile`/`Upstream`/`GameNames`/`LibraryScanner`/`GameSheet`/`ShareLinks`/`GameCatalog`/`GameCatalogPage`/`AboutPage`/`GamePagePort`/`NxApp`/`DumpLayout`/`Kits`/`Prepare`/`PackCheck`/`RuntimeShaders`/`RuntimeShaderMap`/`PackService`/`Ondevice`/`BuildService` 接入区域版归并、别名回落与着色器/套件回落；数据对齐 c450（目录 205 条、release/nxGames 206、火影美版删除并连源目录移除、巫师3 4.05 / 异度2 2.1.0 构建行、2 个缺失游戏由 c450 profile 反推最小 `game.tsv` 且 10 个 profile 字节一致）；`tests/test_p5_regional.py` 通过；native APK 实机确认关于页合并卡（十三机兵 1.10（美版）, 1.00（亚版））与详情页「区域版本」。内置封面包/`GamePictures` 别名回落按确认暂不做。
 - 2026-12-27：P5-2 补充修复：`GameSearch` 移植 c450 中文名搜索（`Why.ZH`、`Game.zh/zhCompact`、`fold` 保留 CJK/中英边界分词、`zh()` 和/与分隔、`hasHan` 中文分支），`GameCatalog.all` 传 `GameNames.catalog` 中文名，`AboutPage` 命中提示「由中文名找到」；修复搜索「三」不出现三国志14；`tests/test_game_search` 通过，native 包重打安装成功。
 - 2026-12-27：**P5-2 后续：内置封面包 + 别名封面回落 + 游戏介绍完成**（分支 `mod/p5-covers`，ADR 0035）：导入 c450 `assets/covers/`（200 webp + `info.json`，约 4.5 MB）；`GamePictures.builtin`（`{titleId, Aliases.source(titleId)}`）；`LibraryScanner.icon` 无图标时回落内置封面（titleId/baseOf/alias 候选取 PNG）；`GameCatalogPage` 未安装/无图标封面与 `writeUp`「游戏介绍/玩法特色」；`GamePage` 回落；`AboutPage` 缩略图采样/缓存/重试与别名回落；`tests/test_p5_covers.py` 4 项通过；native 包构建成功，后续真机验证由用户手动执行（路径在交付说明）。5 款 c450 无封面条目保持首字母。
-- 2026-12-27：**P5-3 构建套件保护 / 第二遍进度 / 构建进度修复完成**（分支 `mod/p5-build`，ADR 0037）：套件保护（`assets/kits/own-versions.tsv` 206 行、`Kits.ownVersions/readOwnVersions/parseOwnVersions/ownChange`、`KitAsk.keepOwn`、`KitVersions` 切换确认、`KitsPage.updateAll` 跳过并提示、`GamePage` 官方覆盖提示、蝙蝠侠 `game.tsv` `baseline 3` + 套件说明 `1.0.2`）；第二遍「正在完成图形设置」（`BuildHistory.CAPTURE=4` 与旧记录迁移、`BuildPipeline.captureStage/rewind`、`BuildService` 捕获步骤、`BuildSteps` 名称/显示条件）；构建进度修复（`BuildTime` 同游戏优先与 `CAPTURE` 估算、`BuildPercent` 计数速度/计数归零不回退/按计数百分比/扣除等待时间）；模块 F 新类 `ReadinessGate`（`GameActivity`/`StartCover.holdMotion`）、`KeyWrap`（纯布局类，Rail 按键条基线无此改造未接线）、`BuildPort`；`tests/test_p5_build.py` 11 项与 JVM 构建用例通过，编译/扫描 0/0。既有 P5-2/P1 遗留失败见 ADR 0037「验证」。
+- 2026-12-27：**P5-3 构建套件保护 / 第二遍进度 / 构建进度修复完成**（分支 `mod/p5-build`，ADR 0037）：套件保护（`assets/kits/own-versions.tsv` 206 行、`Kits.ownVersions/readOwnVersions/parseOwnVersions/ownChange`、`KitAsk.keepOwn`、`KitVersions` 切换确认、`KitsPage.updateAll` 跳过并提示、`GamePage` 原版覆盖提示、蝙蝠侠 `game.tsv` `baseline 3` + 套件说明 `1.0.2`）；第二遍「正在完成图形设置」（`BuildHistory.CAPTURE=4` 与旧记录迁移、`BuildPipeline.captureStage/rewind`、`BuildService` 捕获步骤、`BuildSteps` 名称/显示条件）；构建进度修复（`BuildTime` 同游戏优先与 `CAPTURE` 估算、`BuildPercent` 计数速度/计数归零不回退/按计数百分比/扣除等待时间）；模块 F 新类 `ReadinessGate`（`GameActivity`/`StartCover.holdMotion`）、`KeyWrap`（纯布局类，Rail 按键条基线无此改造未接线）、`BuildPort`；`tests/test_p5_build.py` 11 项与 JVM 构建用例通过，编译/扫描 0/0。既有 P5-2/P1 遗留失败见 ADR 0037「验证」。
 - 2026-12-27：**P5-4 无媒体防护（仅 `NoMediaGuard`）实现完成**（分支 `mod/p5-nomedia`，ADR 0039）：新增 `NoMediaGuard`（`hide`/`hideSaveContainer`/`protectApp` 主进程扫描构建目录/游戏 home/launcher 存档容器/游戏目录/直接读取目录）；`companion/Games` 公开；接入 `NxApp`（每进程 `protectApp`）、`SaveGuard`/`SaveUi`（共享存档容器 3 处）、`BuildService`（直接导入与 Prepare 后 4 处 `hide`）；跳过 `companionRoot()` 与 `companion/Installer` 伴侣分支；`PureMode`/纯净版（DEFERRED §5）与 `CheatGuard`/`Pchtxt`（DEFERRED §6）移入暂缓；`tests/test_nomedia_guard.py` 与 `test_uninstall` 通过，扫描 0/0、编译成功；真机待用户手动验证。

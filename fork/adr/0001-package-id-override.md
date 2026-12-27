@@ -10,7 +10,7 @@ P0 基线环境 / 构建配置（app/build.gradle）
 v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 
 ## 背景与动机
-- 改版是「共存版」`dev.nxnative.android.peanuts.co`，与官方 `dev.nxnative.android.peanuts` 并存；用户决定复刻版的共存包名为 **`dev.yukio.peanuts`**，显示名保持 `Peanuts Native`，签名使用自建 key。
+- 橙子版是「共存版」`dev.nxnative.android.peanuts.co`，与原版 `dev.nxnative.android.peanuts` 并存；用户决定复刻版的共存包名为 **`dev.yukio.peanuts`**，显示名保持 `Peanuts Native`，签名使用自建 key。
 - 上游 Gradle 只有 `nxAppId`（替换整段后缀，得到 `dev.nxnative.android.<id>`），无法表达「独立包名」。
 
 ## 改动

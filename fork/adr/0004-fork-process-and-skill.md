@@ -10,7 +10,7 @@ active（2026-12-26）
 v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 
 ## 背景与动机
-- 复刻是长期跟随上游的 fork：上游每日多次提交且会目录重组；没有“改动—理由—上游锚点”的记录，未来合并新版本时无法判断冲突取舍。
+- 复刻是长期跟随上游的 yukio版：上游每日多次提交且会目录重组；没有“改动—理由—上游锚点”的记录，未来合并新版本时无法判断冲突取舍。
 - 反编译复刻积累的隐式规则（只改显示字面量、禁改反射/持久化敏感串、日志保持英文、占位符不变、测试联动）需要固化，不依赖聊天上下文。
 - 决定：项目级 Agent Skill 做渐进式披露 + 仓库内 `fork/` 记录层 + ADR 强约束 + 同步预测工具。
 
@@ -21,11 +21,11 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
   - `scan_literals.py`：扫描改动里新增的中文字面量，标出可能落在日志/反射/键名/路径等敏感位置的条目。
   - `install-hooks.sh`：安装/串联 `pre-commit`、`commit-msg`、`pre-push`（保留上游 `install-hooks.sh` 的 `.local` 串联约定）。
 - 新增项目级 Skill（工作区 `.workbuddy/skills/peanuts-fork/`）：`SKILL.md` + 6 个 `references/`（inventory、i18n-rules、upstream-sync、build-test、adr-process、branch-release）。
-- 设计取舍：文档放 `fork/` 而不是 `peanuts-docs/`（官方 `docs_style.py` 只扫 `peanuts-docs/`，且上游测试不扫根级新目录）；不改根 `AGENTS.md`（上游常改）；文档内不写本地绝对路径/个人邮箱（`check-publish.sh` 规则）。
+- 设计取舍：文档放 `fork/` 而不是 `peanuts-docs/`（原版 `docs_style.py` 只扫 `peanuts-docs/`，且上游测试不扫根级新目录）；不改根 `AGENTS.md`（上游常改）；文档内不写本地绝对路径/个人邮箱（`check-publish.sh` 规则）。
 
 ## 冲突风险与同步预案
 - 冲突风险：low。`fork/` 目录与上游无交集；唯一相关文件是 `fork/upstream-map.tsv` 需随上游变化由 `sync_report.py` 维护。
-- 同步预案：每次同步上游后更新 `baseline.txt` 与 `upstream-map.tsv` 的统计列；若上游后来也建立 fork 流程文件（很少见）再做路径避让（如改放 `.fork/`）。
+- 同步预案：每次同步上游后更新 `baseline.txt` 与 `upstream-map.tsv` 的统计列；若上游后来也建立类似流程文件（很少见）再做路径避让（如改放 `.fork/`）。
 
 ## 验证
 - hooks 负向（真实仓库，提交未产生）：

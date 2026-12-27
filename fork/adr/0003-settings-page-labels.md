@@ -10,13 +10,13 @@ P1 阶段 B / 设置页标签
 v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 
 ## 背景与动机
-- 设置页（Settings 十个分区）与「高级」设置（`AdvancedTable`）的标签、分组、说明、搜索词全部来自上游英文表或 `SettingsSections`/`SettingsHelp` 的硬编码；改版把这些全部中文化。本批只做**标签层**（值文本如 On/Off、Docked 等留给阶段 C）。
+- 设置页（Settings 十个分区）与「高级」设置（`AdvancedTable`）的标签、分组、说明、搜索词全部来自上游英文表或 `SettingsSections`/`SettingsHelp` 的硬编码；橙子版把这些全部中文化。本批只做**标签层**（值文本如 On/Off、Docked 等留给阶段 C）。
 
 ## 改动
 - `AdvancedTable`：新增 `areaLabel()`；`Row` 新增 `tryIfText/defaultText/warnText/ownerText`；`title()`/`options()` 走 `ZhNames`；`visible()` 搜索串加入 `ZhNames.searchable()`。
 - `AdvancedPage`：改用上述方法与 `areaLabel()`。
 - `SettingsSections`：89 个行标题、分组名、分区名与说明、`SUMMARY`/`BRIEF`/`GLANCE`/`BY_VALUE`/`HEADINGS` 中文化；`shorten()` 支持「，共 」；`startsWord()` 支持中文边界；`HEADINGS` 保留英文旧标题别名兼容旧控件名。
-- `SettingsHelp`：89 条键与说明中文（键由行标题映射对齐，文本取自改版），`place()` 后缀改为「，对所有游戏生效」。
+- `SettingsHelp`：89 条键与说明中文（键由行标题映射对齐，文本取自橙子版），`place()` 后缀改为「，对所有游戏生效」。
 - `SettingsPage`：标题、搜索框/提示/空结果/「全部 N 项（在「高级」中）」、事实行（游戏/文件夹/密钥/固件/用户/手柄/已添加/缺失）、「N 颗花生已敲碎」。
 - 行标题构造点：`FolderKinds`、`LibrarySettings`、`MainActivity.buildSettings` 与分区标题、`LibraryFolders`、`KitsUi`、`ScreenMode`、`ResScale`、`Popups`；常量 `SmoothItems.NAME`=顺畅体验、`DevView.NAME`=开发者视图。
 - 机读映射：`fork/data/settings-labels-zh.tsv`（英中对照，供同步后重放）。

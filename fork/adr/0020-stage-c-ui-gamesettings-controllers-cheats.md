@@ -50,7 +50,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
   - `test_frame_generation_choice` + `test_touch_controls`：27 tests OK；
   - `test_controllers_page.Source.test_page/test_test_every_button/test_texts` + `test_settings_sections.Wiring.test_controls_card_counts_controllers`：OK；
   - `test_cheat_loader`、`test_game_page`、`test_mod_catalog`、`test_icons`：38 tests 中 37 通过，唯一失败为既有 `test_cheat_loader` 的 SettingsSections 旧英文断言（`new Group("In-game panel", …)`）。
-- 覆盖率（当前脚本口径）：`GameSettings` 0→160/170、`ControllersActivity` 0→139/141、`CheatsPage` 0→82/128（未命中为改版新增在线获取/收藏/迁移等新功能）；整体 3,005→**3,386/9,496（35.7%）**，文件分布 33/28/324 → **35/29/321**。
+- 覆盖率（当前脚本口径）：`GameSettings` 0→160/170、`ControllersActivity` 0→139/141、`CheatsPage` 0→82/128（未命中为橙子版新增在线获取/收藏/迁移等新功能）；整体 3,005→**3,386/9,496（35.7%）**，文件分布 33/28/324 → **35/29/321**。
 - 未跑：上游全量测试（`discover`）、真机 UI 验证。
 
 ## 回滚

@@ -10,8 +10,8 @@ P5-2（区域版解析与游戏列表合并）/ 模块 F（区域版解析、别
 v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 
 ## 背景与动机
-- 官方 0.2.3 只按唯一 Title ID 识别游戏；同一款游戏的美版/欧版/亚版/日版是不同 Title ID，区域版 dump 没有自己的 profile 时显示「暂不支持构建」，金手指/Mod/网盘分享/套件也不能共享。
-- 改版 c443–c450 引入区域版解析与别名表：`RegionalResolver`（familyIndex/matchByName/hasBuild/resolveScan/kinIndex/regionalShaderVerdict）、`Aliases`（Title ID → profile Title ID 的持久别名表，区分构建验证/按名猜测）、`GameListMerge`、`SyncKeys`/`SyncMerge`/`ThreeWay`（双机同步数据层）；c450 追加火影亚版 `0100D010190A8000 → 01005A20190A6000` 的同构建已验证映射，并把火影美版从游戏表移除。
+- 原版 0.2.3 只按唯一 Title ID 识别游戏；同一款游戏的美版/欧版/亚版/日版是不同 Title ID，区域版 dump 没有自己的 profile 时显示「暂不支持构建」，金手指/Mod/网盘分享/套件也不能共享。
+- 橙子版 c443–c450 引入区域版解析与别名表：`RegionalResolver`（familyIndex/matchByName/hasBuild/resolveScan/kinIndex/regionalShaderVerdict）、`Aliases`（Title ID → profile Title ID 的持久别名表，区分构建验证/按名猜测）、`GameListMerge`、`SyncKeys`/`SyncMerge`/`ThreeWay`（双机同步数据层）；c450 追加火影亚版 `0100D010190A8000 → 01005A20190A6000` 的同构建已验证映射，并把火影美版从游戏表移除。
 - 本批按 `fork/plans/2026-12-26-replication/2026-12-26-P5-build-uninstall-pure-builtin.md` 的 P5-2 实施；用户确认：构建/扫描链路别名回落一起做、对齐 c450（连 `games/0100D2D0190A4000` 源目录一起删）、暂不引入内置封面包与 `GamePictures` 内置封面别名回落；`INVENTORY.md` 移入计划目录并改名 `2026-12-26-INVENTORY.md`（commit `a78735713`）。
 
 ## 改动

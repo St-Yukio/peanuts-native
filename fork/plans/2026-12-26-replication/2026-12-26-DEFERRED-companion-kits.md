@@ -2,9 +2,9 @@
 
 > 状态：**伴侣相关部分暂缓（可能不做）**，2026-12-26 从 P5 计划（原 P5-6）与 c444–c450 同步计划中拆出归档；混合功能只暂缓伴侣分支，其余部分仍在活跃 P5。2026-12-27 追加：**PureMode / 纯净版**（原 P5-4 剩余部分，见 §5）与 **CheatGuard / Pchtxt**（原 P4 模块 B 剩余，见 §6）移入本文档暂缓。
 > 关联文档：总体计划 [`2026-12-26-PLAN.md`](2026-12-26-PLAN.md)；活跃的 P5 计划 [`2026-12-26-P5-build-uninstall-pure-builtin.md`](2026-12-26-P5-build-uninstall-pure-builtin.md)。
-> 说明：仓库**已有的官方 0.2.3 双屏伴侣基础功能**（`companion/Catalog`、`Companion`、`CompanionFile`、`CompanionImport`、`Installer`、`ui/CompanionPort`、`settings/CompanionSection` 等）及已完成的 P1-C 汉化保持不变；本文只涵盖**改版新增/增强的伴侣套件功能**。
+> 说明：仓库**已有的原版 0.2.3 双屏伴侣基础功能**（`companion/Catalog`、`Companion`、`CompanionFile`、`CompanionImport`、`Installer`、`ui/CompanionPort`、`settings/CompanionSection` 等）及已完成的 P1-C 汉化保持不变；本文只涵盖**橙子版新增/增强的伴侣套件功能**。
 
-## 1. 暂缓范围（改版 c444–c450 + P5-6）
+## 1. 暂缓范围（橙子版 c444–c450 + P5-6）
 
 ### 1.1 内置汉化伴侣资产与离线可用
 - `assets/companions/0100B8A026F14000-FinalFantasyResonance-1.0.12-zh.3.dsmod.zip`（约 8.1 MB，GPL-3.0-or-later，含思源黑体 / Noto Sans SC，SIL OFL 1.1）
@@ -30,14 +30,14 @@
 
 | 混合功能 / 文件 | 暂缓的伴侣部分（本文档） | 仍留在活跃计划的部分（非伴侣） |
 |---|---|---|
-| `KitAsk`、`KitShelf`、`KitVersions`、`KitRows`、`KitRow`、`KitFile`、`Kits`、`KitsPage`、`KitsAhead`、`KitRun`、`KitReport` | 伴侣选择/确认行、内置汉化版提示「保留汉化版/切换到官方版」、伴侣版本切换与「来自文件保持不动」、跨区伴侣提示、`KitShelf.companion*` / `c:` 条目 | **P5-3 构建套件保护（c448）**：自带配置判定、改过配置确认、全部更新跳过、官方覆盖提示、套件版本/更新/校验、`own-versions.tsv`；套件相关 UI 与第二遍构建进度照做 |
+| `KitAsk`、`KitShelf`、`KitVersions`、`KitRows`、`KitRow`、`KitFile`、`Kits`、`KitsPage`、`KitsAhead`、`KitRun`、`KitReport` | 伴侣选择/确认行、内置汉化版提示「保留汉化版/切换到官方版」、伴侣版本切换与「来自文件保持不动」、跨区伴侣提示、`KitShelf.companion*` / `c:` 条目 | **P5-3 构建套件保护（c448）**：自带配置判定、改过配置确认、全部更新跳过、原版覆盖提示、套件版本/更新/校验、`own-versions.tsv`；套件相关 UI 与第二遍构建进度照做 |
 | `GameSheet` | 「双屏伴侣」区段内的伴侣版本/来源/「从文件安装」/跨区说明等伴侣行与文案 | **P5-1 卸载入口/确认框**、**P5-2 区域版显示**、**P5-3 构建页/套件**、**P4-4 网盘分享卡片**等非伴侣部分 |
-| `NoMediaGuard`（H） | 对 `dev.peanuts.companion.Games` / `entry.companionRoot()` 的伴侣目录隐藏扫描（无官方伴侣/新伴侣功能时跳过或保留现状） | **P5-4 其余媒体防护**：应用存档、工作目录、构建产物、截图等目录的 `.nomedia`/防媒体扫描逻辑 |
+| `NoMediaGuard`（H） | 对 `dev.peanuts.companion.Games` / `entry.companionRoot()` 的伴侣目录隐藏扫描（无原版伴侣/新伴侣功能时跳过或保留现状） | **P5-4 其余媒体防护**：应用存档、工作目录、构建产物、截图等目录的 `.nomedia`/防媒体扫描逻辑 |
 | `c446–c447`（c450 同步计划行） | 双屏伴侣「另一个区服有（游戏名 + 标题 ID），不能直接通用」的说明与标题 ID 修复 | **网盘分享跨区回退（8 款标待验证）**、火影美版并入欧版/火影亚版按欧版处理等区域版逻辑 |
 | `c448`（c450 同步计划行） | 「双屏伴侣 › 从文件导入」三处修复（同版本按内容、来自文件保持不动、目录去重） | **构建套件保护**、蝙蝠侠套件 1.0.2、`own-versions.tsv`（共享 `Kit*` 文件只跳过伴侣分支） |
 | `c449`（c450 同步计划行） | 游戏页「双屏伴侣 › 从文件安装」、内置伴侣优先/切换 | **启动器与游戏共用按键映射**、**游戏目录中文状态/筛选**、**网盘分享统一中文版** |
 | `CompanionVersions`、`companion/Bundled`、`companion/BundledCatalog`、`assets/companions/*`、c444 内置汉化伴侣、c445 内置伴侣离线/跨区说明 | **整体暂缓**（纯伴侣功能/资产，无混合非伴侣逻辑） | — |
-| `CompanionImport` / `Companions` / `BuildService` 里的伴侣分支 | 从文件导入修复、构建保留来自文件的伴侣包与文案「来自文件，保持不动」 | `BuildService` 的构建流程、进度、套件保护；`CompanionImport` 官方已有基础功能保持原状（P1 汉化后的部分不改） |
+| `CompanionImport` / `Companions` / `BuildService` 里的伴侣分支 | 从文件导入修复、构建保留来自文件的伴侣包与文案「来自文件，保持不动」 | `BuildService` 的构建流程、进度、套件保护；`CompanionImport` 原版已有基础功能保持原状（P1 汉化后的部分不改） |
 
 > 原则：**按功能分支拆分**。共享类里的非伴侣代码照常移植/保留，遇到上述伴侣分支时不要整文件跳过或整体回退；实现伴侣部分时再按本文档恢复。
 
@@ -54,17 +54,17 @@
 
 ## 3. 依赖、风险与待确认
 
-- **依赖**：区域映射（P5-2 的 `RegionalResolver`/`Aliases`，跨区说明需要同游戏区服信息）；G 的资产策略（内置 zip/字体是否随包）；现有官方伴侣组件。
+- **依赖**：区域映射（P5-2 的 `RegionalResolver`/`Aliases`，跨区说明需要同游戏区服信息）；G 的资产策略（内置 zip/字体是否随包）；现有原版伴侣组件。
 - **许可/合规**：伴侣为 GPL-3.0-or-later（基于上游 `igawa6/eden-duo-companions` 的 FINAL FANTASY RESONANCE 1.0.12 修改），字体为 SIL OFL 1.1；若随包分发需保留许可证与源码声明。若暂缓可不引入 8.1 MB 资产与这些合规义务。
-- **风险**：`CompanionVersions`/`Bundled*` 与 `GameSheet`/`CompanionImport` 的高频 UI 逻辑耦合；assets 体积 +8.1 MB；不移植不影响现有官方伴侣功能。
+- **风险**：`CompanionVersions`/`Bundled*` 与 `GameSheet`/`CompanionImport` 的高频 UI 逻辑耦合；assets 体积 +8.1 MB；不移植不影响现有原版伴侣功能。
 - **恢复实现前要决定**：
-  1. 是否随 fork 分发内置伴侣 zip 与 OFL 字体（还是只支持用户从文件安装）；
+  1. 是否随 yukio版分发内置伴侣 zip 与 OFL 字体（还是只支持用户从文件安装）；
   2. 是否实现内置版优先级/版本切换全套，还是只做导入修复与跨区说明；
   3. 是否先等区域映射（P5-2）落地再做跨区说明。
 
 ## 4. 暂不做时的处理
 - 不新增 `assets/companions/`（仓库不加入该目录）；
-- 不改现有官方伴侣基础功能（保持 0.2.3 原状与已完成汉化）；
+- 不改现有原版伴侣基础功能（保持 0.2.3 原状与已完成汉化）；
 - 混合功能/文件只跳过上述伴侣分支（见 §1.4），非伴侣部分按 P5 活跃计划照常移植；
 - c450 同步计划中纯伴侣行标为「暂缓（可能不做）」，混合行仅标注伴侣子项暂缓。
 
@@ -81,4 +81,4 @@
 ## 6. CheatGuard / Pchtxt（自 P4 模块 B 移入，2026-12-27 暂缓）
 - **范围**：`app/CheatGuard.java`（146 行，金手指导致启动失败的保护/回滚提示）、`mods/Pchtxt.java`（247 行，pchtxt → ips 转换新格式支持）。
 - **暂缓原因（ADR 0032 结论）**：c450 中 `Pchtxt` 无引用；`CheatGuard` 的 `launching`/`firstFrame`/`tick` 无调用点，仅 `succeeded`/`failedLast`/`clear` 被引用，守护提示未完整接线；仓库已有 `ModImporter`/`ModBuild` 识别与 `packer/ips.py` 转换路径，在线金手指（`CheatFetch`）与在线 Mod（`ModFetch`）已完成，不受影响。
-- **恢复实现前要决定**：是否先在改版侧确认 `CheatGuard` 完整接线与触发场景；`Pchtxt` 是否确有必要替代 `packer/ips.py`/现有导入路径。
+- **恢复实现前要决定**：是否先在橙子版侧确认 `CheatGuard` 完整接线与触发场景；`Pchtxt` 是否确有必要替代 `packer/ips.py`/现有导入路径。

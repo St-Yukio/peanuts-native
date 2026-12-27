@@ -10,8 +10,8 @@ P4-1 金手指名修复 / 模块 B（金手指 / Mod 汉化与在线获取）；
 v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 
 ## 背景与动机
-- 改版 c450 对金手指名显示做了整套处理（`mods/CheatNames`：乱码修复、任天堂私用区按键/摇杆图标转文字、`zh-names.tsv`/`zh-words.tsv` 词表翻译与整理），并把金手指/Mod 改为在线获取（`CheatFetch`/`ModFetch`/`Pchtxt`/`CheatGuard`）、游戏页增加网盘分享卡片（`ShareLinks`/`ShareRemote`/`ShareTable` + `assets/quark.json`）。
-- 本 fork 已随 ADR 0002 入库 `assets/cheats/zh-*.tsv`（与 c450 包内文件逐字节一致），但官方 0.2.3 没有 `CheatNames` 类，金手指名在 `CheatsPage`/`ModsTab`/游戏内面板仍显示原始英文/乱码/方块；模块 B/I 的其余类与数据表也尚未移植。
+- 橙子版 c450 对金手指名显示做了整套处理（`mods/CheatNames`：乱码修复、任天堂私用区按键/摇杆图标转文字、`zh-names.tsv`/`zh-words.tsv` 词表翻译与整理），并把金手指/Mod 改为在线获取（`CheatFetch`/`ModFetch`/`Pchtxt`/`CheatGuard`）、游戏页增加网盘分享卡片（`ShareLinks`/`ShareRemote`/`ShareTable` + `assets/quark.json`）。
+- yukio版 已随 ADR 0002 入库 `assets/cheats/zh-*.tsv`（与 c450 包内文件逐字节一致），但原版 0.2.3 没有 `CheatNames` 类，金手指名在 `CheatsPage`/`ModsTab`/游戏内面板仍显示原始英文/乱码/方块；模块 B/I 的其余类与数据表也尚未移植。
 - 2026-12-26 用户确认：从 `mod/p1-zh` 切 `mod/p4-b-i`，按 金手指名修复 → 在线金手指/Mod → 网盘卡片 顺序移植；网盘更新源保持 c450 原样（GitHub/jsDelivr 拉取 `links.json`，读不到用内置 `quark.json`）。
 
 ## 改动
@@ -46,7 +46,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 冲突风险：**medium**。`CheatNames.java` 为新增文件（低）；`CheatsPage`（上游 2 次/30d）、`ModsTab`（12 次/30d）、`SidePanel`（11 次/30d）为高风险文件，本次只改名称显示处。
 - 同步预案：
   - 上游合并后检查三个文件里金手指名展示处（`cheat.name`/`ch.name`/`c.name`）是否仍包在 `CheatNames.zh(...)` 中；`CheatFile.java` 里以 `c.name` 作 map key/文件名安全截断的地方（第 246–250 行）绝不能替换。
-  - 改版更新数据表时直接同步 `assets/cheats/zh-*.tsv` 并重跑 `tests.test_cheat_names`；`CheatNames` 类若上游同步后 c450 有变化，用 jadx 1.5.7 `--single-class` 重新反编译对照。
+  - 橙子版更新数据表时直接同步 `assets/cheats/zh-*.tsv` 并重跑 `tests.test_cheat_names`；`CheatNames` 类若上游同步后 c450 有变化，用 jadx 1.5.7 `--single-class` 重新反编译对照。
   - 在线金手指/Mod 与网盘卡片的上游变动集中在 `CheatFetch`/`ModFetch`/`ShareLinks`/`ShareTable`/`ShareRemote`；上游合并后重跑 `tests.test_p4_online` 并用 jadx 1.5.7 单类对照新版本。`CheatFetch`/`ModFetch` 的网络镜像列表与 `ShareRemote` 的 `links.json` 地址保持与本仓库文档一致。
 
 ## 验证

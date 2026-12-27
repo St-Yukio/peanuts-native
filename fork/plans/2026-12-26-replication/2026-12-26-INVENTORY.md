@@ -1,17 +1,17 @@
-<!-- 本文件原在 fork/analysis/INVENTORY.md，2026-12-27 随复刻计划移入 fork/plans/2026-12-26-replication/ 并改名为 2026-12-26-INVENTORY.md（完整版，未精简，作为后续工作的依赖）。原始分析产物还依赖工作区中的 443.apk、官方 0.2.3 APK、反编译目录 apk_jadx/ / apk_jadx_official/ 等，见 fork/analysis/README.md。 -->
+<!-- 本文件原在 fork/analysis/INVENTORY.md，2026-12-27 随复刻计划移入 fork/plans/2026-12-26-replication/ 并改名为 2026-12-26-INVENTORY.md（完整版，未精简，作为后续工作的依赖）。原始分析产物还依赖工作区中的 443.apk、原版 0.2.3 APK、反编译目录 apk_jadx/ / apk_jadx_official/ 等，见 fork/analysis/README.md。 -->
 
-# 花生汉化版 c443 复刻清单（相对官方 0.2.3）
+# 花生汉化版 c443 复刻清单（相对原版 0.2.3）
 
-> 目的：把改版 `443.apk`（0.2.3c443，共存版，包名 `dev.nxnative.android.peanuts.co`）拆成可逐项实施的清单，后续按批次移植到官方仓库。
-> 基线：官方 `PeanutsNative-0.2.3.apk`（tag `v0.2.3-1`）+ 仓库 `repo/`（注意：`main` 已前进到 12-26，**动手前应把仓库固定到 tag `v0.2.3-1`**，避免把上游新改动混进来）。
-> 数据来源：两份 APK 逐文件对比 + jadx 反编译源码对比（`apk_jadx/` 改版 vs `apk_jadx_official/` 官方）。
+> 目的：把橙子版 `443.apk`（0.2.3c443，共存版，包名 `dev.nxnative.android.peanuts.co`）拆成可逐项实施的清单，后续按批次移植到原版仓库。
+> 基线：原版 `PeanutsNative-0.2.3.apk`（tag `v0.2.3-1`）+ 仓库 `repo/`（注意：`main` 已前进到 12-26，**动手前应把仓库固定到 tag `v0.2.3-1`**，避免把上游新改动混进来）。
+> 数据来源：两份 APK 逐文件对比 + jadx 反编译源码对比（`apk_jadx/` 橙子版 vs `apk_jadx_official/` 原版）。
 > 配套附件：`inventory-files.tsv`（810 个文件逐行：状态/改动行/中文数/所属模块）、`inventory-new-classes.tsv`（65 个新类）。
 
 ---
 
 ## 0. 规模总览
 
-| 层 | 官方 0.2.3 | 改版 c443 | 差异 |
+| 层 | 原版 0.2.3 | 橙子版 c443 | 差异 |
 |---|---|---|---|
 | Java 文件（顶层类） | 740 | 810 | 244 个完全相同；**484 个有改动**（churn 54,099 行）；**65 个新类 + 17 个合成 lambda**（约 3.0 万行反编译代码） |
 | 含中文字符串的文件 | 0 | 415 | 汉化覆盖面：整个 UI 层 |
@@ -174,9 +174,9 @@
 
 | 路径 | 数量 | 大小 | 说明 / 去向 |
 |---|---|---|---|
-| `assets/cheats/` | 10 | 2.23 MB | **金手指/Mod 索引 + 中文数据表**：`cheat-index.tsv`(511KB)、`mod-index.tsv`(39KB)、`cheat-revs.tsv`、`mod-revs.tsv`、`db-rev.txt`、`zh-game-ids.tsv`(971KB)、`zh-game-names.tsv`(144KB)、`zh-mods.tsv`、`zh-names.tsv`(502KB)、`zh-words.tsv`(58KB)。官方 0.2.3 包**没有** `assets/cheats`；改版用它们支撑「在线获取金手指/Mod」（c424 起不再随包内置合集）及中文名 |
-| `assets/covers/` | 202 | 4.53 MB | 未安装游戏的封面图（官方 0.2.3 包无 cover 资产） |
-| `assets/profiles/` | 18（9 个游戏 × bin+seed） | 80 KB | 改版内置游戏表新增/差异 profile：`01001E9023920000`、`0100317013770000`、`01004B10157F2000`、`010054B01AD92000`、`01008D7016438000`、`0100CD4012DCA000`、`0100E8B028B54000`、`0100F3400332C000`、`0100FC60185AE000`（含 4 个亚洲版：空之轨迹FC/空之轨迹2nd/圣兽之王/P5R） |
+| `assets/cheats/` | 10 | 2.23 MB | **金手指/Mod 索引 + 中文数据表**：`cheat-index.tsv`(511KB)、`mod-index.tsv`(39KB)、`cheat-revs.tsv`、`mod-revs.tsv`、`db-rev.txt`、`zh-game-ids.tsv`(971KB)、`zh-game-names.tsv`(144KB)、`zh-mods.tsv`、`zh-names.tsv`(502KB)、`zh-words.tsv`(58KB)。原版 0.2.3 包**没有** `assets/cheats`；橙子版用它们支撑「在线获取金手指/Mod」（c424 起不再随包内置合集）及中文名 |
+| `assets/covers/` | 202 | 4.53 MB | 未安装游戏的封面图（原版 0.2.3 包无 cover 资产） |
+| `assets/profiles/` | 18（9 个游戏 × bin+seed） | 80 KB | 橙子版内置游戏表新增/差异 profile：`01001E9023920000`、`0100317013770000`、`01004B10157F2000`、`010054B01AD92000`、`01008D7016438000`、`0100CD4012DCA000`、`0100E8B028B54000`、`0100F3400332C000`、`0100FC60185AE000`（含 4 个亚洲版：空之轨迹FC/空之轨迹2nd/圣兽之王/P5R） |
 | `assets/builtin/` | 8 | 47.1 MB | `Lossless.dll`、`drivers/Turnip_Adreno_Driver_T30_Mr_Purple_666_.zip`、`drivers/Turnip_Gen8_V39.zip`、`firmware-avatar.zip`、`firmware-fonts.zip`、`firmware-miimodel.zip`、`prod.keys`、`title.keys` —— **⚠ 含密钥/任天堂固件/第三方 dll，不能进公开仓库** |
 | `assets/update/notes-zh/` | 4 | 18 KB | 中文更新说明（v0.1.10-1、v0.1.11-1、v0.2.0-1、v0.2.2.1-1） |
 | `assets/quark.json` | 1 | 28 KB | 网盘链接表快照（云端源：`notEatOranges/peanuts-native@share-links/links.json`） |
@@ -185,11 +185,11 @@
 
 ### 4.2 改动（非资源文件）
 
-| 文件 | 官方 → 改版 | 说明 |
+| 文件 | 原版 → 橙子版 | 说明 |
 |---|---|---|
 | `classes.dex` | 5.44 → 6.24 MB | 见模块清单 |
 | 14 个 `.so` | 仅 `libnxhost.so`、`libnxlaunch.so` 有实质差异 | 其余 12 个为编译器/dotnet 版本差 |
-| `assets/pack/tools.zip` | 2.1 → 99.4 MB | 打包了完整 games/ 数据；脚本与官方一致 |
+| `assets/pack/tools.zip` | 2.1 → 99.4 MB | 打包了完整 games/ 数据；脚本与原版一致 |
 | `assets/pack/python.zip`、`version.txt` | 大小不变/微变 | 随包 digest |
 | `assets/advanced/advanced_settings.tsv` | +100 B | 新增开关说明行（DM_VK_UBWC_RAWVIEW 等） |
 | `assets/fonts/nintendo_ext.ttf` | 同大小 CRC 变 | 按键图标字形扩充（方向/＋－/L3R3，对应 c443） |
@@ -200,11 +200,11 @@
 
 ### 4.3 删除
 
-`assets/kits/{history,index,manifest,patches-sha256}.tsv`（4 个）——改版去掉了随包 kits 索引（内置套件机制改了）。
+`assets/kits/{history,index,manifest,patches-sha256}.tsv`（4 个）——橙子版去掉了随包 kits 索引（内置套件机制改了）。
 
 ### 4.4 资源级明细（apktool 2.12.0 解码 `res/` + `AndroidManifest.xml`，产物：`apktool_official/`、`apktool_443/`）
 
-**res 文件树**：官方 333 个 → 改版 334 个；**新增 1 个文件、改动 4 个，其余全部一致**（此前 zip 层的「250 个 xml CRC 变」全部是资源 ID 重排导致的编译产物差异，源码级没有变化）。
+**res 文件树**：原版 333 个 → 橙子版 334 个；**新增 1 个文件、改动 4 个，其余全部一致**（此前 zip 层的「250 个 xml CRC 变」全部是资源 ID 重排导致的编译产物差异，源码级没有变化）。
 
 | 文件 | 变化 | 内容 |
 |---|---|---|
@@ -231,7 +231,7 @@
 
 | 库 | 大小变化 | 证据 | 对应功能 | 复刻方式 |
 |---|---|---|---|---|
-| `libnxhost.so` | 9,928,440 → 9,930,328（+1.9 KB） | 新增字符串 `[dm] amiibo: fresh scan: the game's writes are answered but not kept`、符号 `nxhost_rumble_raw_callback` | **amiibo 无限使用**（每次扫描当全新标签读给游戏；写入应答但不落盘） | 在 `engine/host` 的 amiibo 服务里加「fresh scan」模式（按 AmiiboTag 的扫描计数/写入路径改），由设置开关传入；对照官方源码写，用 Ghidra 定位改动函数 |
+| `libnxhost.so` | 9,928,440 → 9,930,328（+1.9 KB） | 新增字符串 `[dm] amiibo: fresh scan: the game's writes are answered but not kept`、符号 `nxhost_rumble_raw_callback` | **amiibo 无限使用**（每次扫描当全新标签读给游戏；写入应答但不落盘） | 在 `engine/host` 的 amiibo 服务里加「fresh scan」模式（按 AmiiboTag 的扫描计数/写入路径改），由设置开关传入；对照原版源码写，用 Ghidra 定位改动函数 |
 | `libnxlaunch.so` | 60,064 → 60,992（+0.9 KB） | 新增 JNI `Java_dev_peanuts_app_Native_setHdRumbleListener`、`onHdRumble` | **手柄 HD 震动**（Java 侧 `HidRumble` 通过此回调收震动包） | 在 `app/host` 启动桥加 JNI 回调 + 原生 rumble 包回调，配套 `app/host` 的 rumble 输出改道 |
 
 其余 `.so`（`libdmsh_xlate`、`libdmsh_spvn`、`libpeanuts_pack`、`libnxpack` 等）的字符串差异只有编译器版本（如 `clang 19.0.1`、`.NET 10.0.15.x` 与 `10.0.16`），判定为构建环境差异、非功能改动。
@@ -240,7 +240,7 @@
 
 ## 6. 版本演进（54 个 c 版本，233 条日志）
 
-可用于排「先做哪个功能」的参考时间线（改版自身从 0.2.1c343 起步）：
+可用于排「先做哪个功能」的参考时间线（橙子版自身从 0.2.1c343 起步）：
 
 | 版本区间 | 日期 | 主题 |
 |---|---|---|
@@ -248,7 +248,7 @@
 | `0.2.2.1c359`（0.2.2 系列起点） | 12-16 ~ 12-17 | **一键导出/导入全部存档、WebDAV 云备份**、金手指启动误判修复 |
 | `c362–c384` | 12-16 ~ 12-17 | 大面积汉化、WebDAV 云备份上线，游戏内存档「备份并命名」 |
 | `c388–c414` | 12-19 ~ 12-20 | **网盘分享双卡片（夸克/115）**、手柄震动修复、卸载安全修复、封面修复、分享上下架与更新 |
-| `c417–c435` | 12-21 ~ 12-24 | 卸载确认框改版、异度神剑2 区域版适配、纯净版（普通/共存）、**金手指改在线获取**（移除内置合集）、网盘链接自动更新、上游 0.2.2.1 稳定性跟进 |
+| `c417–c435` | 12-21 ~ 12-24 | 卸载确认框橙子版、异度神剑2 区域版适配、纯净版（普通/共存）、**金手指改在线获取**（移除内置合集）、网盘链接自动更新、上游 0.2.2.1 稳定性跟进 |
 | `0.2.3c440–c443` | 12-25 ~ 12-26 | 上游 0.2.3 跟进、**amiibo 无限使用**、快捷菜单 amiibo 页精简、金手指中文名修复、亚洲版内置（4 款）、报错汉化、构建进度/历史修复 |
 
 类型分布（233 条）：修复 95、说明 20、汉化 16、新增 13、调整 10。👉 说明「功能新增」集中在 6 个时间点，其余多数是修 bug 与汉化，可按功能模块整体移植，不必按版本逐个追。
@@ -257,28 +257,28 @@
 
 ## 7. 建议的复刻批次
 
-> 原则：先拿「数据/资源 + 独立小功能」建立可跑通的移植流程，再碰动全局的 UI/构建/同步。每批都以「官方 `repo/` 能编译 + 官方测试通过 + 目标功能真机/模拟器验证」为完成标准。
+> 原则：先拿「数据/资源 + 独立小功能」建立可跑通的移植流程，再碰动全局的 UI/构建/同步。每批都以「原版 `repo/` 能编译 + 原版测试通过 + 目标功能真机/模拟器验证」为完成标准。
 
 | 批次 | 内容 | 涉及 | 预估性质 | 验收 |
 |---|---|---|---|---|
 | **P0 基线** | 仓库已固定在 tag `v0.2.3-1`、`repo/` 当前分支 `mod/c443`；改造 `app/build.gradle` 的 `nxAppId` 拼接以得到 `dev.nxnative.android.peanuts.yukio`；补 NDK 28.2 / CMake 3.22.1 / packer stage（`D://Android//sdk` 已有 SDK 与 NDK 27.2，见风险 6） | 环境 | 必做前置 | `./gradlew apk` 产出可安装的共存包 |
 | **P1 纯数据** | 搬 `assets/cheats/zh-*.tsv`、`zh-game-*`、`quark.json`、`res/cg.json`、`assets/covers/`、9 个新 profile（18 个文件）；先不做 `builtin/`（含 keys 固件，需你单独决定放不含 keys 的版本或不放） | A、I 的数据面 | 低 | 应用能读到中文名/封面/链接数据 |
 | **P2 独立小功能** | ① amiibo 无限使用（Java `AmiiboTab`/`AmiiboStore` + `libnxhost` fresh scan）；② HD 震动（`HidRumble`/`PadChannel`/`RumbleRule` + `libnxlaunch` JNI）；③ 金手指名识别修复（`CheatNames`、`zh-names/zh-words`）＝**已完成于 P4-1（ADR 0032）**；④ 构建进度条修复（inventory 初估 `PackService`/`Prepare`/`BuildService` 局部）＝**已完成于 P5-3（ADR 0037，实际改 `BuildTime`/`BuildPercent`/`BuildHistory`/`BuildPipeline`/`BuildService`/`BuildSteps`，`Prepare`/`PackService` 原已有 `done/total` 上报无需改）** | E、B、F 局部 | 中 | ①、② 待做；③、④ 已分别由 P4-1、P5-3 覆盖，勿重复立项 |
-| **P3 汉化层** | `ZhNames`、`GameNames`、`NotesZh`、`ModNames` + 415 个文件中的中文字符串替换（可用脚本从改版源码提取「英→中」对照表批量生成候选，再人工校对） | A | 大但机械 | UI 全中文、中文游戏名生效 |
+| **P3 汉化层** | `ZhNames`、`GameNames`、`NotesZh`、`ModNames` + 415 个文件中的中文字符串替换（可用脚本从橙子版源码提取「英→中」对照表批量生成候选，再人工校对） | A | 大但机械 | UI 全中文、中文游戏名生效 |
 | **P4 金手指/Mod 与网盘** | `CheatFetch`/`ModFetch`/`Pchtxt`/`CheatGuard`/`CheatSources` + `ShareLinks`/`ShareRemote`/`ShareTable` + `CheatsPage`/`ModsTab` 改造 | B、I | 中大 | 在线获取、双卡片网盘、待验证标记 |
 | **P5 构建/卸载/纯净版** | `Originals`/`RegionalResolver`/`Aliases`/`GameListMerge`/`GameUninstall`/`PureMode`/`NoMediaGuard`/`BuiltinAssets` | F、G、H、J | 中大 | 区域版回落、卸载清单安全、纯净版开关 |
 | **P6 大型功能** | WebDAV 云备份 + 双机同步（`cloud/`+`sync/`+`SaveVault`）；新版设计系统（`design/` 12 个类 + 172 个 UI 文件） | C、D | 很大 | 云备份/同步可用；新 UI 与原版视觉对齐 |
-| **P7 收尾** | 改版更新源/关于页/版本号、文档与测试、打包 | — | 小 | 发布版 APK |
+| **P7 收尾** | 橙子版更新源/关于页/版本号、文档与测试、打包 | — | 小 | 发布版 APK |
 
 ---
 
 ## 8. 风险与红线
 
-1. **`assets/builtin/` 里的 `prod.keys`、`title.keys`、任天堂固件 zip、`Lossless.dll`**：官方仓库 `AGENTS.md` 明确禁止入库（密钥/游戏文件/`.dll`），复刻时只能做成「用户自行提供」或引导用户从自己主机转储，不能直接拷贝。
-2. **GPL-3.0**：改版整体为 GPL-3.0-or-later；反编译属演绎，复刻版发布需同样 GPL 并保留声明，且不得声称与上游作者有关。
-3. **反编译产物不能直接提交**：jadx 风格与官方不符（无注释、lambda 名、`R.java` 全改），应以官方源码重写补丁并跑 `scripts/pr_ready.py` / 测试。
-4. **基线与上游**：官方 `main` 在 0.2.3 之后还在动（games 目录重组等），固定 tag 再做，否则会混入无关差异（顺带说明：改版 `tools.zip` 里有 597 个 `games/` 文件不在当前 main 工作树，属发布版与 main 的出入，不是改版做的）。
-5. **改版是「共存版」**（包名后缀 `.co`）：签名与包名不是 `dev.nxnative.android.peanuts`。**已定决策**：复刻版共存包名 = 官方包名 + `yukio`（`dev.nxnative.android.peanuts.yukio`），在 P0 通过调整 `app/build.gradle` 的 `nxAppId` 拼接逻辑实现（现有机制 `-PnxAppId` 会替换整段后缀，得到的是 `dev.nxnative.android.yukio`，不满足「官方包名 + yukio」，需要小改）；签名用自建 key。
+1. **`assets/builtin/` 里的 `prod.keys`、`title.keys`、任天堂固件 zip、`Lossless.dll`**：原版仓库 `AGENTS.md` 明确禁止入库（密钥/游戏文件/`.dll`），复刻时只能做成「用户自行提供」或引导用户从自己主机转储，不能直接拷贝。
+2. **GPL-3.0**：橙子版整体为 GPL-3.0-or-later；反编译属演绎，复刻版发布需同样 GPL 并保留声明，且不得声称与上游作者有关。
+3. **反编译产物不能直接提交**：jadx 风格与原版不符（无注释、lambda 名、`R.java` 全改），应以原版源码重写补丁并跑 `scripts/pr_ready.py` / 测试。
+4. **基线与上游**：原版 `main` 在 0.2.3 之后还在动（games 目录重组等），固定 tag 再做，否则会混入无关差异（顺带说明：橙子版 `tools.zip` 里有 597 个 `games/` 文件不在当前 main 工作树，属发布版与 main 的出入，不是橙子版做的）。
+5. **橙子版是「共存版」**（包名后缀 `.co`）：签名与包名不是 `dev.nxnative.android.peanuts`。**已定决策**：复刻版共存包名 = 原版包名 + `yukio`（`dev.nxnative.android.peanuts.yukio`），在 P0 通过调整 `app/build.gradle` 的 `nxAppId` 拼接逻辑实现（现有机制 `-PnxAppId` 会替换整段后缀，得到的是 `dev.nxnative.android.yukio`，不满足「原版包名 + yukio」，需要小改）；签名用自建 key。
 6. **本机缺 Android 构建环境**：`ANDROID_HOME` 为空，没有 SDK/NDK；到 P0 需要先装（或确认只做代码/测试不打包）。
 7. **网盘链接表**是作者个人账号的分享（`links.json` 注明），复刻版若直连该地址属于依赖他人资源，需自行决定数据来源。
 

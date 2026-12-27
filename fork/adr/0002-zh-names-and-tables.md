@@ -10,17 +10,17 @@ P1 阶段 A / 模块 A（汉化与中文名）及 I（网盘链接数据面的�
 v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 
 ## 背景与动机
-- 复刻改版 0.2.3c443 的界面汉化与中文名能力：游戏中文名（Title ID / 英文名查表）、设置项中文说明、中文更新说明、Mod 中文名、金手指/Mod 中文词典数据；对应改版 c343–c443 的汉化演进。
-- 改版 `res/raw/peanuts_games.json` 的差异仅为新增 9 款游戏 + 1 款构建信息（`01003D100E9C6000`），**不含中文名**，中文名全由 `zh-*.tsv` + `GameNames` 提供，故本批不动该生成文件（归游戏表/内置资产批次，届时走 `scripts/games_catalog.py` 数据源）。
+- 复刻橙子版 0.2.3c443 的界面汉化与中文名能力：游戏中文名（Title ID / 英文名查表）、设置项中文说明、中文更新说明、Mod 中文名、金手指/Mod 中文词典数据；对应橙子版 c343–c443 的汉化演进。
+- 橙子版 `res/raw/peanuts_games.json` 的差异仅为新增 9 款游戏 + 1 款构建信息（`01003D100E9C6000`），**不含中文名**，中文名全由 `zh-*.tsv` + `GameNames` 提供，故本批不动该生成文件（归游戏表/内置资产批次，届时走 `scripts/games_catalog.py` 数据源）。
 
 ## 改动
 - 资源：`res/values/strings.xml`（16 条译中文 + 7 条 `render_*`）、新增 `res/values/arrays.xml`、`res/values/colors.xml`（`ic_launcher_background` → 红色 `#FFD32F2F`）。
 - 数据：`app/src/main/assets/cheats/zh-{game-ids,game-names,mods,names,words}.tsv`（从 c443 APK 原样提取）；`app/src/main/assets/update/notes-zh/*.md`（4 个）。
-- 新类（按官方风格重写）：`dev.peanuts.GameNames`（手写 235 条 Title ID + 206 条英文名 + 4 条区域标签，逻辑含归一化、区域后缀、标点、兄弟分组、异步装载）、`GameNamesAsset`、`app.ZhNames`、`update.NotesZh`、`mods.ModNames`。
+- 新类（按原版风格重写）：`dev.peanuts.GameNames`（手写 235 条 Title ID + 206 条英文名 + 4 条区域标签，逻辑含归一化、区域后缀、标点、兄弟分组、异步装载）、`GameNamesAsset`、`app.ZhNames`、`update.NotesZh`、`mods.ModNames`。
 - 接入：`NxApp.onCreate → GameNames.attach(this)`；`GameSheet` 构造名、`GameActivity`（启动封面/覆盖层/失败标题/运行冲突提示）、`Library`（ready Toast、首页继续胶囊/卡片）、`GamePage` 两处标题、`StartCover` 封面标题 → `GameNames.of(titleId, name)`；`UpdatePage` 更新说明走 `NotesZh.of/raw`。
 - 关键决策：
-  - 逻辑写死/直接调用（不新增反射；官方 AGENTS.md 规定同包代码直接调用）；`viaAlias`（区域别名经 `Aliases.source`）因 Aliases 属后续批次暂缺；
-  - 界面文案中文、日志保持英文（与改版一致，`packer/log_digest.py` 依赖日志文本）；
+  - 逻辑写死/直接调用（不新增反射；原版 AGENTS.md 规定同包代码直接调用）；`viaAlias`（区域别名经 `Aliases.source`）因 Aliases 属后续批次暂缺；
+  - 界面文案中文、日志保持英文（与橙子版一致，`packer/log_digest.py` 依赖日志文本）；
   - 只替换显示字面量，未触碰 pref key / intent action / JSON key 等反射与持久化敏感位置。
 
 ## 冲突风险与同步预案

@@ -10,7 +10,7 @@ P1-C（小文件清扫：剩余 1–10 条文件，按包名分批清扫）/ 模
 v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 
 ## 背景与动机
-- 核心 3 批 + 次级 2 批完成后，余下约 236 个文件各剩 1–10 条改版中文；用户确认改为在一个长期分支上持续清扫，保留 ADR、`scan_literals`、编译测试与 `Fork-ADR:` trailer。
+- 核心 3 批 + 次级 2 批完成后，余下约 236 个文件各剩 1–10 条橙子版中文；用户确认改为在一个长期分支上持续清扫，保留 ADR、`scan_literals`、编译测试与 `Fork-ADR:` trailer。
 
 ## 改动
 ### 清扫块 1（2026-12-26）
@@ -30,8 +30,8 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 测试适配：`GitHubTextJvmTest`、`PresetsJvmTest`。
 
 ## 冲突风险与同步预案
-- 冲突风险：**low**，均为 1 条改版的零散文案；上游变动时按常规逐文件复核。
-- 同步预案：小文件每文件通常仅 1 条，改版新增项不改；异常/日志边界不破。
+- 冲突风险：**low**，均为 1 条橙子版的零散文案；上游变动时按常规逐文件复核。
+- 同步预案：小文件每文件通常仅 1 条，橙子版新增项不改；异常/日志边界不破。
 
 #### 清扫块 2（2026-12-26）
 - `app/GameCapture.java`：图片已保存 / 图片没有保存成功。请再试一次。
@@ -73,18 +73,18 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 覆盖 50 个源码文件：`CompanionPage`、`FilterPick`、`Bflyt`、`AmiiboShow`、`Pop`、`LibraryScanner`、`ScreensOff`、`ApkDownload`、`ReuseCheck`、`VersionFolder`、`DriverZip`、`CheatImport`、`ModImportHold`、`ControllerSettings`、`KitRows`、`DrsSlider`、`PadPanel`、`BuildWatch`、`ModShadersUi`、`FolderKind`、`CheatPick`、`OverlayImport`、`DriverActivity`、`GameStats`、`ReleaseView`、`ScreensCard`、`Updates`、`Yaz0`、`ModCheats`、`ReleaseImages`、`RewriteKey`、`SiteOutbox`、`CheatsUi`、`CopyPlan`、`BuildLogBundle`、`FontGate`、`KitTestReport`、`GameFilesBridge`、`KnownDrivers`、`PackCheck`、`Msbt`、`FpsLine`、`SavePick`、`SiteRules`、`Native`、`Companions`、`Toasts`、`AmiiboStore`、`VariantMerge`、`KitsAhead`。
 - 主要类别：通用 IO 异常句（无法创建/无法删除/无法写入/压缩包内文件检查等）、构建与更新错误句（RomFS/密钥/驱动/包检查/版本文件夹/着色器转换）、模块错误句（BFLYT/MSBT/Yaz0/Overlay/金手指/站点规则）、界面与无障碍文案（过滤、amiibo 展示、屏幕、设置项、统计时长、字体门禁、测试报告、通知标题等）。
 - 比较串新增中文匹配：`BuildWatch.full` 与 `stopsAtOnce` 追加中文存储满/导入步骤匹配，均带 `fork-i18n-ok` 注释；`CheatPick` 错误句同时接受中文句号结尾。
-- 跳过项（改版新增或纯日志/已覆盖片段）：`BuildSteps` 的 regional_ask 文案、`AmiiboTab` 无限使用、`SetupPage` 四步欢迎语、`GameAreas` 新增行、`ControllersActivity` 已译长句、`Rumble`/`ImporterPort`/`Updates` 的日志行等。
+- 跳过项（橙子版新增或纯日志/已覆盖片段）：`BuildSteps` 的 regional_ask 文案、`AmiiboTab` 无限使用、`SetupPage` 四步欢迎语、`GameAreas` 新增行、`ControllersActivity` 已译长句、`Rumble`/`ImporterPort`/`Updates` 的日志行等。
 - 测试适配：`CollectionSaveJvmTest`、`SiteJvmTest`、`CheatLoaderJvmTest`、`ControllerSettingsJvmTest`、`OverlayImportJvmTest`、`Yaz0JvmTest`；`tests/test_amiibo.py`、`test_folder_list.py`、`test_version_folder.py`、`test_nsp_direct_java.py`；为 Windows 下含中文源码的编译/运行补充 `-encoding UTF-8` 与 `-Dfile.encoding=UTF-8`（`test_generic_profile_install.py`、`test_mod_hardening.py`、`test_mod_importer.py`、`test_mod_cheats.py`）。
-- 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 54s，EXIT=0；相关测试集合（app_update/build_queue/cheat_loader/cheat_status/companion_screen/compressed/controllers_page/crt_bottom/dialogs/driver_page/folder_list/frontend_folder/generic_profile_install/ingame_menus/kits/mod_catalog/mod_cheats/mod_hardening/mod_importer/mod_kits/mod_shaders_java/mod_share/nsp_direct_java/peanuts_tab/pnk_ui/reuse_check/save_folder/screens_page/shader_upgrade/site_link/smooth_experience/touch_controls/tv_screens/users_page/version_folder）；本块涉及项通过，剩余失败为既有旧断言或 Windows 路径/改版新增项（ColorsJvmTest、Armsx2ImportJvmTest 等）。
+- 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 54s，EXIT=0；相关测试集合（app_update/build_queue/cheat_loader/cheat_status/companion_screen/compressed/controllers_page/crt_bottom/dialogs/driver_page/folder_list/frontend_folder/generic_profile_install/ingame_menus/kits/mod_catalog/mod_cheats/mod_hardening/mod_importer/mod_kits/mod_shaders_java/mod_share/nsp_direct_java/peanuts_tab/pnk_ui/reuse_check/save_folder/screens_page/shader_upgrade/site_link/smooth_experience/touch_controls/tv_screens/users_page/version_folder）；本块涉及项通过，剩余失败为既有旧断言或 Windows 路径/橙子版新增项（ColorsJvmTest、Armsx2ImportJvmTest 等）。
 - 覆盖率：5,907→6,025/9,496=63.4%（+118 条命中；剩余文件 307→266）。
 
 ### 清扫块 6（2026-12-26，收尾剩余 1–10 条小文件：92 文件）
 - 覆盖 92 个源码文件，补完剩余 1–10 条小文件的全部真实 UI 文案（约 459 条命中；含此前仅剩日志/片段判断的二次核对）。
 - 主要文件：`ModsPanel`、`ControllersActivity`、`RuntimeShaderMap`、`RuntimeShaders`、`ShaderCapture`、`ShaderUpgrade`、`ShaderUpgradeUi`、`BuiltWith`、`CheckDue`、`ModBuild`、`BuildRequest`、`BuildPipeline`、`PnkTrust`、`PnkImporter`、`FileChoice`、`KitRun`、`KitStage`、`Sarc`、`Msbt`、`Json`（app/ctl）、`SaveBack`、`SaveNames`、`SaveTimeline`、`SaveUi`、`GameRows`、`GameMenu`、`GameHold`、`GameSettings`、`Recommend`、`ResScale`、`ResPresets`、`GameUpscaler`、`GameCatalog`、`GamePage`、`PlayTime`、`PlayLedger`、`PlayTogether`、`PlayTogetherCard`、`RoomsView`、`RoomCode`、`LocalStart`、`FrontendFolder`、`ArrangeScreens`、`Companion`、`PrepareCover`、`SpaceEstimate`、`BuildReuse`、`ShaderLibs`、`AmiiboCard`、`AmiiboImport`、`UserPictures`、`KitsUi`、`KitsPage`、`ResPresets`、`ProfileButton`、`CrtFilter`、`PickedNup`、`PickedPath`、`AboutPage`、`SmallerApp`、`ProgramSwitchActivity`、`SelftestActivity`、`GameFile`、`KnownDrivers`、`PackCheck`、`GameFilesBridge`、`Updates`、`ApkDownload`、`FixFinder`、`OverlayLook`、`Colors`、`NameHint` 等。
-- 处理原则：对改版与仓库拼接方式不同的长句按语义重写；字符串扫描 0/0；跳过纯日志（`Native.note`/`Log.*`）、标识符/反射名/比较键、改版新增功能（如 `BuildSteps.regional_ask`、`AmiiboTab` 无限使用、`GameAreas` 新增行、`SetupPage` 四步欢迎语）及已在仓库翻译的拆句片段。
+- 处理原则：对橙子版与仓库拼接方式不同的长句按语义重写；字符串扫描 0/0；跳过纯日志（`Native.note`/`Log.*`）、标识符/反射名/比较键、橙子版新增功能（如 `BuildSteps.regional_ask`、`AmiiboTab` 无限使用、`GameAreas` 新增行、`SetupPage` 四步欢迎语）及已在仓库翻译的拆句片段。
 - 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 53s，EXIT=0。
 - 测试适配（后续补提交）：同步 11 个 JVM/Python 测试套件的旧英文断言（`BuiltWith`/`FileChoice`/`RoomCode`/`ResPresets`/`PlayTogetherCard`/`SaveNames`/`ShaderUpgrade`/`Recommend`/`Amiibo`/`ModShaders`/`CheckDue`/`DriverMatch`/`FirstImport` 等），并为 170 个测试文件的 java 子进程补 `-Dfile.encoding=UTF-8`；上述套件已全部通过。
-- 覆盖率：6,025→**6,484/9,496=68.3%**；剩余有未命中片段的文件 266→211（剩余多为 >10 条的大文件及 1–10 条文件中已确认的拆句/日志/改版新增残留）。
+- 覆盖率：6,025→**6,484/9,496=68.3%**；剩余有未命中片段的文件 266→211（剩余多为 >10 条的大文件及 1–10 条文件中已确认的拆句/日志/橙子版新增残留）。
 
 ### 大文件批 1（2026-12-26）：ExitNotice / LogDigest / Pnc
 - `app/ExitNotice.java`：全部退出原因/标题/含义常量与通知文本、分享日志尾巴中文化。
@@ -108,17 +108,17 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 
 ### 大文件批 4（2026-12-26）：批量对齐 54 文件（451 组替换）
 - 覆盖 54 个大文件中的自动对齐项（含 `Kits`、`Nsp`、`Pack`、`PnkStore`、`Updater`、`UsersPage`、`ModShareActivity`、`SaveStore`、`ModCatalogUi`、`PackUi`、`CheatsBridge`、`SiteReports`、`SiteLink`、`GameActivity`、`StorageUi`、`GamePictures`、`LibraryFolders`、`TouchColors`、`TouchSkins`、`GameCopy`、`PackZip`、`Reimport`、`FirstImport`、`ModImporter`、`PnkFeedClient`、`PlayersList`、`MncfWords`、`HudSettings`、`Themes`、`Popups`、`ModKitGet`、`CompanionImport`、`Lsfg`、`Overlay` 等）。
-- 另外审计确认 132 个剩余文件的未命中片段全部为反编译拆句、内联常量、日志或改版新增，无真实英文 UI 文案（本批合计关闭 186 个文件）。
+- 另外审计确认 132 个剩余文件的未命中片段全部为反编译拆句、内联常量、日志或橙子版新增，无真实英文 UI 文案（本批合计关闭 186 个文件）。
 - 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 54s，EXIT=0。
 - 覆盖率：7,187→**7,615/9,496=80.2%**（剩余 1,785 条）。
-- 剩余待手工批：53 个文件中 180 个非对齐块（约 971 条改版字符串），文件包括 `Kits`、`Nsp`、`FirstImport`、`Reimport`、`PlayersList`、`UsersPage`、`ModShareActivity`、`PackUi`、`SaveStore`、`Updater`、`CheatsBridge`、`SavesFolder`、`Themes`、`ModCatalogUi` 等。
+- 剩余待手工批：53 个文件中 180 个非对齐块（约 971 条橙子版字符串），文件包括 `Kits`、`Nsp`、`FirstImport`、`Reimport`、`PlayersList`、`UsersPage`、`ModShareActivity`、`PackUi`、`SaveStore`、`Updater`、`CheatsBridge`、`SavesFolder`、`Themes`、`ModCatalogUi` 等。
 
 ### 大文件批 5（2026-12-26，手工批 1/2）：7 文件改码 + 6 文件核对
 - 改码：`ui/SettingsSections`（显示分组）、`ui/GameCatalogPage`（打开游戏页/添加游戏文件）、`mods/CheatsPage`（Mod 与金手指标题）、`controllers/JoinScreen`（本机）、`settings/ModsSection`（应用的缓存）、`ingame/Session`（会话报告全部标签与格式）、`touch/SkinZip`（皮肤解析/安装错误句）。
-- 核对无需改码：`app/MainActivity`（已引用已译 `ShaderLibs.LEGACY_WARNING`）、`app/LogDigest`（`ADV_TITLE` 已译，后缀 `: none` 与改版一致）、`build/BuildService`（日志串保持英文）、`ui/LibrarySettings`、`smooth/PlayerWords`（英文键保留用于映射）、`mods/ModsTab`（"Mod" 与改版一致）。
+- 核对无需改码：`app/MainActivity`（已引用已译 `ShaderLibs.LEGACY_WARNING`）、`app/LogDigest`（`ADV_TITLE` 已译，后缀 `: none` 与橙子版一致）、`build/BuildService`（日志串保持英文）、`ui/LibrarySettings`、`smooth/PlayerWords`（英文键保留用于映射）、`mods/ModsTab`（"Mod" 与橙子版一致）。
 - 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 47s，EXIT=0。
 - 覆盖率：7,615→**7,637/9,496=80.4%**（剩余 1,763 条）。
-- 手工批 2/2 剩余：40 个文件（约 900 条改版字符串），含 `LinkPlay`、`ModdedBuild`、`MncfWords`、`PadSetup`、`ModImporter`、`SiteSend`、`SiteLink`、`Overlay`、`HudSettings`、`GameActivity`、`ClearDataPage`、`Cheats`、`SiteReports`、`PnkStore`、`LibraryFolders`、`JoinState`、`GpuDriver`、`StorageUi`、`GamePictures`、`TouchColors`、`Popups`、`ModKitGet`、`CompanionImport`、`Pack`、`Lsfg`、`OrigFill`、`ModCatalogUi`、`Themes`、`CheatsBridge`、`SavesFolder`、`SaveStore`、`Updater`、`PackUi`、`ModShareActivity`、`UsersPage`、`PlayersList`、`Reimport`、`FirstImport`、`Kits`、`Nsp`。
+- 手工批 2/2 剩余：40 个文件（约 900 条橙子版字符串），含 `LinkPlay`、`ModdedBuild`、`MncfWords`、`PadSetup`、`ModImporter`、`SiteSend`、`SiteLink`、`Overlay`、`HudSettings`、`GameActivity`、`ClearDataPage`、`Cheats`、`SiteReports`、`PnkStore`、`LibraryFolders`、`JoinState`、`GpuDriver`、`StorageUi`、`GamePictures`、`TouchColors`、`Popups`、`ModKitGet`、`CompanionImport`、`Pack`、`Lsfg`、`OrigFill`、`ModCatalogUi`、`Themes`、`CheatsBridge`、`SavesFolder`、`SaveStore`、`Updater`、`PackUi`、`ModShareActivity`、`UsersPage`、`PlayersList`、`Reimport`、`FirstImport`、`Kits`、`Nsp`。
 
 ### 大文件批 6（2026-12-26，手工批 2/2 第一批 20 文件）：20 文件
 - 覆盖：`MncfWords`、`Cheats`、`PadSetup`、`Overlay`、`LinkPlay`、`ModdedBuild`、`ModImporter`、`SiteLink`、`ClearDataPage`、`JoinState`、`Popups`、`ModKitGet`、`PlayersList`、`GpuDriver`、`StorageUi`、`GamePictures`、`LibraryFolders`、`CompanionImport`、`SiteSend`、`Themes`。
@@ -160,7 +160,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - `app/SavesFolder`：存档文件夹拒绝、不可达、游戏目录消失、复制不一致句中文化。
 - 测试适配：`tests/test_mod_share.py`、`tests/test_save_folder.py`；`SaveZipJvmTest`/`SavesFolderJvmTest`/`CollectionSaveJvmTest`/`UserSavesJvmTest`/`LauncherJvmTest` 改中文期望；`packer/tests/test_android_saves.py` 补 `javac -encoding UTF-8`。
 - 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 50s，EXIT=0；`test_mod_share`、`test_save_folder`、`test_user_saves`、`test_android_saf`、`test_android_savepick` 通过；`test_android_saves` 的 `test_saves_and_profiles` 通过（Windows 下跨进程锁用例挂起待查）。
-- 覆盖率：8,102→**8,204/9,496=86.4%**（剩余 1,292 条，184 文件；含大量拆句片段与改版新增文案）。
+- 覆盖率：8,102→**8,204/9,496=86.4%**（剩余 1,292 条，184 文件；含大量拆句片段与橙子版新增文案）。
 
 ### 大文件批 13（2026-12-26）：8 个重手工文件收尾
 - `app/Updater`：更新检查/下载/安装、安装权限与安装器返回文案；新增 `noSource` 按包名区分汉化版说明；`Pack`/`Nsp`/`PackUi` 相关提示同步中文化。
@@ -172,9 +172,9 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - `overlay/HudSettings`：预设、线条名、样式、位置、底部状态栏与尺寸标签中文化。
 - `build/Kits`：签名/未签名套件校验、导入/下载/构建错误句与拒绝原因中文化；`MARK/MARK_OFF` 中文化。
 - 测试适配：`test_kits.py`/`KitsJvmTest`、`test_first_import.py`/`FirstImportJvmTest`、`test_reimport.py`（含 Windows 路径分隔符）、`test_local_name_hint.py`、`test_users_page.py`、`test_nsp_direct_java.py`、`packer/tests/test_android_hud.py`。
-- 未改（合理保留）：`Updater` 日志删除句（日志英文）与包名专属长句（fork 实际包名动态生成）；`PackUi` 着色器链字面量（使用 `BuildConfig.NX_DMSH_VK_CHAIN`）；`HudSettings.LABELS`（改版新增数组，仓库无消费方）；`Kits` 内置套件 SHA 校验句（仓库无内置套件下载功能）。
+- 未改（合理保留）：`Updater` 日志删除句（日志英文）与包名专属长句（yukio版实际包名动态生成）；`PackUi` 着色器链字面量（使用 `BuildConfig.NX_DMSH_VK_CHAIN`）；`HudSettings.LABELS`（橙子版新增数组，仓库无消费方）；`Kits` 内置套件 SHA 校验句（仓库无内置套件下载功能）。
 - 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 51s，EXIT=0；`test_kits`、`test_first_import`、`test_reimport`、`test_local_name_hint`、`test_users_page`、`test_nsp_direct_java`、`test_nsp_direct`、`test_pack_fits`、`test_pack_dlc_shaders`、`test_mod_catalog`、`test_users_online`、`test_old_kit`、`test_nsp_direct_programs`、`test_mii_import`、`test_android_hud`、`test_android_adbcontrol` 通过。
-- 覆盖率：8,204→**8,466/9,496=89.2%**（剩余 1,030 条，180 文件；剩余为拆句片段/日志/改版新增文案）。
+- 覆盖率：8,204→**8,466/9,496=89.2%**（剩余 1,030 条，180 文件；剩余为拆句片段/日志/橙子版新增文案）。
 
 ### 大文件批 14（2026-12-26）：剩余文件全量清理（92 文件改动）
 - 逐文件清理剩余 180 个文件的残留英文 UI：`SiteSend`、`ReleasePage`、`SiteLink`、`GpuDriver`、`PackImportUi`、`Popups`、`GamePictures`、`TouchSkins`、`PadMap`、`SaveZip`、`ScreenMode`、`SiteReports`、`EmulatorSave`、`ShaderLibs`、`Readiness`、`ReadinessActivity`、`StorageUi`、`StatsView`、`TouchColors`、`TouchPage`、`PnkFeedClient`、`Pack`、`Nup`、`PackZip`、`DriverZip`、`DriverFetch`、`BuildCheck`、`ModKits`、`ModBuildService`、`ModBuild`、`ModImporter`、`CheatStatus`、`ctl/Request`、`ctl/Ctl`、`CompanionCmd`、`Installer`、`UsersUi`、`PictureActivity`、`WhoPlaysActivity`、`SessionCard`、`GameMenu`、`JoinScreen`、`InGamePanel`、`Hud`、`HudSettings`、`StatsView`、`PlayersTab`、`PlayTogether`、`Profile`、`DumpLayout`、`TouchColors` 等。
@@ -183,7 +183,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 测试适配：`test_popups`、`test_site_link`、`test_user_saves`、`test_emulator_save`、`test_tv_screens`、`test_touch_controls`、`test_save_folder` 及对应 JVM 测试期望改中文；`EmulatorSave` 拒绝句去掉英文复数残留。
 - 验证：`scan_literals --working` 0/0；`run_gradle_compile.sh` BUILD SUCCESSFUL in 51s，EXIT=0；`test_reimport`、`test_first_import`、`test_kits`、`test_popups`、`test_touch_controls`、`test_emulator_save`、`test_save_folder`、`test_user_saves`、`test_site_link`、`test_tv_screens`、`test_nup_extract`、`test_pack_fits`、`test_pack_dlc_shaders`、`test_profile_manifest`、`test_library_settings_busy` 等通过。
 - 覆盖率：8,466→**8,738/9,496=92.0%**（剩余 758 条，148 文件）。
-- 剩余 758 条性质：改版新增功能文案（收藏/删除模式/在线金手指库/在线 Mod 库/夜间构建/一键同步/HD 震动模块/内置套件下载/卸装载选项等，仓库无对应功能，按规则不新增功能）、常量/拆句造成的整串不命中、以及日志/内部解析串；剩余文件中已无真实英文界面文案。
+- 剩余 758 条性质：橙子版新增功能文案（收藏/删除模式/在线金手指库/在线 Mod 库/夜间构建/一键同步/HD 震动模块/内置套件下载/卸装载选项等，仓库无对应功能，按规则不新增功能）、常量/拆句造成的整串不命中、以及日志/内部解析串；剩余文件中已无真实英文界面文案。
 
 ### 崩溃修复：首页「构建中」chip 的 span 索引（2026-12-26）
 - 现象：点击「构建」后首页渲染崩溃（`IndexOutOfBoundsException: setSpan (9 ... 5) has end before start`），构建状态被记住后重启仍在同一处崩溃，应用无法打开。
@@ -198,7 +198,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 验证：`scan_literals --working` 0/0；`test_themes`/`test_ingame_menus`/`test_peanuts_tab` 相关用例通过；`run_gradle_compile.sh` 成功；重打包安装后目视核对。
 
 ## 后续清扫规则
-- 只处理当前版本已有功能的 UI 文案；改版新增功能（SyncHub/在线获取/收藏/删除模式/来源管理等）跳过。
+- 只处理当前版本已有功能的 UI 文案；橙子版新增功能（SyncHub/在线获取/收藏/删除模式/来源管理等）跳过。
 - 每块完成后：`scan_literals` 0/0 → `run_gradle_compile.sh` → 相关测试 → 更新本 ADR/PLAN/upstream-map/inventory → 在 `mod/c2-ui-sweep` 提交并推送；最后合并入 `mod/p1-zh`。
 - 内部异常/日志类字符串保持英文或按既有边界处理，不把日志入口改中文。
 
@@ -206,7 +206,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - `python fork/tools/scan_literals.py --working`：0 error / 0 warning。
 - `run_gradle_compile.sh`：**BUILD SUCCESSFUL in 49s，EXIT=0**。
 - 相关测试：`test_github_text`、`test_touch_controls`、`test_pnk_ui`、`test_kits`、`test_old_kit`、`test_pnk_feed_client`、`test_ingame_menus` 等；除既有 `test_pnk_ui`（GamePage 旧英文断言）外，本块涉及的 `test_github_text`、`test_touch_controls` 适配后通过。
-- 覆盖率：整体 5,788→**5,799/9,496（61.1%）**（块 1 +11 条命中；`PnkFeed`/`KitImportUi` 的长句被改版拆/并导致同口径未命中，未强改）。
+- 覆盖率：整体 5,788→**5,799/9,496（61.1%）**（块 1 +11 条命中；`PnkFeed`/`KitImportUi` 的长句被橙子版拆/并导致同口径未命中，未强改）。
 
 ## 回滚
 - `git revert` 对应清扫提交（按块记录在下方「相关提交」）。

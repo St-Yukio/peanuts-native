@@ -27,15 +27,15 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 同步预案：
   - `ModsTab` 的状态码（`off`/`unsupported`/`other:`/`on`）和 `reason` 前缀由 `CheatStatus` 消费，必须保持英文；新增原因文案走 `CheatStatus` 显示层。
   - `InGamePanel` 的菜单标题被 `GameRows` 复用并按标题比较（快捷菜单/返回游戏/暂停游戏），新增页时同步比较串与 `fork-i18n-ok`。
-  - `PeanutsTab` 报告值与 `SessionCard`/`Doctor`/`Session` 交叉；改版新增的 Doctor 文案归后续批次。
+  - `PeanutsTab` 报告值与 `SessionCard`/`Doctor`/`Session` 交叉；橙子版新增的 Doctor 文案归后续批次。
   - `MiiEditor` 的 `TABS[].name`、`STYLE/COLOUR/PLACE` 参与比较，改文案需同时改比较处并保留 `fork-i18n-ok`。
-  - 改版中 `ModsTab` 新增的收藏/删除/来源管理 UI 属于后续功能，本批未预填其文案。
+  - 橙子版中 `ModsTab` 新增的收藏/删除/来源管理 UI 属于后续功能，本批未预填其文案。
 
 ## 验证
 - `python fork/tools/scan_literals.py --working`：0 error / 0 warning。
 - 工作区根 `run_gradle_compile.sh`：**BUILD SUCCESSFUL in 49s，EXIT=0**（2026-12-26）。
 - 相关测试：27 模块 300 tests，通过 290 / skip 1 / 既有环境失败 9（`test_local_ready` 导入路径、`test_smoother_next_start_has_its_switch` 旧 MainActivity 英文断言、`test_controllers_page` 旧 MainActivity 断言等）；本批断言适配 4 个测试文件后 61 tests OK。
-- 覆盖率（同文件口径）：`ModsTab` 0→30/86、`PeanutsTab` 0→72/79、`InGamePanel` 0→34/44、`MiiEditor` 0→70/72、`MiiActivity` 0→43/49、`MiiStore` 0→46/46；整体 4,486→**4,781/9,496（50.3%）**，文件分布 41/34/310 → **44/37/304**（ModsTab 的剩余多为改版新增的收藏/删除/来源管理界面）。
+- 覆盖率（同文件口径）：`ModsTab` 0→30/86、`PeanutsTab` 0→72/79、`InGamePanel` 0→34/44、`MiiEditor` 0→70/72、`MiiActivity` 0→43/49、`MiiStore` 0→46/46；整体 4,486→**4,781/9,496（50.3%）**，文件分布 41/34/310 → **44/37/304**（ModsTab 的剩余多为橙子版新增的收藏/删除/来源管理界面）。
 - 未跑：上游全量测试（`discover`）、真机 UI 验证。
 
 ## 回滚

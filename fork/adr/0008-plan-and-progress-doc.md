@@ -10,7 +10,7 @@ active（2026-12-26）
 v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 
 ## 背景与动机
-- 此前进度与术语只存在于工作区根 `INVENTORY.md`（分析产物，不进仓库）和 Agent Skill（工作区 `.workbuddy/skills/`，也不随仓库分发），`fork/` 内只有 ADR 索引。克隆本 fork 的人看到 ADR 里的「P1 / P1-C / 批 2 / 阶段 A/B/C / 模块 A–J」无法反查含义，也无法一眼看到总体进度与剩余量。
+- 此前进度与术语只存在于工作区根 `INVENTORY.md`（分析产物，不进仓库）和 Agent Skill（工作区 `.workbuddy/skills/`，也不随仓库分发），`fork/` 内只有 ADR 索引。克隆 yukio版的人看到 ADR 里的「P1 / P1-C / 批 2 / 阶段 A/B/C / 模块 A–J」无法反查含义，也无法一眼看到总体进度与剩余量。
 - 决定：在仓库内新增 `fork/plans/2026-12-26-replication/2026-12-26-PLAN.md` 作为**单一事实来源**，集中定义模块 A–J、阶段 P0–P7、P1-A/B/C、批 N、进度总表、覆盖率、ADR 一览、文档地图与维护约定；ADR/Skill/README 都引用它。
 
 ## 改动

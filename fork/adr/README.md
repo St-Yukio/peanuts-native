@@ -1,4 +1,4 @@
-# ADR — 本 fork 的架构决策记录
+# ADR — yukio版的架构决策记录
 
 > 术语（模块 A–J、阶段 P0–P7、P1-A/B/C、批 N）与当前进度见 [`../plans/2026-12-26-replication/2026-12-26-PLAN.md`](../plans/2026-12-26-replication/2026-12-26-PLAN.md)；新 ADR 的「批次与模块」一律用那里的写法（如 `P1-C 批4 / 模块 A`）。
 
@@ -23,7 +23,7 @@ P?-? 批N / 模块 X（术语见 ../plans/2026-12-26-replication/2026-12-26-PLAN
 ## 上游基线
 tag 与 commit（fork/baseline.txt 中的基线，或注明基于哪个基线）
 ## 背景与动机
-为什么做；对应改版更新日志的版本/条目
+为什么做；对应橙子版更新日志的版本/条目
 ## 改动
 - 文件/目录（新增/修改/删除）与要点
 - 关键设计决策（为什么这样改、放弃了什么）
@@ -81,4 +81,4 @@ commit 短 hash 列表
 | [0037](0037-p5-build-kit-protection-progress.md) | P5-3 构建套件保护（c448）、第二遍「正在完成图形设置」与构建进度修复（c443/c450）、`ReadinessGate`/`KeyWrap`/`BuildPort` | active | P5 |
 | [0038](0038-test-sync-and-p5-2-data-followup.md) | 收尾：P5-2 两游戏完整 profile/9 个套件说明/巫师3 1.0.3 摘要、`GameNames` 豁免、`ImportGuard`、P1/P5-3 测试同步 | active | 收尾 |
 | [0039](0039-p5-nomedia-guard.md) | P5-4 无媒体防护（`NoMediaGuard` + 4 个接入点、`companion/Games` 公开；`PureMode`/`CheatGuard`/`Pchtxt` 移入暂缓） | active | P5 |
-| [0040](0040-ingame-footbar-merge.md) | c442 游戏内菜单底栏合并（消除官方空白遮挡、手柄提示常显、键条 `Rail.keys`/`KeysFlowLayout`/`KeyWrap`） | active | P1-C/UI |
+| [0040](0040-ingame-footbar-merge.md) | c442 游戏内菜单底栏合并（消除原版空白遮挡、手柄提示常显、键条 `Rail.keys`/`KeysFlowLayout`/`KeyWrap`） | active | P1-C/UI |

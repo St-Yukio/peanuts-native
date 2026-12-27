@@ -16,10 +16,10 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
   - `BuildSteps` 的步骤名（`NAMES`）、步骤用时（`took`）、失败原因（`cause`/`shortCause`）；
   - `BuildsPage` 整个 Builds 页面（当前/历史、队列、暂停/等待/继续、Up next 菜单、历史记录、操作按钮、Second screen 说明）；
   - `Ondevice` 准备卡片、进度提示、准备/着色器/未测试版本对话框、忘记/删除任务、删除确认等。
-- 本批把这 5 个文件的玩家可见文案与改版（0.2.3c443）对齐。
+- 本批把这 5 个文件的玩家可见文案与橙子版（0.2.3c443）对齐。
 
 ## 改动
-- **`build/BuildQueue.java`**：`waitText` 7 个原因（过热/电量偏低/游戏运行/Mod 构建/导入游戏包/仅充电/夜间构建）全部按改版中文化（夜间句 `NIGHT_FROM` 仍为常量拼接）；`nightHours()` 改 `23:00 至 7:00`；`summary()` 改（`该游戏已可游玩。`/`全部 N 款游戏均已可游玩。`/`该游戏尚未就绪。`/`全部 N 款游戏均未就绪。`/`N / 共 M 款游戏已可游玩。`，停止句 ` 已被停止。`/` 已停止。`/` 已停止：…`）；`recover` 退出提示改中文。内部异常串（`cannot create `、`an escape cut off`）保持英文。
+- **`build/BuildQueue.java`**：`waitText` 7 个原因（过热/电量偏低/游戏运行/Mod 构建/导入游戏包/仅充电/夜间构建）全部按橙子版中文化（夜间句 `NIGHT_FROM` 仍为常量拼接）；`nightHours()` 改 `23:00 至 7:00`；`summary()` 改（`该游戏已可游玩。`/`全部 N 款游戏均已可游玩。`/`该游戏尚未就绪。`/`全部 N 款游戏均未就绪。`/`N / 共 M 款游戏已可游玩。`，停止句 ` 已被停止。`/` 已停止。`/` 已停止：…`）；`recover` 退出提示改中文。内部异常串（`cannot create `、`an escape cut off`）保持英文。
 - **`build/BuildTime.java`**：`about`（约 1 分钟 / 约 N 分钟 / 约 1 小时 / 约 N 小时 / 约 H 小时 M 分钟）、`leftWords`（不到一分钟 / 还剩约 …）、`Estimate.sentence`（`…（首次估算）` / `…（按本机 N 次构建估算）`）中文化；两处占位符改写加 `fork-i18n-ok`。
 - **`ui/BuildSteps.java`**：`NAMES`（正在导入游戏/正在转换游戏代码/正在查找着色器/正在为本机生成着色器/收尾中/正在安装双屏伴侣）、`took`（不足 1 分钟 / N 分钟）、`cause`（你手动停止的…/空间不足…/它的着色器需要尚未导入的 DLC。/有游戏文件已不在原先找到它的位置。/此游戏版本未经测试。/构建已停止。；`已暂停` 前缀判断加 `fork-i18n-ok`）、`shortCause` 全部中文化。
 - **`ui/BuildsPage.java`**：页面标题、页眉按钮（关闭屏幕/设置·构建文件夹、仅在充电时、夜间构建）、标签页（当前/历史）与无障碍描述；空状态与「全部构建…」；运行卡（`（含 Mod）`、构建中、随后安装双屏伴侣、暂停/停止/仍然继续、暂停 toast、过热等待、停止构建确认）；暂停队列卡与说明；等待卡（等待中：手机太热/电量偏低/有游戏在运行/等接充电器/等夜间时段、下一个构建：、设置）；接下来（`预计全部完成于 `、等待中/`已经多少分钟`、无障碍描述、条目说明、菜单项 下一个构建/上移/下移/从队列中移除/游戏页面/关闭、移出确认、全部停止确认）；历史（还没有构建记录、已就绪/已停止、今天/昨天、`（含 Mod）`、就绪用时/就绪（未装伴侣）、说明与按钮）；`stopActions` 全部按钮（继续/释放空间/重试/添加 DLC 文件夹/带 DLC 重新导入/打开游戏页/仍然尝试与确认/分享构建日志/游戏页面/忽略，含 `"打开游戏页".contentEquals` 契约同步）；`explainPage`/`explainRunning`/`start` 的 Second screen 文案（`构建`/`构建：当前`/`构建：历史`/正在启动/本步骤 N %/…）。`showSettings(..., "Folders"/"Builds")` 等内部参数保持原样。
@@ -40,7 +40,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
   - `BuildsPage` 的 `"打开游戏页".contentEquals` 契约、`stopActions` 的按钮文案若改，须同步 `Library`/`PrepareText` 卡片按钮词与测试（`test_builds_page`、`test_android_preparetext`、`test_build_queue`）。
   - `BuildQueue.summary`/`recover` 文案变化须同步 `BuildQueueJvmTest` 与通知 `BuildService.queueDone`。
   - `Ondevice` 的 `"暂停"` 按钮文本比较与 `goOrPause` 联动；改按钮文案需同步该比较与相关测试。
-  - 上游新增功能分支（如改版的 `regional_ask` 区服提示）不在官方代码中，不预填。
+  - 上游新增功能分支（如橙子版的 `regional_ask` 区服提示）不在原版代码中，不预填。
 
 ## 验证
 - `python fork/tools/scan_literals.py --working`：0 error / 0 warning（6 处豁免注释：`BuildTime` 占位符改写、`BuildSteps` 暂停前缀比较、`Ondevice` 格式串/按钮比较）。

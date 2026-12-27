@@ -17,14 +17,14 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 新增 `fork/analysis/`：
   - `INVENTORY.md`（完整版，仅做两处非内容性处理：顶部加一行入库来源注释；原文中 `.NET 10.0.15.3008` 写法改为 `10.0.15.x` 以避免 `check-publish.sh` 把四段版本号误判为 10.x 内网地址）；
   - `inventory-files.tsv`（810 行文件级明细）、`inventory-new-classes.tsv`（65 个新类）；
-  - `443-changelog.txt`（改版作者公开更新日志，54 个 c 版本，作为功能→版本映射依据）；
+  - `443-changelog.txt`（橙子版作者公开更新日志，54 个 c 版本，作为功能→版本映射依据）；
   - `README.md`：各文件用途、重新生成所需的工作区产物（APK、jadx/apktool 输出等，不入库）与注意事项。
 - `fork/README.md` 目录表、`fork/plans/2026-12-26-replication/2026-12-26-PLAN.md` 文档地图/基本事实同步指向 `fork/analysis/`。
 - Skill `references/inventory.md` 仍保留快捷索引，权威数据改为引用 `repo/fork/plans/2026-12-26-replication/2026-12-26-INVENTORY.md`。
 
 ## 冲突风险与同步预案
 - 冲突风险：low（纯 `fork/` 文档与数据，与上游无交集）。
-- 同步预案：`fork/analysis/` 是 v0.2.3-1 基线的分析快照，不随上游改动；若重新做全量对比需按 `analysis/README.md` 重新生成并更新 `PLAN.md` 覆盖率。注意不要入库 `443.apk`、官方 APK、反编译树、`assets/builtin/`（keys/固件/DLL）等禁止项；`check-publish.sh` 隐私规则同样适用于本目录。
+- 同步预案：`fork/analysis/` 是 v0.2.3-1 基线的分析快照，不随上游改动；若重新做全量对比需按 `analysis/README.md` 重新生成并更新 `PLAN.md` 覆盖率。注意不要入库 `443.apk`、原版 APK、反编译树、`assets/builtin/`（keys/固件/DLL）等禁止项；`check-publish.sh` 隐私规则同样适用于本目录。
 
 ## 验证
 - 对 `fork/analysis/` 跑 `check-publish.sh` 的隐私模式检查：0 命中（见提交前记录）。
