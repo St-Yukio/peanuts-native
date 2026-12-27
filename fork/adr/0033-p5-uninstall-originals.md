@@ -15,7 +15,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
   - 卸载确认框单独列出原始游戏文件（本体原件/升级包/DLC），默认不勾；不勾只删构建产物，源文件保留；完成后提示释放空间与保留文件。
   - 合集/共用源文件/共用 pack 目录/公共存档容器/前缀同名存档/SD 卡 Mod 数据等防误删；支持“同时清理存档”、默认清理在线下载金手指来源；构建后询问删原件（`afterBuild`）。
   - `Originals` 同时为 `LibrarySettings` 释放空间/构建后清理提供原件分类；`NoMedia` 提供 `.nomedia`/公共存档容器判定（`NoMedia` 为 P5-4 的底层工具，本批先移植其纯工具部分，`NoMediaGuard` 主体仍属 P5-4）。
-- 本批按 `fork/plans/2026-12-26-replication-and-p5/2026-12-26-P5-build-uninstall-pure-builtin.md` 的 P5-1 实施。
+- 本批按 `fork/plans/2026-12-26-replication/2026-12-26-P5-build-uninstall-pure-builtin.md` 的 P5-1 实施。
 
 ## 改动
 - **新增类**：

@@ -16,7 +16,7 @@
 | **J** | 卸载（伴侣版本暂缓） | `GameUninstall`(1205)（`CompanionVersions`(787) 已拆到暂缓计划） | 6 | 11,483 | 中 | 误删源文件/存档的风险；伴侣相关暂缓，见 DEFERRED 文档 |
 
 **总体验收**：
-- 每个子批次按 ADR 规则提交（`Fork-ADR:` trailer），更新 `fork/plans/2026-12-26-replication-and-p5/2026-12-26-PLAN.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md`、`.workbuddy/memory/`。
+- 每个子批次按 ADR 规则提交（`Fork-ADR:` trailer），更新 `fork/plans/2026-12-26-replication/2026-12-26-PLAN.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md`、`.workbuddy/memory/`。
 - `python fork/tools/scan_literals.py --working` 0 error / 0 warning；`run_gradle_compile.sh` 通过；相关 Python/JVM 测试通过。
 - 需要真实构建/卸载/资产解包的批次必须用 **native 包**（`-PnxPackEngine=native -PnxPackStage=.../packer-stage`）实机验证，不能只靠 `fake` 引擎。
 - 不提交 `assets/builtin/`（`prod.keys`、`title.keys`、任天堂固件 zip、`Lossless.dll`），不提交从 APK 直接拷贝的反编译产物。
@@ -120,7 +120,7 @@
 | 4 | P5-4 `NoMediaGuard` + `PureMode` | `mod/p5-pure` | 中 | 与 E 的 `PadChannel`/`PadHaptics` 同步改 |
 | 5 | P5-5 内置资产（按策略） | `mod/p5-builtin` | 低中 | 先定密钥/固件/驱动来源策略 |
 
-每个子批单独开 ADR（编号从 0033 起），提交带 `Fork-ADR:` trailer，更新 `fork/plans/2026-12-26-replication-and-p5/2026-12-26-PLAN.md` §3、`fork/upstream-map.tsv`、本文件状态列（或在本文件末尾追加「执行记录」）。
+每个子批单独开 ADR（编号从 0033 起），提交带 `Fork-ADR:` trailer，更新 `fork/plans/2026-12-26-replication/2026-12-26-PLAN.md` §3、`fork/upstream-map.tsv`、本文件状态列（或在本文件末尾追加「执行记录」）。
 
 ## 5. 验证命令（每个子批）
 

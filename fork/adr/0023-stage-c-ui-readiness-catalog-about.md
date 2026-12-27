@@ -17,7 +17,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - **`ui/GameCatalogPage.java`**：标题 ID/已复制标题 ID、不在你的游戏库里/已在你的游戏库里（状态）、版本不符提示、贡献者、需要什么（游戏本体/更新/DLC/你的文件）、只有本体/本体加一个更新档、运行情况（构建套件/仍在 Android 上打磨中/就绪检查提示）、支持的功能（双屏伴侣/一起游玩/Mod 套件/自带金手指/联机游玩/最高 N 帧/画面填充/独有游戏选项）、已知问题/暂无记录/在 GitHub 上反馈、更新日志/显示更早的版本/显示其余 N 个版本、Second screen 文案与按键（复制标题 ID/返回）；section 标签比较用中文并加 `fork-i18n-ok`。
 - **`ui/AboutPage.java`**：标签（概览/游戏/致谢/许可证）、应用介绍/检查更新/官网/GitHub/Forgejo/常见问答、敲碎的花生与无障碍计数、搜索框（提示/搜索游戏/清除搜索）、筛选（全部/本版新增/含双屏伴侣）、无匹配与相近结果、卡片标签（本版新增/双屏/已在库）、搜索原因（本体/更新/简称/别名/标题 ID/更新档/DLC）、Second screen 全部行与按键（打开/搜索/按字母/返回/键盘）、致谢（开发者/贡献者/在 GitHub 上查看全部/感谢）、许可证（构建基础/内置组件/已签名构建套件及说明）、外链无障碍与无浏览器提示。
 - 测试适配：`tests/test_peanuts_cracked`（AboutPage 标签中文）、`tests/test_game_search`（`已知问题` section 比较）、`packer/tests/test_android_recommend`（此前批 3l 的 GameSettings 推荐卡中文旧断言）。
-- `fork/plans/2026-12-26-replication-and-p5/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
+- `fork/plans/2026-12-26-replication/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
 
 ## 冲突风险与同步预案
 - 冲突风险：**low–med**。上游 30 天：`ReadinessActivity` 1 次、`GameCatalogPage` 2 次、`AboutPage` 2 次；`tests/test_peanuts_cracked.py` 7 次。

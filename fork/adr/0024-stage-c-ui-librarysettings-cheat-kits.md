@@ -18,7 +18,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - **`ui/KitsPage.java`**：页头/搜索/双屏伴侣/构建套件、四个 tile（立即检查/下载/导入文件/全部更新）、`work()` 状态、`checked()` 相对时间、`modeWord()`、检查选项对话框、搜索提示、过滤词、计数、分组头、空态六组、`banner()`（无网络/无法下载/需要移动数据/空间不足）；`.pnk 或旧版 .zip` 加 `fork-i18n-ok`。
 - 跨文件同步：`SetupPage` 对 `LibrarySettings.firmwareState()` 的 4 组前缀判断改中文并加 `fork-i18n-ok`；`SettingsSections` 的 `r("Companions")` 与 `SettingsHelp` 的 `put(m, "Companions")` 同步为「双屏伴侣」；`SettingsSections.BY_VALUE` 中「下屏 / 无伴侣的游戏 / 互换屏幕」的值前缀随本次值文案切中文，`SettingsSectionsJvmTest` 同步样例值。
 - 测试适配：`tests/test_kits.py`、`tests/test_pnk_ui.py`、`tests/test_library_settings_busy.py`、`tests/test_keys_check.py`、`tests/test_rescan_row.py`、`tests/test_builds_page.py`、`tests/test_amiibo.py`、`tests/test_companion_beside.py`、`tests/test_cheat_loader.py`。
-- `fork/plans/2026-12-26-replication-and-p5/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
+- `fork/plans/2026-12-26-replication/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
 
 ## 冲突风险与同步预案
 - 冲突风险：**med**。上游 30 天：`LibrarySettings` 6 次、`SetupPage` 3 次、`SettingsSections` 9 次、`SettingsHelp` 8 次、`KitsPage` 6 次、`CheatImportUi` 1 次；`tests/test_pnk_ui.py` 8 次。

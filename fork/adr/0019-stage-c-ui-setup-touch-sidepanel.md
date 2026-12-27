@@ -29,7 +29,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
   - `tests/test_setup_steps.py`：`Setting up Peanuts Native` → `正在设置 Peanuts Native`；
   - `tests/test_touch_controls.py`：编辑器背景/屏幕控制器/皮肤/震动/震动强度/自定义震动/由更新版本创建等断言改中文；
   - `tests/test_ingame_menus.py`：每步震动/菜单音效/减弱动态效果。
-- `fork/plans/2026-12-26-replication-and-p5/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
+- `fork/plans/2026-12-26-replication/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
 
 ## 冲突风险与同步预案
 - 冲突风险：**med–high**。上游 30 天：`SidePanel.java` 11 次（high）、`TouchPage.java` 6 次（med）、`SetupPage.java` 3 次（med）；测试 `test_touch_controls.py` 17 次、`test_ingame_menus.py` 14 次（high），合并时优先保留上游断言再改中文。

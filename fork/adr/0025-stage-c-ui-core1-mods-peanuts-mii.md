@@ -20,7 +20,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - **`mii/MiiActivity.java`**：颜色数组、页头计数、说明/缺件提示、新建 Mii/导入 Mii 卡片、文件选择器提示、导入结果对话框（未找到 Mii/没有新增/导入 N 个 Mii？/取消/导入）、空态、第二屏操作（编辑/复制/删除）、删除确认、保存失败提示。
 - **`mii/MiiEditor.java`**：TABS（发型/眼睛/嘴巴/眉毛/鼻子/脸型/附加/身体）、分组标签与步进文案、STYLE/COLOUR/PLACE 视图名、页头（编辑/新建 Mii、随机、撤销、另存副本或删除、完成）、缺件提示与拖拽提示、计数「/ 共 N」、分边换到另一侧、另存副本/删除/退出确认、更多颜色、大小与位置步进标签（上下位置/左右位置/间距/上移/下移/左移/右移/更近/更宽）、重置、拖动提示、身体页（最喜欢的颜色/名称/男/女/身高/体格）、改名对话框；视图名/页签名比较加 `fork-i18n-ok`。
 - 测试适配：`tests/test_ingame_menus.py`、`tests/test_controllers_join.py`、`tests/test_cheat_loader.py`、`tests/test_companion_beside.py`。
-- `fork/plans/2026-12-26-replication-and-p5/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
+- `fork/plans/2026-12-26-replication/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
 
 ## 冲突风险与同步预案
 - 冲突风险：**med–high**。上游 30 天：`ModsTab` 12+ 次、`PeanutsTab` 8 次、`InGamePanel` 14 次、`MiiEditor` 6 次、`MiiActivity` 3 次、`MiiStore` 2 次；`tests/test_ingame_menus.py` 14 次。

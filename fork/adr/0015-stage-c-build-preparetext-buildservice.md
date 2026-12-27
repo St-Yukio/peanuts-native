@@ -38,7 +38,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
   - `tests/test_build_queue.py`：`test_service_runs_the_queue` 空间不足断言改中文；`test_watchdog` 正则改中文；`action("全部取消", …)`；`Library` 的 `腾出/释放` 判断断言。
   - `tests/test_nsp_direct_programs.py`：`.nup` 说明/未写入/合集子程序/`它从一个 .nup 运行` 断言改中文。
   - `tests/test_compressed.py`：`throw new IOException("导入已停止。")` 与 `"NSP/XCI 直读准备失败："` 两个 `svc.index(...)` 锚点改中文。
-- `fork/plans/2026-12-26-replication-and-p5/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
+- `fork/plans/2026-12-26-replication/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
 
 ## 冲突风险与同步预案
 - 冲突风险：**med–high**。`BuildService.java` 上游近 30 天 10 次提交（high）；`PrepareText.java` 5 次、`PrepareTextJvmTest.java` 5 次（med）；`Library.java` 已登记 high（7 次）。

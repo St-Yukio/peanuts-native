@@ -21,7 +21,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - **`mods/CheatFile.java`**：Kind 芯片名（代码/数据/数值/不支持）、按住标签与按键名表（左/右摇杆/十字键/＋/－等）、位置计数（N 处）与底部说明句（代码修改/数值写入/数据改动/指针链/保持关闭）。
 - **`mods/ModImportUi.java`**：安装 Mod 面板、选择提示、进度（检查空间/复制 zip）、空间/读取/安装/复制/解压错误句、安装结果与 Mod 套件说明、旧版转换文件夹拒绝句、取消按钮。
 - 测试适配：`SettingsHelpJvmTest`、`SmoothJvmTest`（PlayerWords 部分）、`ControllerPageJvmTest`、`ControllersJvmTest`、`ControlsDocJvmTest`、`PncJvmTest`、`CheatLoaderJvmTest`、`test_controllers_page`、`test_frontend_folder`、`test_folder_list`、`test_save_folder`。
-- `fork/plans/2026-12-26-replication-and-p5/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
+- `fork/plans/2026-12-26-replication/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
 
 ## 冲突风险与同步预案
 - 冲突风险：**med**。上游 30 天：`FolderKinds` 6 次、`SettingsHelp` 8 次、`SetupSteps` 4 次、`PlayerWords` 5 次、`ControlsDoc` 6 次、`CheatFile` 6 次、`ModImportUi` 4 次。

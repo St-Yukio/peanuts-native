@@ -14,13 +14,13 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）；当前 `main` 已同步
 
 ## 改动
 - `git remote set-url --push upstream DISABLED`：`upstream` 只读 fetch，`git remote -v` 显示 `upstream DISABLED (push)`。
-- `fork/plans/2026-12-26-replication-and-p5/2026-12-26-PLAN.md` §1/§6：明确 `main` 只做上游镜像、`mod/p1-zh` 为集成/发布主线；允许长期分支按块提交；补充上游同步步骤（fetch → main 快进 → 合并进 `mod/p1-zh`，禁止 rebase/force-push）、分支清理、fork 自有 tag、`rerere` 建议，并记录 main(v0.2.3-2) 尚未合入的待办。
+- `fork/plans/2026-12-26-replication/2026-12-26-PLAN.md` §1/§6：明确 `main` 只做上游镜像、`mod/p1-zh` 为集成/发布主线；允许长期分支按块提交；补充上游同步步骤（fetch → main 快进 → 合并进 `mod/p1-zh`，禁止 rebase/force-push）、分支清理、fork 自有 tag、`rerere` 建议，并记录 main(v0.2.3-2) 尚未合入的待办。
 - Skill `references/branch-release.md`：分支/提交/推送/发布约定同步上述规则；`references/upstream-sync.md`：同步步骤改为以 `main` + `mod/p1-zh` 为准并保留只读 upstream。
 - 新增本 ADR 并在 `fork/adr/README.md` 建立索引。
 
 ## 冲突风险与同步预案
 - 冲突风险：**low**（仅文档与 git remote 配置，不改代码）。
-- 同步预案：上游同步时以 `fork/plans/2026-12-26-replication-and-p5/2026-12-26-PLAN.md` §6 与 Skill `upstream-sync.md` 为流程；若以后启用 GitHub 默认分支或 fork 发布 tag，再补 ADR。
+- 同步预案：上游同步时以 `fork/plans/2026-12-26-replication/2026-12-26-PLAN.md` §6 与 Skill `upstream-sync.md` 为流程；若以后启用 GitHub 默认分支或 fork 发布 tag，再补 ADR。
 
 ## 验证
 - `git remote -v`：`upstream` fetch 正常、push 为 `DISABLED`。
