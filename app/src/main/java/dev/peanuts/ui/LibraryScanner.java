@@ -97,6 +97,10 @@ final class LibraryScanner {
     static final class Title {
         final String titleId;
         String name = "";
+        /** The Chinese name of the game (GameNames.of), the name Home, its sheet and dialogs show; empty: name is shown */
+        String zhName = "";
+        /** The name the player sees: zhName when known, else the raw name, else the title ID */
+        String shown() { return !zhName.isEmpty() ? zhName : !name.isEmpty() ? name : titleId; }
         /** The profile Title ID that serves this regional release (Aliases): null when it is the profile's own Title ID or none */
         String aliasOf;
         Source base;
@@ -188,8 +192,9 @@ final class LibraryScanner {
             if (t.name == null) t.name = profiles.get(t.titleId);
             if (t.name == null) for (Upstream.Entry e : list) if (e.titleId.equals(t.titleId) && !e.name.isEmpty()) { t.name = e.name; break; }
             if (t.name == null || t.name.isEmpty()) t.name = t.titleId;
+            t.zhName = GameNames.of(t.titleId, t.name);
             // the status: a regional release without its own profile is resolved through the build/name alias table first
-            if (!Upstream.hasProfile(t.titleId)) registerRegional(t);
+            if (!Upstream.hasProfile(t.titleId) && registerRegional(t)) t.zhName = GameNames.of(t.titleId, t.name);
             if (!Upstream.hasProfile(t.titleId)) t.status = Status.NO_PROFILE;
             else {
                 t.packDir = packOf(t, list);

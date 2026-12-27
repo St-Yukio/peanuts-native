@@ -53,12 +53,12 @@ final class PackImportUi {
     static String[] refusal(Activity a, Library lib, LibraryScanner.Title t, String titleId) {
         if (lib == null) return new String[] {"no_home", "主界面尚未绘制完成。"};
         if (t == null) return new String[] {"unknown_title", titleId + " 不在游戏库中（请先扫描）。"};
-        if (t.status == LibraryScanner.Status.NO_PROFILE) return new String[] {"not_in_app", String.valueOf(Upstream.profileMissing(t.titleId, t.name))};
-        if (t.status == LibraryScanner.Status.READY) return new String[] {"built", t.name + " 已构建：请在其页面的“存储”标签页导入游戏包。"};
-        if (t.base == null) return new String[] {"no_base", "未找到 " + t.name + " 的游戏本体。文件夹中只有更新或 DLC。"};
+        if (t.status == LibraryScanner.Status.NO_PROFILE) return new String[] {"not_in_app", String.valueOf(Upstream.profileMissing(t.titleId, t.shown()))};
+        if (t.status == LibraryScanner.Status.READY) return new String[] {"built", t.shown() + " 已构建：请在其页面的“存储”标签页导入游戏包。"};
+        if (t.base == null) return new String[] {"no_base", "未找到 " + t.shown() + " 的游戏本体。文件夹中只有更新或 DLC。"};
         if (!t.base.file.exists()) return new String[] {"file_gone", t.base.file.getName() + " 已不在应用原先找到的位置。请重新扫描后再导入游戏包。"};
         if (lib.building(t.titleId)) return new String[] {"busy", "正在构建：进度见该游戏的卡片。"};
-        if (PackImport.busy(t.titleId)) return new String[] {"busy", "正在导入 " + t.name + " 的游戏包，请稍候。"};
+        if (PackImport.busy(t.titleId)) return new String[] {"busy", "正在导入 " + t.shown() + " 的游戏包，请稍候。"};
         if (!Environment.isExternalStorageManager()) return new String[] {"no_access", "应用需要“所有文件访问”权限才能读取游戏包。请允许后再导入游戏包。"};
         return null;
     }
@@ -77,7 +77,7 @@ final class PackImportUi {
         File dest = chosen == null ? null : PeanutsPrefs.buildGameDir(chosen, t.titleId);
         File target = dest != null ? new File(dest, "pack") : dev.peanuts.app.AppStorage.pack(a, t.titleId);
         File buildDir = dest != null ? dest : PeanutsPrefs.buildGameDir(a, t.titleId);   // where Build writes an NSP's .nup (BuildService.stepImport), and so its job
-        return new FirstImport.Game(t.titleId, t.name, file, version, updates, t.supportedBuilds, target, FirstImport.buildFile(file, buildDir, t.home, t.titleId));
+        return new FirstImport.Game(t.titleId, t.shown(), file, version, updates, t.supportedBuilds, target, FirstImport.buildFile(file, buildDir, t.home, t.titleId));
     }
 
     /** The sheet's Import pack…: when a pack is there already, whether to replace it; what to import; then the picker */

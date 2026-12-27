@@ -746,8 +746,8 @@ public final class LibrarySettings {
                 File f = s.file;
                 String size = String.format(java.util.Locale.ROOT, "%.1f GB", f.length() / 1e9);
                 PUi.Setting[] row = new PUi.Setting[1];
-                row[0] = new PUi.Setting(a, "🗑️", t.name.isEmpty() ? t.titleId : t.name, v -> PUi.confirmDanger(a, "删除原始游戏文件？",
-                        f.getName() + "（" + size + "）将被删除。" + (t.name.isEmpty() ? "该游戏" : t.name) + " 将继续从构建好的副本游玩，存档不受影响。"
+                row[0] = new PUi.Setting(a, "🗑️", t.shown().isEmpty() ? t.titleId : t.shown(), v -> PUi.confirmDanger(a, "删除原始游戏文件？",
+                        f.getName() + "（" + size + "）将被删除。" + (t.shown().isEmpty() ? "该游戏" : t.shown()) + " 将继续从构建好的副本游玩，存档不受影响。"
                                 + "之后若要添加游戏更新，将需要重新用到此文件。", "删除", () -> {
                             // seconds for a large file on an SD card: the row says so and takes no second tap, which asked again and then could not delete
                             row[0].value("正在删除 " + f.getName() + "…");

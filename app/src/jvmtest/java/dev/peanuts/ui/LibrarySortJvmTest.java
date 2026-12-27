@@ -43,6 +43,10 @@ public final class LibrarySortJvmTest {
         check("recently added, tie A-Z", names(sorted("added", kirby, toad, cart, bananza)), "bananza,Cart,Toad,Kirby");
         check("play time, tie A-Z, none last", names(sorted("time", kirby, cart, bananza, toad)), "Toad,bananza,Cart,Kirby");
 
+        // Chinese names sort by pinyin (Collator zh_CN): 三国志 (san) before 十三机兵 (shi), before 阿 (a)? a first
+        G san = new G("三国志14 with 威力加强版", 0, 0, 0), shi = new G("十三机兵防卫圈", 0, 0, 0), a = new G("阿尔宙斯", 0, 0, 0);
+        check("name A-Z Chinese by pinyin", names(sorted("az", shi, san, a)), "阿尔宙斯,三国志14 with 威力加强版,十三机兵防卫圈");
+
         // All: building first as given; grouped keeps Ready, Build needed, Not Supported Yet apart; otherwise one list
         G building2 = new G("Zelda", 0, 0, 0), building1 = new G("Arms", 0, 0, 0);
         G buildNeeded = new G("Astro", 0, 99, 0), notSupported = new G("Alpha", 0, 98, 0);

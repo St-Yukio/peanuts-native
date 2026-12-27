@@ -1,7 +1,9 @@
 package dev.peanuts.ui;
 
+import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Locale;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.ToLongFunction;
@@ -31,7 +33,10 @@ final class LibrarySort {
      * name, ignoring case. Name A–Z is that alone.
      */
     static <T> Comparator<T> order(String mode, Function<T, String> name, ToLongFunction<T> lastPlayed, ToLongFunction<T> added, ToLongFunction<T> playMs) {
-        Comparator<T> az = (x, y) -> name.apply(x).compareToIgnoreCase(name.apply(y));
+        // Chinese names sort by pinyin with the Chinese collator, Latin names ignoring case as before
+        final Collator collator = Collator.getInstance(Locale.CHINA);
+        collator.setStrength(Collator.PRIMARY);
+        Comparator<T> az = (x, y) -> collator.compare(name.apply(x), name.apply(y));
         switch (MODES[index(mode)]) {
             case AZ: return az;
             case ADDED: return Comparator.<T>comparingLong(added).reversed().thenComparing(az);

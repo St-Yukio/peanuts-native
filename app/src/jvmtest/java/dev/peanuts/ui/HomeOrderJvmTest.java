@@ -43,6 +43,13 @@ public final class HomeOrderJvmTest {
         check("out of range", HomeOrder.jump(names, 9, 1), -1);
         check("empty", HomeOrder.jump(Arrays.asList(), 0, 1), -1);
         check("the rail's letters", HomeOrder.letters(names), "{#=0, A=1, B=3, D=4, Z=6}");
+        // Chinese names: under their pinyin initial (the app uses android.icu; here a tiny injected table)
+        HomeOrder.pinyin(cp -> cp == '三' ? "SAN" : cp == '十' ? "SHI" : cp == '动' ? "DONG" : null);
+        check("Chinese under its pinyin letter", HomeOrder.letter("三国志14 with 威力加强版"), "S");
+        check("another Chinese initial", HomeOrder.letter("十三机兵防卫圈"), "S");
+        check("D under D", HomeOrder.letter("动物森友会"), "D");
+        check("Chinese jump", HomeOrder.jump(Arrays.asList("动物森友会", "三国志14", "十三机兵防卫圈"), 0, 1), 1);
+        check("Chinese rail letters", HomeOrder.letters(Arrays.asList("动物森友会", "三国志14", "十三机兵防卫圈")), "{D=0, S=1}");
 
         System.out.println("ok " + n);
     }

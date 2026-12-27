@@ -138,7 +138,7 @@ class Library(unittest.TestCase):
         self.assertIn('if (!forget.isEmpty()) BuildPipeline.forgetFits(a, forget);', offer, "a queued game's kept answer goes too")
         self.assertIn('if (!packsBuilt.contains(e.getKey())) packFits.put(e.getKey(), e.getValue());', check, 'a game queued while its pack was read: that answer is of the old pack')
         ask = method(self.src, 'private void buildAllAsk() {')
-        self.assertIn('if (asksFirst(t)) asks.add(t.name);', ask, 'the same rule as the button')
+        self.assertIn('if (asksFirst(t)) asks.add(t.shown());', ask, 'the same rule as the button')
         self.assertIn('packFits.clear();', method(self.src, 'private void kits() {'), 'a newer kit: the packs are checked again')
 
     def test_settings(self):

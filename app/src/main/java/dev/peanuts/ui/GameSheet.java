@@ -446,7 +446,7 @@ public final class GameSheet {
             return;
         }
         if (unknown()) {
-            PUi.add(box, info(Upstream.profileMissing(title.titleId, title.name)), 4);
+            PUi.add(box, info(Upstream.profileMissing(title.titleId, title.shown())), 4);
             LinearLayout c = card();
             c.addView(PUi.heading(a, "导入 .pnk 套件"));
             PUi.add(c, PUi.body(a, "无需更新或重启应用，从 .pnk 套件文件为这个游戏添加支持。"), 6);
@@ -1127,9 +1127,9 @@ public final class GameSheet {
     private void kitAndCompanion(boolean building) {
         section("构建套件与双屏伴侣");
         LinearLayout list = PUi.add(box, PUi.listCard(a), 6);
-        View old = KitsUi.sheetRow(a, titleId, title.name, title.packDir);   // an APK that downloads its own kits: the one it builds with and its What's new
+        View old = KitsUi.sheetRow(a, titleId, title.shown(), title.packDir);   // an APK that downloads its own kits: the one it builds with and its What's new
         if (old != null) list.addView(old);
-        KitRows rows = new KitRows(a, list, titleId, title.name, true, building ? null : this::afterPnkImported);
+        KitRows rows = new KitRows(a, list, titleId, title.shown(), true, building ? null : this::afterPnkImported);
         explain(((ViewGroup) rows.kit()).getChildAt(0), () -> show(start("kit", "kit", "构建套件", "应用构建这个游戏需要了解的信息：它的设置、着色器列表和修复补丁。套件会持续改进 ，无需更新应用。", null), keys(new String[] {"A", "版本"}, yKey(), new String[] {"B", "返回"})));
         explain(((ViewGroup) rows.companion()).getChildAt(0), () -> show(start("companion", "companion", "双屏伴侣", "为这个游戏制作的页面，在游玩时显示在第二块屏幕上：地图、数据、道具。", null),
                 keys(new String[] {"A", "版本"}, yKey(), new String[] {"B", "返回"})));
@@ -1442,7 +1442,7 @@ public final class GameSheet {
         if (p.lowSpace()) {
             Haptics.play(anchor, Haptics.Word.REJECT);
             AlertDialog.Builder b = new Sheet(a).setTitle("可用空间不足").setMessage(Reimport.lowSpace(p)).setNegativeButton("关闭", null);
-            if (p.fitsWithoutOld()) b.setNeutralButton("先删除旧文件…", (d, w) -> PUi.confirmDanger(a, "先删除旧的游戏文件？", Reimport.deleteFirst(p, t.name),
+            if (p.fitsWithoutOld()) b.setNeutralButton("先删除旧文件…", (d, w) -> PUi.confirmDanger(a, "先删除旧的游戏文件？", Reimport.deleteFirst(p, t.shown()),
                     "删除并导入", () -> startImport(a, lib, t, companion, p, true, anyway, started)));
             b.show();
             return;
@@ -1450,7 +1450,7 @@ public final class GameSheet {
         long had = -1;   // the update the .nup holds (as Reimport.plan takes it)
         for (LibraryScanner.Source s : t.updates) if (!s.needsImport()) had = Math.max(had, s.version);
         if (UpdateFound.takesWhatItNamed(named, had, p.update != null ? p.updateVersion : -1)) { startImport(a, lib, t, companion, p, false, anyway, started); return; }
-        PUi.confirmDanger(a, "重新导入？", Reimport.confirm(p, t.name), "重新导入", () -> startImport(a, lib, t, companion, p, false, anyway, started));
+        PUi.confirmDanger(a, "重新导入？", Reimport.confirm(p, t.shown()), "重新导入", () -> startImport(a, lib, t, companion, p, false, anyway, started));
     }
 
     /** The plan to the pipeline, after the player said yes: the stored choices (the companion's switch), the plan's dumps, and the .nup to replace.
@@ -1513,7 +1513,7 @@ public final class GameSheet {
     /** The state of a title with these choices: the area's (state) or the stored ones (resumeState) */
     private static State stateOf(LibraryScanner.Title t, LibraryScanner.Source chosenUpdate, FileChoice choice, Iterable<File> extraDlc, CompanionPort.Item companion, boolean installCompanion) {
         State s = new State();
-        s.titleId = t.titleId; s.name = t.name;
+        s.titleId = t.titleId; s.name = t.shown();
         s.base = t.base == null ? null : t.base.file; s.needsImport = t.base != null && t.base.needsImport(); s.baseVersion = t.base == null ? 0 : t.base.version;
         s.plainNsp = t.base != null && t.base.plainNsp;
         if (chosenUpdate != null && chosenUpdate.needsImport()) { s.update = chosenUpdate.file; s.updateVersion = chosenUpdate.version; }
@@ -1748,7 +1748,7 @@ public final class GameSheet {
         new Thread(() -> {
             File f = LibraryScanner.icon(a, t);
             Bitmap cover = f == null ? null : BitmapFactory.decodeFile(f.getPath());
-            a.runOnUiThread(() -> dev.peanuts.launch.GameShortcuts.pin(a, t.titleId, t.name, cover));
+            a.runOnUiThread(() -> dev.peanuts.launch.GameShortcuts.pin(a, t.titleId, t.shown(), cover));
         }, "peanuts-shortcut").start();
     }
 

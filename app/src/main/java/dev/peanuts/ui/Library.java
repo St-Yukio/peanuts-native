@@ -572,7 +572,7 @@ public final class Library {
             if (!t.titleId.equalsIgnoreCase(titleId)) continue;
             File f = t.launch != null ? t.launch : t.base != null ? t.base.file : t.home;
             if (f == null) return null;
-            return new String[] {t.name.isEmpty() ? t.titleId : t.name, f.getPath()};
+            return new String[] {t.shown().isEmpty() ? t.titleId : t.shown(), f.getPath()};
         }
         return null;
     }
@@ -984,7 +984,10 @@ public final class Library {
         final Object game; final Upstream.Entry entry; final LibraryScanner.Title title;
         Row(Object game, Upstream.Entry entry, LibraryScanner.Title title) { this.game = game; this.entry = entry; this.title = title; }
         String id() { return title != null ? title.titleId : entry.titleId; }
-        String name() { return title != null ? title.name : entry.name; }
+        /** The name shown everywhere in Home: the Chinese name when known (Title.shown), else the catalog translation, else the raw name */
+        String name() { return title != null ? title.shown() : entry != null ? dev.peanuts.GameNames.of(entry.titleId, entry.name) : ""; }
+        /** The raw English name, kept for search and internal use (files, IDs, export keys) */
+        String rawName() { return title != null ? title.name : entry != null ? entry.name : ""; }
         boolean directMissing() {
             if (title != null && title.base != null && title.base.isDirect())
                 return !dev.peanuts.build.NspDirect.missingFiles(title.base.file).isEmpty();
@@ -1130,7 +1133,7 @@ public final class Library {
         if (!Upstream.hasProfile(id) && Upstream.hasProfile(titleId) && Upstream.otherProgram(titleId, id, dump.getPath())) id = titleId;   // a collection's game: the .nup's own title is its menu's (#3791)
         String name = null;
         for (Upstream.Entry e : Upstream.games(a)) if (samePath(e.gameDir, dump.getPath()) && !Upstream.otherProgram(id, e.titleId, e.gameDir)) { if (id == null || id.isEmpty()) id = e.titleId; name = e.name; break; }
-        for (LibraryScanner.Title t : lastTitles) if (t.launch != null && samePath(t.launch.getPath(), dump.getPath()) && !Upstream.otherProgram(id, t.titleId, dump.getPath())) { if (id == null || id.isEmpty()) id = t.titleId; if (name == null) name = t.name; break; }
+        for (LibraryScanner.Title t : lastTitles) if (t.launch != null && samePath(t.launch.getPath(), dump.getPath()) && !Upstream.otherProgram(id, t.titleId, dump.getPath())) { if (id == null || id.isEmpty()) id = t.titleId; if (name == null) name = t.shown(); break; }
         if (id == null || id.isEmpty()) return false;   // upstream's own check says what is wrong with the dump
         BuildRequest r = new BuildRequest(id.toUpperCase(Locale.ROOT), name != null ? name : dump.getName(), dump, null, null, null, null);
         r.plainNsp = dev.peanuts.app.DumpLayout.plainNsp(dump);
@@ -1287,7 +1290,7 @@ public final class Library {
             try {
                 for (LibraryScanner.Title t : other) {
                     if (buildAllRun != run) return;   // cancelled: nothing is asked
-                    if (asksFirst(t)) asks.add(t.name);
+                    if (asksFirst(t)) asks.add(t.shown());
                     else need.add(t);
                 }
                 for (LibraryScanner.Title t : ready) {
@@ -1300,7 +1303,7 @@ public final class Library {
                 int n = 0, total = unknown.size();
                 for (LibraryScanner.Title t : unknown) {
                     if (buildAllRun != run) return;
-                    String line = checkingText(n, total, t.name);
+                    String line = checkingText(n, total, t.shown());
                     int done = n;
                     UI.post(() -> { what.setText(line); bar.setIndeterminate(false); bar.setMax(total); bar.setProgress(done); });
                     boolean fits = BuildPipeline.upToDateKept(app, t.launch, t.titleId, t.packDir);
@@ -1338,8 +1341,8 @@ public final class Library {
             return;
         }
         List<String> n = new ArrayList<>(), s = new ArrayList<>();
-        for (LibraryScanner.Title t : need) n.add(t.name);
-        for (LibraryScanner.Title t : stale) s.add(t.name);
+        for (LibraryScanner.Title t : need) n.add(t.shown());
+        for (LibraryScanner.Title t : stale) s.add(t.shown());
         int total = need.size() + stale.size();
         StringBuilder m = new StringBuilder();
         if (!n.isEmpty()) m.append(names(n)).append(" 需要构建。");
@@ -1447,7 +1450,8 @@ public final class Library {
         int all = rows.size(), ready = 0, toBuild = 0, noProfile = 0;
         List<Row> bl = new ArrayList<>(), rd = new ArrayList<>(), bd = new ArrayList<>(), np = new ArrayList<>();
         for (Row r : rows) {
-            boolean shown = find.isEmpty() || r.name().toLowerCase(Locale.ROOT).contains(find.toLowerCase(Locale.ROOT));
+            String q = find.toLowerCase(Locale.ROOT);
+            boolean shown = find.isEmpty() || r.name().toLowerCase(Locale.ROOT).contains(q) || r.rawName().toLowerCase(Locale.ROOT).contains(q);
             if (isBuilding(r)) { if (shown) bl.add(r); continue; }   // the other filters never show it
             switch (r.status()) {
                 case READY: ready++; if (shown) rd.add(r); break;
@@ -3698,7 +3702,7 @@ public final class Library {
         Build b = build;
         if (b == null) { BottomScreen.build(null); return; }
         LibraryScanner.Title t = titleFor(b.titleId);
-        BottomScreen.build(buildInfo(b.titleId, t != null ? t.name : b.name));
+        BottomScreen.build(buildInfo(b.titleId, t != null ? t.shown() : b.name));
     }
 
     /** "Found the game and update 1.4.1." */
@@ -3763,7 +3767,7 @@ public final class Library {
 
     private View buildCard(Build b) {
         LibraryScanner.Title t = titleFor(b.titleId);
-        String name = t != null ? t.name : b.name;
+        String name = t != null ? t.shown() : b.name;
         LinearLayout c = PUi.card(a);
         int p16 = PUi.dp(a, 16);
         c.setPadding(p16, p16, p16, p16);

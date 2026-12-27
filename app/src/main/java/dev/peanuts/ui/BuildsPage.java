@@ -755,7 +755,7 @@ public final class BuildsPage {
                 else if (nup && GameSheet.dlcFound(t))
                     main.add(PUi.button(a, "带 DLC 重新导入", PUi.Kind.TONAL, Haptics.on(Haptics.Word.TICK, v -> GameSheet.importAgain(a, lib, t, CompanionPort.forTitle(Library.catalogNow(), t.titleId), null))));
                 else if (!inArea) main.add(PUi.button(a, "打开游戏页", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> GameSheet.open(a, t.titleId))));
-                main.add(PUi.button(a, "仍然尝试", PUi.Kind.SOFT, v -> PUi.confirmDanger(a, "仍然尝试？", "这会构建 " + t.name + "，但缺少随 DLC 一起的着色器。"
+                main.add(PUi.button(a, "仍然尝试", PUi.Kind.SOFT, v -> PUi.confirmDanger(a, "仍然尝试？", "这会构建 " + t.shown() + "，但缺少随 DLC 一起的着色器。"
                         + "本体能跑，DLC 新增的内容会缺这些着色器。用「带 DLC 重新导入」可以稍后补上。"
                         + "你的游戏文件和存档不会改变。", "仍然尝试", () -> lib.tryAnyway(t))));
                 break;

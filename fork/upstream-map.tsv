@@ -507,3 +507,11 @@ app/src/main/java/dev/peanuts/ui/GamePictures.java	0035	covers	med	0	P5 covers b
 app/src/main/java/dev/peanuts/ui/AboutPage.java	0023,0034,0035	ui	med	0	P5 covers thumb
 app/src/main/java/dev/peanuts/ui/GameCatalogPage.java	0023,0032,0034,0035	catalog-ui	low	2	P5 covers + writeUp
 app/src/main/java/dev/peanuts/ui/GamePage.java	0026,0035	ui	med	0	P5 covers fallback
+app/src/main/java/dev/peanuts/ui/Library.java	0002,0007,0011,0012,0014,0015,0030,0033,0036	zh-hooks	high	7	P1 home Chinese names
+app/src/main/java/dev/peanuts/ui/LibraryScanner.java	0034,0036	alias+names	high	0	P1 zhName/shown
+app/src/main/java/dev/peanuts/ui/LibrarySort.java	0036	sort	med	0	P1 Collator zh_CN
+app/src/main/java/dev/peanuts/ui/HomeOrder.java	0036	sort	low	0	P1 pinyin initials
+app/src/main/java/dev/peanuts/ui/GameSheet.java	0002,0007,0010,0032,0034,0036	alias-ui	high	8	P1 shown names
+app/src/main/java/dev/peanuts/ui/PackImportUi.java	0036	ui	low	0	P1 shown names
+app/src/main/java/dev/peanuts/ui/LibrarySettings.java	0003,0024,0033,0036	ui	med	6	P1 shown names
+app/src/main/java/dev/peanuts/ui/BuildsPage.java	0016,0036	ui	med	0	P1 shown names
