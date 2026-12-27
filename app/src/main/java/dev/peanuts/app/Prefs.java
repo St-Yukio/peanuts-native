@@ -55,8 +55,6 @@ public final class Prefs {
     /** Rumble strength (Vibe, Rumble): this game's own share of the motor, 0..100 %, else Vibe.DEFAULT_PCT; kept per title ID */
     static int rumblePct(Context c, String titleId) { return Math.max(0, Math.min(100, of(c).getInt(gameKey("rumble_pct", titleId), Vibe.DEFAULT_PCT))); }
     static void rumblePct(Context c, String titleId, int pct) { of(c).edit().putInt(gameKey("rumble_pct", titleId), Math.max(0, Math.min(100, pct))).commit(); }
-    static boolean rumblePctOwn(Context c, String titleId) { return of(c).contains(gameKey("rumble_pct", titleId)); }
-    static void rumblePctClear(Context c, String titleId) { of(c).edit().remove(gameKey("rumble_pct", titleId)).commit(); }
     /** Use fast cores (Native.pinThreads): the main screen's default (off: not measured yet, and it may work against the ADPF hint session of vka_perf.c), then each game's own */
     static boolean pinThreads(Context c) { return of(c).getBoolean("pin_threads", false); }
     static void pinThreadsDefault(Context c, boolean on) { of(c).edit().putBoolean("pin_threads", on).commit(); }
@@ -256,7 +254,7 @@ public final class Prefs {
     /** The recommended frame rate cap as the launcher stores it (Recommend.cap), null for none */
     static Integer recCap(Context c, String titleId) { return Recommend.cap(rec(c, titleId, Recommend.FPS_CAP), limited(titleId)); }
     /** Game settings › Reset to defaults: every choice of the game's own back to the main screen's default (Extra environment's lines stay) */
-    static final String[] GAME_SETTINGS = {"window", "render_pct", "gfx_quality", "fps_cap", "gpu_driver", "gpu_ts", "pause_return", "ndsr_choice2", "ndsr_sharp", "drs2", "ram_saver", "decouple", "hold60", "full_vegetation", "gsr2_clarity", "dlss_sharp", "dlss_mode", "scene_res", "res_preset", "aspect", "cheats", "console_mode", "res_scale", "fg_choice", "lsfg"};   // console_mode (ScreenMode), res_scale (ResScale); fg_choice: the frame generator (Lsfg.choice), lsfg: its older on / off (moved by Lsfg.migrate)
+    static final String[] GAME_SETTINGS = {"window", "render_pct", "gfx_quality", "fps_cap", "gpu_driver", "gpu_ts", "pause_return", "ndsr_choice2", "ndsr_sharp", "drs2", "ram_saver", "decouple", "hold60", "full_vegetation", "gsr2_clarity", "dlss_sharp", "dlss_mode", "scene_res", "res_preset", "aspect", "cheats", "console_mode", "res_scale", "fg_choice", "lsfg", "rumble_pct"};   // console_mode (ScreenMode), res_scale (ResScale); fg_choice: the frame generator (Lsfg.choice), lsfg: its older on / off (moved by Lsfg.migrate); rumble_pct: Rumble strength (Vibe)
     static void resetGame(Context c, String titleId) {
         SharedPreferences.Editor e = of(c).edit();
         for (String k : GAME_SETTINGS) e.remove(gameKey(k, titleId));

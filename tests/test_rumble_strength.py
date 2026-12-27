@@ -162,8 +162,9 @@ class Source(unittest.TestCase):
         p = read(APP / 'app/Prefs.java')
         self.assertIn('static int rumblePct(Context c, String titleId) { return Math.max(0, Math.min(100, of(c).getInt(gameKey("rumble_pct", titleId), Vibe.DEFAULT_PCT))); }', p)
         self.assertIn('static void rumblePct(Context c, String titleId, int pct)', p)
-        self.assertIn('static boolean rumblePctOwn(Context c, String titleId)', p)
-        self.assertIn('static void rumblePctClear(Context c, String titleId)', p)
+        self.assertIn('"lsfg", "rumble_pct"}', p, 'Reset to defaults clears the game\'s own strength too')
+        self.assertNotIn('rumblePctOwn', p)
+        self.assertNotIn('rumblePctClear', p)
 
     def test_rumble(self):
         r = read(APP / 'app/Rumble.java')
@@ -184,18 +185,21 @@ class Source(unittest.TestCase):
         gs = read(APP / 'app/GameSettings.java')
         self.assertIn('"震动强度"', gs)
         self.assertIn('controls.add(new Ui.Setting(a, "📳", "震动", null)', gs)
-        self.assertLess(gs.index('"震动"'), gs.index('"震动强度"'), 'the strength row sits under Rumble')
-        self.assertIn('.value(Prefs.rumblePct(a, id) + "%")', gs)
-        self.assertIn('v -> rumblePct(a, g, again)', gs)
-        for m in ('StepSlider.dialog(a, "震动强度", " · " + g.name, Vibe.STEP_NAMES, Prefs.rumblePct(a, g.titleId) / Vibe.STEP, "较弱", "较强",',
-                  'Vibe.DEFAULT_PCT + "%", Prefs.rumblePctOwn(a, g.titleId),',
-                  'v -> { if (v == null) Prefs.rumblePctClear(a, g.titleId); else Prefs.rumblePct(a, g.titleId, v * Vibe.STEP); },',
-                  'done, i -> Vibe.preview(a, 70, 1f, i * Vibe.STEP));'):
+        self.assertLess(gs.index('"震动"'), gs.index('rumbleStrength(a, controls, id);'), 'the strength slider sits under Rumble')
+        self.assertLess(gs.index('rumbleStrength(a, controls, id);'), gs.index('"按键映射"'), 'and above Button mapping')
+        for m in ('private static Ui.Setting rumbleStrength(MainActivity a, Section s, String id)',
+                  'Ui.Setting row = new Ui.Setting(a, "🎚️", "震动强度", null);',
+                  'row.view.setClickable(false);', 'row.view.setFocusable(false);',
+                  'row.value(Prefs.rumblePct(a, id) + "%");',
+                  '.note("游戏振动在手机或手柄上的强弱；不影响屏幕虚拟按键的触感")',
+                  's.add(row);', 'SeekBar bar = new SeekBar(a);', 'bar.setMax(100 / Vibe.STEP);',
+                  'bar.setProgress(Prefs.rumblePct(a, id) / Vibe.STEP);', 'bar.setContentDescription("震动强度");',
+                  'row.value((v * Vibe.STEP) + "%");', 'Prefs.rumblePct(a, id, pct);', 'Vibe.preview(a, 70, 1f, pct);',
+                  's.rows.addView(bar);'):
             self.assertIn(m, gs)
-        st = read(APP / 'app/StepSlider.java')
-        self.assertIn('static void dialog(Context c, String label, String suffix, String[] names, int index, String left, String right, String dflt, boolean own, Consumer<Integer> set,\n                       Runnable done, IntConsumer preview)', st)
-        self.assertIn('if (preview != null) preview.accept(i);', st)
-        self.assertIn('dialog(c, label, suffix, names, index, left, right, dflt, own, set, done, null);', st)
+        self.assertNotIn('StepSlider.dialog(a, "震动强度"', gs, 'no dialog: the bar is inline, as the on-screen controls\' sliders')
+        self.assertNotIn('rumblePct(a, g, again)', gs)
+        self.assertNotIn('"默认（', gs[gs.index('private static Ui.Setting rumbleStrength'):gs.index('private static void motionSens')], 'no default switch for the strength row')
 
     def test_ingame_controls_row(self):
         side = read(APP / 'app/SidePanel.java')

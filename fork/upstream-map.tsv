@@ -565,9 +565,8 @@ app/src/main/java/dev/peanuts/build/BuildService.java	0037,0039,0015	build	med	0
 fork/plans/2026-12-26-replication/2026-12-26-DEFERRED-companion-kits.md	0039	docs	low	0	PureMode/CheatGuard/Pchtxt deferred
 app/src/main/java/dev/peanuts/app/Vibe.java	0041	ui	low	0	new-file-or-untouched (per-game rumble strength math/preview)
 app/src/main/java/dev/peanuts/app/Rumble.java	0041	ui	med	0	per-game rumble strength + Vibe wave/pad oneShot
-app/src/main/java/dev/peanuts/app/Prefs.java	0041	ui-strings	low	1	rumblePct per game
-app/src/main/java/dev/peanuts/app/StepSlider.java	0041	ui-strings	low	1	preview callback overload
-app/src/main/java/dev/peanuts/app/GameSettings.java	0041	ui-strings	med	5	Rumble strength row + dialog
+app/src/main/java/dev/peanuts/app/Prefs.java	0041	ui-strings	low	1	rumblePct per game + resetGame
+app/src/main/java/dev/peanuts/app/GameSettings.java	0041	ui-strings	med	5	inline Rumble strength slider row
 app/src/main/java/dev/peanuts/app/SidePanel.java	0041	ui	med	11	Rumble strength slider under Rumble
 app/src/main/java/dev/peanuts/app/GameActivity.java	0041	launch	med	21	Rumble titleId
 app/src/main/java/dev/peanuts/ui/GameAreas.java	0041	ui-strings	med	5	Rumble strength row place
