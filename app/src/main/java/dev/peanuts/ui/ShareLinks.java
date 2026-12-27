@@ -5,7 +5,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.view.View;
-import dev.peanuts.GameNames;
+import dev.peanuts.build.RegionalResolver;
 import dev.peanuts.touch.ControlsDoc;
 import io.github.davdxpx.mistel.mncf.CheatReport;
 import java.io.ByteArrayOutputStream;
@@ -75,22 +75,16 @@ public final class ShareLinks {
         if (kin != null) return kin;
         synchronized (ShareLinks.class) {
             if (kin == null) {
-                Map<String, List<String>> m = new HashMap<>();
-                try {
-                    String txt = readAll(context.getAssets().open("cheats/zh-game-ids.tsv"));
-                    for (String line : txt.split("\n")) {
-                        if (line.isEmpty() || line.startsWith("#")) continue;
-                        String[] f = line.split("\t");
-                        if (f.length < 1) continue;
-                        String tid = f[0].trim().toUpperCase(java.util.Locale.ROOT);
-                        if (tid.length() != 16) continue;
-                        List<String> sib = GameNames.siblings(tid);
-                        if (sib != null && !sib.isEmpty()) m.put(tid, sib);
-                    }
-                } catch (IOException | RuntimeException e) {
-                    Log.w("peanuts", "share: the stand-ins were not read: " + e);
+                Map<String, String> names = new HashMap<>();
+                for (GameCatalog.Entry entry : GameCatalog.all(context)) {
+                    if (entry.titleId != null && entry.titleId.length() == 16) names.put(entry.titleId, entry.name);
                 }
-                kin = m;
+                try {
+                    kin = RegionalResolver.kinIndex(context, names);
+                } catch (RuntimeException e) {
+                    Log.w("peanuts", "share: the stand-ins were not read: " + e);
+                    kin = Collections.emptyMap();
+                }
             }
         }
         return kin;

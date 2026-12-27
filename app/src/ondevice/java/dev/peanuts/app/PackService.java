@@ -33,7 +33,9 @@ import java.nio.file.Files;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import dev.peanuts.build.Aliases;
 import dev.peanuts.build.BuildMemory;
+import dev.peanuts.build.RegionalResolver;
 import java.util.List;
 import java.util.Locale;
 import java.util.LinkedHashMap;   // builds waiting for a short tool
@@ -1632,6 +1634,14 @@ public final class PackService extends Service {
                 return null;
             }
             if (ShaderLibs.sameMapRows(want, have)) return null;
+            if (Aliases.isAlias(j.titleId())) {   // a regional alias's dump: accepted when its shader keys overlap the profile's enough
+                RegionalResolver.ShaderMatch v = RegionalResolver.regionalShaderVerdict(ShaderLibs.mapKeys(want), ShaderLibs.mapKeys(have));
+                if (v.accepted) {
+                    Log.i(TAG, "regional split: shader key match ok (common=" + v.commonCount + "/" + v.wantCount
+                            + ", have=" + v.haveCount + ", missing=" + v.missingKeys.size() + ", extra=" + v.extraCount + ")");
+                    return null;
+                }
+            }
             if (ShaderLibs.absentOptional(want.getParentFile(), have, j.version()) != null) return null;   // a registered build that lacks only the profile's optional shaders (the shaders step leaves them out); j.version(): or only what another listed version of the game has, checked before any message below
             if (dev.peanuts.build.RuntimeShaderMap.missingRuntime(want, have) != null) return null;   // boot-generated shaders are completed by Build, not missing DLC
         } catch (IOException | RuntimeException | UnsatisfiedLinkError e) {

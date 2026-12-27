@@ -86,7 +86,12 @@ public final class RuntimeShaderMap {
 
     /** Check the pack itself: an adopted job may have lost its shaders_missing count (issue #81). Reads only the library's entry table. */
     static int missing(InputStream tools, String titleId, File library) throws IOException {
-        return missingKeys(runtimeKeys(tools, titleId), titleId, library);
+        return missing(tools, titleId, titleId, library);
+    }
+
+    /** titleId names the profile's tools; checkId is the title the pack/library belongs to (a regional alias's own Title ID, served by titleId) */
+    static int missing(InputStream tools, String titleId, String checkId, File library) throws IOException {
+        return missingKeys(runtimeKeys(tools, titleId), checkId, library);
     }
 
     /** A first build may lack only boot-generated outputs; every file-based key must still be present. Null preserves normal failure handling. */
@@ -172,6 +177,11 @@ public final class RuntimeShaderMap {
      * after every build: 1,185 for Breath of the Wild 1.9.0, 451 for DRAGON BALL: Sparking! ZERO 2.0.76 (#658, #1819)
      */
     static int missingStatic(InputStream tools, String titleId, File library) throws IOException {
+        return missingStatic(tools, titleId, titleId, library);
+    }
+
+    /** titleId names the profile's tables; checkId is the title the pack/library belongs to (a regional alias's own Title ID, served by titleId) */
+    static int missingStatic(InputStream tools, String titleId, String checkId, File library) throws IOException {
         Set<Long> keys = new HashSet<>(), optional = new HashSet<>();
         java.util.List<String[]> tagged = new java.util.ArrayList<>();   // {key, source} of the rows whose source may name a version
         java.util.List<String> versions = new java.util.ArrayList<>();
@@ -213,7 +223,7 @@ public final class RuntimeShaderMap {
         keys.removeAll(optional);
         if (pkg != null && versions.contains(pkg))
             for (String v : versions) if (!v.equals(pkg)) for (String[] t : tagged) if (taggedWith(t[1], v)) keys.remove(Long.parseUnsignedLong(t[0], 16));
-        return selected ? 0 : missingKeys(keys, titleId, library);
+        return selected ? 0 : missingKeys(keys, checkId, library);
     }
 
     /** Whether a map row's source is tagged with version v (shader_split.py: /v1507328/Common/..., main@v1507328), as ShaderLibs.otherVersionKeys reads it */
@@ -229,7 +239,8 @@ public final class RuntimeShaderMap {
             if (f.length() < 128 || Integer.reverseBytes(f.readInt()) != 0x4B56534D || Integer.reverseBytes(f.readInt()) != 1)
                 throw new IOException("无法读取运行时着色器库：" + library.getName());
             byte[] game = new byte[16]; f.seek(40); f.readFully(game);
-            if (!titleId.equalsIgnoreCase(new String(game, StandardCharsets.US_ASCII)))
+            String libraryGame = new String(game, StandardCharsets.US_ASCII);
+            if (!titleId.equalsIgnoreCase(libraryGame) && !Kits.served(libraryGame).equalsIgnoreCase(titleId))
                 throw new IOException("这个着色器库属于另一款游戏。");
             f.seek(72);
             long count = Integer.toUnsignedLong(Integer.reverseBytes(f.readInt()));

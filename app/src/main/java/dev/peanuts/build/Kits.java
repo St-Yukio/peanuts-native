@@ -497,6 +497,20 @@ public final class Kits {
      * The game's tables as a zip with games/&lt;title ID&gt;/ paths: its installed .pnk kit's (what the packer builds with then, in every APK), else its cached
      * kit, or the APK's tools.zip in a bundled APK
      */
+    /** The Title ID a build kit lookup uses: the title itself when it has a profile, else the profile serving it (Profile.served) */
+    static String served(String titleId) {
+        if (titleId == null) return null;
+        try {
+            java.lang.reflect.Method m = Class.forName("dev.peanuts.app.Profile").getDeclaredMethod("served", String.class);
+            m.setAccessible(true);
+            Object r = m.invoke(null, titleId);
+            if (r instanceof String && !((String) r).isEmpty()) return (String) r;
+        } catch (LinkageError | ReflectiveOperationException | RuntimeException ignored) {
+            // no profile class (unit-test build): the title itself
+        }
+        return titleId;
+    }
+
     public static InputStream tables(Context c, String titleId) throws IOException {
         if (PnkStore.installedMeta(c, titleId) != null) return PnkStore.tables(PnkStore.dir(c), new File(c.getCacheDir(), "pnk-tables"), titleId);
         if (!remote()) return c.getAssets().open("pack/tools.zip");

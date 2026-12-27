@@ -104,7 +104,6 @@
     "0100A250097F0000",
     "0100D1B006744000",
     "01005A20190A6000",
-    "0100D2D0190A4000",
     "0100C99024EDE000",
     "010082400BCC6000",
     "01007E3006DDA000",
@@ -198,7 +197,16 @@
     "0100E870163CA000",
     "01007B102141A000",
     "010047000E9AA000",
-    "0100E21011446000"
+    "0100E21011446000",
+    "0100CD4012DCA000",
+    "01001E9023920000",
+    "0100E8B028B54000",
+    "010054B01AD92000",
+    "01004B10157F2000",
+    "0100F3400332C000",
+    "01008D7016438000",
+    "0100317013770000",
+    "0100FC60185AE000"
   ],
   "games": [
     {
@@ -222,6 +230,26 @@
       "aka": [],
       "profile": "games/01003FC01670C000/game.tsv",
       "note": "games/01003FC01670C000/README.md"
+    },
+    {
+      "title_id": "01008D7016438000",
+      "name": "13 Sentinels: Aegis Rim (Asian release)",
+      "profile_name": "13 Sentinels: Aegis Rim (Asia)",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.00"
+        }
+      ],
+      "readme_update": "1.00",
+      "package": "v0",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "games/01008D7016438000/game.tsv",
+      "note": "games/01008D7016438000/README.md"
     },
     {
       "title_id": "0100300012F2A000",
@@ -2120,6 +2148,46 @@
       "note": "games/010067300059A000/README.md"
     },
     {
+      "title_id": "0100317013770000",
+      "name": "Mario + Rabbids Sparks of Hope",
+      "profile_name": "Mario + Rabbids® Sparks of Hope",
+      "builds": [
+        {
+          "version": "v393216",
+          "number": 393216,
+          "display": "1.6.2225577"
+        }
+      ],
+      "readme_update": "1.6.2225577",
+      "package": "v393216",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "games/0100317013770000/game.tsv",
+      "note": "games/0100317013770000/README.md"
+    },
+    {
+      "title_id": "0100FC60185AE000",
+      "name": "Mario + Rabbids Sparks of Hope (Asian release)",
+      "profile_name": "Mario + Rabbids® Sparks of Hope",
+      "builds": [
+        {
+          "version": "v393216",
+          "number": 393216,
+          "display": "1.6.2"
+        }
+      ],
+      "readme_update": "1.6.2",
+      "package": "v393216",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "games/0100FC60185AE000/game.tsv",
+      "note": "games/0100FC60185AE000/README.md"
+    },
+    {
       "title_id": "0100152000022000",
       "name": "Mario Kart 8 Deluxe",
       "profile_name": "Mario Kart 8 Deluxe",
@@ -2521,28 +2589,6 @@
       "note": "games/01005A20190A6000/README.md"
     },
     {
-      "title_id": "0100D2D0190A4000",
-      "name": "NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (US release)",
-      "profile_name": "NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS",
-      "builds": [
-        {
-          "version": "v655360",
-          "number": 655360,
-          "display": "1.70"
-        }
-      ],
-      "readme_update": "1.70",
-      "package": "v655360",
-      "companion": false,
-      "since": "0.1.10",
-      "contributors": [
-        "tapionallanaire"
-      ],
-      "aka": [],
-      "profile": "games/0100D2D0190A4000/game.tsv",
-      "note": "games/0100D2D0190A4000/README.md"
-    },
-    {
       "title_id": "0100CBF022E18000",
       "name": "NBA 2K26",
       "profile_name": "NBA 2K26",
@@ -2914,6 +2960,26 @@
       "aka": [],
       "profile": "games/01005CA01580E000/game.tsv",
       "note": "games/01005CA01580E000/README.md"
+    },
+    {
+      "title_id": "01004B10157F2000",
+      "name": "Persona 5 Royal (Asian release)",
+      "profile_name": "Persona 5 Royal (Asia)",
+      "builds": [
+        {
+          "version": "v65536",
+          "number": 65536,
+          "display": "1.0.2"
+        }
+      ],
+      "readme_update": "1.0.2",
+      "package": "v65536",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "games/01004B10157F2000/game.tsv",
+      "note": "games/01004B10157F2000/README.md"
     },
     {
       "title_id": "0100BA0003EEA000",
@@ -3480,6 +3546,26 @@
       "aka": [],
       "profile": "games/0100D9F01D474000/game.tsv",
       "note": "games/0100D9F01D474000/README.md"
+    },
+    {
+      "title_id": "0100CD4012DCA000",
+      "name": "Sangokushi 14 with Power Up Kit (Asia)",
+      "profile_name": "Sangokushi 14 with Power Up Kit (Asia)",
+      "builds": [
+        {
+          "version": "v786432",
+          "number": 786432,
+          "display": "1.1.1"
+        }
+      ],
+      "readme_update": "1.1.1",
+      "package": "v786432",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "games/0100CD4012DCA000/game.tsv",
+      "note": "games/0100CD4012DCA000/README.md"
     },
     {
       "title_id": "01008C0016544000",
@@ -4167,13 +4253,18 @@
       "profile_name": "The Witcher 3: Wild Hunt — Complete Edition",
       "builds": [
         {
+          "version": "v589824",
+          "number": 589824,
+          "display": "4.05"
+        },
+        {
           "version": "v458752",
           "number": 458752,
           "display": "4.04b"
         }
       ],
-      "readme_update": "4.04b",
-      "package": "v458752",
+      "readme_update": "4.04b, 4.05",
+      "package": "v589824",
       "companion": false,
       "since": "0.1.8",
       "contributors": [],
@@ -4252,6 +4343,26 @@
       "note": "games/01002C9022770000/README.md"
     },
     {
+      "title_id": "01001E9023920000",
+      "name": "Trails in the Sky 1st Chapter (Asian release)",
+      "profile_name": "Trails in the Sky 1st Chapter (Asia)",
+      "builds": [
+        {
+          "version": "v393216",
+          "number": 393216,
+          "display": "1.0.6.1"
+        }
+      ],
+      "readme_update": "1.0.6.1",
+      "package": "v393216",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "games/01001E9023920000/game.tsv",
+      "note": "games/01001E9023920000/README.md"
+    },
+    {
       "title_id": "01007A2027548000",
       "name": "Trails in the Sky 2nd Chapter",
       "profile_name": "Trails in the Sky 2nd Chapter",
@@ -4272,6 +4383,26 @@
       "aka": [],
       "profile": "games/01007A2027548000/game.tsv",
       "note": "games/01007A2027548000/README.md"
+    },
+    {
+      "title_id": "0100E8B028B54000",
+      "name": "Trails in the Sky 2nd Chapter (Asian release)",
+      "profile_name": "Trails in the Sky 2nd Chapter (Asia)",
+      "builds": [
+        {
+          "version": "v327680",
+          "number": 327680,
+          "display": "1.0.3a"
+        }
+      ],
+      "readme_update": "1.0.3a",
+      "package": "v327680",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "games/0100E8B028B54000/game.tsv",
+      "note": "games/0100E8B028B54000/README.md"
     },
     {
       "title_id": "0100CC80140F8000",
@@ -4336,6 +4467,26 @@
       "aka": [],
       "profile": "games/010069401ADB8000/game.tsv",
       "note": "games/010069401ADB8000/README.md"
+    },
+    {
+      "title_id": "010054B01AD92000",
+      "name": "Unicorn Overlord (Asian release)",
+      "profile_name": "Unicorn Overlord (Asia)",
+      "builds": [
+        {
+          "version": "v262144",
+          "number": 262144,
+          "display": "1.05"
+        }
+      ],
+      "readme_update": "1.05",
+      "package": "v262144",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "games/010054B01AD92000/game.tsv",
+      "note": "games/010054B01AD92000/README.md"
     },
     {
       "title_id": "010082400BCC6000",
@@ -4451,6 +4602,31 @@
       "aka": [],
       "profile": "games/0100E95004038000/game.tsv",
       "note": "games/0100E95004038000/README.md"
+    },
+    {
+      "title_id": "0100F3400332C000",
+      "name": "Xenoblade Chronicles 2 (Japan)",
+      "profile_name": "Xenoblade Chronicles 2 (Japan)",
+      "builds": [
+        {
+          "version": "v1048576",
+          "number": 1048576,
+          "display": "3.0.1"
+        },
+        {
+          "version": "v983040",
+          "number": 983040,
+          "display": "2.1.0"
+        }
+      ],
+      "readme_update": "2.1.0, 3.0.1",
+      "package": "v1048576",
+      "companion": false,
+      "since": null,
+      "contributors": [],
+      "aka": [],
+      "profile": "games/0100F3400332C000/game.tsv",
+      "note": "games/0100F3400332C000/README.md"
     },
     {
       "title_id": "010074F013262000",

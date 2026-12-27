@@ -1,0 +1,23 @@
+# Game profile of Sangokushi 14 with Power Up Kit (Asia), build 1.1.1 (v786432): reconstructed from the c450 runtime profile (minimal fields)
+# ---- Identity ----
+title_id	0100CD4012DCA000
+program_id	0100CD4012DCA000
+
+# ---- App ----
+name	Sangokushi 14 with Power Up Kit (Asia)
+app_category	public.app-category.strategy-games
+
+# ---- Versions ----
+build	v786432	1.1.1	main=33e595cff4fcb98133aec71353632f03
+package	v786432
+shader_versions	v786432
+
+# ---- Files ----
+modules	main subsdk0 sdk
+romfs_marker	0002/ScreenLayout.rdb.bin
+
+# ---- Memory ----
+mem_reserve	0x100000000
+mem_alias	0x10000000
+sys_resource	0x0
+mem_used	0x5000000

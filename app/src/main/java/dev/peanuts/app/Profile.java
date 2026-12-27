@@ -7,10 +7,14 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * A game this APK runs: its profile (games/&lt;title ID&gt;) was compiled into a host of its own, libnxhost_&lt;title ID&gt;.so (build.gradle nxGames,
@@ -570,6 +574,9 @@ public final class Profile {
     }
 
     private static List<Profile> all;
+    private static Map<String, Profile> byMainBuild;
+    private static Map<String, String> aliasesForTest;
+    private static Set<String> aliasesByNameForTest;
 
     /** The games this APK runs, in build.gradle's order (the first is the default) */
     static synchronized List<Profile> all() {
@@ -578,7 +585,10 @@ public final class Profile {
     }
 
     /** Reads the table again at the next all(): a .pnk kit installed or removed since (PnkStore) adds or drops its game without a restart of the app */
-    public static synchronized void reload() { all = null; }
+    public static synchronized void reload() { all = null; byMainBuild = null; }
+
+    /** JVM tests: replace the profile table without BuildConfig / Android */
+    static synchronized void useTableForTest(String table) { all = parse(table); byMainBuild = null; }
 
     // which of the merged table's games the APK's own table lacks (a build kit added it: Kits.overlay). The APK's table is read here on purpose,
     // as the one list of what this APK itself carries; everything else reads the merged table (all)
@@ -612,10 +622,123 @@ public final class Profile {
     }
 
 
-    /** This APK's profile of a title ID, null when it has none */
+    /** This APK's profile of a title ID (a regional alias resolves to the profile that serves it), null when it has none */
     static Profile of(String titleId) {
-        for (Profile p : all()) if (p.titleId.equals(titleId)) return p;
+        Profile strict = strict(titleId);
+        if (strict != null) return strict;
+        String alias = aliasSource(titleId);
+        return alias == null ? null : strict(alias);
+    }
+
+    /** This APK's own profile of a title ID, ignoring aliases */
+    static Profile strict(String titleId) {
+        if (titleId == null) return null;
+        for (Profile p : all()) if (p.titleId.equalsIgnoreCase(titleId)) return p;
         return null;
+    }
+
+    /** The profile Title ID serving a regional alias (Aliases.source by reflection; the app's own fallback for 010019C00E9CC000) */
+    private static String aliasSource(String titleId) {
+        if (titleId == null || titleId.length() != 16) return null;
+        String id = titleId.toUpperCase(Locale.ROOT);
+        Map<String, String> table = aliasesForTest;
+        if (table != null) return table.get(id);
+        try {
+            Object src = Class.forName("dev.peanuts.build.Aliases").getMethod("source", String.class).invoke(null, id);
+            if (src instanceof String && !((String) src).isEmpty()) return (String) src;
+        } catch (LinkageError | ReflectiveOperationException | RuntimeException ignored) {
+            // no alias table in this unit-test build
+        }
+        return "010019C00E9CC000".equals(id) ? "01003D100E9C6000" : null;
+    }
+
+    /** Whether a name-matched alias was confirmed by build; true when unknown/not aliased */
+    private static boolean aliasVerified(String titleId) {
+        if (aliasesByNameForTest != null) return !aliasesByNameForTest.contains(titleId.toUpperCase(Locale.ROOT));
+        try {
+            Object ok = Class.forName("dev.peanuts.build.Aliases").getMethod("verified", String.class).invoke(null, titleId);
+            if (ok instanceof Boolean && !((Boolean) ok)) return false;
+        } catch (LinkageError | ReflectiveOperationException | RuntimeException ignored) {
+            // no alias table: treat as verified, the fallback rules still apply
+        }
+        return true;
+    }
+
+    /** The profile/title ID a build should be served under: the title itself when it has a profile, else its alias source */
+    static String served(String titleId) {
+        if (titleId == null) return null;
+        if (strict(titleId) != null) return titleId;
+        String alias = aliasSource(titleId);
+        return alias == null || alias.isEmpty() ? titleId : alias;
+    }
+
+    /** The profile whose build rows contain this main build ID (or a unique prefix of it, at least 8 hex digits), null when none */
+    static synchronized Profile forBuild(String build) {
+        if (build == null || build.length() < 8) return null;
+        String key = build.toLowerCase(Locale.ROOT);
+        if (byMainBuild == null) {
+            HashMap<String, Profile> map = new HashMap<>();
+            for (Profile p : all()) {
+                for (Map<String, String> row : p.buildMap().values()) {
+                    String main = row.get("main");
+                    if (main != null && !main.isEmpty()) map.putIfAbsent(main.toLowerCase(Locale.ROOT), p);
+                }
+            }
+            byMainBuild = map;
+        }
+        Profile direct = byMainBuild.get(key);
+        if (direct != null) return direct;
+        for (Map.Entry<String, Profile> e : byMainBuild.entrySet()) {
+            String known = e.getKey();
+            if (known.startsWith(key) || key.startsWith(known)) return e.getValue();
+        }
+        return null;
+    }
+
+    /** forBuild restricted to the same platform as titleId (a build of another platform's profile is not this title's) */
+    static Profile forBuild(String build, String titleId) {
+        Profile hit = forBuild(build);
+        if (hit == null || titleId == null || titleId.length() != 16 || samePlatform(hit.titleId, titleId)) return hit;
+        String key = build.toLowerCase(Locale.ROOT);
+        for (Profile p : all()) {
+            if (p == hit || !samePlatform(p.titleId, titleId)) continue;
+            for (Map<String, String> row : p.buildMap().values()) {
+                String main = row.get("main");
+                if (main != null && !main.isEmpty() && (main.startsWith(key) || key.startsWith(main))) return p;
+            }
+        }
+        return null;
+    }
+
+    private static boolean samePlatform(String a, String b) {
+        return a != null && b != null && a.length() == 16 && b.length() == 16 && a.regionMatches(true, 0, b, 0, 2);
+    }
+
+    /** The asset profile a title's cover/profile files come from: its own profile, else the profile matching its build, else its alias source */
+    static String assetId(String titleId, String mainBuild) {
+        if (titleId != null && strict(titleId) != null) return titleId;
+        Profile byBuild = forBuild(mainBuild, titleId);
+        return byBuild != null ? byBuild.titleId : aliasSource(titleId);
+    }
+
+    /** 0 none, 1 own profile, 2 build-matched, 3 alias verified by build, 4 alias matched by name alone */
+    static int assetLayer(String titleId, String mainBuild) {
+        if (titleId == null) return 0;
+        if (strict(titleId) != null) return 1;
+        if (forBuild(mainBuild, titleId) != null) return 2;
+        String alias = aliasSource(titleId);
+        if (alias == null || alias.isEmpty()) return 0;
+        return aliasVerified(titleId) ? 3 : 4;
+    }
+
+    static void useAliasesForTest(Map<String, String> aliases) {
+        useAliasesForTest(aliases, null);
+    }
+
+    static void useAliasesForTest(Map<String, String> aliases, Set<String> byName) {
+        aliasesForTest = aliases == null ? null : new LinkedHashMap<>(aliases);
+        aliasesByNameForTest = aliases == null || byName == null ? null : new HashSet<>();
+        if (aliasesByNameForTest != null) for (String id : byName) aliasesByNameForTest.add(id.toUpperCase(Locale.ROOT));
     }
 
     /** The default game (the first): the graphics self-test runs its host */

@@ -1,6 +1,7 @@
 package dev.peanuts.ui;
 
 import android.content.Context;
+import dev.peanuts.GameNames;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -108,6 +109,17 @@ final class GameCatalog {
     static Entry of(Context c, String titleId) {
         for (Entry e : all(c)) if (e.titleId.equalsIgnoreCase(titleId)) return e;
         return null;
+    }
+
+    /** Other regional releases of the same game: catalog entries whose Chinese name/group equals this entry's, in catalog order */
+    static List<Entry> regions(Context c, Entry entry) {
+        List<Entry> out = new ArrayList<>();
+        if (entry == null) return out;
+        String catalog = GameNames.catalog(entry.titleId, entry.name);
+        for (Entry e : all(c)) {
+            if (e != entry && catalog.equals(GameNames.catalog(e.titleId, e.name))) out.add(e);
+        }
+        return out;
     }
 
     /** The search's view of these games, in the same order */

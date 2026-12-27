@@ -511,8 +511,10 @@ final class Ondevice {
             a.refresh();
             long[] miss = j.shadersMissing();   // Try anyway on a game version the profile was not made from: say briefly what it lacks and which version has it all
             Profile prof = Profile.of(j.titleId());
-            android.widget.Toast.makeText(a, g.name + " 已可游玩。" + (miss[0] > 0 && prof != null ? " " + PrepareText.missingShadersText(miss[0], miss[1], prof.supportedShort()) : ""),
-                    android.widget.Toast.LENGTH_LONG).show();
+            String lack = miss[0] <= 0 || prof == null ? "" : dev.peanuts.build.Aliases.isAlias(j.titleId())
+                    ? " " + dev.peanuts.build.RegionalResolver.missingShadersText(miss[0], miss[1])
+                    : " " + PrepareText.missingShadersText(miss[0], miss[1], prof.supportedShort());
+            android.widget.Toast.makeText(a, g.name + " 已可游玩。" + lack, android.widget.Toast.LENGTH_LONG).show();
         }
 
         /** Play needs the pack (Pack.read: pack.tsv and its modules) and its shader library of this APK's version */

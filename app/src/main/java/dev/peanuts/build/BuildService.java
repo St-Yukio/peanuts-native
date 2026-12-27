@@ -616,13 +616,28 @@ public final class BuildService extends Service {
 
     private String shadersNotMade(BuildRequest r, File dump) {
         try {
-            File work = Upstream.workOf(dump, r.titleId);
-            long[] f = RuntimeShaders.failed(Upstream.jobFileOf(work));
-            if (f[0] <= 0) return "";
-            Log.w(TAG, "shaders: " + f[0] + " of " + f[1] + " of " + name + "'s shaders are not in its library");
-            return String.format(java.util.Locale.ROOT, " 它的 %,d 个着色器（共 %,d 个）无法制作，部分效果可能无法显示。构建日志中列出了它们。", f[0], f[1]);
+            File jobFile = Upstream.jobFileOf(Upstream.workOf(dump, r.titleId));
+            long[] f = RuntimeShaders.failed(jobFile);
+            long[] missing = shadersMissing(jobFile);
+            if (f[0] <= 0 && missing[0] <= 0) return "";
+            if (f[0] > 0) Log.w(TAG, "shaders: " + f[0] + " of " + f[1] + " of " + name + "'s shaders are not in its library");
+            if (missing[0] > 0) Log.w(TAG, "shaders: " + missing[0] + " of " + missing[1] + " of " + name + "'s shaders are not in its game files (shaders_missing)");
+            return (f[0] > 0 ? String.format(java.util.Locale.ROOT, " 它的 %,d 个着色器（共 %,d 个）无法制作，部分效果可能无法显示。构建日志中列出了它们。", f[0], f[1]) : "")
+                    + (missing[0] <= 0 ? "" : Aliases.isAlias(r.titleId)
+                    ? " " + RegionalResolver.missingShadersText(missing[0], missing[1])
+                    : String.format(java.util.Locale.ROOT, " 它的 %,d 个着色器（共 %,d 个）不在游戏文件里（已测试的版本里有），部分效果可能无法显示。", missing[0], missing[1]));
         } catch (ReflectiveOperationException e) {
             return "";
+        }
+    }
+
+    /** The job's shaders_missing count [missing, total], {0, 0} when absent or unreadable */
+    private static long[] shadersMissing(File jobFile) {
+        try {
+            org.json.JSONArray a = new org.json.JSONObject(new String(java.nio.file.Files.readAllBytes(jobFile.toPath()), StandardCharsets.UTF_8)).optJSONArray("shaders_missing");
+            return a != null && a.length() >= 2 ? new long[] {a.optLong(0), a.optLong(1)} : new long[] {0, 0};
+        } catch (IOException | org.json.JSONException e) {
+            return new long[] {0, 0};
         }
     }
 

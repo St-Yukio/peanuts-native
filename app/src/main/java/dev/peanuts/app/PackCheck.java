@@ -94,7 +94,8 @@ final class PackCheck {
         }
         File gt = new File(p.dir, "game.tsv");   // the pack's copy: an earlier key may have been made with it (RewriteKey)
         id.append('|').append(gt.length()).append(':').append(gt.lastModified());
-        File kit = dev.peanuts.build.Kits.kit(c, p.titleId);   // a remote APK makes the key from the game's kit (codeNow): another kit, another verdict
+        String served = Profile.served(p.titleId);
+        File kit = dev.peanuts.build.Kits.kit(c, served);   // a remote APK makes the key from the game's kit (codeNow): another kit, another verdict
         if (kit != null) id.append('|').append(kit.getName()).append(':').append(kit.length()).append(':').append(kit.lastModified());
         synchronized (codeCache) {
             if (codeCache.containsKey(id.toString())) return codeCache.get(id.toString());
@@ -138,12 +139,12 @@ final class PackCheck {
     private static Boolean codeNow(Context c, Pack p, File game) {
         Map<String, byte[]> t = tools(c);
         if (t == null) return null;
-        String gd = "games/" + p.titleId + "/";
+        String gd = "games/" + Profile.served(p.titleId) + "/";
         if (dev.peanuts.build.Kits.remote()) {
             // a remote APK's build hashed the game's folder as Kits.place left it: the kit's game.tsv and patches.tsv (a remote tools.zip has no patches.tsv,
             // and a kit fix may change either), the APK's patches.py. So the key is made from the same kit (the unchecked one, the pinned one the build took, else the
             // manifest's); without it on the phone the key cannot be told. This also covers a game a build kit added (Kits.overlay), whose game.tsv tools.zip lacks
-            Map<String, byte[]> kit = dev.peanuts.build.Kits.keyFiles(c, p.titleId);
+            Map<String, byte[]> kit = dev.peanuts.build.Kits.keyFiles(c, Profile.served(p.titleId));
             if (kit == null || !kit.containsKey(gd + "game.tsv")) return null;
             t = RewriteKey.placed(t, gd, kit);
         } else if (!t.containsKey(gd + "game.tsv")) return null;   // the APK carries the profiles of its own games only: another game's pack is not this APK's to judge

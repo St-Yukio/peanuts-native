@@ -73,7 +73,12 @@ final class Upstream {
         }
     }
 
-    static boolean hasProfile(String titleId) { return titleId != null && profiles().containsKey(titleId.toUpperCase(Locale.ROOT)); }
+    static boolean hasProfile(String titleId) {
+        if (titleId == null) return false;
+        if (profiles().containsKey(titleId.toUpperCase(Locale.ROOT))) return true;
+        String src = dev.peanuts.build.Aliases.source(titleId);
+        return src != null && profiles().containsKey(src);
+    }
 
     /** The profile's shader count (Profile.shaderTotal: what a build makes), 0 when this app has no profile for the game or it does not say */
     static int shaderTotal(String titleId) {

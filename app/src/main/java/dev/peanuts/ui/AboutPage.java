@@ -21,8 +21,13 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Predicate;
 
+import dev.peanuts.GameNames;
 import dev.peanuts.app.R;
 
 /**
@@ -188,11 +193,37 @@ final class AboutPage {
         return true;
     }
 
-    /** A game the tab shows, and how the search found it (null without a search) */
+    /** One card: a game and its regional releases in the catalog, grouped by GameNames.groupKey */
     private static final class Shown {
-        final GameCatalog.Entry game;
-        final GameSearch.Hit hit;
-        Shown(GameCatalog.Entry game, GameSearch.Hit hit) { this.game = game; this.hit = hit; }
+        final List<GameCatalog.Entry> all = new ArrayList<>();
+        final String key, name;
+        GameSearch.Hit hit;
+        GameCatalog.Entry hitEntry;
+        Shown(String key, String name) { this.key = key; this.name = name; }
+        /** The entry a card shows: the first in the library, else the first of the group */
+        GameCatalog.Entry game() {
+            for (GameCatalog.Entry e : all) if (GameCatalog.state(e.titleId) != null) return e;
+            return all.get(0);
+        }
+        boolean any(Predicate<GameCatalog.Entry> p) {
+            for (GameCatalog.Entry e : all) if (p.test(e)) return true;
+            return false;
+        }
+    }
+
+    private static Map<String, Shown> group(List<GameCatalog.Entry> list) {
+        LinkedHashMap<String, Shown> out = new LinkedHashMap<>();
+        for (GameCatalog.Entry e : list) {
+            String catalog = GameNames.catalog(e.titleId, e.name);
+            String key = GameNames.groupKey(e.titleId, e.name);
+            Shown s = out.get(key);
+            if (s == null) {
+                s = new Shown(key, catalog);
+                out.put(key, s);
+            }
+            s.all.add(e);
+        }
+        return out;
     }
 
     private static void games(Activity a, LinearLayout body, boolean wide) {
@@ -269,15 +300,28 @@ final class AboutPage {
     private static void results(Activity a, LinearLayout box, boolean wide) {
         box.removeAllViews();
         List<GameCatalog.Entry> all = GameCatalog.all(a);
+        Map<String, Shown> groups = group(all);
         List<Shown> list = new ArrayList<>(), close = new ArrayList<>();
         GameSearch.Found found = query.isEmpty() ? null : GameSearch.find(GameCatalog.searchList(all), query);
-        if (found == null) for (GameCatalog.Entry g : all) list.add(new Shown(g, null));
+        if (found == null) list.addAll(groups.values());
         else {
-            for (GameSearch.Hit h : found.hits) list.add(new Shown(GameCatalog.entry(all, h.game), h));
-            for (GameSearch.Game g : found.close) close.add(new Shown(GameCatalog.entry(all, g), null));
+            HashSet<String> seen = new HashSet<>();
+            for (GameSearch.Hit h : found.hits) {
+                GameCatalog.Entry e = GameCatalog.entry(all, h.game);
+                Shown s = e == null ? null : groups.get(GameNames.groupKey(e.titleId, e.name));
+                if (s == null || !seen.add(s.key)) continue;
+                s.hit = h;
+                s.hitEntry = e;
+                list.add(s);
+            }
+            for (GameSearch.Game g : found.close) {
+                GameCatalog.Entry e = GameCatalog.entry(all, g);
+                Shown s = e == null ? null : groups.get(GameNames.groupKey(e.titleId, e.name));
+                if (s != null && !list.contains(s) && !close.contains(s)) close.add(s);
+            }
         }
         List<Shown> fresh = new ArrayList<>(), comp = new ArrayList<>();
-        for (Shown s : list) { if (s.game.isNew) fresh.add(s); if (s.game.companion) comp.add(s); }
+        for (Shown s : list) { if (s.any(e -> e.isNew)) fresh.add(s); if (s.any(e -> e.companion)) comp.add(s); }
         boolean[] has = new boolean[3];   // a filter the catalog has games for: searching, its chip stays with its count, also 0
         has[0] = true;
         for (GameCatalog.Entry g : all) { has[1] |= g.isNew; has[2] |= g.companion; }
@@ -364,32 +408,37 @@ final class AboutPage {
 
     /** A game's card: the cover the library shows or its letter, its name, the versions this app builds, its tag, In your library, and why a search found it */
     private static View gameCard(Activity a, Shown s) {
-        GameCatalog.Entry g = s.game;
+        GameCatalog.Entry g = s.game();
         LinearLayout card = PUi.card(a);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
         int p = PUi.dp(a, 8);
         card.setPadding(p, p, p, p);
-        TextView tile = PUi.tile(a, g.name, 44);
-        String mine = GameCatalog.state(g.titleId);   // null: not in the library
-        android.graphics.Bitmap cover = mine == null ? null : GameCatalog.cover(g.titleId);   // the player's own cover, only for a game they have
+        TextView tile = PUi.tile(a, s.name, 44);
+        String mine = null;
+        GameCatalog.Entry owned = null;
+        for (GameCatalog.Entry e : s.all) {
+            String st = GameCatalog.state(e.titleId);
+            if (st != null) { mine = st; owned = e; break; }
+        }
+        android.graphics.Bitmap cover = owned == null ? null : GameCatalog.cover(owned.titleId);   // the player's own cover, only for a game they have
         if (cover != null) PUi.tileIcon(tile, cover);
         card.addView(tile);
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(PUi.dp(a, 10), 0, 0, 0);
-        TextView name = PUi.text(a, g.name, 14, R.color.pn_text, 600);
+        TextView name = PUi.text(a, s.name, 14, R.color.pn_text, 600);
         name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.END);
         col.addView(name);
         Flow line = new Flow(a, PUi.dp(a, 6));
-        String versions = g.versionsLine();
+        String versions = versionsLine(s);
         if (!versions.isEmpty()) {
             TextView v = PUi.text(a, versions, 12, R.color.pn_text_2, 400);
             v.setFontFeatureSettings("tnum");
             line.addView(v);
         }
-        String tag = g.isNew ? "本版新增 " + GameCatalog.appVersion : g.companion ? "双屏" : null;
+        String tag = s.any(e -> e.isNew) ? "本版新增 " + GameCatalog.appVersion : s.any(e -> e.companion) ? "双屏" : null;
         if (tag != null) {
             TextView t = PUi.text(a, tag, 11, R.color.pn_text_2, 600);
             t.setSingleLine(true);
@@ -409,18 +458,36 @@ final class AboutPage {
         card.setBackground(PUi.ripple(a, PUi.round(PUi.col(a, R.color.pn_card), PUi.dp(a, 20), PUi.col(a, R.color.pn_card_stroke), PUi.dp(a, 1))));
         card.setClickable(true);
         card.setFocusable(true);
-        card.setContentDescription(g.name + (why == null ? "" : ", " + why));
-        card.setTag(g.name);   // the letter jump reads it
+        card.setContentDescription(s.name + (why == null ? "" : ", " + why));
+        card.setTag(s.name);   // the letter jump reads it
         card.setOnClickListener(Haptics.on(Haptics.Word.CLICK, v -> GameCatalogPage.open(a, g.titleId)));
-        card.setOnFocusChangeListener((v, has) -> { if (has) explainCard(a, g, mine); });
+        String stated = mine;
+        card.setOnFocusChangeListener((v, has) -> { if (has) explainCard(a, s, stated); });
         return card;
+    }
+
+    /** The versions line of a card: one region's, or each regional release's versions with its region name */
+    private static String versionsLine(Shown s) {
+        if (s.all.size() == 1) return s.all.get(0).versionsLine();
+        List<String> parts = new ArrayList<>();
+        for (GameCatalog.Entry e : s.all) {
+            String versions = e.versionsLine();
+            String region = GameNames.regionOf(e.titleId);
+            if (region == null) {
+                if (!versions.isEmpty()) parts.add(versions);
+            } else {
+                if (!versions.isEmpty()) region = versions + "（" + region + "）";
+                parts.add(region);
+            }
+        }
+        return String.join(", ", parts);
     }
 
     /** Why a search found a game that its name does not say: a short name, another name, a title ID, a file name's version; null for its name */
     private static String why(Shown s) {
         GameSearch.Hit h = s.hit;
         if (h == null) return null;
-        GameCatalog.Entry g = s.game;
+        GameCatalog.Entry g = s.hitEntry != null ? s.hitEntry : s.game();
         if (h.file >= 0 && h.why != GameSearch.Why.DLC) {
             String v = g.version(h.file);
             if (h.file == 0) return v != null || g.updates().isEmpty() ? "这是本体。本应用会构建它。" : "这是本体。";
@@ -483,16 +550,25 @@ final class AboutPage {
     // ---- The second screen: the game the focus is on ----
 
     /** Once the D-pad rests on a card: its state, what to dump, what comes with it and its newest change, and the keys */
-    private static void explainCard(Activity a, GameCatalog.Entry g, String st) {
+    private static void explainCard(Activity a, Shown s, String st) {
+        GameCatalog.Entry g = s.game();
         if (explaining != null) UI.removeCallbacks(explaining);
         explaining = () -> {
             BottomScreen.Explain e = new BottomScreen.Explain();
             e.key = "game:" + g.titleId;
             e.icon = "game";
-            e.title = g.name;
+            e.title = s.name;
             e.place = "关于 › 游戏";
             e.text = st == null ? "不在你的库中。" : "已在库中，" + st + "。";
             e.rows = new ArrayList<>();
+            if (s.all.size() > 1) {
+                e.text = e.text + "本卡含 " + s.all.size() + " 个区域版本。";
+                for (GameCatalog.Entry r : s.all) {
+                    String region = GameNames.regionOf(r.titleId);
+                    String vl = r.versionsLine();
+                    e.rows.add(new CharSequence[] {(region == null ? "区域版本" : region) + (vl.isEmpty() ? "" : " " + vl), "标题 ID " + r.titleId});
+                }
+            }
             List<String> ups = g.updates();
             e.rows.add(new CharSequence[] {"需要什么", ups.isEmpty() ? "本体，标题 ID " + g.titleId : "本体和更新档 " + GameCatalog.or(ups)});
             if (!ups.isEmpty()) e.rows.add(new CharSequence[] {"标题 ID", g.titleId + " 和 " + g.updateId()});

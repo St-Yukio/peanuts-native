@@ -74,17 +74,19 @@ final class RuntimeShaders {
      */
     static boolean compilesAtRunTime(Context c, String titleId) throws IOException {
         // PackEngine has no repo() method; PackNative.repo() also starts CPython and belongs in :pack only.
-        return RuntimeShaderMap.compilesAtRunTime(Kits.tables(c, titleId), titleId);
+        String served = Kits.served(titleId);
+        return RuntimeShaderMap.compilesAtRunTime(Kits.tables(c, served), served);
     }
 
     static int missingInPack(Context c, String titleId, File pack) throws IOException {
         File library = new File(pack, "shaders/v-" + dev.peanuts.app.BuildConfig.NX_DMSH_VK_CHAIN + "/dmsh_vk.lib");
-        return RuntimeShaderMap.missing(Kits.tables(c, titleId), titleId, library);
+        String served = Kits.served(titleId);
+        return RuntimeShaderMap.missing(Kits.tables(c, served), served, titleId, library);
     }
 
     /** The buttons the title's capture boot presses (RuntimeShaderMap.captureKeys), "" for none or an APK without the profile */
     static String captureKeys(Context c, String titleId) {
-        try { return RuntimeShaderMap.captureKeys(Kits.tables(c, titleId), titleId); }
+        try { String served = Kits.served(titleId); return RuntimeShaderMap.captureKeys(Kits.tables(c, served), served); }
         catch (IOException e) { Log.w(TAG, "capture: no capture keys for " + titleId + " (" + e.getMessage() + ")"); return ""; }
     }
 

@@ -5,8 +5,11 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.util.Log;
 
+import dev.peanuts.GameNames;
 import dev.peanuts.app.DumpLayout;
 import dev.peanuts.PeanutsPrefs;
+import dev.peanuts.build.Aliases;
+import dev.peanuts.build.RegionalResolver;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -14,6 +17,7 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -23,6 +27,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -91,6 +96,8 @@ final class LibraryScanner {
     static final class Title {
         final String titleId;
         String name = "";
+        /** The profile Title ID that serves this regional release (Aliases): null when it is the profile's own Title ID or none */
+        String aliasOf;
         Source base;
         final List<Source> updates = new ArrayList<>(), dlcs = new ArrayList<>();
         /** The original base dumps (NSP/XCI) of a game whose base is a .nup made from them: the game no longer needs them to play or rebuild, only to take a
@@ -106,6 +113,10 @@ final class LibraryScanner {
         Map<Long, String> profileBuilds = Collections.emptyMap();
         /** The highest version in supportedBuilds (see the class doc's gap note); -1 without supportedBuilds */
         long recommendedVersion = -1;
+        /** The main build IDs of the profile serving this title (regional alias): empty for an own profile */
+        Set<String> profileMains = Collections.emptySet();
+        /** The scanned dump's main build ID per version (probed only for a regional alias): version → build ID */
+        final Map<Long, String> mainBuilds = new LinkedHashMap<>();
         /** The folder that holds (or will hold) the game and its <title ID>-work: the dump folder, the .nup's folder, or <game folder>/<name> for an NSP/XCI */
         File home;
         /** What upstream starts: the dump folder or the .nup (null before the import) */
@@ -176,8 +187,9 @@ final class LibraryScanner {
             if (t.name == null) t.name = profiles.get(t.titleId);
             if (t.name == null) for (Upstream.Entry e : list) if (e.titleId.equals(t.titleId) && !e.name.isEmpty()) { t.name = e.name; break; }
             if (t.name == null || t.name.isEmpty()) t.name = t.titleId;
-            // the status
-            if (!profiles.containsKey(t.titleId)) t.status = Status.NO_PROFILE;
+            // the status: a regional release without its own profile is resolved through the build/name alias table first
+            if (!Upstream.hasProfile(t.titleId)) registerRegional(t);
+            if (!Upstream.hasProfile(t.titleId)) t.status = Status.NO_PROFILE;
             else {
                 t.packDir = packOf(t, list);
                 boolean directMissing = t.base != null && t.base.isDirect() && !dev.peanuts.build.NspDirect.missingFiles(t.base.file).isEmpty();
@@ -189,6 +201,14 @@ final class LibraryScanner {
             else {
                 VersionInfo vi = versionInfo(t.titleId);
                 t.profileBuilds = vi.builds;   // a READY title's too: the cover asks about an update the profile knows (issue #120; found in review: it never did)
+                if (vi.aliasOf != null) {   // a regional alias: remember the profile's main builds to check the dump's builds against them
+                    t.aliasOf = vi.aliasOf;
+                    t.profileMains = vi.mains;
+                    probeMainBuilds(t);
+                    for (String main : t.mainBuilds.values()) {
+                        if (RegionalResolver.hasBuild(main, t.profileMains)) { Aliases.remember(ctx, t.titleId, vi.aliasOf, true); break; }
+                    }
+                }
                 if (t.status == Status.BUILD) { t.supportedBuilds = vi.builds; t.recommendedVersion = vi.recommended; t.versionState = versionState(ctx, t); }
             }
         }
@@ -318,8 +338,21 @@ final class LibraryScanner {
         if (t.supportedBuilds.isEmpty()) return VersionState.UNKNOWN;   // no profile builds data (the reflective read failed, or game.tsv names none): never blocks Build
         long v = up != null ? up.version : baseVersion(t);
         if (v < 0) return VersionState.UNKNOWN;   // a version not read (a plaintext NSP's snapshot): as GameSheet.chosenVersionState, never blocks Build
-        if (!t.supportedBuilds.containsKey(v)) return VersionState.UNSUPPORTED;
+        if (!mainSupported(t, v) || !t.supportedBuilds.containsKey(v)) return VersionState.UNSUPPORTED;
         return v == t.recommendedVersion ? VersionState.RECOMMENDED : VersionState.SUPPORTED_OTHER;
+    }
+
+    /** Whether the dump's main build of version v is one of the serving profile's main builds; true when the title is not an alias or has no main data */
+    static boolean mainSupported(Title t, long v) {
+        if (t == null || t.profileMains.isEmpty() || t.mainBuilds.isEmpty()) return true;
+        String main = t.mainBuilds.get(v);
+        return main == null || RegionalResolver.hasBuild(main, t.profileMains);
+    }
+
+    /** An alias that was matched by name alone (not verified by build): the game page says so before Building anyway */
+    static boolean aliasByNameOnly(String titleId) {
+        String src = Aliases.source(titleId);
+        return src != null && !src.equalsIgnoreCase(titleId) && !Aliases.verified(titleId);
     }
 
     private static boolean fileGone(Source s) {
@@ -330,8 +363,10 @@ final class LibraryScanner {
      *  highest version (the class doc's gap note: an approximation of game.tsv's "package" line, which Profile does not expose — checked at build time
      *  instead of at runtime, see the class doc) */
     static final class VersionInfo {
+        String aliasOf;
         final Map<Long, String> builds = new LinkedHashMap<>();
         long recommended = -1;
+        final Set<String> mains = new HashSet<>();
     }
 
     private static VersionInfo versionInfo(String titleId) {
@@ -343,6 +378,10 @@ final class LibraryScanner {
             if (p == null) return info;
             Method buildMap = profileClass.getDeclaredMethod("buildMap"); buildMap.setAccessible(true);
             Method display = profileClass.getDeclaredMethod("display", long.class); display.setAccessible(true);
+            Field tid = profileClass.getDeclaredField("titleId"); tid.setAccessible(true);
+            String served = String.valueOf(tid.get(p));
+            boolean alias = served != null && !served.equalsIgnoreCase(titleId);
+            if (alias) info.aliasOf = served.toUpperCase(Locale.ROOT);
             Map<?, ?> bm = (Map<?, ?>) buildMap.invoke(p);
             for (Object k : bm.keySet()) {
                 long v = (Long) k;
@@ -350,10 +389,132 @@ final class LibraryScanner {
                 info.builds.put(v, d == null ? null : d.toString());
                 if (v > info.recommended) info.recommended = v;
             }
+            if (alias) {
+                for (Object row : bm.values()) {
+                    if (!(row instanceof Map)) continue;
+                    Object main = ((Map<?, ?>) row).get("main");
+                    if (main != null && !main.toString().isEmpty()) info.mains.add(main.toString().toLowerCase(Locale.ROOT));
+                }
+            }
         } catch (Throwable t) {
             Log.w("peanuts", "profile builds " + titleId + ": " + t);
         }
         return info;
+    }
+
+    // ---- Regional releases: an alias table entry (a saved alias, a verified build, or a same-generation name match) ----
+
+    /** Resolve a title without its own profile to the profile that serves it and remember the alias; true when one was found */
+    private boolean registerRegional(Title t) {
+        String probe = probeMainBuild(t);
+        if (probe != null) {
+            String byBuild = profileByBuild(probe, t.titleId);
+            if (byBuild != null && !byBuild.equalsIgnoreCase(t.titleId) && RegionalResolver.sameGeneration(t.titleId, byBuild)) {
+                Aliases.remember(ctx, t.titleId, byBuild);
+                return true;
+            }
+        }
+        List<String> names = new ArrayList<>();
+        if (t.base != null && !t.base.name.isEmpty()) names.add(t.base.name);
+        for (Source u : t.updates) if (!u.name.isEmpty()) names.add(u.name);
+        if (!t.name.isEmpty()) names.add(t.name);
+        String zh = GameNames.of(t.titleId, t.name);
+        if (!zh.isEmpty()) names.add(zh);
+        Set<Long> versions = new HashSet<>();
+        if (t.base != null && t.base.version > 0) versions.add(t.base.version);
+        for (Source u : t.updates) if (u.version > 0) versions.add(u.version);
+        try {
+            Class<?> profileClass = Class.forName(NXP + "Profile");
+            Method all = profileClass.getDeclaredMethod("all"); all.setAccessible(true);
+            Method buildMap = profileClass.getDeclaredMethod("buildMap"); buildMap.setAccessible(true);
+            Field titleId = profileClass.getDeclaredField("titleId"); titleId.setAccessible(true);
+            Field name = profileClass.getDeclaredField("name"); name.setAccessible(true);
+            List<RegionalResolver.ProfileEntry> entries = new ArrayList<>();
+            for (Object p : (List<?>) all.invoke(null)) {
+                String id = String.valueOf(titleId.get(p)).toUpperCase(Locale.ROOT);
+                String en = String.valueOf(name.get(p));
+                String zhName = GameNames.of(id, en);
+                Set<Long> pv = new HashSet<>();
+                Set<String> mains = new HashSet<>();
+                Map<?, ?> bm = (Map<?, ?>) buildMap.invoke(p);
+                if (bm != null) {
+                    for (Object k : bm.keySet()) if (k instanceof Long) pv.add((Long) k);
+                    for (Object row : bm.values()) {
+                        if (!(row instanceof Map)) continue;
+                        Object main = ((Map<?, ?>) row).get("main");
+                        if (main != null && !main.toString().isEmpty()) mains.add(main.toString().toLowerCase(Locale.ROOT));
+                    }
+                }
+                entries.add(new RegionalResolver.ProfileEntry(id, en, zhName, pv, mains));
+            }
+            RegionalResolver.ScanHit hit = RegionalResolver.resolveScan(ctx, t.titleId, names, versions, entries, probe);
+            if (hit != null && !hit.profileTid.equalsIgnoreCase(t.titleId)) {
+                Aliases.remember(ctx, t.titleId, hit.profileTid, !hit.nameOnly);
+                return true;
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            Log.w("peanuts", "regional " + t.titleId + ": " + e);
+        }
+        return false;
+    }
+
+    /** Fill Title.mainBuilds (version → main build ID) for a dump/.nup/direct base through DumpLayout.mainBuild */
+    private static void probeMainBuilds(Title t) {
+        if (t.base == null || t.base.file == null) return;
+        if (!(t.base.isDump() || t.base.isNup() || t.base.isDirect())) return;
+        LinkedHashSet<Long> versions = new LinkedHashSet<>();
+        versions.add(0L);
+        versions.add(baseVersion(t));
+        for (Source u : t.updates) versions.add(u.version);
+        try {
+            Method mainBuild = DumpLayout.class.getDeclaredMethod("mainBuild", File.class, long.class);
+            mainBuild.setAccessible(true);
+            for (Long v : versions) {
+                if (v < 0 || t.mainBuilds.containsKey(v)) continue;
+                Object main = mainBuild.invoke(null, t.base.file, v);
+                if (main != null && !main.toString().isEmpty()) t.mainBuilds.put(v, main.toString().toLowerCase(Locale.ROOT));
+            }
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            // no dump layout: no main build known, mainSupported stays permissive
+        }
+    }
+
+    /** The main build ID of the dump/.nup/direct base at its newest version (falling back to base, then LibraryWalk for a dump); null for a plain NSP/XCI */
+    private static String probeMainBuild(Title t) {
+        if (t == null || t.base == null || t.base.file == null) return null;
+        if (!(t.base.isDump() || t.base.isNup() || t.base.isDirect())) return null;
+        long v = t.base.version;
+        for (Source u : t.updates) if (u.version > v) v = u.version;
+        try {
+            Method mainBuild = DumpLayout.class.getDeclaredMethod("mainBuild", File.class, long.class);
+            mainBuild.setAccessible(true);
+            Object main = mainBuild.invoke(null, t.base.file, v);
+            if (main != null && !main.toString().isEmpty()) return main.toString();
+            if (v > 0) {
+                Object base = mainBuild.invoke(null, t.base.file, 0L);
+                if (base != null && !base.toString().isEmpty()) return base.toString();
+            }
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            // fall through to LibraryWalk
+        }
+        return t.base.isDump() ? LibraryWalk.mainBuildId(t.base.file) : null;
+    }
+
+    /** The Title ID of the profile whose build rows contain mainBuild (Profile.forBuild(main, titleId), same platform preferred) */
+    private static String profileByBuild(String mainBuild, String titleId) {
+        if (mainBuild == null || mainBuild.length() < 16) return null;
+        try {
+            Class<?> profileClass = Class.forName(NXP + "Profile");
+            Method forBuild = profileClass.getDeclaredMethod("forBuild", String.class, String.class);
+            forBuild.setAccessible(true);
+            Object p = forBuild.invoke(null, mainBuild, titleId);
+            if (p == null) return null;
+            Field tid = profileClass.getDeclaredField("titleId"); tid.setAccessible(true);
+            Object id = tid.get(p);
+            return id == null ? null : id.toString().toUpperCase(Locale.ROOT);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
     }
 
     // ---- The walk ----

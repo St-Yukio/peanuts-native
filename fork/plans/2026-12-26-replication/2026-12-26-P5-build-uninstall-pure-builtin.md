@@ -1,7 +1,7 @@
 # P5 更新计划：构建 / 卸载 / 纯净版 / 内置资产（模块 F、G、H、J）
 
 > 本文是 P5 批次的**详细执行计划**，术语与总体进度以 [`2026-12-26-PLAN.md`](2026-12-26-PLAN.md) 为准，改版功能依据见 [`../../analysis/c450-changelog.txt`](../../analysis/c450-changelog.txt)、[`2026-12-26-INVENTORY.md`](2026-12-26-INVENTORY.md) 与 [`../../analysis/c450-delta.md`](../../analysis/c450-delta.md)。
-> 当前状态：**未开始**（P4 模块 B/I 已完成于 `mod/p4-b-i`，见 [`../../adr/0032-p4-b-i-online-cheats-mods-share.md`](../../adr/0032-p4-b-i-online-cheats-mods-share.md)）。
+> 当前状态：**进行中**：P5-1 已完成（`mod/p5-uninstall`，ADR 0033）；P5-2 已完成（`mod/p5-regional`，ADR 0034）；P5-3~P5-5 待做（P4 模块 B/I 已完成于 `mod/p4-b-i`，见 [`../../adr/0032-p4-b-i-online-cheats-mods-share.md`](../../adr/0032-p4-b-i-online-cheats-mods-share.md)）。
 > 说明：**只把涉及双屏伴侣/伴侣套件的分支拆出暂缓（可能不做）**，见 [`2026-12-26-DEFERRED-companion-kits.md`](2026-12-26-DEFERRED-companion-kits.md)；共享文件（`KitAsk`/`KitShelf`/`KitVersions`/`GameSheet`/`NoMediaGuard` 等）的非伴侣部分仍在活跃的 P5-1~P5-5 照常移植，不整文件跳过。
 
 ## 1. 范围与总目标
@@ -41,6 +41,8 @@
 - **验收**：构造多游戏/合集/共用 pack/前缀存档名的测试数据（或单元测试 + 实机），逐一验证不误删；相关 Python/JVM 测试；`scan_literals` 0/0。
 
 ### P5-2 区域版解析与游戏列表合并（F `RegionalResolver` / `Aliases` / `GameListMerge` / `SyncKeys` / `SyncMerge` / `ThreeWay`）
+**状态**：完成（2026-12-27，分支 `mod/p5-regional`，ADR 0034）。
+
 **目标**：同一款游戏的多区服 Title ID 归并、跨区回落与列表合并，支撑金手指/Mod/网盘分享/构建套件按同游戏统一。
 
 - **新增类**：`build/RegionalResolver`（514）、`build/Aliases`（296）、`build/GameListMerge`（106）、`build/SyncKeys`（27）、`build/SyncMerge`（277）、`build/ThreeWay`（45）。
@@ -150,3 +152,4 @@ adb install -r app/build/outputs/apk/debug/nxnative-debug.apk
 - 2026-12-26：P5 计划创建；尚未开始任何子批。
 - 2026-12-26：双屏伴侣 / 伴侣套件相关（原 P5-6）拆出到 [`2026-12-26-DEFERRED-companion-kits.md`](2026-12-26-DEFERRED-companion-kits.md)，暂缓（可能不做）；本计划活跃子批调整为 P5-1~P5-5。
 - 2026-12-26：**P5-1 卸载 + Originals 实现完成**（分支 `mod/p5-uninstall`，ADR 0033）：新增 `GameUninstall`/`Originals`/`NoMedia` 工具、`GamePagePort` 辅助、`PeanutsPrefs` 开关、`CheatSources` 在线来源清理；接入游戏页「卸载游戏」、构建后删原件提示、设置页开关；编译/扫描/测试通过；实机确认「卸载游戏」按钮、确认框（原件清单/默认不勾/取消无删除）和设置页四个开关；已修 `GamePage.storage()` 只挂载最后一个按钮的问题。未移植 `SyncHub`/`Aliases` 联动部分（见 ADR 0033 适配说明）。
+- 2026-12-27：**P5-2 区域版解析与游戏列表合并实现完成**（分支 `mod/p5-regional`，ADR 0034）：新增 `RegionalResolver`/`Aliases`/`GameListMerge`/`SyncKeys`/`SyncMerge`/`ThreeWay`；`Profile`/`Upstream`/`GameNames`/`LibraryScanner`/`GameSheet`/`ShareLinks`/`GameCatalog`/`GameCatalogPage`/`AboutPage`/`GamePagePort`/`NxApp`/`DumpLayout`/`Kits`/`Prepare`/`PackCheck`/`RuntimeShaders`/`RuntimeShaderMap`/`PackService`/`Ondevice`/`BuildService` 接入区域版归并、别名回落与着色器/套件回落；数据对齐 c450（目录 205 条、release/nxGames 206、火影美版删除并连源目录移除、巫师3 4.05 / 异度2 2.1.0 构建行、2 个缺失游戏由 c450 profile 反推最小 `game.tsv` 且 10 个 profile 字节一致）；`tests/test_p5_regional.py` 通过；native APK 实机确认关于页合并卡（十三机兵 1.10（美版）, 1.00（亚版））与详情页「区域版本」。内置封面包/`GamePictures` 别名回落按确认暂不做。

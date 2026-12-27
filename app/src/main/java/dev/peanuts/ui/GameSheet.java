@@ -59,6 +59,8 @@ import java.util.Map;
  * shaders because the DLC was not imported says so on the DLC card (dev.peanuts.build.PackNote).
  */
 public final class GameSheet {
+
+    private static final String BY_NAME_ONLY = "本应用只是按名字猜测它是这款游戏的另一个区服版本，没有用游戏代码核实过。\n";
     static final int REQ_UPDATE = LibrarySettings.REQ_SHEET_UPDATE, REQ_DLC = LibrarySettings.REQ_SHEET_DLC;
 
     /** What the pipeline gets: the files to import, where the .nup and the pack go, the companion to install. Public: dev.peanuts.build reads it */
@@ -955,7 +957,12 @@ public final class GameSheet {
     /** ", recommended", ", supported" or ", untested" for a version, when the profile names its builds */
     private String stateWord(long version) {
         java.util.Set<Long> known = title.supportedBuilds.isEmpty() ? title.profileBuilds.keySet() : title.supportedBuilds.keySet();   // a built game has the second only
-        return known.isEmpty() ? "" : !known.contains(version) ? "，未测试" : version == title.recommendedVersion ? "，推荐" : "，已支持";
+        return known.isEmpty() ? "" : (!known.contains(version) || !LibraryScanner.mainSupported(title, version)) ? "，未测试" : version == title.recommendedVersion ? "，推荐" : "，已支持";
+    }
+
+    /** A regional alias matched by name alone (not verified by build): the game page says so before offering Build anyway */
+    private String byNameOnly() {
+        return titleId == null || !LibraryScanner.aliasByNameOnly(titleId) ? "" : BY_NAME_ONLY;
     }
 
     private void pickUpdateFile() { LibrarySettings.pickFile(a, REQ_UPDATE, "选择更新文件（.nsp、.nsz、.xci 或 .xcz）"); }
@@ -1257,7 +1264,7 @@ public final class GameSheet {
         boolean any = unsupported && !building && probing == null && probingDlc == 0 || nupBase || PackImportUi.offered(title);
         if (!any) return;
         section("更多方式");
-        if (unsupported && !building && probing == null && probingDlc == 0 && title.status != LibraryScanner.Status.READY) quietWay("仍然构建", "这一版游戏代码未经本应用测试（版本号与实际代码是两回事）。游戏可能无法启动、可能崩溃，或某些画面画错。会先询问。\n你的游戏文件和存档保持原样。", v -> startBuild(), "build");
+        if (unsupported && !building && probing == null && probingDlc == 0 && title.status != LibraryScanner.Status.READY) quietWay("仍然构建", byNameOnly() + "这一版游戏代码未经本应用测试（版本号与实际代码是两回事）。游戏可能无法启动、可能崩溃，或某些画面画错。会先询问。\n你的游戏文件和存档保持原样。", v -> startBuild(), "build");
         if (nupBase) {
             View again = quietWay("重新导入…", "用你的游戏文件重新生成 .nup，使用上面选定的更新和 DLC。会先询问，并说明会删除和保留什么。",
                     v -> importAgain(a, Library.now(), title, companion, this::refresh), "pack-in");
@@ -1568,8 +1575,12 @@ public final class GameSheet {
     private void startBuild() {
         if (title == null || probing != null || probingDlc > 0) return;   // probing: the picked update or DLC is still being read
         if (chosenVersionState() == LibraryScanner.VersionState.UNSUPPORTED) {
-            PUi.confirmDanger(a, "仍然构建？", "版本 " + versionText(chosenUpdate != null ? chosenUpdate.version : LibraryScanner.baseVersion(title))
-                            + " 未经测试。这个应用版本支持的是 " + supportedShortText() + "。构建会跳过这项检查继续进行，所以游戏可能无法启动、可能崩溃，或部分画面画错；而且首次构建较慢，因为要逐个检查着色器。你的游戏文件和存档不会改变。",
+            long v = chosenUpdate != null ? chosenUpdate.version : LibraryScanner.baseVersion(title);
+            boolean otherProgram = !LibraryScanner.mainSupported(title, v) && title.supportedBuilds.containsKey(v);
+            String why = otherProgram ? "这个区服的游戏程序与已测试的不是同一份（版本号 " + versionText(v) + " 相同，程序不同）。"
+                    : "版本 " + versionText(v) + " 未经测试。";
+            PUi.confirmDanger(a, "仍然构建？", byNameOnly() + why + "这个应用版本支持的是 " + supportedShortText()
+                            + "。构建会跳过这项检查继续进行，所以游戏可能无法启动、可能崩溃，或部分画面画错；而且首次构建较慢，因为要逐个检查着色器。你的游戏文件和存档不会改变。",
                     "仍然构建", () -> doStartBuild(true));
         } else doStartBuild(false);
     }

@@ -6,6 +6,7 @@ name	Xenoblade Chronicles 2 (Japan)
 ipa	XenobladeChronicles2JP.ipa
 app_category	public.app-category.role-playing-games
 
+build	v983040	2.1.0	main=feee7afa8a1541bd67aed1a0061fbb57
 build	v1048576	3.0.1	main=a1b349c65f6ec42d252e16a25e36e507	subsdk0=2201bb705408ef610e9aac23195011d1	sdk=867b345248124ef3d70e3202e221e978
 package	v1048576
 shader_versions	v1048576

@@ -2,6 +2,7 @@ package dev.peanuts;
 
 import android.content.Context;
 
+import java.lang.reflect.Method;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -45,6 +46,8 @@ public final class GameNames {
     private static Set<String> handKeys;
     private static boolean handZhIndexed, assetLoaded;
     private static CountDownLatch loading;
+    private static boolean aliasSought;
+    private static Method aliasSource;   // dev.peanuts.build.Aliases.source, by reflection (this class stays without build classes in JVM tests)
 
     static {
         id("01003FC01670C000", "十三机兵防卫圈");
@@ -175,7 +178,7 @@ public final class GameNames {
         id("0100DCD01F306000", "米娜与地洞");
         id("01006C7021024000", "MotoGP 25");
         id("01005A20190A6000", "火影忍者 疾风传 终极风暴 羁绊");
-        id("0100D2D0190A4000", "火影忍者 疾风传 终极风暴 羁绊（美版）");
+        id("0100D010190A8000", "火影忍者 疾风传 终极风暴 羁绊");
         id("01007C600EB42000", "英雄不再3");
         id("0100A3501946E000", "歧路旅人II");
         id("0100D9601A994000", "海贼王 时光旅诗 豪华版");
@@ -322,7 +325,6 @@ public final class GameNames {
         name("Monster Sanctuary", "怪物圣所");
         name("My Time at Sandrock", "沙石镇时光");
         name("NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS", "火影忍者 疾风传 终极风暴 羁绊");
-        name("NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (US release)", "火影忍者 疾风传 终极风暴 羁绊（美版）");
         name("New Pokémon Snap", "新宝可梦随乐拍");
         name("NieR:Automata The End of YoRHa Edition (Asian release)", "尼尔：机械纪元");
         name("No More Heroes 3", "英雄不再3");
@@ -778,9 +780,11 @@ public final class GameNames {
     public static String of(String titleId, String name) {
         loaded();
         if (titleId != null && !titleId.isEmpty()) {
-            String zh = BY_ID.get(titleId.toUpperCase(Locale.ROOT));
+            String upper = titleId.toUpperCase(Locale.ROOT);
+            String zh = BY_ID.get(upper);
             if (zh != null) return zh;
-            // a regional Title ID with no row of its own: resolved through the alias table with the build/library batch (Aliases.source)
+            String viaAlias = viaAlias(upper);   // a regional Title ID with no row of its own: the profile it is served by (Aliases.source)
+            if (viaAlias != null) return viaAlias;
         }
         if (name != null && !name.isEmpty()) {
             String cached = BY_SCANNED.get(name);
@@ -797,6 +801,28 @@ public final class GameNames {
             }
         }
         return name;
+    }
+
+    /** The Chinese name of the profile a regional Title ID is served by (Aliases.source), null when unknown or not aliased */
+    private static String viaAlias(String titleId) {
+        if (!aliasSought) {
+            aliasSought = true;
+            try {
+                Method m = Class.forName("dev.peanuts.build.Aliases").getDeclaredMethod("source", String.class);
+                aliasSource = m;
+                m.setAccessible(true);
+            } catch (Throwable t) {
+                aliasSource = null;
+            }
+        }
+        Method m = aliasSource;
+        if (m == null) return null;
+        try {
+            Object src = m.invoke(null, titleId);
+            return src == null ? null : BY_ID.get(src.toString().toUpperCase(Locale.ROOT));
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     private static void region(String titleId, String tag) {

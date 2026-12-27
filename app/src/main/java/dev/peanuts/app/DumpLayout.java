@@ -301,6 +301,8 @@ public final class DumpLayout {   // the library previews the same snapshot as P
     /** What {@link #find} found: the game and the version Prepare starts from with its modules' build IDs, or why there is none (error, a sentence) */
     static final class Found {
         String titleId, error;
+        /** The profile Title ID serving a regional alias (same build/name, own Title ID), null for the profile's own ID */
+        String sameAs;
         long version = -1;
         long build = -1;   // the profile's build row (its version key) whose build IDs the version's modules have: another number than version when the dump keeps that code under another version
         final Map<String, String> buildIds = new LinkedHashMap<>();   // module → its NSO build ID (64 hex digits)
@@ -379,7 +381,23 @@ public final class DumpLayout {   // the library previews the same snapshot as P
             f.detail = e.getMessage();   // build text in the player's words (0.1.8)
             return "应用无法判断这些游戏文件属于哪个游戏。请重新转储游戏。";
         }
-        Profile prof = Profile.of(f.titleId);
+        Profile prof = Profile.strict(f.titleId);
+        if (prof == null) {
+            try {
+                String dumpMain = mainBuild(dump, have.get(have.size() - 1));
+                Profile byBuild = Profile.forBuild(dumpMain, f.titleId);
+                if (byBuild == null) {
+                    String asset = Profile.assetId(f.titleId, dumpMain);
+                    byBuild = asset == null ? null : Profile.strict(asset);
+                }
+                if (byBuild != null) {
+                    f.sameAs = byBuild.titleId;
+                    prof = byBuild;
+                } else prof = Profile.of(f.titleId);
+            } catch (RuntimeException e) {
+                prof = Profile.of(f.titleId);
+            }
+        }
         if (prof == null) {
             // a dump whose program n > 0 this APK runs (Pack.playableIdOf) holds that program: Profile.missing's sentence for a Switch 1-only dump does not apply
             String other;
@@ -538,6 +556,16 @@ public final class DumpLayout {   // the library previews the same snapshot as P
         Nup.Node x = p == null ? null : n.lookup(p, "exefs/main.npdm");
         if (x == null || x.dir) throw new IOException("没有 exefs/main.npdm");
         return Pack.programId(n.read(x, -1), dump.getName() + ":" + sel + "/exefs/main.npdm");
+    }
+
+    /** Whether a dumped main build is one of a profile's main builds (regional aliases; true when the profile lists none) */
+    private static boolean mainSupported(String main, java.util.Set<String> profileMains) {
+        return dev.peanuts.build.RegionalResolver.mainSupported(main, profileMains);
+    }
+
+    /** Whether version v is one of the profile's versions AND its main build is one of the profile's main builds */
+    private static boolean supportedBuild(File dump, java.util.Set<Long> versions, java.util.Set<String> profileMains, long v) {
+        return versions.contains(v) && mainSupported(mainBuild(dump, v), profileMains);
     }
 
     /** A version's main build ID (32 hex digits, lower case), null when it cannot be read */

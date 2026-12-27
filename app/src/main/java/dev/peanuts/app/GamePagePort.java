@@ -263,6 +263,7 @@ public final class GamePagePort {
         for (Game g : list) if (g.gameDir.equals(gameDir) && !GameList.otherProgram(g.titleId, titleId, gameDir)) had = true;
         list.removeIf(g -> g.gameDir.equals(gameDir) && !GameList.otherProgram(g.titleId, titleId, gameDir));
         Game.save(c, list);
+        dev.peanuts.build.Aliases.forget(c, titleId);
         PickedNup.forget(c, new File(gameDir));
         return had;
     }

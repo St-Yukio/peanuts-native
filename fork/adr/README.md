@@ -75,3 +75,4 @@ commit 短 hash 列表
 | [0031](0031-upstream-sync-policy.md) | Fork 上游同步、分支与推送约定（main 镜像 / mod/p1-zh 主线 / upstream 只读） | active | 流程/文档 |
 | [0032](0032-p4-b-i-online-cheats-mods-share.md) | P4 模块 B/I：金手指名修复（CheatNames）、在线金手指/Mod、网盘卡片（进行中） | active | P4 |
 | [0033](0033-p5-uninstall-originals.md) | P5-1 卸载安全 + 原始文件识别（`GameUninstall`/`Originals`/`NoMedia` 工具） | active | P5 |
+| [0034](0034-p5-regional-resolver-lists.md) | P5-2 区域版解析与游戏列表合并（`RegionalResolver`/`Aliases`/`GameListMerge`/`Sync*`/`ThreeWay`、目录/数据对齐、构建/扫描别名回落） | active | P5 |

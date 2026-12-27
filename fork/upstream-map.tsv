@@ -476,3 +476,28 @@ app/src/main/java/dev/peanuts/ui/ShareTable.java	0032	new-class	low	0	new (c450)
 app/src/main/java/dev/peanuts/ui/GameUninstall.java	0033	new-class	med	0	new (c450)
 app/src/main/java/dev/peanuts/build/Originals.java	0033	new-class	med	0	new (c450)
 app/src/main/java/dev/peanuts/NoMedia.java	0033	new-class	low	0	new (c450, P5-1 util)
+app/src/main/java/dev/peanuts/build/RegionalResolver.java	0034	new-class	high	0	new (c450, P5-2)
+app/src/main/java/dev/peanuts/build/Aliases.java	0034	new-class	med	0	new (c450, P5-2)
+app/src/main/java/dev/peanuts/build/GameListMerge.java	0034	new-class	low	0	new (c450, P5-2)
+app/src/main/java/dev/peanuts/build/SyncKeys.java	0034	new-class	low	0	new (c450, P5-2)
+app/src/main/java/dev/peanuts/build/SyncMerge.java	0034	new-class	low	0	new (c450, P5-2)
+app/src/main/java/dev/peanuts/build/ThreeWay.java	0034	new-class	low	0	new (c450, P5-2)
+app/src/main/java/dev/peanuts/app/Profile.java	0034	alias	high	0	P5-2 aliases
+app/src/main/java/dev/peanuts/GameNames.java	0002,0034	i18n+alias	med	0	P5-2 viaAlias
+app/src/main/java/dev/peanuts/ui/LibraryScanner.java	0034	alias	high	0	P5-2 regional scan
+app/src/main/java/dev/peanuts/ui/GameSheet.java	0002,0007,0010,0032,0034	alias-ui	high	8	P5-2 alias hints
+app/src/main/java/dev/peanuts/ui/ShareLinks.java	0032,0034	share	low	0	P5-2 kinIndex
+app/src/main/java/dev/peanuts/ui/AboutPage.java	0023,0034	ui	med	0	P5-2 grouping
+app/src/main/java/dev/peanuts/ui/GameCatalog.java	0034	catalog	med	0	P5-2 regions
+app/src/main/java/dev/peanuts/ui/GameCatalogPage.java	0023,0032,0034	catalog-ui	low	2	P5-2 regions
+app/src/main/java/dev/peanuts/app/DumpLayout.java	0027,0034	dump	med	0	P5-2 alias resolve
+app/src/main/java/dev/peanuts/app/PackCheck.java	0034	build	med	0	P5-2 served
+app/src/main/java/dev/peanuts/app/GamePagePort.java	0027,0033,0034	alias	med	6	P5-2 Aliases.forget
+app/src/main/java/dev/peanuts/app/NxApp.java	0002,0032,0034	init	med	3	P5-2 Aliases.attach
+app/src/main/java/dev/peanuts/build/Kits.java	0034	build	med	0	P5-2 served
+app/src/main/java/dev/peanuts/build/Prepare.java	0034	build	high	0	P5-2 served
+app/src/main/java/dev/peanuts/build/RuntimeShaders.java	0034	build	med	0	P5-2 served
+app/src/main/java/dev/peanuts/build/RuntimeShaderMap.java	0034	build	med	0	P5-2 alias overloads
+app/src/main/java/dev/peanuts/build/BuildService.java	0034	build	high	0	P5-2 alias shader message
+app/src/ondevice/java/dev/peanuts/app/PackService.java	0034	build	high	0	P5-2 regional verdict
+app/src/ondevice/java/dev/peanuts/app/Ondevice.java	0016,0034	build	med	0	P5-2 alias shader message

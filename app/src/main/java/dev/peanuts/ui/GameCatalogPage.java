@@ -31,6 +31,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import dev.peanuts.GameNames;
 import dev.peanuts.app.PeanutBackgroundView;
 import dev.peanuts.app.R;
 import dev.peanuts.build.KitNotes;
@@ -189,6 +190,7 @@ public final class GameCatalogPage extends Activity {
             PUi.add(column, button, 14, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, PUi.dp(this, 48)));
             root.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         }
+        regions(column);
         sections(column, wide);
         frame.addView(root, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         root.setOnApplyWindowInsetsListener((v, in) -> {
@@ -210,7 +212,7 @@ public final class GameCatalogPage extends Activity {
     }
 
     private TextView name(float sp) {
-        TextView t = PUi.text(this, game.name, sp, R.color.pn_text, 800);
+        TextView t = PUi.text(this, GameNames.catalog(game.titleId, game.name), sp, R.color.pn_text, 800);
         t.setMaxLines(3);
         t.setEllipsize(TextUtils.TruncateAt.END);
         t.setAccessibilityHeading(true);
@@ -239,7 +241,7 @@ public final class GameCatalogPage extends Activity {
 
     /** The cover the library shows, else the one kept in files/icons, else the game's letter */
     private View cover(int sizeDp) {
-        if (state == null) return PUi.tile(this, game.name, sizeDp);   // the player's own cover, only for a game they have
+        if (state == null) return PUi.tile(this, GameNames.catalog(game.titleId, game.name), sizeDp);   // the player's own cover, only for a game they have
         Bitmap b = GameCatalog.cover(game.titleId);
         File kept = new File(dev.peanuts.PeanutsPrefs.iconsDir(this), game.titleId + ".png");
         ImageView v = new ImageView(this);
@@ -278,6 +280,28 @@ public final class GameCatalogPage extends Activity {
     }
 
     // ---- The sections
+
+    /** Other regional releases of this game: region tag, versions this app builds and title ID */
+    private void regions(LinearLayout column) {
+        List<GameCatalog.Entry> others = GameCatalog.regions(this, game);
+        if (others.isEmpty()) return;
+        PUi.add(column, PUi.section(this, "区域版本"), 24);
+        LinearLayout card = PUi.listCard(this);
+        for (int i = 0; i < others.size(); i++) {
+            if (i > 0) card.addView(PUi.divider(this));
+            GameCatalog.Entry e = others.get(i);
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.VERTICAL);
+            row.setPadding(PUi.dp(this, 10), PUi.dp(this, 8), PUi.dp(this, 10), PUi.dp(this, 8));
+            String region = GameNames.regionOf(e.titleId);
+            String versions = e.versionsLine();
+            if (region == null) region = "另一个区域";
+            row.addView(PUi.text(this, region + (versions.isEmpty() ? "" : " " + versions), 15, R.color.pn_text, 700));
+            PUi.add(row, PUi.small(this, "标题 ID " + e.titleId + "。同一款游戏的另一区域 dump，目录列表上与本页这一版并作一款。"), 2);
+            card.addView(row, PUi.fill());
+        }
+        PUi.add(column, card, 8);
+    }
 
     private void sections(LinearLayout column, boolean wide) {
         sections.clear();
