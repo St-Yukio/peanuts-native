@@ -551,6 +551,11 @@ tests/test_builds_page.py	0038	tests	low	0	P1 sync
 tests/test_pnk_feed_client.py	0038	tests	low	0	P1 sync
 tests/test_pnk_ui.py	0038	tests	low	0	P1/P5-3 sync
 tests/test_mod_kits.py	0038	tests	low	0	P1 sync
+app/src/main/java/dev/peanuts/ingame/Rail.java	0040	ui	med	0	c442 foot bar + keys bar
+app/src/main/java/dev/peanuts/app/SidePanel.java	0040	ui	med	0	keys reset
+app/src/main/java/dev/peanuts/app/InGamePanel.java	0040	ui	med	0	keys bridge
+app/src/main/java/dev/peanuts/app/ModsPanel.java	0040	ui	low	0	keys host
+app/src/main/java/dev/peanuts/mods/ModsTab.java	0040	ui	low	0	keyLegend in foot
 app/src/main/java/dev/peanuts/NoMediaGuard.java	0039	new-class	low	0	P5-4 no-media guard
 app/src/main/java/dev/peanuts/companion/Games.java	0039	companion	low	0	P5-4 public for NoMediaGuard
 app/src/main/java/dev/peanuts/app/NxApp.java	0039	launch	low	0	P5-4 protectApp

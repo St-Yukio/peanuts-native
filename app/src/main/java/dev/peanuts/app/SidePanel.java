@@ -416,6 +416,7 @@ final class SidePanel extends FrameLayout {
     /** The tab's rows (TAB_NAMES) */
     private void build() {
         tabBar();
+        InGamePanel.keys(this, null);
         rateRow = ownRow = null;
         rateSet = false;
         fgRow = null;

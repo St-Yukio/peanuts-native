@@ -203,9 +203,14 @@ class Rows(unittest.TestCase):
 
     def test_the_foot_names_the_buttons(self):
         rail = (INGAME / 'Rail.java').read_text(encoding='utf-8')
-        self.assertIn('foot.addView(hints = Pop.hints(c), l);', rail)
-        self.assertIn('boolean used = pad && !touch.getAsBoolean();', rail, 'no buttons under a finger')
+        self.assertIn('hints = Pop.hints(c);', rail)
+        self.assertIn('foot.addView(hints, place(stacked != 0));', rail)
+        self.assertIn('boolean showHints = pad && !own();', rail, 'the buttons stay while a controller is attached, unless the tab shows its own key hints')
+        self.assertIn('foot.setVisibility(!showHints && !own() && help.getVisibility() != View.VISIBLE ? View.GONE : View.VISIBLE);', rail, 'the foot shows only with something to show')
+        self.assertIn('help.setVisibility(line == null || line.isEmpty() ? View.GONE : View.VISIBLE);', rail)
         self.assertIn('help.setLines(2);', rail, 'one height for one line and for two')
+        self.assertIn('public void keys(String[][] keys)', rail, 'a tab\'s own key hints in the foot')
+        self.assertIn('KeysFlowLayout', rail, 'the key hints wrap in rows by KeyWrap')
         self.assertIn('return s.foot(bar);', (INGAME / 'Pop.java').read_text(encoding='utf-8'), "a dialog's buttons stay in sight while its content scrolls")
         for f in ('FilterPick', 'OverlayLook', 'SaveTimeline'): self.assertNotIn('Pop.hints(a, body)', (INGAME / f'{f}.java').read_text(encoding='utf-8'), f)
         self.assertIn('InGamePanel.help(this, row ? ((dev.peanuts.ingame.Row) now).help() : "");', (LAUNCHER / 'SidePanel.java').read_text(encoding='utf-8'))

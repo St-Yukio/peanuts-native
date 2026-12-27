@@ -61,6 +61,8 @@ public final class ModsTab {
         void style(View v);
         /** A tab's own action in the menu's header, beside its name, with the controller's button for it (the quick menu's rail: InGamePanel) */
         default void action(String key, String label, Runnable run) {}
+        /** The tab's key hints in the menu's foot (the quick menu's rail: InGamePanel); null clears them */
+        default void keys(String[][] keys) {}
     }
 
     private static final int YELLOW = 0xFFFFD54F, ROW = 0xFF2D2E31, CHIP = 0xFF3A3B3E, TEXT = 0xFFE8EAED, QUIET = 0xFFB0B3B8, BAD_TEXT = 0xFFFF9670, BAD = 0xFF3D2016;
@@ -271,7 +273,7 @@ public final class ModsTab {
         s.restart = restartBar(s);
         s.restart.setVisibility(modsChanged ? View.VISIBLE : View.GONE);
         if (part != CHEATS) box.addView(s.restart);
-        box.addView(keys(a, cheats > 0));
+        host.keys(keyLegend(cheats > 0));
 
         if (search != null) {
             search.addTextChangedListener(new TextWatcher() {
@@ -880,26 +882,9 @@ public final class ModsTab {
         return n;
     }
 
-    /** The keys at the tab's foot: A Switch, Y Details, X All off, L R Tabs, B Close */
-    private static View keys(Context c, boolean cheats) {
-        float dp = c.getResources().getDisplayMetrics().density;
-        LinearLayout l = new LinearLayout(c);
-        l.setOrientation(LinearLayout.HORIZONTAL);
-        l.setGravity(Gravity.CENTER_VERTICAL);
-        l.setPadding(0, Math.round(14 * dp), 0, 0);
-        String[][] k = cheats ? new String[][] {{"A", "切换"}, {"Y", "详情"}, {"X", "全部关闭"}, {"L R", "切页"}, {"B", "关闭"}}
+    /** The keys at the tab's foot (the menu's own bar): A Switch, Y Details, X All off, L R Tabs, B Close */
+    private static String[][] keyLegend(boolean cheats) {
+        return cheats ? new String[][] {{"A", "切换"}, {"Y", "详情"}, {"X", "全部关闭"}, {"L R", "切页"}, {"B", "关闭"}}
                 : new String[][] {{"A", "切换"}, {"L R", "切页"}, {"B", "关闭"}};   // Y and X act on cheats only (no All off without them)
-        for (String[] x : k) {
-            TextView g = chip(c, x[0]);
-            g.setTextColor(TEXT);
-            l.addView(g);
-            TextView t = new TextView(c);
-            t.setText(x[1]);
-            t.setTextSize(11);
-            t.setTextColor(QUIET);
-            t.setPadding(Math.round(4 * dp), 0, Math.round(10 * dp), 0);
-            l.addView(t);
-        }
-        return l;
     }
 }

@@ -76,6 +76,7 @@ final class ModsPanel {
             @Override public void close() { p.close(); }
             @Override public void style(View v) { ModsPanel.style(a, v); }
             @Override public void action(String key, String label, Runnable run) { InGamePanel.action(p, key, label, run); }
+            @Override public void keys(String[][] keys) { InGamePanel.keys(p, keys); }
         }, CHEATS.equals(name) ? ModsTab.CHEATS : ModsTab.MODS);
         return true;
     }
@@ -86,6 +87,7 @@ final class ModsPanel {
             @Override public void close() { p.close(); }
             @Override public void style(View v) { ModsPanel.style(a, v); }
             @Override public void action(String key, String label, Runnable run) { InGamePanel.action(p, key, label, run); }
+            @Override public void keys(String[][] keys) { InGamePanel.keys(p, keys); }
         };
     }
 

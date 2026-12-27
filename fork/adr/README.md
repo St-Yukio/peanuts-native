@@ -81,3 +81,4 @@ commit 短 hash 列表
 | [0037](0037-p5-build-kit-protection-progress.md) | P5-3 构建套件保护（c448）、第二遍「正在完成图形设置」与构建进度修复（c443/c450）、`ReadinessGate`/`KeyWrap`/`BuildPort` | active | P5 |
 | [0038](0038-test-sync-and-p5-2-data-followup.md) | 收尾：P5-2 两游戏完整 profile/9 个套件说明/巫师3 1.0.3 摘要、`GameNames` 豁免、`ImportGuard`、P1/P5-3 测试同步 | active | 收尾 |
 | [0039](0039-p5-nomedia-guard.md) | P5-4 无媒体防护（`NoMediaGuard` + 4 个接入点、`companion/Games` 公开；`PureMode`/`CheatGuard`/`Pchtxt` 移入暂缓） | active | P5 |
+| [0040](0040-ingame-footbar-merge.md) | c442 游戏内菜单底栏合并（消除官方空白遮挡、手柄提示常显、键条 `Rail.keys`/`KeysFlowLayout`/`KeyWrap`） | active | P1-C/UI |

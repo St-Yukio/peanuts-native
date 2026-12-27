@@ -654,6 +654,9 @@ public final class InGamePanel {
     /** ModsPanel's tabs: their own action in the header (the Cheats tab's All off) */
     static void action(SidePanel p, String key, String label, Runnable run) { Rail r = rails.get(p); if (r != null) r.action(key, label, run); }
 
+    /** A tab's own key hints in the menu's foot (ModsTab: its Cheats and Mods pages); null clears them */
+    static void keys(SidePanel p, String[][] keys) { Rail r = rails.get(p); if (r != null) r.keys(keys); }
+
     /** SidePanel.showTab: a tab switched from the rail keeps the controller's focus on the rail */
     static boolean railFocused() { for (Rail r : rails.values()) if (r.focused()) return true; return false; }
 

@@ -33,7 +33,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
   - 新增 `launch/ReadinessGate.java`（`AFTER_SURFACE_MS=120`、`FALLBACK_MS=350`、`arm/onSurfaceReady/tryFire/cancel`）。
   - `app/GameActivity.java`：`readinessHold` 在首帧/350ms 回退后只启动一次 GPU 探测，`surfaceCreated` 调 `onSurfaceReady`，`onDestroy` 取消并恢复封面动画；`readinessDecide` 恢复封面动画。
   - `ui/StartCover.java`：新增 `holdMotion(boolean)` 与 `probeHold`（等待检查期间停掉封面动画与背景运动，检查结束恢复）。
-  - 新增 `ingame/KeyWrap.java`（等宽/高度列表按最大宽度换行并垂直居中的纯 Java 布局）。
+  - 新增 `ingame/KeyWrap.java`（等宽/高度列表按最大宽度换行并垂直居中的纯 Java 布局）。2026-12-27 后续：`KeyWrap` 已在 ADR 0040（`Rail.keys`/`KeysFlowLayout`）正式接线。
   - 新增 `ui/BuildPort.java`（`PIPELINE_CLASS`、`Listener`、`get()`、反射 `Pipeline`、`Stub` 文案「此应用版本无法在手机上构建游戏。」）。
 - **测试**
   - 更新 `BuildPercentJvmTest`（热暂停断言基线、新增 `counted()` 覆盖计数扫描不提前 99%、计数归零不回退、步骤百分比按计数、等待不计入「代码」用时）。

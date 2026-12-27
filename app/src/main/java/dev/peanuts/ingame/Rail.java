@@ -3,6 +3,7 @@ package dev.peanuts.ingame;
 import android.content.Context;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -35,6 +36,8 @@ public final class Rail {
     private final LinearLayout head, foot;
     private final TextView help;   // the foot's line: what the row with the focus does
     private View hints;            // the foot's buttons, while a controller is attached
+    private final LinearLayout keysBar;   // the tab's own key hints (ModsTab's Cheats/Mods pages), in the foot below the line
+    private int stacked = -1;      // the foot's orientation as laid out: vertical (1) or beside the buttons (0)
     private final View content;   // the tab's rows beside the rail (the panel's scroll)
     private View action;   // the shown tab's own action at the right of the header (the Cheats tab's All off)
     private final List<View> items = new ArrayList<>();
@@ -151,24 +154,17 @@ public final class Rail {
             gameFoot.setVisibility(View.GONE);
             col.addView(gameFoot, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         } else { gameRows = null; gameFoot = null; }
-        // The foot: what the focused row does, and at its right the controller's buttons (dev.peanuts.ingame.Pop.hints)
+        // The foot: what the focused row does, the tab's own key hints, and the controller's two buttons (dev.peanuts.ingame.Pop.hints): one bar
+        // whose height follows its content. It is there only while it has something to show (the official 0.2.3 kept an empty two-line bar)
         foot = new LinearLayout(c) {
-            // The buttons stand beside the line where it keeps the room for its words, else under it (a handheld's narrow menu)
             @Override protected void onMeasure(int w, int h) {
-                int least = 0;
-                if (hints != null) {
-                    hints.measure(0, 0);
-                    int room = MeasureSpec.getSize(w) - getPaddingLeft() - getPaddingRight();
-                    boolean under = room - hints.getMeasuredWidth() - Look.dp(c, 12) < Look.dp(c, 230);
-                    if (under != (getOrientation() == VERTICAL)) stack(under);
-                    if (under) least = help.getLineHeight() * 2 + hints.getMeasuredHeight() + Look.dp(c, 6) + getPaddingTop() + getPaddingBottom();   // under a finger the buttons go, their room stays
-                }
-                if (least != getMinimumHeight()) setMinimumHeight(least);
+                stack(!beside(w));
                 super.onMeasure(w, h);
             }
         };
-        foot.setOrientation(LinearLayout.HORIZONTAL);
+        foot.setOrientation(LinearLayout.VERTICAL);
         foot.setGravity(Gravity.CENTER_VERTICAL);
+        foot.setBaselineAligned(false);
         foot.setBackgroundColor(FOOT);
         foot.setPadding(Look.dp(c, 16), Look.dp(c, 5), Look.dp(c, 14), Look.dp(c, 5));
         help = new TextView(c);
@@ -178,7 +174,15 @@ public final class Rail {
         help.setLines(2);   // one height, whatever the line's length
         help.setGravity(Gravity.CENTER_VERTICAL);
         help.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        foot.addView(help, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        help.setVisibility(View.GONE);
+        foot.addView(help, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        keysBar = new LinearLayout(c);
+        keysBar.setOrientation(LinearLayout.VERTICAL);
+        keysBar.setPadding(0, 0, 0, 0);
+        keysBar.setBackground(null);
+        keysBar.setVisibility(View.GONE);
+        foot.addView(keysBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        foot.setVisibility(View.GONE);
         col.addView(foot, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         sheet.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
 
@@ -197,36 +201,154 @@ public final class Rail {
 
     private static final int FOOT = 0xFF1A1B1E;
 
+    /** Whether the foot's buttons fit beside a single line of help (the line shows whole), else they go under it */
+    private boolean beside(int w) {
+        if (View.MeasureSpec.getMode(w) != View.MeasureSpec.EXACTLY || hints == null || hints.getVisibility() != View.VISIBLE || help.getVisibility() != View.VISIBLE || own()) return false;
+        hints.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int size = View.MeasureSpec.getSize(w) - foot.getPaddingLeft() - foot.getPaddingRight() - hints.getMeasuredWidth() - Look.dp(c, 12);
+        if (size < Look.dp(c, 96)) return false;
+        help.measure(View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        android.text.Layout layout = help.getLayout();
+        return layout != null && layout.getEllipsisCount(layout.getLineCount() - 1) == 0;
+    }
+
     private void stack(boolean under) {
-        foot.setOrientation(under ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
-        help.setLayoutParams(new LinearLayout.LayoutParams(under ? ViewGroup.LayoutParams.MATCH_PARENT : 0, ViewGroup.LayoutParams.WRAP_CONTENT, under ? 0 : 1));
-        if (hints == null) return;
+        int want = under ? 1 : 0;
+        if (stacked != want) {
+            stacked = want;
+            foot.setOrientation(under ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+            help.setLayoutParams(new LinearLayout.LayoutParams(under ? ViewGroup.LayoutParams.MATCH_PARENT : 0, ViewGroup.LayoutParams.WRAP_CONTENT, under ? 0 : 1));
+            if (hints != null) hints.setLayoutParams(place(under));
+        }
+        boolean helpShown = under && help.getVisibility() == View.VISIBLE, hintsShown = hints != null && hints.getVisibility() == View.VISIBLE;
+        gap(hints, helpShown);
+        gap(keysBar, helpShown || hintsShown);
+    }
+
+    private LinearLayout.LayoutParams place(boolean under) {
         LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        if (under) { l.gravity = Gravity.END; l.topMargin = Look.dp(c, 4); } else l.leftMargin = Look.dp(c, 12);
-        hints.setLayoutParams(l);
+        if (under) l.gravity = Gravity.END;
+        else l.leftMargin = Look.dp(c, 12);
+        return l;
+    }
+
+    private void gap(View v, boolean top) {
+        if (v == null || v.getLayoutParams() == null) return;
+        LinearLayout.LayoutParams l = (LinearLayout.LayoutParams) v.getLayoutParams();
+        int dp = top ? Look.dp(c, 4) : 0;
+        if (l.topMargin != dp) l.topMargin = dp;
     }
 
     /** The foot's line */
     public void help(String line) {
         help.setText(line == null ? "" : line);
+        help.setVisibility(line == null || line.isEmpty() ? View.GONE : View.VISIBLE);
         buttons();
     }
 
-    /** The foot's buttons show while a controller is in use, not under a finger. The foot itself keeps its place and height; only Game, whose rows have no line, has none without them */
+    /** Whether the tab set its own key hints (ModsTab's Cheats and Mods pages): the controller's A/B buttons are then not shown beside them */
+    private boolean own() { return keysBar != null && keysBar.getVisibility() == View.VISIBLE; }
+
+    /** The foot's buttons show while a controller is attached (also after a touch), unless the tab has key hints of its own. The foot shows only while it has something to show */
     public void buttons() {
         boolean pad = Pop.padAttached();
         if (pad != (hints != null)) {
-            if (hints != null) { foot.removeView(hints); hints = null; stack(false); }
+            if (hints != null) { foot.removeView(hints); hints = null; }
             else {
-                LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                l.leftMargin = Look.dp(c, 12);
-                foot.addView(hints = Pop.hints(c), l);
-                stack(foot.getOrientation() == LinearLayout.VERTICAL);
+                hints = Pop.hints(c);
+                foot.addView(hints, place(stacked != 0));
             }
         }
-        boolean used = pad && !touch.getAsBoolean();
-        if (hints != null) hints.setVisibility(used ? View.VISIBLE : View.GONE);
-        foot.setVisibility(onGame && !used ? View.GONE : View.VISIBLE);
+        boolean showHints = pad && !own();
+        if (hints != null) hints.setVisibility(showHints ? View.VISIBLE : View.GONE);
+        foot.setVisibility(!showHints && !own() && help.getVisibility() != View.VISIBLE ? View.GONE : View.VISIBLE);
+    }
+
+    /** The tab's own key hints (a row of key and its word each, wrapped to the foot's width by KeyWrap); null: none */
+    public void keys(String[][] keys) {
+        keysBar.removeAllViews();
+        KeysFlowLayout flow = new KeysFlowLayout(c, Look.dp(c, 10), Look.dp(c, 6));
+        if (keys != null) for (String[] k : keys) {
+            if (k == null || k[0] == null || k[1] == null || k[1].isEmpty()) continue;
+            LinearLayout row = new LinearLayout(c);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            TextView key = new TextView(c);
+            key.setText(k[0]);
+            key.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+            key.setTypeface(Typeface.DEFAULT_BOLD);
+            key.setTextColor(0xFF202124);
+            key.setGravity(Gravity.CENTER);
+            key.setIncludeFontPadding(false);
+            GradientDrawable dot = new GradientDrawable();
+            dot.setShape(GradientDrawable.RECTANGLE);
+            dot.setCornerRadius(Look.dp(c, 999));
+            dot.setColor(Look.TEXT);
+            key.setBackground(dot);
+            boolean wide = k[0].length() > 1;
+            int size = Look.dp(c, 20);
+            row.addView(key, new LinearLayout.LayoutParams(wide ? ViewGroup.LayoutParams.WRAP_CONTENT : size, size));
+            if (wide) key.setPadding(Look.dp(c, 5), 0, Look.dp(c, 5), 0);
+            TextView label = new TextView(c);
+            label.setText(k[1]);
+            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+            label.setTextColor(Look.QUIET);
+            label.setSingleLine(true);
+            label.setPadding(Look.dp(c, 5), 0, 0, 0);
+            row.addView(label);
+            row.setContentDescription(k[0] + " " + k[1]);
+            flow.addView(row, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        boolean any = flow.getChildCount() > 0;
+        keysBar.setVisibility(any ? View.VISIBLE : View.GONE);
+        if (any) keysBar.addView(flow, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        buttons();
+    }
+
+    /** The key hints of a tab's foot in rows, wrapped by KeyWrap; a shorter hint centred in its row */
+    private static final class KeysFlowLayout extends ViewGroup {
+        private final int hGap, vGap;
+        private KeyWrap.Result placed;
+
+        KeysFlowLayout(Context c, int hGap, int vGap) { super(c); this.hGap = hGap; this.vGap = vGap; }
+
+        @Override protected void onMeasure(int w, int h) {
+            int mode = MeasureSpec.getMode(w);
+            int max = mode == MeasureSpec.UNSPECIFIED ? 0 : Math.max(0, MeasureSpec.getSize(w) - getPaddingLeft() - getPaddingRight());
+            int n = getChildCount();
+            int[] ws = new int[n], hs = new int[n];
+            int wSpec = max > 0 ? MeasureSpec.makeMeasureSpec(max, MeasureSpec.AT_MOST) : MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
+            int hSpec = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
+            for (int i = 0; i < n; i++) {
+                View v = getChildAt(i);
+                if (v.getVisibility() != GONE) { v.measure(wSpec, hSpec); ws[i] = v.getMeasuredWidth(); hs[i] = v.getMeasuredHeight(); }
+            }
+            placed = KeyWrap.layout(ws, hs, max, hGap, vGap);
+            int width = mode == MeasureSpec.EXACTLY ? MeasureSpec.getSize(w) : placed.width + getPaddingLeft() + getPaddingRight();
+            setMeasuredDimension(resolveSize(width, w), resolveSize(placed.height + getPaddingTop() + getPaddingBottom(), h));
+        }
+
+        @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
+            int n = getChildCount();
+            if (n == 0) return;
+            int max = Math.max(0, (r - l) - getPaddingLeft() - getPaddingRight());
+            if (placed == null || placed.x.length != n) {
+                int[] ws = new int[n], hs = new int[n];
+                for (int i = 0; i < n; i++) {
+                    View v = getChildAt(i);
+                    ws[i] = v.getVisibility() == GONE ? 0 : v.getMeasuredWidth();
+                    hs[i] = v.getVisibility() == GONE ? 0 : v.getMeasuredHeight();
+                }
+                placed = KeyWrap.layout(ws, hs, max, hGap, vGap);
+            }
+            int px = getPaddingLeft(), py = getPaddingTop();
+            for (int i = 0; i < n; i++) {
+                View v = getChildAt(i);
+                if (v.getVisibility() == GONE) continue;
+                int x = px + placed.x[i], y = py + placed.y[i];
+                v.layout(x, y, x + v.getMeasuredWidth(), y + v.getMeasuredHeight());
+            }
+        }
     }
 
     /** The menu opens: the buttons are read again (another controller, another mapping) */
