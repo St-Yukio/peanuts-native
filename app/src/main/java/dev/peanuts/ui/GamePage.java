@@ -534,7 +534,8 @@ public final class GamePage {
         File kept = new File(dev.peanuts.PeanutsPrefs.iconsDir(a), f.titleId.toUpperCase(java.util.Locale.ROOT) + ".png");
         new Thread(() -> {
             Bitmap b = kept.isFile() ? BitmapFactory.decodeFile(kept.getPath()) : null;
-            if (b != null) a.runOnUiThread(() -> { if (cover.getDrawable() == null) cover.setImageBitmap(b); });
+            if (b == null) b = GamePictures.builtin(a, f.titleId);
+            if (b != null) { final Bitmap got = b; a.runOnUiThread(() -> { if (cover.getDrawable() == null) cover.setImageBitmap(got); }); }
         }, "peanuts-game-cover").start();
         if (f.meta == null) return;
         boolean chosen = GamePictures.ownCover(a, f.titleId);   // the player's cover (Game options › Pictures) wins over the game's own, whichever is read first

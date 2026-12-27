@@ -3,6 +3,7 @@ package dev.peanuts.ui;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -26,14 +27,23 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.File;
+import java.io.InputStream;
 import java.lang.ref.WeakReference;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import dev.peanuts.GameNames;
 import dev.peanuts.app.PeanutBackgroundView;
 import dev.peanuts.app.R;
+import dev.peanuts.app.Streams;
 import dev.peanuts.build.KitNotes;
 import dev.peanuts.build.Kits;
 import dev.peanuts.build.ModKits;
@@ -56,6 +66,7 @@ import dev.peanuts.local.LdnGames;
 public final class GameCatalogPage extends Activity {
     private static final String TAG = "peanuts", ID = "title_id";
     private static WeakReference<Activity> owner = new WeakReference<>(null);   // Settings' activity: the game page and the folder picker open there
+    private static Map<String, JSONObject> WRITE_UPS;
 
     static void open(Activity a, String titleId) {
         owner = new WeakReference<>(a);
@@ -239,9 +250,9 @@ public final class GameCatalogPage extends Activity {
         return t;
     }
 
-    /** The cover the library shows, else the one kept in files/icons, else the game's letter */
+    /** The cover the library shows, else the one kept in files/icons, else the app's built-in cover, else the game's letter */
     private View cover(int sizeDp) {
-        if (state == null) return PUi.tile(this, GameNames.catalog(game.titleId, game.name), sizeDp);   // the player's own cover, only for a game they have
+        if (state == null) return coverOffLibrary(sizeDp);
         Bitmap b = GameCatalog.cover(game.titleId);
         File kept = new File(dev.peanuts.PeanutsPrefs.iconsDir(this), game.titleId + ".png");
         ImageView v = new ImageView(this);
@@ -253,11 +264,40 @@ public final class GameCatalogPage extends Activity {
         v.setClipToOutline(true);
         v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         if (b != null) v.setImageBitmap(b);
-        else new Thread(() -> {
-            Bitmap k = kept.isFile() ? BitmapFactory.decodeFile(kept.getPath()) : null;
-            if (k != null) runOnUiThread(() -> v.setImageBitmap(k));
-        }, "peanuts-catalog-cover").start();
+        else {
+            final Context app = getApplicationContext();
+            new Thread(() -> {
+                Bitmap k = kept.isFile() ? BitmapFactory.decodeFile(kept.getPath()) : null;
+                if (k == null) k = GamePictures.builtin(app, game.titleId);
+                if (k != null) { final Bitmap got = k; runOnUiThread(() -> v.setImageBitmap(got)); }
+            }, "peanuts-catalog-cover").start();
+        }
         return v;
+    }
+
+    /** A game not in the library: the letter tile with the app's built-in cover laid over it when there is one (the title's or its regional alias's) */
+    private View coverOffLibrary(int sizeDp) {
+        final Context app = getApplicationContext();
+        final TextView tile = PUi.tile(this, GameNames.catalog(game.titleId, game.name), sizeDp);
+        final ImageView image = new ImageView(this);
+        image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        int r = PUi.dp(this, 16);
+        image.setBackground(PUi.round(PUi.col(this, R.color.pn_tint), r, 0, 0));
+        image.setOutlineProvider(new ViewOutlineProvider() {
+            @Override public void getOutline(View x, Outline o) { o.setRoundRect(0, 0, x.getWidth(), x.getHeight(), PUi.dp(x.getContext(), 16)); }
+        });
+        image.setClipToOutline(true);
+        image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        image.setVisibility(View.INVISIBLE);
+        FrameLayout frame = new FrameLayout(this);
+        int px = PUi.dp(this, sizeDp);
+        frame.addView(tile, new FrameLayout.LayoutParams(px, px));
+        frame.addView(image, new FrameLayout.LayoutParams(px, px));
+        new Thread(() -> {
+            final Bitmap b = GamePictures.builtin(app, game.titleId);
+            if (b != null) runOnUiThread(() -> { image.setImageBitmap(b); image.setVisibility(View.VISIBLE); tile.setVisibility(View.GONE); });
+        }, "peanuts-catalog-builtin").start();
+        return frame;
     }
 
     /** Open game page for a game in the library, else Add game files: both on Settings' activity, which this page goes back to */
@@ -303,9 +343,65 @@ public final class GameCatalogPage extends Activity {
         PUi.add(column, card, 8);
     }
 
+    /** The catalog's game write-up (covers/info.json: g genre, d description, f feature bullets), null when none */
+    private static JSONObject writeUpOf(Context context, String titleId) {
+        if (WRITE_UPS == null) {
+            HashMap<String, JSONObject> map = new HashMap<>();
+            try (InputStream in = context.getAssets().open("covers/info.json")) {
+                JSONObject root = new JSONObject(new String(Streams.readAll(in), StandardCharsets.UTF_8));
+                Iterator<String> keys = root.keys();
+                while (keys.hasNext()) {
+                    String k = keys.next();
+                    map.put(k.toUpperCase(Locale.ROOT), root.getJSONObject(k));
+                }
+            } catch (Exception ignored) {
+                // no info table: no game introduction section
+            }
+            WRITE_UPS = map;
+        }
+        return WRITE_UPS.get(titleId == null ? "" : titleId.toUpperCase(Locale.ROOT));
+    }
+
+    private void writeUp(LinearLayout column) {
+        JSONObject info = writeUpOf(this, game.titleId);
+        if (info == null) return;
+        String desc = info.optString("d", "").trim(), genre = info.optString("g", "").trim();
+        JSONArray features = info.optJSONArray("f");
+        if (desc.isEmpty() && genre.isEmpty() && (features == null || features.length() == 0)) return;
+        PUi.add(column, PUi.section(this, "游戏介绍"), 24);
+        LinearLayout card = PUi.listCard(this);
+        int p = PUi.dp(this, 14);
+        card.setPadding(p, PUi.dp(this, 12), p, PUi.dp(this, 14));
+        if (!genre.isEmpty()) PUi.add(card, PUi.text(this, genre, 12, R.color.pn_accent, 700), 0, PUi.wrap());
+        if (!desc.isEmpty()) {
+            TextView d = PUi.text(this, desc, 15, R.color.pn_text, 400);
+            d.setLineSpacing(PUi.dp(this, 6), 1.02f);
+            PUi.add(card, d, genre.isEmpty() ? 0 : 8);
+        }
+        if (features != null && features.length() > 0) {
+            PUi.add(card, PUi.section(this, "玩法特色"), desc.isEmpty() && genre.isEmpty() ? 0 : 14);
+            for (int i = 0; i < features.length(); i++) {
+                LinearLayout row = PUi.row(this);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                View dot = new View(this);
+                dot.setBackground(PUi.round(PUi.col(this, R.color.pn_accent), PUi.dp(this, 2.5f), 0, 0));
+                LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(PUi.dp(this, 5), PUi.dp(this, 5));
+                dp.topMargin = PUi.dp(this, 8);
+                dp.setMarginEnd(PUi.dp(this, 9));
+                row.addView(dot, dp);
+                TextView line = PUi.text(this, features.optString(i), 14, R.color.pn_text, 400);
+                line.setLineSpacing(PUi.dp(this, 3), 1.0f);
+                row.addView(line, PUi.weight());
+                PUi.add(card, row, i == 0 ? 8 : 6);
+            }
+        }
+        PUi.add(column, card, 8);
+    }
+
     private void sections(LinearLayout column, boolean wide) {
         sections.clear();
         List<KitNotes.Version> history = Kits.history(this, game.titleId);
+        writeUp(column);
         Section need = need();
         Section runs = runs(history);
         Section supported = supported();

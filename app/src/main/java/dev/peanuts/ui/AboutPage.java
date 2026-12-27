@@ -3,9 +3,13 @@ package dev.peanuts.ui;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.AssetManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.util.LruCache;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -20,15 +24,24 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.function.Predicate;
 
 import dev.peanuts.GameNames;
 import dev.peanuts.app.R;
+import dev.peanuts.build.Aliases;
 
 /**
  * Settings › About: a Segmented at its top right, Overview, Games, Credits and Licenses.
@@ -172,6 +185,16 @@ final class AboutPage {
     private static String query = "";    // the Games tab's search, kept while the app runs (Home's Find brings one: search)
     private static EditText field;       // the search field of the Games tab that shows, null on another tab
     private static final android.os.Handler UI = new android.os.Handler(android.os.Looper.getMainLooper());
+    private static final int THUMB_CACHE_MAX = 256, THUMB_RETRY_MAX = 3, THUMB_RETRY_MS = 20000;
+    private static final LruCache<String, Bitmap> THUMB_CACHE = new LruCache<>(THUMB_CACHE_MAX);
+    private static final Set<String> THUMB_LOADING = Collections.synchronizedSet(new HashSet<>());
+    private static final Set<String> THUMB_MISSING = Collections.synchronizedSet(new HashSet<>());
+    private static final Map<String, long[]> THUMB_RETRY = Collections.synchronizedMap(new HashMap<>());
+    private static final ExecutorService THUMB_THREADS = Executors.newFixedThreadPool(2, r -> {
+        Thread t = new Thread(r, "peanuts-about-cover");
+        t.setDaemon(true);
+        return t;
+    });
     private static Runnable typed, explaining;
 
     /** Home's Find matched none of the player's games: About opens on Games with its words (Library.noHit, then Settings › About) */
@@ -406,6 +429,99 @@ final class AboutPage {
         }
     }
 
+    /** A card's cover: the library's own cover, else the built-in cover (also through the regional alias), else the game's letter */
+    private static View thumb(Activity a, String titleId, String name, boolean inLibrary, int sizeDp) {
+        TextView tile = PUi.tile(a, name, sizeDp);
+        Bitmap cover = inLibrary ? GameCatalog.cover(titleId) : null;
+        String key = titleId == null ? "" : titleId.toUpperCase(Locale.ROOT);
+        if (cover == null) cover = THUMB_CACHE.get(key);
+        if (cover != null) { PUi.tileIcon(tile, cover); return tile; }
+        int px = Math.max(1, PUi.dp(a, sizeDp));
+        if (!key.isEmpty() && thumbWorthAsking(key) && THUMB_LOADING.add(key)) thumbLater(a, key, px, tile);
+        return tile;
+    }
+
+    private static boolean thumbWorthAsking(String key) {
+        if (THUMB_MISSING.contains(key)) return false;
+        long[] r = THUMB_RETRY.get(key);
+        if (r == null) return true;
+        return r[0] < THUMB_RETRY_MAX && System.currentTimeMillis() >= r[1];
+    }
+
+    private static void thumbLater(Activity a, final String key, final int px, final TextView tile) {
+        final AssetManager assets = a.getApplicationContext().getAssets();
+        THUMB_THREADS.execute(() -> {
+            final Bitmap b = builtinThumb(assets, key, px);
+            final boolean carried = b != null || coverCarried(assets, key);
+            UI.post(() -> {
+                if (b != null) {
+                    THUMB_CACHE.put(key, b);
+                    THUMB_RETRY.remove(key);
+                    if (tile.isAttachedToWindow()) PUi.tileIcon(tile, b);
+                } else if (carried) {
+                    long[] r = THUMB_RETRY.get(key);
+                    if (r == null) r = new long[] {0, 0};
+                    r[0]++;
+                    r[1] = System.currentTimeMillis() + THUMB_RETRY_MS;
+                    THUMB_RETRY.put(key, r);
+                } else {
+                    THUMB_MISSING.add(key);
+                }
+                THUMB_LOADING.remove(key);
+            });
+        });
+    }
+
+    /** Whether the app carries a cover for the title or its regional alias (the asset exists but did not decode: worth a later retry) */
+    private static boolean coverCarried(AssetManager assets, String titleId) {
+        if (assets == null || titleId == null || titleId.isEmpty()) return false;
+        String[] ids = {titleId, Aliases.source(titleId)};
+        for (String id : ids) {
+            if (id == null || id.isEmpty()) continue;
+            try (InputStream in = assets.open("covers/" + id.toUpperCase(Locale.ROOT) + ".webp")) {
+                return true;
+            } catch (IOException | RuntimeException ignored) {
+                // try the alias, else none
+            }
+        }
+        return false;
+    }
+
+    /** A sampled square thumbnail of the built-in cover (title ID, then its regional alias) in RGB_565, scaled to px */
+    private static Bitmap builtinThumb(AssetManager assets, String titleId, int px) {
+        if (assets == null || titleId == null || titleId.isEmpty() || px <= 0) return null;
+        String[] ids = {titleId, Aliases.source(titleId)};
+        for (String id : ids) {
+            if (id == null || id.isEmpty()) continue;
+            String path = "covers/" + id.toUpperCase(Locale.ROOT) + ".webp";
+            try {
+                BitmapFactory.Options bounds = new BitmapFactory.Options();
+                bounds.inJustDecodeBounds = true;
+                try (InputStream in = assets.open(path)) { BitmapFactory.decodeStream(in, null, bounds); }
+                if (bounds.outWidth <= 0 || bounds.outHeight <= 0) continue;
+                BitmapFactory.Options opts = new BitmapFactory.Options();
+                opts.inSampleSize = 1;
+                while (bounds.outWidth / (opts.inSampleSize * 2) >= px && bounds.outHeight / (opts.inSampleSize * 2) >= px) opts.inSampleSize *= 2;
+                opts.inPreferredConfig = Bitmap.Config.RGB_565;
+                Bitmap b;
+                try (InputStream in = assets.open(path)) { b = BitmapFactory.decodeStream(in, null, opts); }
+                if (b == null) {
+                    BitmapFactory.Options plain = new BitmapFactory.Options();
+                    plain.inSampleSize = opts.inSampleSize;
+                    try (InputStream in = assets.open(path)) { b = BitmapFactory.decodeStream(in, null, plain); }
+                }
+                if (b == null) continue;
+                if (b.getWidth() == px && b.getHeight() == px) return b;
+                Bitmap scaled = Bitmap.createScaledBitmap(b, px, px, true);
+                if (scaled != b) b.recycle();
+                return scaled;
+            } catch (IOException | RuntimeException ignored) {
+                // try the alias, else none
+            }
+        }
+        return null;
+    }
+
     /** A game's card: the cover the library shows or its letter, its name, the versions this app builds, its tag, In your library, and why a search found it */
     private static View gameCard(Activity a, Shown s) {
         GameCatalog.Entry g = s.game();
@@ -414,16 +530,13 @@ final class AboutPage {
         card.setGravity(Gravity.CENTER_VERTICAL);
         int p = PUi.dp(a, 8);
         card.setPadding(p, p, p, p);
-        TextView tile = PUi.tile(a, s.name, 44);
         String mine = null;
         GameCatalog.Entry owned = null;
         for (GameCatalog.Entry e : s.all) {
             String st = GameCatalog.state(e.titleId);
             if (st != null) { mine = st; owned = e; break; }
         }
-        android.graphics.Bitmap cover = owned == null ? null : GameCatalog.cover(owned.titleId);   // the player's own cover, only for a game they have
-        if (cover != null) PUi.tileIcon(tile, cover);
-        card.addView(tile);
+        card.addView(thumb(a, g.titleId, s.name, owned != null, 44));
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(PUi.dp(a, 10), 0, 0, 0);

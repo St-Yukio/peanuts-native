@@ -17,6 +17,7 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
@@ -716,7 +717,7 @@ final class LibraryScanner {
         }
         for (File f : nups) if (fromInside(f, out)) return out;
         ImporterPort imp = ImporterPort.get();
-        if (!imp.available() || !ImporterPort.ensureKeys(c)) return null;
+        if (!imp.available() || !ImporterPort.ensureKeys(c)) return builtin(c, t, out);
         List<Source> all = new ArrayList<>();   // the base, else the NSPs/XCIs a .nup base was made from (Title.originals), then the updates
         if (t.base != null) all.add(t.base);
         all.addAll(t.originals);
@@ -738,6 +739,38 @@ final class LibraryScanner {
                     out.delete();
                 }
             } catch (IOException | RuntimeException e) { Log.w("peanuts", "icon direct " + t.base.file + ": " + e); }
+        }
+        return builtin(c, t, out);
+    }
+
+    /**
+     * The app's own cover of a title as its icon PNG: covers/&lt;title ID&gt;.webp, then the base/update ID of the same title, then the profile
+     * title serving it as a regional alias (Aliases.source). Null when none carries a cover.
+     */
+    private static File builtin(Context c, Title t, File out) {
+        if (c == null || t == null || out == null) return null;
+        String source = Aliases.source(t.titleId);
+        String[] ids = {t.titleId, baseOf(t.titleId, t.titleId != null && t.titleId.endsWith("800") ? 1 : 0), source};
+        for (String id : ids) {
+            if (id == null || id.isEmpty()) continue;
+            try (InputStream in = c.getAssets().open("covers/" + id.toUpperCase(Locale.ROOT) + ".webp")) {
+                Bitmap bm = BitmapFactory.decodeStream(in);
+                if (bm == null) continue;
+                try {
+                    File dir = out.getParentFile();
+                    if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建 " + dir);
+                    File tmp = new File(out.getPath() + ".part");
+                    try (FileOutputStream o = new FileOutputStream(tmp)) {
+                        if (!bm.compress(Bitmap.CompressFormat.PNG, 100, o)) { tmp.delete(); continue; }
+                    }
+                    if (tmp.renameTo(out)) return out;
+                    tmp.delete();
+                } finally {
+                    bm.recycle();
+                }
+            } catch (IOException | RuntimeException ignored) {
+                // no cover for this ID: try the next candidate
+            }
         }
         return null;
     }

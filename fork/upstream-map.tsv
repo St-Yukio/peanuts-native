@@ -502,4 +502,8 @@ app/src/main/java/dev/peanuts/build/BuildService.java	0034	build	high	0	P5-2 ali
 app/src/ondevice/java/dev/peanuts/app/PackService.java	0034	build	high	0	P5-2 regional verdict
 app/src/ondevice/java/dev/peanuts/app/Ondevice.java	0016,0034	build	med	0	P5-2 alias shader message
 app/src/main/java/dev/peanuts/ui/GameSearch.java	0034	ui-search	med	0	P5-2 Chinese name search (c450)
-
+app/src/main/assets/covers/	0035	new-asset	low	0	new (c450, 200 webp + info.json)
+app/src/main/java/dev/peanuts/ui/GamePictures.java	0035	covers	med	0	P5 covers builtin
+app/src/main/java/dev/peanuts/ui/AboutPage.java	0023,0034,0035	ui	med	0	P5 covers thumb
+app/src/main/java/dev/peanuts/ui/GameCatalogPage.java	0023,0032,0034,0035	catalog-ui	low	2	P5 covers + writeUp
+app/src/main/java/dev/peanuts/ui/GamePage.java	0026,0035	ui	med	0	P5 covers fallback

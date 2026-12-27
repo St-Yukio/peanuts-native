@@ -76,3 +76,4 @@ commit 短 hash 列表
 | [0032](0032-p4-b-i-online-cheats-mods-share.md) | P4 模块 B/I：金手指名修复（CheatNames）、在线金手指/Mod、网盘卡片（进行中） | active | P4 |
 | [0033](0033-p5-uninstall-originals.md) | P5-1 卸载安全 + 原始文件识别（`GameUninstall`/`Originals`/`NoMedia` 工具） | active | P5 |
 | [0034](0034-p5-regional-resolver-lists.md) | P5-2 区域版解析与游戏列表合并（`RegionalResolver`/`Aliases`/`GameListMerge`/`Sync*`/`ThreeWay`、目录/数据对齐、构建/扫描别名回落） | active | P5 |
+| [0035](0035-p5-covers-builtin-assets.md) | P5 后续：内置封面包（200 webp + `info.json`）、别名封面回落、AboutPage/GameCatalogPage/GamePage 封面与「游戏介绍」 | active | P5/A |

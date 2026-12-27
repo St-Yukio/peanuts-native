@@ -15,6 +15,7 @@ import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import dev.peanuts.PeanutsPrefs;
+import dev.peanuts.build.Aliases;
 import dev.peanuts.folders.FrontendMedia;
 
 import java.io.ByteArrayOutputStream;
@@ -340,6 +341,23 @@ public final class GamePictures {
     }
 
     /** A whole file or none: written beside, then moved over */
+    /** The app's own cover of a game: covers/&lt;title ID&gt;.webp, or its regional alias's cover (Aliases.source) when the title has none of its own */
+    public static Bitmap builtin(Context context, String titleId) {
+        if (context == null || titleId == null || titleId.isEmpty()) return null;
+        String[] ids = {titleId, Aliases.source(titleId)};
+        for (String id : ids) {
+            if (id == null || id.isEmpty()) continue;
+            String path = "covers/" + id.toUpperCase(Locale.ROOT) + ".webp";
+            try (InputStream in = context.getAssets().open(path)) {
+                Bitmap b = BitmapFactory.decodeStream(in);
+                if (b != null) return b;
+            } catch (IOException | RuntimeException ignored) {
+                // no cover for this ID: try the next candidate (the alias, or none)
+            }
+        }
+        return null;
+    }
+
     private static void write(Bitmap b, Bitmap.CompressFormat f, File to) throws IOException {
         File tmp = new File(to.getPath() + ".new");
         to.getParentFile().mkdirs();
