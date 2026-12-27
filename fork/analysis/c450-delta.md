@@ -1,7 +1,7 @@
 # c443 → c450 增量对照（改版 0.2.3c443 → 0.2.3c450）
 
 对照包：`443.apk` 与 `peanuts-native-zh-0.2.3c450-共存版.apk`（versionCode 450，共存版 `dev.nxnative.android.peanuts.co`）。
-两份包均用**同一份 jadx CLI（1.5.1，`jadx.cli.JadxCLI`）** 反编译后按文件/字面量比较，避免工具版本噪声。本文件只列 c444–c450 的增量；c443 及以前见 `INVENTORY.md` / `443-changelog.txt`，用户向说明见 `c450-changelog.txt`。
+两份包均用**同一份 jadx CLI（1.5.1，`jadx.cli.JadxCLI`）** 反编译后按文件/字面量比较，避免工具版本噪声。本文件只列 c444–c450 的增量；c443 及以前见 [`../plans/2026-12-26-replication/2026-12-26-INVENTORY.md`](../plans/2026-12-26-replication/2026-12-26-INVENTORY.md) / `443-changelog.txt`，用户向说明见 `c450-changelog.txt`。
 
 ## 1. 类与文件
 

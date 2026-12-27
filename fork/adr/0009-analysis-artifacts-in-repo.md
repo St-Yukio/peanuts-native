@@ -20,7 +20,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
   - `443-changelog.txt`（改版作者公开更新日志，54 个 c 版本，作为功能→版本映射依据）；
   - `README.md`：各文件用途、重新生成所需的工作区产物（APK、jadx/apktool 输出等，不入库）与注意事项。
 - `fork/README.md` 目录表、`fork/plans/2026-12-26-replication/2026-12-26-PLAN.md` 文档地图/基本事实同步指向 `fork/analysis/`。
-- Skill `references/inventory.md` 仍保留快捷索引，权威数据改为引用 `repo/fork/analysis/INVENTORY.md`。
+- Skill `references/inventory.md` 仍保留快捷索引，权威数据改为引用 `repo/fork/plans/2026-12-26-replication/2026-12-26-INVENTORY.md`。
 
 ## 冲突风险与同步预案
 - 冲突风险：low（纯 `fork/` 文档与数据，与上游无交集）。

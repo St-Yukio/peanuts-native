@@ -1,4 +1,4 @@
-<!-- 本文件已入库到 fork/analysis/，作为后续工作的依赖（完整版，未精简）。原始分析产物还依赖工作区中的 443.apk、官方 0.2.3 APK、反编译目录 apk_jadx/ / apk_jadx_official/ 等，见 fork/analysis/README.md。 -->
+<!-- 本文件原在 fork/analysis/INVENTORY.md，2026-12-27 随复刻计划移入 fork/plans/2026-12-26-replication/ 并改名为 2026-12-26-INVENTORY.md（完整版，未精简，作为后续工作的依赖）。原始分析产物还依赖工作区中的 443.apk、官方 0.2.3 APK、反编译目录 apk_jadx/ / apk_jadx_official/ 等，见 fork/analysis/README.md。 -->
 
 # 花生汉化版 c443 复刻清单（相对官方 0.2.3）
 

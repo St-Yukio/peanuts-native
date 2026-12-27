@@ -5,8 +5,8 @@
 | 路径 | 作用 |
 |---|---|
 | `plans/2026-12-26-replication/2026-12-26-PLAN.md` | **总体计划、术语表（模块 A–J、阶段 P0–P7、P1-A/B/C、批 N）与进度总表**：仓库内唯一事实来源（原 `fork/PLAN.md`，按日期归档） |
-| `analysis/` | 复刻分析产物（完整版）：`fork/analysis/INVENTORY.md`、`fork/analysis/inventory-files.tsv`、`fork/analysis/inventory-new-classes.tsv`、`fork/analysis/443-changelog.txt`、`fork/analysis/c450-changelog.txt`、`fork/analysis/c450-delta*.md/tsv`；说明见 `fork/analysis/README.md` |
-| `plans/` | 分日期归档的计划文档（命名约定见 `plans/README.md`）；当前含 `2026-12-26-PLAN.md`（总体计划）与 `2026-12-26-P5-build-uninstall-pure-builtin.md`（模块 F/G/H/J 的 P5 拆解、资产红线与待确认决策） |
+| `analysis/` | 复刻分析产物（完整版）：`fork/analysis/inventory-files.tsv`、`fork/analysis/inventory-new-classes.tsv`、`fork/analysis/443-changelog.txt`、`fork/analysis/c450-changelog.txt`、`fork/analysis/c450-delta*.md/tsv`；说明见 `fork/analysis/README.md` |
+| `plans/` | 分日期归档的计划文档（命名约定见 `plans/README.md`）；当前含 `2026-12-26-PLAN.md`（总体计划）、`2026-12-26-P5-build-uninstall-pure-builtin.md`（模块 F/G/H/J 的 P5 拆解、资产红线与待确认决策）、`2026-12-26-INVENTORY.md`（完整复刻清单，原 `fork/analysis/INVENTORY.md`）与 `2026-12-26-DEFERRED-companion-kits.md`（暂缓计划） |
 | `adr/` | 架构决策记录（ADR）：每次改动上游文件的 commit 必须带一条 ADR 或更新已有 ADR（见 `adr/README.md`、`tools/check_adr.py`） |
 | `baseline.txt` | 当前复刻所对齐的上游发布：tag 与 commit（同步上游时先看这里） |
 | `upstream-map.tsv` | 我们改过的每个上游文件 → ADR、模块、冲突风险、近 30 天上游提交数。`tools/sync_report.py` 据此预测冲突 |
