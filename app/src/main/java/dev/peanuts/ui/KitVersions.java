@@ -134,7 +134,9 @@ final class KitVersions {
                 if (up) { e.state = "新"; e.ink = R.color.pn_accent; e.primary = true; }
                 e.action = i.have == null ? "获取 " + v.version : file ? "切换到已签名套件 " + v.version : up ? "更新到 " + v.version : "回到 " + v.version;
                 Runnable go = () -> KitWork.kit(a, i.titleId, v, null);
-                e.run = i.have == null ? () -> KitAsk.get(a, i, i.says == null ? null : v == i.entry.newest() ? i.says : v.says(null, KitPhone.of(a, i.titleId)), v.version, go) : go;
+                e.run = i.have == null
+                        ? () -> KitAsk.get(a, i, i.says == null ? null : v == i.entry.newest() ? i.says : v.says(null, KitPhone.of(a, i.titleId)), v.version, go)
+                        : () -> KitAsk.keepOwn(a, i.titleId, i.name, v.version, go, null);
             }
             out.add(e);
         }

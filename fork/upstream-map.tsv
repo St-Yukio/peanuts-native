@@ -515,3 +515,23 @@ app/src/main/java/dev/peanuts/ui/GameSheet.java	0002,0007,0010,0032,0034,0036	al
 app/src/main/java/dev/peanuts/ui/PackImportUi.java	0036	ui	low	0	P1 shown names
 app/src/main/java/dev/peanuts/ui/LibrarySettings.java	0003,0024,0033,0036	ui	med	6	P1 shown names
 app/src/main/java/dev/peanuts/ui/BuildsPage.java	0016,0036	ui	med	0	P1 shown names
+app/src/main/assets/kits/own-versions.tsv	0037	new-asset	low	0	new (c450, bundled kit versions)
+app/src/main/java/dev/peanuts/build/Kits.java	0037	kits	med	0	P5-3 own versions + ownChange
+app/src/main/java/dev/peanuts/ui/KitAsk.java	0037,0033	kit-ui	med	0	P5-3 keepOwn
+app/src/main/java/dev/peanuts/ui/KitVersions.java	0037	kit-ui	low	0	P5-3 keepOwn on switch
+app/src/main/java/dev/peanuts/ui/KitsPage.java	0037,0024	kit-ui	low	0	P5-3 updateAll skips ownChange
+app/src/main/java/dev/peanuts/ui/GamePage.java	0037,0026,0035	ui	med	0	P5-3 override chip
+app/src/main/java/dev/peanuts/build/BuildHistory.java	0037,0016	build	med	0	P5-3 CAPTURE step + old records
+app/src/main/java/dev/peanuts/build/BuildTime.java	0037,0016	build	med	0	P5-3 own game first + capture
+app/src/main/java/dev/peanuts/build/BuildPercent.java	0037,0016	build	med	0	P5-3 counted/wait
+app/src/main/java/dev/peanuts/build/BuildPipeline.java	0037,0016	build	med	0	P5-3 captureStage/rewind
+app/src/main/java/dev/peanuts/build/BuildService.java	0037,0015	build	med	0	P5-3 capture step + measured titleId
+app/src/main/java/dev/peanuts/ui/BuildSteps.java	0037,0016	ui	low	0	P5-3 capture step name
+app/src/main/java/dev/peanuts/app/GameActivity.java	0037,0021	launch	med	0	P5-3 readiness gate
+app/src/main/java/dev/peanuts/ui/StartCover.java	0037	ui	low	0	P5-3 holdMotion
+app/src/main/java/dev/peanuts/launch/ReadinessGate.java	0037	new-class	low	0	new (c443)
+app/src/main/java/dev/peanuts/ingame/KeyWrap.java	0037	new-class	low	0	new (c443)
+app/src/main/java/dev/peanuts/ui/BuildPort.java	0037	new-class	low	0	new (c443)
+games/0100E870163CA000/game.tsv	0037	game	low	0	P5-3 baseline 3
+kits/games/0100E870163CA000.tsv	0037	kits	low	0	P5-3 kit notes 1.0.2
+tests/test_p5_build.py	0037	tests	low	0	P5-3 tests

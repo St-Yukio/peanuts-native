@@ -1,7 +1,7 @@
 # P5 更新计划：构建 / 卸载 / 纯净版 / 内置资产（模块 F、G、H、J）
 
 > 本文是 P5 批次的**详细执行计划**，术语与总体进度以 [`2026-12-26-PLAN.md`](2026-12-26-PLAN.md) 为准，改版功能依据见 [`../../analysis/c450-changelog.txt`](../../analysis/c450-changelog.txt)、[`2026-12-26-INVENTORY.md`](2026-12-26-INVENTORY.md) 与 [`../../analysis/c450-delta.md`](../../analysis/c450-delta.md)。
-> 当前状态：**进行中**：P5-1 已完成（`mod/p5-uninstall`，ADR 0033）；P5-2 已完成（`mod/p5-regional`，ADR 0034）；P5-2 后续内置封面包已完成（`mod/p5-covers`，ADR 0035）；P5-3~P5-5 待做（P4 模块 B/I 已完成于 `mod/p4-b-i`，见 [`../../adr/0032-p4-b-i-online-cheats-mods-share.md`](../../adr/0032-p4-b-i-online-cheats-mods-share.md)）。
+> 当前状态：**进行中**：P5-1 已完成（`mod/p5-uninstall`，ADR 0033）；P5-2 已完成（`mod/p5-regional`，ADR 0034）；P5-2 后续内置封面包已完成（`mod/p5-covers`，ADR 0035）；P5-3 已完成（`mod/p5-build`，ADR 0037）；P5-4~P5-5 待做（P4 模块 B/I 已完成于 `mod/p4-b-i`，见 [`../../adr/0032-p4-b-i-online-cheats-mods-share.md`](../../adr/0032-p4-b-i-online-cheats-mods-share.md)）。
 > 说明：**只把涉及双屏伴侣/伴侣套件的分支拆出暂缓（可能不做）**，见 [`2026-12-26-DEFERRED-companion-kits.md`](2026-12-26-DEFERRED-companion-kits.md)；共享文件（`KitAsk`/`KitShelf`/`KitVersions`/`GameSheet`/`NoMediaGuard` 等）的非伴侣部分仍在活跃的 P5-1~P5-5 照常移植，不整文件跳过。
 
 ## 1. 范围与总目标
@@ -57,6 +57,8 @@
 - **验收**：区域版识别/归并/回落测试；游戏列表合并/移除；`GameCatalogPage` 区域版本展示；`ShareLinks.kinIndex` 可切到新 Resolver；`scan_literals`。
 
 ### P5-3 构建管线 / 套件保护 / 第二遍进度（F 构建部分）
+**状态**：完成（2026-12-27，分支 `mod/p5-build`，ADR 0037）。
+
 **目标**：补齐改版对构建系统的局部修正与 c444–c450 新增构建体验。
 
 - **新增/改动类**：`build/BuildPort`（121）、`launch/ReadinessGate`（53）；改动 `build/BuildHistory`、`BuildPipeline`、`BuildService`、`BuildTime`、`BuildSteps`、`BuildsPage`、`Prepare`、`PackService`、`Kits`/`KitsAhead`/`KitRun`/`KitAsk`/`KitFile`/`KitShelf`/`KitRows`/`KitRow`/`KitsPage`、`PnkFeedClient`、`BuildCheck`、`SetupSteps`、`SetupPage`、`GamePage`、`GameSheet`，以及 `ingame/KeyWrap`（游戏内菜单按键提示自动换行）。
@@ -155,3 +157,4 @@ adb install -r app/build/outputs/apk/debug/nxnative-debug.apk
 - 2026-12-27：**P5-2 区域版解析与游戏列表合并实现完成**（分支 `mod/p5-regional`，ADR 0034）：新增 `RegionalResolver`/`Aliases`/`GameListMerge`/`SyncKeys`/`SyncMerge`/`ThreeWay`；`Profile`/`Upstream`/`GameNames`/`LibraryScanner`/`GameSheet`/`ShareLinks`/`GameCatalog`/`GameCatalogPage`/`AboutPage`/`GamePagePort`/`NxApp`/`DumpLayout`/`Kits`/`Prepare`/`PackCheck`/`RuntimeShaders`/`RuntimeShaderMap`/`PackService`/`Ondevice`/`BuildService` 接入区域版归并、别名回落与着色器/套件回落；数据对齐 c450（目录 205 条、release/nxGames 206、火影美版删除并连源目录移除、巫师3 4.05 / 异度2 2.1.0 构建行、2 个缺失游戏由 c450 profile 反推最小 `game.tsv` 且 10 个 profile 字节一致）；`tests/test_p5_regional.py` 通过；native APK 实机确认关于页合并卡（十三机兵 1.10（美版）, 1.00（亚版））与详情页「区域版本」。内置封面包/`GamePictures` 别名回落按确认暂不做。
 - 2026-12-27：P5-2 补充修复：`GameSearch` 移植 c450 中文名搜索（`Why.ZH`、`Game.zh/zhCompact`、`fold` 保留 CJK/中英边界分词、`zh()` 和/与分隔、`hasHan` 中文分支），`GameCatalog.all` 传 `GameNames.catalog` 中文名，`AboutPage` 命中提示「由中文名找到」；修复搜索「三」不出现三国志14；`tests/test_game_search` 通过，native 包重打安装成功。
 - 2026-12-27：**P5-2 后续：内置封面包 + 别名封面回落 + 游戏介绍完成**（分支 `mod/p5-covers`，ADR 0035）：导入 c450 `assets/covers/`（200 webp + `info.json`，约 4.5 MB）；`GamePictures.builtin`（`{titleId, Aliases.source(titleId)}`）；`LibraryScanner.icon` 无图标时回落内置封面（titleId/baseOf/alias 候选取 PNG）；`GameCatalogPage` 未安装/无图标封面与 `writeUp`「游戏介绍/玩法特色」；`GamePage` 回落；`AboutPage` 缩略图采样/缓存/重试与别名回落；`tests/test_p5_covers.py` 4 项通过；native 包构建成功，后续真机验证由用户手动执行（路径在交付说明）。5 款 c450 无封面条目保持首字母。
+- 2026-12-27：**P5-3 构建套件保护 / 第二遍进度 / 构建进度修复完成**（分支 `mod/p5-build`，ADR 0037）：套件保护（`assets/kits/own-versions.tsv` 206 行、`Kits.ownVersions/readOwnVersions/parseOwnVersions/ownChange`、`KitAsk.keepOwn`、`KitVersions` 切换确认、`KitsPage.updateAll` 跳过并提示、`GamePage` 官方覆盖提示、蝙蝠侠 `game.tsv` `baseline 3` + 套件说明 `1.0.2`）；第二遍「正在完成图形设置」（`BuildHistory.CAPTURE=4` 与旧记录迁移、`BuildPipeline.captureStage/rewind`、`BuildService` 捕获步骤、`BuildSteps` 名称/显示条件）；构建进度修复（`BuildTime` 同游戏优先与 `CAPTURE` 估算、`BuildPercent` 计数速度/计数归零不回退/按计数百分比/扣除等待时间）；模块 F 新类 `ReadinessGate`（`GameActivity`/`StartCover.holdMotion`）、`KeyWrap`（纯布局类，Rail 按键条基线无此改造未接线）、`BuildPort`；`tests/test_p5_build.py` 11 项与 JVM 构建用例通过，编译/扫描 0/0。既有 P5-2/P1 遗留失败见 ADR 0037「验证」。

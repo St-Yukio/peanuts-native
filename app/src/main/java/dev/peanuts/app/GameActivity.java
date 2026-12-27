@@ -842,10 +842,23 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private String readinessLine;
     private String badDriverLine;   // KnownDrivers.logLine of the driver the check ran, null for none
     private static final long READINESS_WAIT_MS = 8000;
+    /** When the check's probe starts (after the first frame, or the fallback), and that it runs once */
+    private final dev.peanuts.launch.ReadinessGate readinessGate = new dev.peanuts.launch.ReadinessGate();
+    private Runnable readinessStartProbe;   // the probe, posted after the frame or the fallback (scheduleReadinessAfterFrame)
+
+    private static void holdCoverMotion(boolean hold) { dev.peanuts.ui.StartCover.holdMotion(hold); }
+
+    private void scheduleReadinessAfterFrame() {
+        final Runnable start = readinessStartProbe;
+        if (start == null || isFinishing() || isDestroyed()) return;
+        android.view.Choreographer.getInstance().postFrameCallback(frameTimeNanos ->
+                ui.postDelayed(start, dev.peanuts.launch.ReadinessGate.AFTER_SURFACE_MS));
+    }
 
     /** true: the start waits for the check (it calls start() again when the player may go on) */
     private boolean readinessHold(String id, Pack pack) {   // pass the pack build for FPSLocker selection
         if (readinessDone) return false;
+        holdCoverMotion(true);
         File files = getExternalFilesDir(null);
         Prefs.pinDriver(this, id);   // a recommended driver stays the one this check probes for the whole start (Prefs.pinDriver)
         // the game's environment as start() will set it (the launcher's settings, then the user's lines, which win), less the paths start() sets: the check makes the
@@ -856,18 +869,24 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         genv.addAll(quietEnv(new File(files, "env.txt")));
         genv.addAll(envLines(Prefs.gameEnv(this, id)));
         genv.addAll(quietEnv(new File(files, "env-" + id + ".txt")));
-        String[] denv = Readiness.gameEnv(genv, PROTECTED);
+        final String[] denv = Readiness.gameEnv(genv, PROTECTED);
         readinessEnv = denv.length;
         probedChoice = probedChoice(denv, id);
         overlay.setText(dev.peanuts.GameNames.of(id, getIntent().getStringExtra("name")) + "：正在检查本机的 GPU…");
         final boolean[] answered = {false};
-        Runnable decide = () -> {   // on the UI thread, once: with the facts, or without them after READINESS_WAIT_MS
+        final Runnable decide = () -> {   // on the UI thread, once: with the facts, or without them after READINESS_WAIT_MS
             if (answered[0] || isFinishing()) return;
             answered[0] = true;
             readinessDecide(id, probeFacts);
         };
-        new Thread(() -> { probeFacts = Native.readiness(denv); probeDone = true; ui.post(decide); }, "nxreadiness").start();
-        ui.postDelayed(() -> { if (!probeDone) probeFacts = "unchecked=GPU 检查无响应，已等待 8 秒" + READINESS_WAIT_MS / 1000 + " s"; decide.run(); }, READINESS_WAIT_MS);
+        final Runnable start = () -> {   // once: after the cover's first frame, or the fallback when no surface comes
+            if (isFinishing() || isDestroyed() || !readinessGate.tryFire()) return;
+            new Thread(() -> { probeFacts = Native.readiness(denv); probeDone = true; ui.post(decide); }, "nxreadiness").start();
+            ui.postDelayed(() -> { if (!probeDone) probeFacts = "unchecked=GPU 检查无响应，已等待 8 秒" + READINESS_WAIT_MS / 1000 + " s"; decide.run(); }, READINESS_WAIT_MS);
+        };
+        readinessStartProbe = start;
+        if (readinessGate.arm()) scheduleReadinessAfterFrame();
+        else ui.postDelayed(start, dev.peanuts.launch.ReadinessGate.FALLBACK_MS);
         return true;
     }
     private volatile String probeFacts;
@@ -889,6 +908,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     }
 
     private void readinessDecide(String id, String vulkan) {
+        holdCoverMotion(false);
         Profile p = Profile.of(id);
         Map<String, String> f = Readiness.merge(vulkan, ReadinessActivity.ramGib(this), Build.VERSION.SDK_INT);
         if (probedChoice != null) Prefs.rememberFacts(this, probedChoice, vulkan);   // what the recommended settings match on (Recommend), for this driver
@@ -1411,6 +1431,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         TextInput.gone(this);
         UserPicker.gone(this);
         CtrlScreen.gone(this);
+        readinessGate.cancel();
+        readinessStartProbe = null;
+        holdCoverMotion(false);
         ui.removeCallbacksAndMessages(null);
         if (rumble != null) rumble.stopAll();
         if (padMotion != null) { padMotion.release(); padMotion = null; }
@@ -2046,7 +2069,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (started) rotationWatch.now();   // through RotationWatch, which tells the host only a change (#811)
     }
 
-    @Override public void surfaceCreated(SurfaceHolder h) { Native.setSurface(h.getSurface()); }
+    @Override public void surfaceCreated(SurfaceHolder h) {
+        Native.setSurface(h.getSurface());
+        if (readinessGate.onSurfaceReady()) scheduleReadinessAfterFrame();
+    }
     // The replay letterboxes the game's 16:9 picture into the window (vka_present.c); TouchControls gives the host that rectangle (nxhost_touch_layout) with its own size
     @Override public void surfaceChanged(SurfaceHolder h, int format, int w, int ht) { Native.setSurface(h.getSurface()); }
     @Override public void surfaceDestroyed(SurfaceHolder h) { Native.setSurface(null); }

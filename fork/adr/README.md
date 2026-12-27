@@ -78,3 +78,4 @@ commit 短 hash 列表
 | [0034](0034-p5-regional-resolver-lists.md) | P5-2 区域版解析与游戏列表合并（`RegionalResolver`/`Aliases`/`GameListMerge`/`Sync*`/`ThreeWay`、目录/数据对齐、构建/扫描别名回落） | active | P5 |
 | [0035](0035-p5-covers-builtin-assets.md) | P5 后续：内置封面包（200 webp + `info.json`）、别名封面回落、AboutPage/GameCatalogPage/GamePage 封面与「游戏介绍」 | active | P5/A |
 | [0036](0036-p1-home-chinese-game-names.md) | 模块 A 补漏：首页/Rows 中文游戏名（`Title.zhName/shown`）、中英搜索、拼音排序与字母栏 | active | P1-C/A |
+| [0037](0037-p5-build-kit-protection-progress.md) | P5-3 构建套件保护（c448）、第二遍「正在完成图形设置」与构建进度修复（c443/c450）、`ReadinessGate`/`KeyWrap`/`BuildPort` | active | P5 |

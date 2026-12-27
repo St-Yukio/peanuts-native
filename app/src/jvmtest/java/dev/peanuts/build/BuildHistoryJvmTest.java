@@ -59,7 +59,64 @@ public final class BuildHistoryJvmTest {
         damaged(root);
         interrupted(root);
         estimate();
+        own();
+        oldFile(root);
         System.out.println("ok");
+    }
+
+    /** A game's own builds stand for its times before the others; the capture step (the shaders made on this phone) has no first guess */
+    private static void own() {
+        List<BuildHistory.Record> h = new ArrayList<>();
+        BuildHistory.Record a1 = rec(1, A, "Mario Kart", true, 1_000_000);
+        a1.shaders = 5_000;
+        a1.ms[BuildHistory.CODE] = 100_000;
+        a1.ms[BuildHistory.FIND] = 40_000;
+        a1.ms[BuildHistory.SHADERS] = 100_000;
+        a1.ms[BuildHistory.CAPTURE] = 30_000;
+        a1.ms[BuildHistory.FINISH] = 10_000;
+        h.add(a1);
+        BuildHistory.Record b1 = rec(2, B, "Big Game", true, 2_000_000);
+        b1.ms[BuildHistory.CODE] = 200_000;
+        b1.ms[BuildHistory.FIND] = 900_000;
+        b1.ms[BuildHistory.FINISH] = 90_000;
+        h.add(b1);
+        BuildTime.Plan p = new BuildTime.Plan();
+        p.shaders = 10_000;
+        p.titleId = A;
+        BuildTime.Estimate ea = BuildTime.of(h, p);
+        same(1, ea.from, "this game's own build");
+        same(40_000L, ea.ms[BuildHistory.FIND], "the game's own find step");
+        same(10_000L, ea.ms[BuildHistory.FINISH], "the game's own finishing up");
+        same(200_000L, ea.ms[BuildHistory.SHADERS], "its own time a shader (20 ms) times 10,000");
+        same(30_000L, ea.ms[BuildHistory.CAPTURE], "the shaders made on this phone, its own");
+        double[] ma = BuildTime.measured(h, A);
+        near(40, ma[BuildPercent.SPLIT], "the game's own split");
+        near(30, ma[BuildPercent.CAPTURE], "the capture's own seconds");
+        p.titleId = B;
+        BuildTime.Estimate eb = BuildTime.of(h, p);
+        same(900_000L, eb.ms[BuildHistory.FIND], "the other game's own find step");
+        same(-1L, eb.ms[BuildHistory.CAPTURE], "a game that never captured: no first guess for it");
+        near(30, BuildTime.measured(h, B)[BuildPercent.CAPTURE], "the bar takes the capture time other builds timed");
+        p.titleId = "0100000000000000";
+        BuildTime.Estimate eo = BuildTime.of(h, p);
+        same(2, eo.from, "no build of this game: the device's builds");
+        same(470_000L, eo.ms[BuildHistory.FIND], "the median of the device's builds");
+        same(-1L, eo.ms[BuildHistory.CAPTURE], "the capture step is a game's own, never another game's");
+    }
+
+    /** A history file of an earlier app version (six steps, without CAPTURE): read, its later steps moved one along */
+    private static void oldFile(File root) throws IOException {
+        File f = fresh(root, "old");
+        String line = "1\t1\t" + A + "\tMario Kart\tready\t\t\t4\t100\t1000\t2000\t0\t5000\t0\t100\t200\t300\t400\t500\t600\n";
+        Files.write(f.toPath(), ("peanuts-build-history\t1\n" + line).getBytes(StandardCharsets.UTF_8));
+        BuildHistory h = new BuildHistory(f);
+        check(!h.damaged(), "an old file reads cleanly");
+        BuildHistory.Record r = h.list().get(0);
+        same(BuildHistory.FINISH, r.stage, "where it stopped: finishing up moved to its new index");
+        same(200L, r.ms[BuildHistory.CODE], "the code time stays");
+        same(-1L, r.ms[BuildHistory.CAPTURE], "no capture time was kept before");
+        same(500L, r.ms[BuildHistory.FINISH], "finishing up's old time");
+        same(600L, r.ms[BuildHistory.COMPANION], "the companion's old time");
     }
 
     /** Stop interrupts the worker, which then adds the stopped build: the file is written all the same (it threw ClosedByInterruptException, and the
@@ -222,7 +279,7 @@ public final class BuildHistoryJvmTest {
         same(BuildTime.COMPANION_MS, e.ms[BuildHistory.COMPANION], "a step no build here timed: the first guess");
 
         // BuildPercent's own times from the same builds: its units (the import a GB, the shaders a shader, the rest a build), the build with mods left out
-        double[] m8 = BuildTime.measured(h);
+        double[] m8 = BuildTime.measured(h, "");
         same(BuildPercent.NAMES.length, m8.length, "one time for each of BuildPercent's parts");
         near(8.0 / (2L << 30) * 1e9, m8[BuildPercent.IMPORT], "the import in seconds a GB");
         near(0.025, m8[BuildPercent.SHADERS], "the shaders in seconds a shader (the median of 20 and 30 ms)");
@@ -231,7 +288,7 @@ public final class BuildHistoryJvmTest {
         near(10, m8[BuildPercent.PACK], "finishing up is the pack");
         check(Double.isNaN(m8[BuildPercent.IDENTIFY]) && Double.isNaN(m8[BuildPercent.CAPTURE]) && Double.isNaN(m8[BuildPercent.COMPANION]),
                 "a part no build here timed: NaN, BuildPercent's fallback");
-        check(Double.isNaN(BuildTime.measured(null)[BuildPercent.SHADERS]), "no history: all NaN");
+        check(Double.isNaN(BuildTime.measured(null, "")[BuildPercent.SHADERS]), "no history: all NaN");
         BuildHistory.Record tiny = rec(4, B, "Tiny", true, 4_000_000);
         tiny.shaders = 10;
         tiny.ms[BuildHistory.SHADERS] = 157_497;   // 15.7 s a shader, but a small game's shader step is mostly its fixed part

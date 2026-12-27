@@ -20,8 +20,8 @@ import java.util.List;
  * and moved into place, and holds at most {@link #KEEP} builds.
  */
 public final class BuildHistory {
-    /** The steps a build is timed in, in their order (the Builds page names them: Steps) */
-    public static final int IMPORT = 0, CODE = 1, FIND = 2, SHADERS = 3, FINISH = 4, COMPANION = 5, STEPS = 6;
+    /** The steps a build is timed in, in their order (the Builds page names them: Steps). CAPTURE: the shaders made on this phone (stepRuntimeShaders) */
+    public static final int IMPORT = 0, CODE = 1, FIND = 2, SHADERS = 3, CAPTURE = 4, FINISH = 5, COMPANION = 6, STEPS = 7;
     public static final String READY = "ready", STOPPED = "stopped";
     /** How many builds the file keeps: the newest */
     public static final int KEEP = 40;
@@ -126,10 +126,16 @@ public final class BuildHistory {
     }
 
     private static final int FIELDS = 14 + STEPS;
+    /** The fields a history of an earlier app version wrote: six steps, before CAPTURE was one of them */
+    private static final int OLD_FIELDS = 14 + 6;
+
+    /** A step's index before CAPTURE was timed: FINISH and COMPANION moved one along */
+    private static int oldStep(int s) { return s < CAPTURE ? s : s + 1; }
 
     private static Record parse(String line) {
         String[] f = line.split("\t", -1);
-        if (f.length < FIELDS) return null;
+        boolean old = f.length == OLD_FIELDS;
+        if (f.length < FIELDS && !old) return null;
         try {
             Record r = new Record();
             r.id = Integer.parseInt(f[0]);
@@ -141,13 +147,14 @@ public final class BuildHistory {
             r.code = text(f[5]);
             r.message = text(f[6]);
             r.stage = Integer.parseInt(f[7]);
+            if (old) r.stage = oldStep(r.stage);
             r.percent = Integer.parseInt(f[8]);
             r.started = Long.parseLong(f[9]);
             r.ended = Long.parseLong(f[10]);
             r.mods = "1".equals(f[11]);
             r.shaders = Integer.parseInt(f[12]);
             r.importBytes = Long.parseLong(f[13]);
-            for (int s = 0; s < STEPS; s++) r.ms[s] = Long.parseLong(f[14 + s]);
+            for (int s = 0; s < (old ? 6 : STEPS); s++) r.ms[old ? oldStep(s) : s] = Long.parseLong(f[14 + s]);
             return r.titleId.isEmpty() ? null : r;
         } catch (RuntimeException e) {   // a number that does not read, an escape cut off
             return null;

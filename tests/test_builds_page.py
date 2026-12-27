@@ -43,7 +43,7 @@ class Wiring(unittest.TestCase):
 
     def test_the_percent_takes_this_devices_times(self):
         s = read(BUILD / 'BuildService.java')
-        self.assertIn('percent = new BuildPercent(BuildTime.measured(h == null ? null : h.list()), ', s, "the bar plans with this device's own times")
+        self.assertIn('percent = new BuildPercent(BuildTime.measured(h == null ? null : h.list(), r.titleId), ', s, "the bar plans with this device's own times")
         self.assertIn('BuildPipeline.percent(percent);', s, 'Builds › Now reads the same BuildPercent')
         p = read(BUILD / 'BuildPipeline.java')
         self.assertIn('int sp = p.stepPercent(part(s));', p, "a step's percent is BuildPercent's")

@@ -53,6 +53,8 @@ final class BuildPercent {
     // it ran beside the part the build was at)
     private final double[] f = new double[N], f0 = new double[N], active = new double[N], wall = new double[N];
     private final double[] own = new double[N];   // each part's own share as shown (stepPercent): never back
+    private final boolean[] counted = new boolean[N];   // a part whose job.json names a count: its own pace, not its planned time, moves its bar and its percent
+    private final double[] wait = new double[N];   // time a part ran after its count was all done, waiting for the steps it runs beside (the rewrite beside the split and the shaders)
     private double past;   // time spent on parts that run again (the run-time shaders' second run from the split): still time spent
     private int shaders;   // the shaders step's count: the profile's, then the tool's own total of the shaders it translates
     private long importBytes;
@@ -115,7 +117,10 @@ final class BuildPercent {
         double todo = 1 - f0[i], planned = plan * todo, e = wall[i];
         double floor = Math.max(1, 0.05 * planned), own;
         double p = todo <= 0 ? 0 : Math.max(0, Math.min(1, (f[i] - f0[i]) / todo));
-        if (p > 0 && e > 0) {   // its own count and its own time: also for a step beside the one the build is at (the rewrite's count beside the shaders)
+        if (counted[i] && i != SHADERS && i == cur) {
+            // a step with its own count (a scan's files): its pace so far, from the count itself, even before its plan is used up
+            own = p <= 0 || e <= 0 ? Math.max(planned, e) : Math.max(e / p - e, floor);
+        } else if (p > 0 && e > 0) {   // its own count and its own time: also for a step beside the one the build is at (the rewrite's count beside the shaders)
             double c = Math.min(1, p * 3);   // its own pace trusted fully from a third of the part on
             own = Math.max(c * (e / p) + (1 - c) * planned - e, floor);
         } else {
@@ -205,6 +210,7 @@ final class BuildPercent {
             int i = IDENTIFY + j;
             String s = states[j] == null ? "" : states[j];
             double fr = fraction(i, done[j], total[j], i == SHADERS ? st : "");
+            if (total[j] > 0) counted[i] = true;   // it reports a count: its own pace moves it (left, stepPercent, seconds)
             if (s.equals("done")) {
                 if (state[i] == RUNNING) { f[i] = 1; end(i); }
                 else if (state[i] == PENDING) state[i] = DONE;
@@ -213,7 +219,8 @@ final class BuildPercent {
             } else if (state[i] == DONE) {   // done, now pending again: it runs again (the run-time shaders' second run from the split)
                 again(i);
             } else if (state[i] == RUNNING) {
-                f[i] = Math.max(f[i], fr);   // paused or stopped in it: it goes on from here
+                if (total[j] > 0) run(i, fr);   // a count that started over (a scan resumed from the start) goes on from the new count
+                else f[i] = Math.max(f[i], fr);   // paused or stopped in it: it goes on from here
             }
         }
         int at = step >= 0 && step < STEPS ? IDENTIFY + step : -1;
@@ -242,6 +249,7 @@ final class BuildPercent {
         if (state[part] == PENDING) return 0;
         if (state[part] == DONE) return 100;
         double share = f[part];
+        if (counted[part]) return Math.min(99, (int) Math.floor(share * 100 + 1e-9));   // its count, not its time
         if (part == cur) {
             double s = f0[part] * plan(part) + wall[part], l = left(part);
             if (s + l > 0) share = Math.max(share, s / (s + l));
@@ -250,8 +258,8 @@ final class BuildPercent {
         return Math.min(99, (int) Math.floor(own[part] * 100 + 1e-9));
     }
 
-    /** The seconds a part ran in this run, pauses left out, also where it ran beside another part (a history of this phone's builds keeps these) */
-    synchronized double seconds(int part) { return wall[part]; }
+    /** The seconds a part ran in this run, pauses left out, and the time it waited once its count was done for the steps beside it */
+    synchronized double seconds(int part) { return Math.max(0, wall[part] - wait[part]); }
 
     /** The percent shown now (0..99 until done) */
     synchronized int percent() { return shown >= 1 ? 100 : Math.min(99, (int) Math.floor(shown * 100 + 1e-9)); }
@@ -284,7 +292,13 @@ final class BuildPercent {
     private void run(int i, double fr) {
         if (state[i] == DONE) again(i);
         double c = Math.max(0, Math.min(1, fr));
-        if (state[i] != RUNNING) { state[i] = RUNNING; f0[i] = c; f[i] = c; }
+        if (state[i] != RUNNING) {
+            state[i] = RUNNING;
+            if (!counted[i] || i == SHADERS) { f0[i] = c; f[i] = c; }   // the shaders step counts in stages: its fraction is its share
+            else { f0[i] = 0; f[i] = 0; }   // a counted step starts its count from 0 in this run
+        } else if (c + 0.01 < f[i]) {
+            f0[i] = c; f[i] = c;   // the count went back (a scan that starts over on resume): from there, so the bar does not go back
+        }
         f[i] = Math.max(f[i], c);
     }
 
@@ -292,14 +306,14 @@ final class BuildPercent {
     private void again(int i) {
         past += spent(i);
         before[i] = false;
-        active[i] = wall[i] = own[i] = 0;
+        active[i] = wall[i] = wait[i] = own[i] = 0;
         f[i] = f0[i] = 0;
         state[i] = PENDING;
     }
 
     /** A part ended: done */
     private void end(int i) {
-        if (state[i] == RUNNING || state[i] == PENDING) state[i] = DONE;
+        if (state[i] == RUNNING || state[i] == PENDING) { state[i] = DONE; f[i] = 1; }
     }
 
     /**
@@ -311,7 +325,11 @@ final class BuildPercent {
         last = now;
         if (!working) return dt;
         if (cur >= 0 && state[cur] == RUNNING) active[cur] += dt;
-        for (int i = 0; i < N; i++) if (state[i] == RUNNING) wall[i] += dt;
+        for (int i = 0; i < N; i++) if (state[i] == RUNNING) {
+            wall[i] += dt;
+            // a step that runs beside the one the build is at, its own count done (the rewrite, whose code waits for the shaders): waiting, not its work
+            if (counted[i] && f[i] >= 1 && i != cur) wait[i] += dt;
+        }
         return dt;
     }
 

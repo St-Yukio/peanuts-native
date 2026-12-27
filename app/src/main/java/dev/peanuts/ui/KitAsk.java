@@ -82,8 +82,30 @@ final class KitAsk {
 
     static final String UNSIGNED = "它可以更改这个游戏的设置和着色器列表。它不能更改游戏的代码，没有签名应用会拒绝这样做。";
 
-    /** A kit that was hardly tried says so before it is put in place; go runs at once for any other */
+    /** What the localization changed of a game's built-in kit configuration, and what switching to an official kit does to it */
+    private static final String OWN_CHANGE_CARD = "下次构建会改用套件里的配置，这项修改随之失效，对应版本的游戏文件可能无法构建。你可以随时在「设置 › 应用 › 构建套件」里移除套件来恢复。";
+
+    /**
+     * Runs go now, or asks first when the localization changed the game's built-in kit configuration (Kits.ownChange): an official kit overrides it. gone
+     * runs when the dialog closes without choosing to go on.
+     */
+    static void keepOwn(Activity a, String titleId, String name, String version, Runnable go, Runnable gone) {
+        String change = dev.peanuts.build.Kits.ownChange(titleId);
+        if (change == null) { go.run(); return; }
+        new KitAsk(a, "kit", "不建议给这个游戏换用官方套件", name + "，构建套件 " + version)
+                .say("汉化版给这个游戏改过内置的配置：" + change + "。官方套件里不一定有这一项，换用后会被套件里的配置覆盖。")
+                .card(false, "如果仍然使用", OWN_CHANGE_CARD)
+                .gone(gone)
+                .show("暂不使用", null, null, null, "仍然使用", go);
+    }
+
+    /** A kit that was hardly tried says so before it is put in place; an official kit of a game whose built-in configuration was changed asks first too */
     static void get(Activity a, KitShelf.Item i, dev.peanuts.build.KitRun.Says says, String version, Runnable go) {
+        if (i.companion) { asked(a, i, says, version, go); return; }
+        keepOwn(a, i.titleId, i.name, version, () -> asked(a, i, says, version, go), null);
+    }
+
+    private static void asked(Activity a, KitShelf.Item i, dev.peanuts.build.KitRun.Says says, String version, Runnable go) {
         if (i.companion || says == null || !says.asks()) { go.run(); return; }
         dev.peanuts.build.KitStage stage = says.stage;
         boolean broken = stage == dev.peanuts.build.KitStage.BROKEN;

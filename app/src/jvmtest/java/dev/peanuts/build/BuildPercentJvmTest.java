@@ -38,6 +38,7 @@ public final class BuildPercentJvmTest {
         thor();
         passedIn();
         steps();
+        counted();
         System.out.println("ok");
     }
 
@@ -251,9 +252,9 @@ public final class BuildPercentJvmTest {
         s.stage = "translate";
         s.total[3] = 10_000;
         for (int i = 1; i <= 120; i++) { s.done[3] = 20L * i; s.eta = i >= 15 ? 500 - i : -1; s.now += 1000; s.report(); }
-        int before = s.last;
         s.running = false;
         s.st[3] = "pending";   // the packer's pause leaves the step pending
+        int before = s.run(1);   // the pause's first report closes the last working second
         s.run(300);
         same(before, s.last, "the bar stays in a heat pause");
         s.running = true;
@@ -482,5 +483,54 @@ public final class BuildPercentJvmTest {
         check(mid >= 45 && mid <= 55, "half the shaders made is about half of their step: " + mid + " %");
         check(bar > mid + 5, "the bar, with the steps before, ahead of the shaders' own percent: " + bar + " % and " + mid + " %");
         System.err.println("half the shaders: the bar " + bar + " %, the shaders step " + mid + " %");
+    }
+
+    /**
+     * A step with a count of its own (a large game's scan of files): its own pace moves the bar, not the planned time, so a scan longer than the plan
+     * never pins the bar at 99 % while files are left; its step percent is its count; a count that starts over (resume) does not take the bar back
+     */
+    private static void counted() {
+        BuildPercent b = new BuildPercent(null, 10_000, false);
+        Sim s = new Sim(b);
+        s.took(b.skip(BuildPercent.IMPORT, s.now));
+        s.stepOver(0, 1, 3);
+        s.stepOver(1, 2, 5);
+        s.step = 2;
+        s.st[2] = "running";
+        s.total[2] = 66;
+        for (int i = 1; i <= 330; i++) {
+            s.done[2] = Math.min(66, i * 66L / 330);
+            int bar = s.report();
+            same(Math.min(99, (int) (s.done[2] * 100 / 66)), b.stepPercent(BuildPercent.SPLIT), "the step's percent is its count (" + i + " s)");
+            if (s.done[2] < 66) check(bar <= 98, "below 99 while files are left: " + bar + " % at " + i + " s");
+        }
+        int mid = s.last;
+        // the count starts over (a scan resumed from the start): the bar stays where it was, the step's percent from the new count
+        s.done[2] = 0;
+        int held = s.report();
+        check(held >= mid, "the bar does not go back when a count starts over: " + mid + " -> " + held);
+        same(0, b.stepPercent(BuildPercent.SPLIT), "the step's percent from the count it starts over at");
+        s.done[2] = 33;
+        s.report();
+        same(50, b.stepPercent(BuildPercent.SPLIT), "half the files: half the step");
+        s.done[2] = 66;
+        s.st[2] = "done";
+        s.now += 1000;
+        int done = s.report();
+        same(100, b.stepPercent(BuildPercent.SPLIT), "the step done");
+        check(done < 100, "below 100 until the build is done: " + done);
+        // the code step run beside the split and the shaders: its own seconds stop when its count is done, the wait is no time of its own
+        BuildPercent c = new BuildPercent(null, 9_766, false);
+        Sim t = new Sim(c);
+        t.took(c.skip(BuildPercent.IMPORT, t.now));
+        t.stepOver(0, 1, 3);
+        t.step = 1;
+        t.st[1] = "running";
+        t.total[1] = 10;
+        t.done[1] = 10;   // its count is done in this first report...
+        t.run(1);
+        t.stepOver(2, 100_000, 30);   // ...and the job goes on to the split while the rewrite still runs
+        double sec = c.seconds(BuildPercent.REWRITE);
+        check(sec >= 0 && sec <= 3, "the rewrite's own time, without its wait beside the split: " + sec);
     }
 }

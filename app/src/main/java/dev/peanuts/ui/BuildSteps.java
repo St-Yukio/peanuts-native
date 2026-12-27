@@ -21,7 +21,7 @@ final class BuildSteps {
     private BuildSteps() {}
 
     /** The steps in the order a build runs them (BuildHistory's constants) */
-    static final String[] NAMES = {"正在导入游戏", "正在转换游戏代码", "正在查找着色器", "正在为本机生成着色器", "收尾中",
+    static final String[] NAMES = {"正在导入游戏", "正在转换游戏代码", "正在查找着色器", "正在为本机生成着色器", "正在完成图形设置", "收尾中",
             "正在安装双屏伴侣"};
 
     /** What runs now */
@@ -83,6 +83,7 @@ final class BuildSteps {
         p.importBytes = importBytes;
         p.shaders = Upstream.shaderTotal(titleId);
         p.companion = companion;
+        p.titleId = titleId == null ? "" : titleId;
         BuildHistory h = BuildPipeline.history(c);
         return BuildTime.of(h == null ? null : h.list(), p);
     }
@@ -94,9 +95,13 @@ final class BuildSteps {
         return Math.round(ms / 60_000.0) + " 分钟";
     }
 
-    /** Whether the build runs this step (an import only for a game file that needs one, the companion only when one is installed after it) */
+    /**
+     * Whether the build runs this step (an import only for a game file that needs one, the phone-made shaders only for a game that compiles them at run
+     * time, the companion only when one is installed after it)
+     */
     static boolean runs(Now n, int step) {
         if (step == BuildHistory.IMPORT) return n.importing || n.stage == BuildHistory.IMPORT;
+        if (step == BuildHistory.CAPTURE) return n.stage == BuildHistory.CAPTURE;
         if (step == BuildHistory.COMPANION) return n.companion || n.stage == BuildHistory.COMPANION;
         return true;
     }

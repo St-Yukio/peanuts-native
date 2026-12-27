@@ -703,7 +703,7 @@ public final class BuildService extends Service {
         logStart(r);
         if (!place.isEmpty()) log("queue: " + place);
         BuildHistory h = BuildPipeline.history(this);   // this device's own times (BuildTime.measured), the fallback's where it timed none
-        percent = new BuildPercent(BuildTime.measured(h == null ? null : h.list()), Upstream.shaderTotal(r.titleId), r.companionPackage != null && !r.companionPackage.isEmpty());
+        percent = new BuildPercent(BuildTime.measured(h == null ? null : h.list(), r.titleId), Upstream.shaderTotal(r.titleId), r.companionPackage != null && !r.companionPackage.isEmpty());
         BuildPipeline.percent(percent);   // Builds › Now: each step's own percent
         try {
             if (r.buildDestination != null && !new File(r.buildDestination).isDirectory())
@@ -1226,6 +1226,7 @@ public final class BuildService extends Service {
         if (need <= 0) return pack;
         log("runtime shaders: " + need + " missing from the pack of " + name + ": capturing");
         int before = RuntimeShaders.captured(RuntimeShaders.captureDir(work));   // captures an earlier build already made
+        BuildPipeline.captureStage();   // the Builds page's "正在完成图形设置", timed as its own step
         boolean enough = new RuntimeShaders(this).capture(r.titleId, work, dump, pack, need, (pct, detail) -> progress("prepare", percent.at(BuildPercent.CAPTURE, pct / 100.0, SystemClock.elapsedRealtime()), detail), () -> cancelled);
         if (cancelled) throw new IOException("构建已取消。");
         if (!enough) {
@@ -1235,6 +1236,7 @@ public final class BuildService extends Service {
         }
         RuntimeShaders.rerun(work, jobFile);
         progress("prepare", percent.finish(BuildPercent.CAPTURE, SystemClock.elapsedRealtime()), "正在完成图形设置");
+        BuildPipeline.rewind(BuildHistory.FIND);   // the second pass through Prepare: finding the shaders again, making them, finishing (not a step back)
         File rebuilt = stepPrepare(r, dump);
         int left = RuntimeShaders.missing(jobFile);
         int runtimeLeft = RuntimeShaders.missingInPack(this, r.titleId, rebuilt);

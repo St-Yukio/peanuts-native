@@ -485,14 +485,24 @@ public final class GamePage {
     /** Cached .pnk feed status badge (Play-only vs rebuild-required vs newer app required); refreshes off the UI thread. */
     private static TextView pnkFeedChip(Activity a, Facts f) {
         TextView t = chip(a);
-        applyPnkChip(t, KitsUi.cachedEntry(f.titleId));
+        applyPnkChip(t, a, f.titleId, KitsUi.cachedEntry(f.titleId));
         KitsUi.refreshFeedEntryAsync(a, f.titleId, entry -> {
-            if (t.isAttachedToWindow()) applyPnkChip(t, entry);
+            if (t.isAttachedToWindow()) applyPnkChip(t, a, f.titleId, entry);
         });
         return t;
     }
 
-    private static void applyPnkChip(TextView t, dev.peanuts.build.PnkFeedClient.FeedEntry entry) {
+    private static void applyPnkChip(TextView t, final android.content.Context context, String titleId, dev.peanuts.build.PnkFeedClient.FeedEntry entry) {
+        String ownChange = dev.peanuts.build.Kits.ownChange(titleId);
+        if (ownChange != null && dev.peanuts.build.PnkStore.installedMeta(context, titleId) != null) {
+            // an official kit of the game is installed: it overrides what the localization changed in the built-in configuration
+            t.setText("官方套件已覆盖汉化版的修改");
+            t.setContentDescription("这个游戏装着官方套件，汉化版内置的修改（" + ownChange + "）已被覆盖。点按可到「构建套件」里移除套件。");
+            t.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> KitsPage.open((Activity) context, false)));
+            t.setVisibility(View.VISIBLE);
+            return;
+        }
+        t.setOnClickListener(null);
         String badge = KitsUi.pnkHasLibraryNotice(entry) ? KitsUi.pnkImpactBadge(entry) : null;
         if (badge == null || badge.isEmpty()) {
             t.setVisibility(View.GONE);

@@ -48,6 +48,7 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
     private static final int COVER_DP = 176, RADIUS_DP = 18, ELEVATION_DP = 6;
 
     private static StartCover shown;   // this process's (one game screen at a time)
+    private static boolean probeHold;   // the readiness check's GPU probe runs: the cover's motion waits (GameActivity.holdCoverMotion)
     private static FrameLayout root;
     private static int rootAt;
     private static Runnable close;
@@ -131,6 +132,21 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
     /** The log's next look (GameActivity.tail): every 250 ms while the cover waits for the first frame, so it goes with it; else the caller's */
     public static int next(int ms) { return shown != null && !leaving && shown.card == null ? FAST_POLL_MS : ms; }
 
+    /** Holds the start's motion while the readiness check runs (GameActivity.holdCoverMotion): the lift ends, the cover's animation stops, and goes on after */
+    public static void holdMotion(boolean hold) {
+        probeHold = hold;
+        StartCover s = shown;
+        if (s == null) return;
+        if (hold) {
+            s.endLift();
+            s.setAnimating(false);
+            s.back.setRunning(false);
+        } else if (s.card == null && !leaving && s.isAttachedToWindow()) {
+            s.back.setRunning(Motion.on());
+            s.setAnimating(true);
+        }
+    }
+
     /** The cover waits for the game's first frame (the bottom screen shows its start page meanwhile) */
     static boolean waiting() { return shown != null && !leaving && shown.card == null; }
 
@@ -159,7 +175,7 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
         back = new PeanutBackgroundView(act);
         BackgroundFlow.clock(back);   // on the clock: Home's layer and the game's start screen drift as one
         g.addView(back, new LayoutParams(-1, -1));
-        back.setRunning(Motion.on());
+        back.setRunning(Motion.on() && !probeHold);
         ground = g;
         addView(ground, new LayoutParams(-1, -1));
 
@@ -222,6 +238,12 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
 
     @Override protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        if (probeHold) {
+            endLift();
+            back.setRunning(false);
+            setAnimating(false);
+            return;
+        }
         if (lift != null) getViewTreeObserver().addOnPreDrawListener(posing);
         if (card == null && !leaving) setAnimating(true);
     }
@@ -319,7 +341,7 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
     // ---- The breath ----
 
     private void setAnimating(boolean on) {
-        boolean run = on && Motion.on() && isAttachedToWindow();
+        boolean run = on && !probeHold && Motion.on() && isAttachedToWindow();
         if (run && !posted) { posted = true; Choreographer.getInstance().postFrameCallback(this); }
         else if (!run && posted) { posted = false; Choreographer.getInstance().removeFrameCallback(this); }
         if (!run) { peanut.setScaleX(1f); peanut.setScaleY(1f); }

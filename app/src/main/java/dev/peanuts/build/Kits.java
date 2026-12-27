@@ -187,6 +187,13 @@ public final class Kits {
     static File dir(Context c) { return new File(c.getFilesDir(), "peanuts/kits"); }
 
     static final String HISTORY = "history.tsv", BAKED_HISTORY = "kits/history.tsv", INDEX = "index.tsv";
+    /** The versions of the kits the app itself carries: one row a game (title ID, version), from the bundled APK's assets */
+    static final String OWN_VERSIONS = "kits/own-versions.tsv";
+    /**
+     * What the localization changed of the built-in configuration of a game, by title ID: the app's own tables carry it, an official kit of the
+     * game would override it. The player is asked before switching to one (KitAsk.keepOwn).
+     */
+    static final String[][] OWN_CHANGES = {{"01003D100E9C6000", "加入了对 4.05 更新的支持"}, {"0100F3400332C000", "加入了对 2.1.0 更新的支持"}};
 
     /**
      * The game index the launcher reads (Profile.all, BuildConfig.NX_PROFILES's rows), with the rows of the releases' kits-index-&lt;version&gt;.tsv of this app
@@ -343,18 +350,48 @@ public final class Kits {
         return out == null ? new java.util.ArrayList<>() : out;
     }
 
-    /** The newest version of each game's kit whose tables this APK carries itself, from its own history; a remote APK carries none */
+    /** The newest version of each game's kit whose tables this APK carries itself, from its own list (own-versions.tsv) or else its history; a remote APK carries none */
     static synchronized Map<String, String> ownVersions(Context c) {
-        if (ownVersions == null) {
-            ownVersions = new HashMap<>();
-            Map<String, List<KitNotes.Version>> all = null;
-            if (!remote()) {
+        if (ownVersions == null) ownVersions = readOwnVersions(c);
+        return ownVersions;
+    }
+
+    /** The kit versions this APK carries, by title ID: assets/kits/own-versions.tsv, else the newest of the APK's history */
+    static Map<String, String> readOwnVersions(Context c) {
+        Map<String, String> out = new HashMap<>();
+        if (!remote()) {
+            try (InputStream in = c.getAssets().open(OWN_VERSIONS)) { out.putAll(parseOwnVersions(text(in))); }
+            catch (IOException e) { /* no list in the APK: the history */ }
+            if (out.isEmpty()) {
+                Map<String, List<KitNotes.Version>> all = null;
                 try (InputStream in = c.getAssets().open(BAKED_HISTORY)) { all = parseHistory(text(in)); }
                 catch (IOException e) { /* no history in the APK */ }
+                if (all != null) for (Map.Entry<String, List<KitNotes.Version>> e : all.entrySet()) if (!e.getValue().isEmpty()) out.put(e.getKey(), latest(e.getValue()));
             }
-            if (all != null) for (Map.Entry<String, List<KitNotes.Version>> e : all.entrySet()) if (!e.getValue().isEmpty()) ownVersions.put(e.getKey(), latest(e.getValue()));
         }
-        return ownVersions;
+        return out;
+    }
+
+    /** A list of the app's own kit versions (own-versions.tsv: "# bundled kit versions", "format 1"; rows of title ID and version); null or other text: empty */
+    static Map<String, String> parseOwnVersions(String text) {
+        Map<String, String> out = new HashMap<>();
+        if (text == null) return out;
+        String[] lines = text.split("\n");
+        List<String> head = Arrays.asList(lines[0].split("\t"));
+        if (!head.contains("# bundled kit versions") || !head.contains("format 1")) return out;
+        for (String l : lines) {
+            if (l.isEmpty() || l.startsWith("#")) continue;
+            String[] c = l.split("\t");
+            if (c.length == 2 && c[0].matches("[0-9A-F]{16}") && KitNotes.VERSION.matcher(c[1]).matches()) out.put(c[0], c[1]);
+        }
+        return out;
+    }
+
+    /** What the localization changed of this game's built-in kit configuration (OWN_CHANGES), null when it changed nothing */
+    public static String ownChange(String titleId) {
+        if (titleId == null) return null;
+        for (String[] x : OWN_CHANGES) if (x[0].equalsIgnoreCase(titleId)) return x[1];
+        return null;
     }
 
     private static Map<String, String> ownVersions;

@@ -215,9 +215,45 @@ public final class BuildPipeline {
             case BuildHistory.CODE: return BuildPercent.REWRITE;
             case BuildHistory.FIND: return BuildPercent.SPLIT;
             case BuildHistory.SHADERS: return BuildPercent.SHADERS;
+            case BuildHistory.CAPTURE: return BuildPercent.CAPTURE;
             case BuildHistory.FINISH: return BuildPercent.PACK;
             default: return BuildPercent.COMPANION;
         }
+    }
+
+    /** The running build starts making shaders on this phone (stepRuntimeShaders): its own step, the "正在完成图形设置" of the Builds page */
+    static void captureStage() {
+        synchronized (CLOCK) {
+            if (running == 0 || clockId != running) return;
+            long now = android.os.SystemClock.elapsedRealtime();
+            if (stage != BuildHistory.CAPTURE) {
+                if (stage >= 0 && stageAt > 0) stageMs[stage] = Math.max(0, stageMs[stage]) + (now - stageAt);
+                stage = BuildHistory.CAPTURE;
+                stageAt = now;
+                lastStage = BuildHistory.CAPTURE;
+            }
+            stageDone = 0;
+            stageTotal = 0;
+        }
+        told();
+    }
+
+    /**
+     * The running build goes back to an earlier step (the second pass through Prepare after the capture: finding the shaders again, then finishing): the step
+     * it leaves is timed to its end
+     */
+    static void rewind(int s) {
+        synchronized (CLOCK) {
+            if (running == 0 || clockId != running || stage <= s) return;
+            long now = android.os.SystemClock.elapsedRealtime();
+            if (stage >= 0 && stageAt > 0) stageMs[stage] = Math.max(0, stageMs[stage]) + (now - stageAt);
+            stage = s;
+            stageAt = now;
+            stageDone = 0;
+            stageTotal = 0;
+            lastStage = s;
+        }
+        told();
     }
 
     /** How long each step of the running build took (ms), -1 for one not done yet; the step it is in counts up to now */

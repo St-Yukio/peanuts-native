@@ -1,4 +1,6 @@
 # kit notes	format 1
+version	1.0.2	2026-12-27	0.2.3	784fe7dde39028e01653ba4878b5c4c6b7b9ba968f57d2a8554c0a514ec031ff
+changed	Defaults the game's compatibility baseline to epoch 3, which raises the frame rate at the start of Intensive Treatment.
 version	1.0.1	2026-12-24	0.2.3	d28152366726455f13e1673a31b719403103ae95dddf728a2f12a840e3e13eed
 changed	Its settings come in the app's newer format. Nothing changes in play.
 version	1.0.0	2026-12-10	0.2.0	62b5815bcbadd430ce36f107f2a3df55cdf6d0c29b4157f20be9438726aa8e3a

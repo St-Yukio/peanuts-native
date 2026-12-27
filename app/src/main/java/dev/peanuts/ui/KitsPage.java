@@ -307,8 +307,16 @@ public final class KitsPage extends Activity {
 
     private void updateAll() {
         if (offline) { check(); return; }
-        int n = 0;
-        for (KitShelf.Item i : items) if (i.state == KitShelf.State.UPDATE) { n++; KitRow.start(this, i, null); }
+        int n = 0, skipped = 0;
+        for (KitShelf.Item i : items) {
+            if (i.state != KitShelf.State.UPDATE) continue;
+            if (i.companion || Kits.ownChange(i.titleId) == null) { n++; KitRow.start(this, i, null); }
+            else skipped++;   // the localization changed its built-in configuration: updated one by one, with KitAsk.keepOwn's question first
+        }
+        if (skipped > 0)
+            new Sheet(this).setTitle(skipped == 1 ? "有 1 个游戏没有自动更新" : "有 " + skipped + " 个游戏没有自动更新")
+                    .setMessage("汉化版给" + (skipped == 1 ? "这个游戏" : "这些游戏") + "改过内置的配置，更新官方套件会把修改覆盖。要更新的话，请在列表里单独点它的「更新」，应用会先说明情况。")
+                    .setPositiveButton("确定", null).show();
         if (n == 0) Haptics.play(all, Haptics.Word.REJECT);
         work();
     }
