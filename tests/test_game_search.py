@@ -20,7 +20,12 @@ class Jvm(unittest.TestCase):
     def test_jvm(self):
         with tempfile.TemporaryDirectory(prefix='gamesearch_') as t:
             games = json.loads(CATALOG.read_text(encoding='utf-8'))['games']
-            lines = ['\t'.join((g['title_id'], g['name'], ','.join(g.get('aka') or []), ','.join(str(b['number']) for b in g['builds']))) for g in games]
+            zh = {}
+            for l in (APP / 'main/assets/cheats/zh-game-ids.tsv').read_text(encoding='utf-8').splitlines():
+                if l.startswith('#') or not l.strip(): continue
+                c = l.split('\t')
+                if len(c) >= 2 and c[1].strip(): zh[c[0].strip().upper()] = c[1].strip()
+            lines = ['\t'.join((g['title_id'], g['name'], ','.join(g.get('aka') or []), ','.join(str(b['number']) for b in g['builds']), zh.get(g['title_id'], ''))) for g in games]
             (Path(t) / 'catalog.tsv').write_text('\n'.join(lines) + '\n', encoding='utf-8', newline='\n')
             subprocess.run(['javac', '-encoding', 'UTF-8', '-Xlint:all', '-Werror', '-d', t, str(UI / 'GameSearch.java'),
                             str(APP / 'jvmtest/java/dev/peanuts/ui/GameSearchJvmTest.java')], check=True)
@@ -39,6 +44,8 @@ class Wiring(unittest.TestCase):
         self.assertIn('String area = "就绪".equals(state) ? null : GameAreas.BUILD;', page, 'Open game page: a ready game on its tiles, else at its Build area')
         self.assertIn('public static void open(android.app.Activity act, String titleId, String area)', (APP / 'main/java/dev/peanuts/app/GamePagePort.java').read_text(encoding='utf-8'))
         self.assertIn('GameSearch.find(GameCatalog.searchList(all), query)', about)
+        self.assertIn('case ZH: return "由中文名找到";', about)
+        self.assertIn('new GameSearch.Game(x.titleId, x.name, x.aka, v, GameNames.catalog(x.titleId, x.name))', (UI / 'GameCatalog.java').read_text(encoding='utf-8'))
 
     def test_known_issues(self):
         page = (UI / 'GameCatalogPage.java').read_text(encoding='utf-8')

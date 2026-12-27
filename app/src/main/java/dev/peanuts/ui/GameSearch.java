@@ -36,8 +36,13 @@ public final class GameSearch {
         final String folded, compact;
         final String[] words;
         final List<String> shorts;
+        final String zh, zhCompact;      // the game's Chinese name (GameNames.catalog), folded, and without spaces
 
         public Game(String titleId, String name, List<String> aka, long[] versions) {
+            this(titleId, name, aka, versions, null);
+        }
+
+        public Game(String titleId, String name, List<String> aka, long[] versions, String zhName) {
             this.titleId = titleId.toUpperCase(Locale.ROOT);
             this.name = name;
             this.aka = aka == null ? Collections.emptyList() : aka;
@@ -47,6 +52,8 @@ public final class GameSearch {
             compact = folded.replace(" ", "");
             words = folded.isEmpty() ? new String[0] : folded.split(" ");
             shorts = shortNames(name);
+            zh = zhName == null ? "" : fold(zhName);
+            zhCompact = zh.replace(" ", "");
         }
 
         /** Whether this app builds this version of the game */
@@ -57,7 +64,7 @@ public final class GameSearch {
     }
 
     /** How a game was found: its name, a short name (by), a name it is also known as (by), its title ID, its update's, or a DLC's */
-    public enum Why { NAME, SHORT, AKA, ID, UPDATE, DLC }
+    public enum Why { NAME, SHORT, AKA, ZH, ID, UPDATE, DLC }
 
     public static final class Hit {
         public final Game game;
@@ -102,6 +109,21 @@ public final class GameSearch {
         List<List<Hit>> ranks = new ArrayList<>();
         for (int i = 0; i < 5; i++) ranks.add(new ArrayList<>());
         boolean idStart = ID_START.matcher(compact).matches();
+        String zhQuery = zh(q), zhCompact = zhQuery.replace(" ", "");
+        if (!zhCompact.isEmpty() && hasHan(q)) {
+            // a Chinese query searches the games' Chinese names only: a single character only starts a name or word (三 → 三国志…)
+            String[] zhWords = zhQuery.split(" ");
+            boolean single = false;
+            for (String w : zhWords) if (w.length() == 1) single = true;
+            for (Game g : games) {
+                if (g.zh.isEmpty()) continue;
+                if (g.zh.startsWith(zhQuery) || g.zhCompact.startsWith(zhCompact)) ranks.get(1).add(new Hit(g, Why.ZH, null, -1));
+                else if (startsWords(g.zh.split(" "), zhWords)) ranks.get(2).add(new Hit(g, Why.ZH, null, -1));
+                else if (!single && (holds(g.zh, zhWords) || holdsCompact(g.zhCompact, zhCompact))) ranks.get(4).add(new Hit(g, Why.ZH, null, -1));
+            }
+            for (List<Hit> r : ranks) out.hits.addAll(r);
+            return out;
+        }
         for (Game g : games) {
             if (idStart && g.titleId.toLowerCase(Locale.ROOT).startsWith(compact)) { ranks.get(0).add(new Hit(g, Why.ID, null, -1)); continue; }
             if (g.folded.startsWith(q)) { ranks.get(1).add(new Hit(g, Why.NAME, null, -1)); continue; }
@@ -113,6 +135,16 @@ public final class GameSearch {
         for (List<Hit> r : ranks) out.hits.addAll(r);
         if (out.hits.isEmpty()) close(games, out, words);   // with a game found, near names are noise (SOMNIUM for SMO)
         return out;
+    }
+
+    /** Whether the folded query holds a Han character: Chinese search (names) instead of the Latin name/short-name search */
+    static boolean hasHan(String s) {
+        for (int i = 0; i < s.length(); ) {
+            int cp = s.codePointAt(i);
+            i += Character.charCount(cp);
+            if (Character.UnicodeScript.of(cp) == Character.UnicodeScript.HAN) return true;
+        }
+        return false;
     }
 
     /** Every query word starts a word of the name */
@@ -128,6 +160,10 @@ public final class GameSearch {
     private static boolean holds(String folded, String[] words) {
         for (String w : words) if (!folded.contains(w)) return false;
         return true;
+    }
+
+    private static boolean holdsCompact(String compact, String query) {
+        return query.length() >= 2 && compact.contains(query);
     }
 
     /** The short name or also known as name the query is (or starts, from three letters on); null: none */
@@ -190,11 +226,31 @@ public final class GameSearch {
         return d[a.length()][b.length()];
     }
 
-    /** Lower case, accents off, apostrophes out, every other mark a space: "Pokémon Legends: Z-A" is "pokemon legends z a" */
+    /** Lower case, accents off, apostrophes out, every other mark a space, CJK kept: "Pokémon Legends: Z-A" is "pokemon legends z a", "三国志14 威力加强版" is "三国志 14 威力加强版" */
     static String fold(String s) {
-        String n = Normalizer.normalize(s == null ? "" : s, Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT);
-        n = n.replaceAll("['\u2019`]", "").replace("&", " and ");
-        return n.replaceAll("[^a-z0-9]+", " ").trim();
+        String n = Normalizer.normalize(Normalizer.normalize(s == null ? "" : s, Normalizer.Form.NFD).replaceAll("\\p{M}+", ""), Normalizer.Form.NFKC)
+                .toLowerCase(Locale.ROOT).replaceAll("['\u2019`]", "").replace("&", " and ");
+        StringBuilder sb = new StringBuilder(n.length() + 16);
+        boolean prevCjk = false;
+        for (int i = 0; i < n.length(); ) {
+            int cp = n.codePointAt(i);
+            i += Character.charCount(cp);
+            boolean cjk = isCjk(cp);
+            if (cjk != prevCjk && sb.length() > 0) sb.append(' ');
+            sb.appendCodePoint(cp);
+            prevCjk = cjk;
+        }
+        return sb.toString().replaceAll("[^a-z0-9\\u3040-\\u30ff\\u3400-\\u4dbf\\u4e00-\\u9fff\\uf900-\\ufaff]+", " ").trim();
+    }
+
+    static boolean isCjk(int cp) {
+        Character.UnicodeScript sc = Character.UnicodeScript.of(cp);
+        return sc == Character.UnicodeScript.HAN || sc == Character.UnicodeScript.HIRAGANA || sc == Character.UnicodeScript.KATAKANA;
+    }
+
+    /** Chinese query folding: 和/与 join words, so they become spaces */
+    static String zh(String s) {
+        return s == null ? "" : s.replace("和", " ").replace("与", " ").replaceAll("\\s+", " ").trim();
     }
 
     /**

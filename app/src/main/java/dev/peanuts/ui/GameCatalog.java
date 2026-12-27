@@ -91,7 +91,7 @@ final class GameCatalog {
                 strings(g.optJSONArray("aka"), x.aka);
                 long[] v = new long[x.numbers.size()];
                 for (int k = 0; k < v.length; k++) v[k] = x.numbers.get(k);
-                x.search = new GameSearch.Game(x.titleId, x.name, x.aka, v);
+                x.search = new GameSearch.Game(x.titleId, x.name, x.aka, v, GameNames.catalog(x.titleId, x.name));
                 out.add(x);
             }
         } catch (Exception e) {

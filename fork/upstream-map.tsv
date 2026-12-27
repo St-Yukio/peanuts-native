@@ -501,3 +501,5 @@ app/src/main/java/dev/peanuts/build/RuntimeShaderMap.java	0034	build	med	0	P5-2 
 app/src/main/java/dev/peanuts/build/BuildService.java	0034	build	high	0	P5-2 alias shader message
 app/src/ondevice/java/dev/peanuts/app/PackService.java	0034	build	high	0	P5-2 regional verdict
 app/src/ondevice/java/dev/peanuts/app/Ondevice.java	0016,0034	build	med	0	P5-2 alias shader message
+app/src/main/java/dev/peanuts/ui/GameSearch.java	0034	ui-search	med	0	P5-2 Chinese name search (c450)
+

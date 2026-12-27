@@ -32,6 +32,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - **构建/扫描别名回落（最小改动）**：
   - `app/DumpLayout`：`strict → forBuild/assetId → of` 的别名解析与 `sameAs`；`mainSupported`/`supportedBuild` 辅助。
   - `build/Kits.served`（反射 `Profile.served`）；`Prepare.needsShaderRepair`、`RuntimeShaders`、`PackCheck` 按 served 的 profile 查 kit/tables；`build/RuntimeShaderMap` 增加 `missing`/`missingStatic` 的别名重载并在库归属校验中接受 alias/served 两种 Title ID；`ondevice/PackService.splitMatchesProfile` 对区域别名 dump 使用 `RegionalResolver.regionalShaderVerdict`；`ondevice/Ondevice` 与 `build/BuildService` 的缺失着色器提示对别名使用 `RegionalResolver.missingShadersText`（BuildService 同时补 `shaders_missing` 计数读取）。
+- **中文名搜索修复（c450 `GameSearch` 中文分支）**：`ui/GameSearch` 增加 `Why.ZH`、`Game.zh/zhCompact`（5 参构造传中文名）、`fold` 保留 CJK 并在中英边界分词、`zh()` 把「和/与」当分隔符、`hasHan` 中文查询分支（单字只匹配名称/词首，两字以上可匹配词中，多字支持词首；命中按名称起始/词首/包含排序）；`GameCatalog.all` 用 `GameNames.catalog(titleId, name)` 传入中文名；`ui/AboutPage.why` 对 `ZH` 显示「由中文名找到」。修复「搜索 三 不出三国志14、无中文名提示」。
 - **数据/资产（对齐 c450）**：
   - `release/release-titles.txt`、`release/games.tsv`、`app/gradle.properties` `nxGames` 198→206：新增 9 个目录条目（空之轨迹 FC 亚版、空之轨迹 the 2nd 亚版、圣兽之王 亚版、P5R 亚版、十三机兵亚版、疯兔希望之星美版/亚版、三国志14 亚版、异度神剑2 日版），移除火影美版 `0100D2D0190A4000`；删除 `games/0100D2D0190A4000/` 源目录；用 `scripts/games_catalog.py` 重新生成 `release/games.json`、`app/src/main/res/raw/peanuts_games.json`、`peanuts-docs/players/supported-games.md`（与 c450 目录 JSON 语义完全一致：205 条、顺序一致）。
   - 对齐构建行：巫师3 欧版加 4.05（`v589824`, main `c0ad3cc6…`, package `v589824`）；异度神剑2 日版加 2.1.0（`v983040`, main `feee7afa…`）。新增缺失游戏目录 `games/0100CD4012DCA000`（三国志14 亚版）与 `games/0100FC60185AE000`（疯兔希望之星亚版）的最小 `game.tsv` + README：运行时字段由 c450 包内 `profile.bin` 反推，9 个新 profile 与 2 个改动 profile 经 `gen_runtime_profile.py` 生成后与 c450 逐字节一致（`check-all` 283 profiles 通过）。
@@ -56,6 +57,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 测试：
   - `python -m unittest tests.test_p5_regional`：8 tests OK（含 JDK PATH 下的 JVM 纯逻辑测试；无 JDK 时该项 skip）。
   - `tests.test_p4_online`、`tests.test_uninstall`、`tests.test_cheat_names`、`tests.test_update_found`、`tests.test_profile_pairs` 等：通过（部分在无 JDK/无 C 编译器时 skip）。
+  - `tests.test_game_search`：5 tests OK（新增中文搜索 JVM 用例：fold/zh、单字「三」起始命中、两字词中、多字词首、不命中；AboutPage「由中文名找到」与 GameCatalog 5 参构造断言）。
 - Native Debug APK：`assembleDebug -PnxPackEngine=native -PnxPackStage=<workspace>/packer-stage` BUILD SUCCESSFUL（229 MB，含 206 个 profile 资产与两个新 profile）；无线 adb `adb install -r` Success，启动无崩溃。
 - 实机（1200x2608，`dev.yukio.peanuts`）：
   - 关于 › 游戏：205 条目录合并为 198 张卡片；十三机兵防卫圈卡片合并显示「1.10（美版）, 1.00（亚版）」；搜索标题 ID 可命中合并卡；进入详情页显示「区域版本」区（亚版 1.00、标题 ID `01008D7016438000`、说明「同一款游戏的另一区域 dump，目录列表上与本页这一版并作一款」），网盘分享区正常。

@@ -21,6 +21,10 @@ public final class GameSearchJvmTest {
         return new GameSearch.Game(id, name, aka.isEmpty() ? null : Arrays.asList(aka.split(",")), versions);
     }
 
+    private static GameSearch.Game gzh(String id, String name, String zh, long... versions) {
+        return new GameSearch.Game(id, name, null, versions, zh);
+    }
+
     private static final List<GameSearch.Game> SMALL = Arrays.asList(
             g("01006F8002326000", "Animal Crossing: New Horizons", "", 196608),
             g("010055D009F78000", "Fire Emblem: Three Houses", "FE3H", 131072),
@@ -98,6 +102,22 @@ public final class GameSearchJvmTest {
         eq("[Pokémon Legends: Arceus (SHORT PLA)]", find(SMALL, "pla"));   // no close match beside a game found
         eq("[The Legend of Zelda: Breath of the Wild, The Legend of Zelda: Tears of the Kingdom]", find(SMALL, "legend zelda"));
 
+        // Chinese names: a Han query searches the Chinese name (single character only start of a name/word)
+        List<GameSearch.Game> zh = Arrays.asList(
+                gzh("0100CD4012DCA000", "Sangokushi 14 with Power Up Kit (Asia)", "三国志14 with 威力加强版", 786432),
+                gzh("01008D7016438000", "13 Sentinels: Aegis Rim (Asian release)", "十三机兵防卫圈", 0),
+                gzh("0100152000022000", "Mario Kart 8 Deluxe", "马力欧赛车8 豪华版", 1507328));
+        eq("三国志 14 with 威力加强版", GameSearch.fold("三国志14 with 威力加强版"));
+        eq("勇者斗恶龙 最终幻想", GameSearch.zh("勇者斗恶龙和最终幻想"));
+        eq("[Sangokushi 14 with Power Up Kit (Asia) (ZH)]", find(zh, "三"));
+        eq("[Sangokushi 14 with Power Up Kit (Asia) (ZH)]", find(zh, "三国志"));
+        eq("[Sangokushi 14 with Power Up Kit (Asia) (ZH)]", find(zh, "威力"));
+        eq("[Sangokushi 14 with Power Up Kit (Asia) (ZH)]", find(zh, "加强"));
+        eq("[]", find(zh, "机"));   // a single character does not match in the middle
+        eq("[Mario Kart 8 Deluxe (ZH)]", find(zh, "赛车"));
+        eq("[13 Sentinels: Aegis Rim (Asian release) (ZH)]", find(zh, "十三机兵"));
+        eq("[]", find(zh, "不存在"));
+
         // the app's own catalog, as the test hands it over
         if (args.length > 0) {
             List<GameSearch.Game> all = new ArrayList<>();
@@ -106,7 +126,7 @@ public final class GameSearchJvmTest {
                 String[] v = c[3].isEmpty() ? new String[0] : c[3].split(",");
                 long[] versions = new long[v.length];
                 for (int i = 0; i < v.length; i++) versions[i] = Long.parseLong(v[i]);
-                all.add(g(c[0], c[1], c[2], versions));
+                all.add(c.length > 4 ? new GameSearch.Game(c[0], c[1], c[2].isEmpty() ? null : Arrays.asList(c[2].split(",")), versions, c[4]) : g(c[0], c[1], c[2], versions));
             }
             eq("Super Mario Odyssey (SHORT SMO)", first(all, "smo"));
             eq("Mario Kart 8 Deluxe (SHORT MK8D)", first(all, "mk8d"));
@@ -118,6 +138,10 @@ public final class GameSearchJvmTest {
             eq("[Pokémon Brilliant Diamond (AKA BDSP), Pokémon Shining Pearl (AKA BDSP)]", GameSearch.find(all, "bdsp").hits);
             eq("Super Mario RPG (SHORT SMRPG)", first(all, "smrpg"));
             eq("Mario Kart 8 Deluxe (UPDATE v1441792)", first(all, "[0100152000022800][v1441792]"));
+            eq("Sangokushi 14 with Power Up Kit (Asia) (ZH)", first(all, "三"));
+            boolean kartZh = false;
+            for (GameSearch.Hit hitZh : GameSearch.find(all, "赛车").hits) if (hitZh.game.name.equals("Mario Kart 8 Deluxe") && hitZh.why == GameSearch.Why.ZH) kartZh = true;
+            eq(true, kartZh);
             List<String> odysee = new ArrayList<>();
             for (GameSearch.Game c : GameSearch.find(all, "odysee").close) odysee.add(c.name);
             eq(true, odysee.contains("Super Mario Odyssey"));

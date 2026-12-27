@@ -497,6 +497,7 @@ final class AboutPage {
         switch (h.why) {
             case SHORT: return "由简称 “" + h.by + "” 找到";
             case AKA: return "别名：" + h.by;
+            case ZH: return "由中文名找到";
             case ID: return "由标题 ID 找到";
             case UPDATE: return "这个标题 ID 是它的更新档";
             case DLC: return "这个标题 ID 是它的 DLC";
