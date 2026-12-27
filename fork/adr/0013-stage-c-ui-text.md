@@ -25,7 +25,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - **测试适配**：
   - `NextendoTextJvmTest`：符号规则放行 CJK/全角标点（仍拒绝装饰符号/破折号/感叹号等），期望改中文；`LocalTextJvmTest`：全部期望改中文；新增 `LocalText` 相关 JVM 已在 `test_local_play_together`/`test_users_online` 中编译运行通过。
   - `tests/test_local_docs.py`：README 中 3 个已本地化标签加中文映射；`tests/test_local_play_together.py`：C8 词表与 `TILE_LINE` 断言改中文；`tests/test_online_docs.py`：24 个 README 标签加中英映射。
-- `fork/plans/2026-12-26/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
+- `fork/plans/2026-12-26-replication-and-p5/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
 
 ## 冲突风险与同步预案
 - 冲突风险：**low**。`NextendoText.java`/`LocalText.java` 与相关测试上游近 30 天各 1–3 次提交，且为 fork 侧文案表。

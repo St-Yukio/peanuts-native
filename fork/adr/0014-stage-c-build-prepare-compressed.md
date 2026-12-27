@@ -29,7 +29,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
   - 3 处中文判断已标 `fork-i18n-ok` 说明来源，`scan_literals` 回到 0 warning。
 - **同步依赖**：`ui/LogChoice.STEP_TEXT` 与 `ondevice/app/Job.STEP_TEXT` 同步为中文步骤名（`test_share_log_choice` 的步骤契约）；`ondevice/app/PackPolicy.HOT_AGAIN` 同步为中文（`test_android_packpolicy` 的 Prepare/PackPolicy 一致契约）。`LogChoice.STEP_WORDS`/`OLD_STEP_TEXT` 保持英文，留待日志/LogChoice 批次。
 - 测试适配：`tests/test_compressed.py`（导入步骤与各类错误期望改中文）、`tests/test_program_build_missing.py`（`已构建`/`该游戏的构建已是最新，无需操作`）、`tests/test_reimport.py`（同上）、`tests/test_version_folder.py`（Prepare 拒绝句）、`packer/tests/test_android_packpolicy.py`（HOT_AGAIN 中文）、`app/src/jvmtest/.../LogChoiceJvmTest.java`（当前步骤日志行改中文）。
-- `fork/plans/2026-12-26/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
+- `fork/plans/2026-12-26-replication-and-p5/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
 
 ## 冲突风险与同步预案
 - 冲突风险：**med**。`Prepare.java`/`Compressed.java` 上游近 30 天各 4 次提交；`Library.java` 已登记 high。

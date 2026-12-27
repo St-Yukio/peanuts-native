@@ -20,7 +20,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - **`ui/GamePage.java`**：游玩按钮/PLAY/playLabel 与第二屏按键、Switch 2 版、未签名套件描述、套件按钮文案（已签名套件/获取套件/更新套件/更新套件（需重新构建））、着色器更新卡与弹窗、更新内容行与第二屏、游戏页 walk/storage 解析已中文化的 GameSettings/MainActivity 标签（恢复默认设置/针对本机的推荐/着色器有可用更新/双屏伴侣/Mod 与金手指/游戏文件）、tile line 的取值键（分辨率/超分辨率/帧率上限/游戏语言/按键映射/震动/高级开关）与输出、第二屏各说明（游戏/分区/着色器/游玩/行）与按键标签。
 - **`ui/UpdatePage.java`**：更新页/更新日志页头、更新内容、测试版提示、补丁版、版本拥有句、事实句、全部阶段状态与按钮、失败分流与按钮、进度数字/剩余时间、第二屏说明与按键、日志错误与提示。
 - 测试适配：`tests/test_ctl.py`（假 `capLabel` 改中文 + 期望句）、`tests/test_game_page.py`（PLAY 键「游玩」）。
-- `fork/plans/2026-12-26/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
+- `fork/plans/2026-12-26-replication-and-p5/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
 
 ## 冲突风险与同步预案
 - 冲突风险：**high**。上游 30 天：`Ctl` 12+ 次、`GameLive` 6 次、`StatsView` 10+ 次、`DriverActivity` 7 次、`GamePage` 12+ 次、`UpdatePage` 8 次；`tests/test_ctl.py` 14 次。

@@ -4,13 +4,13 @@
 active（2026-12-26）
 
 ## 批次与模块
-流程 / 文档（分析产物入库；术语与进度见 `fork/plans/2026-12-26/2026-12-26-PLAN.md`）
+流程 / 文档（分析产物入库；术语与进度见 `fork/plans/2026-12-26-replication-and-p5/2026-12-26-PLAN.md`）
 
 ## 上游基线
 v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 
 ## 背景与动机
-- ADR 0008 只把**计划/术语/进度**放进了 `fork/plans/2026-12-26/2026-12-26-PLAN.md`，但具体分析证据（模块 A–J 细表、65 个新类职责、文件级改动清单、资产/资源/原生库明细、版本时间线）仍在工作区根的 `INVENTORY.md` 与两个 TSV 中，不随仓库走；后续任何人/会话拿到仓库后仍无法做下一批移植。
+- ADR 0008 只把**计划/术语/进度**放进了 `fork/plans/2026-12-26-replication-and-p5/2026-12-26-PLAN.md`，但具体分析证据（模块 A–J 细表、65 个新类职责、文件级改动清单、资产/资源/原生库明细、版本时间线）仍在工作区根的 `INVENTORY.md` 与两个 TSV 中，不随仓库走；后续任何人/会话拿到仓库后仍无法做下一批移植。
 - 决定：把完整版（不精简）复制进仓库 `fork/analysis/`，作为后续工作依赖，并统一从 `PLAN.md` / `fork/README.md` 链接。
 
 ## 改动
@@ -19,7 +19,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
   - `inventory-files.tsv`（810 行文件级明细）、`inventory-new-classes.tsv`（65 个新类）；
   - `443-changelog.txt`（改版作者公开更新日志，54 个 c 版本，作为功能→版本映射依据）；
   - `README.md`：各文件用途、重新生成所需的工作区产物（APK、jadx/apktool 输出等，不入库）与注意事项。
-- `fork/README.md` 目录表、`fork/plans/2026-12-26/2026-12-26-PLAN.md` 文档地图/基本事实同步指向 `fork/analysis/`。
+- `fork/README.md` 目录表、`fork/plans/2026-12-26-replication-and-p5/2026-12-26-PLAN.md` 文档地图/基本事实同步指向 `fork/analysis/`。
 - Skill `references/inventory.md` 仍保留快捷索引，权威数据改为引用 `repo/fork/analysis/INVENTORY.md`。
 
 ## 冲突风险与同步预案

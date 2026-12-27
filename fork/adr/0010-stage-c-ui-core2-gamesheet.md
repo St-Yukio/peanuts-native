@@ -24,7 +24,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
   - 改版 `startBuild`/`stateWord` 新增 `LibraryScanner.mainSupported` 的区服程序校验分支、`quiet` 的 `byNameOnly()` 前缀、`companion explain`/`whereAndHow` 的新伴侣行结构属于功能改动（模块 B/C 相关），本 fork 尚未移植；本批只翻现有逻辑的文案，不新增分支。
   - 改版在 `GameSheet` 里改用 `DeviceScreens.COMPANION`/`NextendoText.CANCEL`/`NextendoText.NOT_NOW`/`LocalText.CLOSE` 等常量；这些常量类本批未改，故 `GameSheet` 内先用同值字面量「双屏伴侣」「取消」「暂不」「关闭」，等常量类批次翻译后可按需切回常量（显示不变）。
 - 测试适配（`tests/`）：`test_builds_page.py`（`quietWay("仍然构建"`）、`test_build_queue.py`（Home 工具条「全部构建」与 GameSheet「加入队列」「从队列中移除」）、`test_file_choice.py`、`test_first_import.py`、`test_reimport.py`、`test_compressed.py`、`test_nsp_direct_programs.py`、`test_pnk_importer.py`（GameSheet 的「需要构建/已构建/导入 .pnk 套件」及 Library 的「需要构建/就绪/需要构建，构建套件已更换」）。其中若干断言是批 3（ADR 0007）遗留的过期英文期望，在本批跑宽回归时暴露并一并改为当前中文文案，断言结构保持不变。
-- `fork/plans/2026-12-26/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv` 同步更新；测试文件按既有格式补登到 `upstream-map.tsv`。
+- `fork/plans/2026-12-26-replication-and-p5/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv` 同步更新；测试文件按既有格式补登到 `upstream-map.tsv`。
 
 ## 冲突风险与同步预案
 - 冲突风险：**high**。`GameSheet.java` 上游近 30 天 8 次提交，改版也重排过该文件大量拼接段。

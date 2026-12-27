@@ -27,7 +27,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
   - `tests/test_game_page_online.py`：Peanuts 联机标签；
   - `tests/test_builds_page.py`：`group(BUILD, "准备", "重新准备"…)`；
   - `SettingsSections.BY_VALUE` 屏幕旋转值改中文（自动/横屏/反向横屏），`SettingsSectionsJvmTest` 同步。
-- `fork/plans/2026-12-26/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
+- `fork/plans/2026-12-26-replication-and-p5/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
 
 ## 冲突风险与同步预案
 - 冲突风险：**high**。上游 30 天：`MainActivity.java` 16 次、`GameAreas.java` 5 次、`GameHelp.java` 6 次；`test_game_page.py` 5 次。

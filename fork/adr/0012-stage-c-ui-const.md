@@ -23,7 +23,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - `build/PnkStore.java`：`KIT_CHANGED` 改「构建套件已更换：需要重新构建游戏。」（纯显示常量，无比较逻辑）；`Library.askKitFix` 拼接去掉多余空格。
 - `ui/SettingsSections.java`：Screens 分组标题 `Second screen/Companion/TV/Display` 改 `副屏/双屏伴侣/电视/显示`，与 `DeviceScreens` 常量一致。
 - 测试适配：`UpdateFoundJvmTest`、`LibrarySortJvmTest`、`HomeViewsJvmTest`、`DeviceScreensJvmTest`、`KitsJvmTest`、`SettingsSectionsJvmTest`（JVM 期望改中文）；`tests/test_pnk_importer.py`（KIT_CHANGED 中文）、`tests/test_screens_page.py`（分组中文与行标题中文）、`tests/test_tv_screens.py`（电视行与分组中文）。
-- `fork/plans/2026-12-26/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
+- `fork/plans/2026-12-26-replication-and-p5/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
 
 ## 冲突风险与同步预案
 - 冲突风险：**high**。`PnkStore.java`（12 次/30d）与 `SettingsSections.java`（9 次/30d）上游活跃；`Kits.java` 7 次（med）；其余小组件上游很少改。

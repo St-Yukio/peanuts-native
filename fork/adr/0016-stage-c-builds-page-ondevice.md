@@ -30,7 +30,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
   - `tests/test_builds_page.py`：就绪（未装伴侣）、BuildsPage 按钮词表、预计全部完成于、暂停 toast、等待文案断言；
   - `tests/test_build_queue.py`：`Up next` → `接下来`；
   - `packer/tests/test_android_preparetext.py`：BuildsPage 的打开游戏页与 BuildSteps 的 `已停止：需要其他游戏版本` 正则。
-- `fork/plans/2026-12-26/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
+- `fork/plans/2026-12-26-replication-and-p5/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
 
 ## 冲突风险与同步预案
 - 冲突风险：**med**。上游近 30 天提交：`Ondevice.java` 5 次、`BuildSteps.java` 3 次、`BuildsPage.java` 2 次、`BuildQueue.java`/`BuildTime.java` 各 1 次（见 `upstream-map.tsv`）；`tests/test_builds_page.py` 仍相对活跃（4 次）。

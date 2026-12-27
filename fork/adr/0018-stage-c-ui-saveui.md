@@ -27,7 +27,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - 测试适配：
   - `tests/test_emulator_save.py`：`emulator(... "所选文件夹" : "所选 zip" ...)`；
   - `packer/tests/test_android_savepick.py`：`"恢复", () -> {`、`"删除", () -> {`、`a.error("这个备份是空的...`。
-- `fork/plans/2026-12-26/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
+- `fork/plans/2026-12-26-replication-and-p5/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
 
 ## 冲突风险与同步预案
 - 冲突风险：**med**。上游近 30 天 `SaveUi.java` 3 次提交、`tests/test_emulator_save.py` 4 次、`packer/tests/test_android_savepick.py` 2 次。

@@ -33,7 +33,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
   - `tests/test_touch_controls.py`：GameSettings 的「屏幕控制器」断言；
   - `tests/test_frame_generation_choice.py`：MainActivity `pick("帧生成"…)` 与 GameSettings `choose(a, "帧生成 · …")`；
   - `tests/test_settings_sections.py`：`connectedShort` 新句。
-- `fork/plans/2026-12-26/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
+- `fork/plans/2026-12-26-replication-and-p5/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
 
 ## 冲突风险与同步预案
 - 冲突风险：**med**。上游 30 天：`GameSettings.java` 5 次、`ControllersActivity.java` 4 次、`CheatsPage.java` 2 次；测试 `test_cheat_loader.py` 7 次、`test_settings_sections.py` 5 次。

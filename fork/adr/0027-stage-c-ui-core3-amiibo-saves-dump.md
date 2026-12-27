@@ -20,7 +20,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）
 - **`app/DefaultSaves.java`**：NOT_STARTED/NOT_CHANGED 常量、复制进度框、确认/提示/失败与汇总句、时间格式与未知时间、权限/运行中/比较失败/复制失败句、异常文案、标题（未更改/已设置/已关闭）；
 - **`app/DumpLayout.java`**：nup/直读/文件夹三路布局条目（本体/更新/DLC/问题/无 DLC）、版本与附加内容描述、`name()`/`describe()`、转储识别全部错误句与异常（大小写扩展名/不可读/缺 exefs/缺 RomFS/混入两游戏/未测试版本等）。
 - 测试适配：`tests/test_amiibo.py`、`tests/test_save_folder.py`、`tests/test_user_saves.py`、`app/src/jvmtest/java/dev/peanuts/update/UpdateJvmTest.java`。
-- `fork/plans/2026-12-26/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
+- `fork/plans/2026-12-26-replication-and-p5/2026-12-26-PLAN.md`、`fork/adr/README.md`、`fork/upstream-map.tsv`、Skill `references/inventory.md` 同步更新。
 
 ## 冲突风险与同步预案
 - 冲突风险：**med**。上游 30 天：`AmiiboPage` 6 次、`Problem` 8 次、`Folders` 5 次、`UserSaves` 6 次、`DefaultSaves` 4 次、`DumpLayout` 5 次。
