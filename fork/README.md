@@ -4,7 +4,7 @@
 
 > **命名约定（2026-12-27 起）**
 > - **原版**：上游 `igawa6/peanuts-native` 仓库及其官方 APK/tag（如 `v0.2.3-1`、`official-0.2.3.apk`）。
-> - **橙子版**：反编译对照的改版「花生汉化版 0.2.3c450 / c443」（包名 `dev.nxnative.android.peanuts.co`；对照包 `peanuts-native-zh-0.2.3c450-共存版.apk`、`443.apk`）。旧文档中的“改版/官方（相对本实现）”即指此版本。
+> - **橙子版**：反编译对照的改版「花生汉化版 0.2.3c450 / c443」（包名 `dev.nxnative.android.peanuts.co`；对照包 `peanuts-native-zh-0.2.3c450-共存版.apk`、`443.apk`）。旧文档中的“改版/花生汉化版”即指橙子版；旧文档以“官方”指上游 `igawa6` 时即指原版，以“本 fork”指本仓库时即指 yukio版。
 > - **yukio版**：本仓库 `St-Yukio/peanuts-native` 的复刻实现（`mod/*` 分支，包名 `dev.yukio.peanuts`，正式包 `peanuts-native-0.2.3.apk`）。
 > - 引用原版/橙子版界面文案或原始 changelog 时保留原措辞（其中可能仍有“官方”“汉化版”等字样）；`fork/` 目录名与 `Fork-ADR:` trailer 是固定标识，不改名。
 
