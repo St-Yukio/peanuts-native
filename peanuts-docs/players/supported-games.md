@@ -3,7 +3,7 @@
 <!-- Written by scripts/games_catalog.py from release/games.tsv, release/release-titles.txt and the profiles. Edit release/games.tsv,
 not this page. -->
 
-Peanuts Native 0.2.3 includes 205 games. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+Peanuts Native 0.2.3 includes 206 games. The Companion column shows whether a game appears in the Eden Duo Companions catalog, and Brought by the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 > [!NOTE]
 > Game profiles and build kits are now managed in [peanuts-kits](https://github.com/davdxpx/peanuts-kits#supported-games). See that repository for the full searchable list, kit versions, updates, and kit-in-progress tracking.
@@ -59,6 +59,7 @@ Peanuts Native 0.2.3 includes 205 games. The Companion column shows whether a ga
 | DRAGON QUEST I & II HD-2D Remake | `0100D7C01F254000` | 1.0.2 | No | <a href="https://github.com/KylerN45"><img src="https://img.shields.io/badge/KylerN45-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="KylerN45"></a><br><a href="https://github.com/giftederic"><img src="https://img.shields.io/badge/giftederic-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="giftederic"></a> |
 | DRAGON QUEST III HD-2D Remake | `01003E601E324000` | 1.1.2 | Yes |  |
 | DRAGON QUEST VII Reimagined | `0100A9D01C446000` | 1.0.0, 1.1.0, 1.2.0 | No | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
+| DRAGON QUEST VII Reimagined (Asian release) | `0100505021440000` | 1.0.0, 1.2.0 | No | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a><br><a href="https://github.com/notEatOranges"><img src="https://img.shields.io/badge/notEatOranges-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="notEatOranges"></a> |
 | DRAGON QUEST XI S | `01006C300E9F0000` | 1.0.4 | Yes |  |
 | DreadOut 2 | `010032B01C6F2000` | 0.7 | No | <a href="https://github.com/ridhanwara"><img src="https://img.shields.io/badge/ridhanwara-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="ridhanwara"></a> |
 | EA Sports FC 27 | `0100C49025D3E000` | 1.8d.6523, 1.8d.f570, 1.8f.2caf | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |

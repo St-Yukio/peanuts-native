@@ -40,6 +40,8 @@ public final class RegionalResolver {
     private static final Map<Character, Character> T2S;
     /** Regional Title IDs whose program is byte-identical to the profile's tested build: served as that profile without asking. */
     private static final Map<String, String> VERIFIED;
+    /** Regional releases whose program is a build of their own in the profile that serves them: Title ID → the profile, version and modules */
+    private static final Map<String, RegionalBuild> REGIONAL_BUILDS;
     private static volatile Map<String, String> familyCache;
     private static volatile Map<String, String[]> tsvCache;
 
@@ -51,6 +53,11 @@ public final class RegionalResolver {
         verified.put("01004B10157F2000", "01005CA01580E000");
         verified.put("0100F10009870000", "0100276009872000");
         verified.put("0100D010190A8000", "01005A20190A6000");
+        LinkedHashMap<String, RegionalBuild> regional = new LinkedHashMap<>();
+        REGIONAL_BUILDS = regional;
+        // Hong Kong / Taiwan release 1.0.5 (main e3e401c2…), served by the OCTOPATH TRAVELER 0 profile (its own 1.0.5 main is 9fe60a21…)
+        regional.put("01001300232F4000", new RegionalBuild("01005270232F2000", 327680L, 327680L,
+                "main", "e3e401c28d9fd3b1f9e033bb7bb31d42", "subsdk0", "ca7f78a09c547c54beac3a33ed6bf364", "sdk", "7bba185a35ee9b4d0af66a4df910a823"));
         HashSet<String> stop = new HashSet<>();
         STOP_WORDS = stop;
         Collections.addAll(stop, "the", "a", "an", "of", "and", "asia", "asian", "japan", "japanese", "jp", "korea", "korean", "kr", "us", "usa", "eu", "europe", "hk", "tw", "cn", "zh", "chinese", "edition", "version");
@@ -152,6 +159,59 @@ public final class RegionalResolver {
             sb.append(sc != null ? sc : c);
         }
         return sb.toString();
+    }
+
+    /** One regional release served by a profile: the profile Title ID, its version and build row, and the modules' build IDs */
+    public static final class RegionalBuild {
+        public final String profileTitleId;
+        public final long version, build;
+        public final Map<String, String> modules;
+        RegionalBuild(String profileTitleId, long version, long build, String... modules) {
+            this.profileTitleId = profileTitleId.toUpperCase(Locale.ROOT);
+            this.version = version;
+            this.build = build;
+            LinkedHashMap<String, String> m = new LinkedHashMap<>();
+            for (int i = 0; i + 1 < modules.length; i += 2) m.put(modules[i], modules[i + 1].toLowerCase(Locale.ROOT));
+            this.modules = Collections.unmodifiableMap(m);
+        }
+    }
+
+    private static RegionalBuild regionalBuildOf(String titleId, String profileTitleId) {
+        if (titleId == null || titleId.length() != 16 || profileTitleId == null || profileTitleId.length() != 16) return null;
+        RegionalBuild b = REGIONAL_BUILDS.get(titleId.toUpperCase(Locale.ROOT));
+        return b == null || !b.profileTitleId.equals(profileTitleId.toUpperCase(Locale.ROOT)) ? null : b;
+    }
+
+    /** The modules' build IDs of a regional release served by profileTitleId, null when it is no such release */
+    public static Map<String, String> regionalBuild(String titleId, String profileTitleId) {
+        RegionalBuild b = regionalBuildOf(titleId, profileTitleId);
+        return b == null ? null : b.modules;
+    }
+
+    /** The main build IDs of a regional release served by profileTitleId, empty when it is no such release */
+    public static Set<String> regionalMains(String titleId, String profileTitleId) {
+        HashSet<String> out = new HashSet<>();
+        RegionalBuild b = regionalBuildOf(titleId, profileTitleId);
+        if (b != null) out.add(b.modules.get("main"));
+        return out;
+    }
+
+    /** Whether every module of a regional release is the build ID in modules */
+    public static boolean regionalBuildIs(String titleId, String profileTitleId, Map<String, String> modules) {
+        RegionalBuild b = regionalBuildOf(titleId, profileTitleId);
+        if (b == null || modules == null || modules.size() != b.modules.size()) return false;
+        for (Map.Entry<String, String> e : b.modules.entrySet()) {
+            String have = modules.get(e.getKey());
+            if (have == null || !sameBuild(have, e.getValue())) return false;
+        }
+        return true;
+    }
+
+    /** The profile Title ID serving a registered regional release (REGIONAL_BUILDS), null when titleId is none */
+    public static String regionalProfile(String titleId) {
+        if (titleId == null || titleId.length() != 16) return null;
+        RegionalBuild b = REGIONAL_BUILDS.get(titleId.toUpperCase(Locale.ROOT));
+        return b == null ? null : b.profileTitleId;
     }
 
     /** The profile a known regional Title ID is served by, or null when it is not an alias among profiles */

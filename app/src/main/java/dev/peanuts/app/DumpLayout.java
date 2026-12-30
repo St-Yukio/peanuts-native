@@ -399,6 +399,13 @@ public final class DumpLayout {   // the library previews the same snapshot as P
             }
         }
         if (prof == null) {
+            String regional = dev.peanuts.build.RegionalResolver.regionalProfile(f.titleId);
+            if (regional != null) {
+                prof = Profile.strict(regional);
+                if (prof != null) f.sameAs = prof.titleId;
+            }
+        }
+        if (prof == null) {
             // a dump whose program n > 0 this APK runs (Pack.playableIdOf) holds that program: Profile.missing's sentence for a Switch 1-only dump does not apply
             String other;
             try { other = Pack.playableIdOf(dump); } catch (IOException e) { other = f.titleId; }
@@ -410,6 +417,15 @@ public final class DumpLayout {   // the library previews the same snapshot as P
             for (Map.Entry<Long, Map<String, String>> row : builds.entrySet()) {
                 Map<String, String> ids = ids(dump, v, row.getValue());
                 if (ids != null) { f.version = v; f.build = row.getKey(); f.buildIds.putAll(ids); break; }
+            }
+        }
+        if (f.version < 0 && !f.titleId.equalsIgnoreCase(prof.titleId)) {   // a regional release with a build of its own in the profile (REGIONAL_BUILDS)
+            Map<String, String> regional = dev.peanuts.build.RegionalResolver.regionalBuild(f.titleId, prof.titleId);
+            if (regional != null) for (int i = have.size() - 1; i >= 0 && f.version < 0; i--) {
+                long v = have.get(i);
+                if (!builds.containsKey(v)) continue;
+                Map<String, String> ids = ids(dump, v, regional);
+                if (ids != null) { f.version = v; f.build = v; f.buildIds.putAll(ids); break; }
             }
         }
         if (f.version < 0 && anyBuild) {   // Try anyway: the newest version that has its code, its main.npdm and a RomFS, with its modules' own build IDs

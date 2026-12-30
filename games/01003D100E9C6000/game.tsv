@@ -13,9 +13,10 @@ app_category	public.app-category.games
 
 # ---- Versions ----
 build	v458752	4.04b	main=4bc4a8a814fd46a4831b3aa8e689886b	sdk=d5a1029a57d8cd4fdf4eacad87b0cfd0
-build	v589824	4.05	main=c0ad3cc6d786657878f193df387f3dd8
+# PEANUTS: update 4.05 (v589824) — same sdk build (SDK 15.3.0), new main
+build	v589824	4.05	main=c0ad3cc6d786657878f193df387f3dd8	sdk=d5a1029a57d8cd4fdf4eacad87b0cfd0
 package	v589824
-shader_versions	v458752
+shader_versions	v458752 v589824
 
 # ---- Files ----
 # every module main imports from

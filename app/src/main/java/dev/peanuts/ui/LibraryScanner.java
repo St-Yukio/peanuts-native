@@ -414,6 +414,7 @@ final class LibraryScanner {
                     Object main = ((Map<?, ?>) row).get("main");
                     if (main != null && !main.toString().isEmpty()) info.mains.add(main.toString().toLowerCase(Locale.ROOT));
                 }
+                info.mains.addAll(RegionalResolver.regionalMains(titleId, info.aliasOf));
             }
         } catch (Throwable t) {
             Log.w("peanuts", "profile builds " + titleId + ": " + t);

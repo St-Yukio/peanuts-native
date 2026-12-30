@@ -44,7 +44,7 @@ BORROWED_VALUES = ('ZSTD_LEVEL', 'BLOB_MAX')
 
 
 def borrow():
-    tree = ast.parse(open(BUILD).read(), BUILD)
+    tree = ast.parse(open(BUILD, encoding='utf-8').read(), BUILD)   # PEANUTS 2026-12-20（Fix-I7）：vk_android_build.py 是 UTF-8，GBK 机器上一导入（NS = borrow()）就 UnicodeDecodeError
     defs = {n.name: n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and n.name in BORROWED}
     values = [n for n in tree.body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id in BORROWED_VALUES for t in n.targets)]
     missing = [n for n in BORROWED if n not in defs] + [v for v in BORROWED_VALUES if not any(t.id == v for n in values for t in n.targets if isinstance(t, ast.Name))]

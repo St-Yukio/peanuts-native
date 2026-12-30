@@ -84,3 +84,4 @@ commit 短 hash 列表
 | [0040](0040-ingame-footbar-merge.md) | c442 游戏内菜单底栏合并（消除原版空白遮挡、手柄提示常显、键条 `Rail.keys`/`KeysFlowLayout`/`KeyWrap`） | active | P1-C/UI |
 | [0041](0041-rumble-strength.md) | 每游戏「震动强度」滑块（游戏设置 + 游戏内控制页）+ `Vibe` 振动输出重做（旧版 0.2.x 功能移植），默认 20%、手柄预览/线性输出、移除控制器页旧档位 | active | 旧版功能移植 |
 | [0042](0042-advanced-ubwc-toggle-row.md) | 高级开关 `DM_VK_UBWC_RAWVIEW` 对齐橙子版（`advanced_settings.tsv` 行改为 advanced/toggle、默认 On；非旷野之息专用） | active | c444–c450 同步 |
+| [0043](0043-c487-batch1-data-sync.md) | c487 第 1 批同步：DQ7 亚洲版档案/目录/套件、歧路旅人0 港台版 60 帧与区域构建解析、438 张压缩封面、`game.py`/`patch_nso`/`vk_android_*`/`docs_patches` 小修 | active | c487 同步 |

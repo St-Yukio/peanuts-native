@@ -576,3 +576,20 @@ app/src/main/java/dev/peanuts/controllers/PadSetup.java	0041	ui-strings	low	1	re
 tests/test_rumble_strength.py	0041	tests	low	0	new-file-or-untouched
 tests/test_controllers_join.py	0041	tests	low	0	rumble strength assertion
 peanuts-docs/reference/advanced_settings.tsv	0042	c450-sync	low	0	DM_VK_UBWC_RAWVIEW advanced toggle row (c450)
+games/0100505021440000/game.tsv	0043	data	low	0	c487 DQ7 Asian profile
+kits/games/0100505021440000.tsv	0043	data	low	0	c487 DQ7 kit notes
+kits/tables/0100505021440000.tsv	0043	data	low	0	c487 DQ7 large tables manifest
+app/src/main/java/dev/peanuts/build/RegionalResolver.java	0043	build	med	0	REGIONAL_BUILDS Octopath HK
+app/src/main/java/dev/peanuts/ui/LibraryScanner.java	0043	ui	med	0	regional mains for alias scan
+app/src/main/java/dev/peanuts/app/DumpLayout.java	0043	build	med	0	regional build matching
+app/src/main/java/dev/peanuts/GameNames.java	0043	data	low	0	DQ7 Asian / OT0 HK names+regions
+app/src/main/assets/cheats/zh-game-ids.tsv	0043	data	low	0	c487 zh names rows
+app/src/main/assets/quark.json	0043	data	low	0	c487 DQ7 Asian share links
+games/01005270232F2000/game.tsv	0043	data	low	0	c487 OT0 HK 60fps rows
+games/01003D100E9C6000/game.tsv	0043	data	low	0	c487 Witcher 3 4.05 sdk/versions
+games/game.py	0043	tools	low	0	c487 Fix-I7 utf-8/pathsep
+packer/patch_nso.py	0043	tools	med	0	c487 spill_loop_sites
+packer/vk_android_delta.py	0043	tools	low	0	c487 utf-8
+packer/vk_android_upgrade.py	0043	tools	low	0	c487 utf-8
+packer/docs_patches.py	0043	tools	low	0	c487 Snowdrop ledger update
+app/src/main/assets/covers/	0043	data	low	0	c487 compressed covers

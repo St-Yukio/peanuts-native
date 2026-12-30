@@ -43,6 +43,14 @@ public final class P5RegionalJvmTest {
         check("01005A20190A6000".equals(RegionalResolver.verifiedSource("0100d010190a8000")), "Naruto Asia verified to EU");
         check(RegionalResolver.verifiedSource("0100AAAAAAAAAAAA") == null, "unknown verified source");
 
+        // ---- regional releases served by a profile build of their own (REGIONAL_BUILDS) ----
+        Map<String, String> hk = RegionalResolver.regionalBuild("01001300232F4000", "01005270232F2000");
+        check(hk != null && "e3e401c28d9fd3b1f9e033bb7bb31d42".equals(hk.get("main")) && "7bba185a35ee9b4d0af66a4df910a823".equals(hk.get("sdk")), "HK Octopath Traveler 0 build modules");
+        check(RegionalResolver.regionalMains("01001300232f4000", "01005270232F2000").contains("e3e401c28d9fd3b1f9e033bb7bb31d42"), "regionalMains has the regional main");
+        check(RegionalResolver.regionalBuildIs("01001300232F4000", "01005270232F2000", hk), "regionalBuildIs matches the modules");
+        check(RegionalResolver.regionalBuild("01001300232F4000", "01005270232F2000".replace("52", "53")) == null, "regionalBuild needs the profile it serves");
+        check("01005270232F2000".equals(RegionalResolver.regionalProfile("01001300232F4000")), "regionalProfile");
+
         // ---- resolveScan: own row, verified, name + version, name only, ambiguity, probe main ----
         List<RegionalResolver.ProfileEntry> entries = new ArrayList<>();
         entries.add(pe("01005A20190A6000", "NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS", "火影忍者 疾风传 终极风暴 羁绊", 655360L));

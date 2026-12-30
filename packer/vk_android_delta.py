@@ -20,7 +20,7 @@ _DEFINE = re.compile(r'#define DMSH_VK_([A-Z][A-Z0-9_]*)[ \t]+(0x[0-9A-Fa-f]+|[1
 def vk_values(path=ABI_VK):
     """{name without DMSH_VK_: int or str} of dmsh_abi_vk.h's #define lines (its structs are for C)"""
     out = {}
-    with open(path) as f: lines = f.read().splitlines()
+    with open(path, encoding='utf-8') as f: lines = f.read().splitlines()   # PEANUTS 2026-12-20（Fix-I7）：显式 UTF-8 —— GBK 机器上按系统编码读，头文件里有非 GBK 字符时导入即崩
     for line in lines:
         s = line.strip()
         if not s.startswith('#define DMSH_VK_'): continue
@@ -51,7 +51,7 @@ def abi_digest(paths=(ABI_VK, ABI)):
     or a reflowed line does not change it; a number, a struct field or DMSH_VK_ABI_REV does). 12 hex digits, the library header's abi field"""
     h = hashlib.sha256(b'dmsh_vk_abi\0')
     for p in paths:
-        with open(p) as f: t = re.sub(r'/\*.*?\*/', ' ', f.read(), flags=re.S)
+        with open(p, encoding='utf-8') as f: t = re.sub(r'/\*.*?\*/', ' ', f.read(), flags=re.S)   # PEANUTS 2026-12-20（Fix-I7）：same: the digest is of the UTF-8 text, whatever the machine's code page
         t = re.sub(r'//[^\n]*', '', t)
         h.update(os.path.basename(p).encode() + b'\0' + ' '.join(t.split()).encode() + b'\0')
     return h.hexdigest()[:12]

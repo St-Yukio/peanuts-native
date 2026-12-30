@@ -104,7 +104,7 @@ class Data(unittest.TestCase):
     def test_catalog_and_release_lists(self):
         catalog = json.loads((APP / 'res/raw/peanuts_games.json').read_text(encoding='utf-8'))
         games = {g['title_id']: g for g in catalog['games']}
-        self.assertEqual(len(games), 205)
+        self.assertEqual(len(games), 206)
         self.assertNotIn('0100D2D0190A4000', games)
         for tid in self.NEW:
             self.assertIn(tid, games, tid)
@@ -113,8 +113,8 @@ class Data(unittest.TestCase):
         self.assertEqual(catalog['readme_order'][-len(self.NEW):], self.NEW)
         self.assertEqual(set(catalog['games'][0].keys()), {'title_id', 'name', 'profile_name', 'builds', 'readme_update', 'package', 'companion', 'since', 'contributors', 'aka', 'profile', 'note'})
         rel = (REPO / 'release/release-titles.txt').read_text(encoding='utf-8').split()
-        self.assertEqual(len(rel), 206)
-        self.assertEqual(len(set(rel)), 206)
+        self.assertEqual(len(rel), 207)
+        self.assertEqual(len(set(rel)), 207)
         self.assertNotIn('0100D2D0190A4000', rel)
         for tid in self.NEW:
             self.assertIn(tid, rel)
