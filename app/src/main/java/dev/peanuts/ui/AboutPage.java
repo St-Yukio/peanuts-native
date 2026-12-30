@@ -49,7 +49,7 @@ import dev.peanuts.build.Aliases;
  * <li>Overview: the app's badge, its name and version (the build tag below, to copy), what it is, Check for updates, the website, GitHub, the
  *     project's own Forgejo and Questions and answers; beside it Peanuts
  * cracked, the app's own peanut cracked open (CrackedPeanut) over the count.</li>
- * <li>Games: the games with a build kit in the feed (GameCatalog), when the feed was checked and Check now, a search over them (GameSearch: names, short names, title IDs, a file's name), All, the ones
+ * <li>Games: the games with a build kit in the feed (GameCatalog), when the feed was checked and the refresh button, a search over them (GameSearch: names, short names, title IDs, a file's name), All, the ones
  * new in this version and the ones with a companion, each a card with the cover the library shows or its letter, its name, versions and tag, In your
  * library, and why a search found it; a card opens the game's page (GameCatalogPage). With a controller Y goes to the search, ZL and ZR jump by letter,
  * L and R change the filter; on a second screen the game the focus is on is explained.</li>
@@ -234,10 +234,15 @@ final class AboutPage {
     /** One card: a game and its regional releases in the catalog, grouped by GameNames.groupKey */
     private static final class Shown {
         final List<GameCatalog.Entry> all = new ArrayList<>();
-        final String key, name;
+        final String key, name, orig;
         GameSearch.Hit hit;
         GameCatalog.Entry hitEntry;
-        Shown(String key, String name) { this.key = key; this.name = name; }
+        Shown(String key, String name, String orig) { this.key = key; this.name = name; this.orig = orig; }
+        /** The name on the card: the Chinese name, with the catalog's own name after it when it differs */
+        String label() {
+            if (orig == null || orig.isEmpty() || orig.equals(name)) return name;
+            return name + "（" + orig + "）";
+        }
         /** The entry a card shows: the first in the library, else the first of the group */
         GameCatalog.Entry game() {
             for (GameCatalog.Entry e : all) if (GameCatalog.state(e.titleId) != null) return e;
@@ -256,7 +261,7 @@ final class AboutPage {
             String key = GameNames.groupKey(e.titleId, e.name);
             Shown s = out.get(key);
             if (s == null) {
-                s = new Shown(key, catalog);
+                s = new Shown(key, catalog, e.name);
                 out.put(key, s);
             }
             s.all.add(e);
@@ -281,27 +286,33 @@ final class AboutPage {
         });
     }
 
-    /** Where the list is from and how old it is, and Check now, which fetches the kits' feed also while downloads are off (the player asks for it here) */
+    /** Where the list is from and how old it is, and the refresh button, which fetches the kits' feed also while downloads are off (the player asks for it here) */
     private static void source(Activity a, LinearLayout row, LinearLayout results, boolean wide, String said) {
         row.removeAllViews();
-        String from = GameCatalog.fromFeed(a) ? "From the build kits. Checked: " + KitsPage.ago(KitsUi.fetchedAt()).toLowerCase(java.util.Locale.ROOT) + "."
-                : "These are the games the app came with. Check now gets the full list from the build kits.";
+        String from = GameCatalog.fromFeed(a) ? "列表来自构建套件，检查于 " + KitsPage.ago(KitsUi.fetchedAt()) + "。"
+                : "当前是本版本自带的列表。点「检查更新」可从构建套件获取完整列表。";
         row.addView(PUi.small(a, said == null ? from : said), PUi.weight());
-        android.widget.Button b = PUi.button(a, "Check now", PUi.Kind.QUIET, null);
+        android.widget.Button b = PUi.button(a, "检查更新", PUi.Kind.QUIET, null);
         b.setOnClickListener(Haptics.on(Haptics.Word.CLICK, v -> {
             b.setEnabled(false);
-            b.setText("Checking");
+            b.setText("检查中");
             Context app = a.getApplicationContext();
             new Thread(() -> {
-                dev.peanuts.build.PnkFeedClient.FeedSnapshot s = dev.peanuts.build.PnkFeedClient.syncFeedManual(app, null);
-                boolean ok = s.signatureVerified && s.error == null;
+                dev.peanuts.build.PnkFeedClient.FeedSnapshot s = null;
+                try {
+                    s = dev.peanuts.build.PnkFeedClient.syncFeedManual(app, null);
+                } catch (OutOfMemoryError | RuntimeException e) {
+                    android.util.Log.w("peanuts", "games: the kits' list was not checked: " + e);
+                }
+                boolean ok = s != null && s.signatureVerified && s.error == null;
                 if (ok) KitsUi.cacheSnapshot(s);
-                else android.util.Log.w("peanuts", "games: the kits' list was not checked: " + s.error);
+                else android.util.Log.w("peanuts", "games: the kits' list was not checked: " + (s == null ? "error" : s.error));
+                final boolean good = ok;
                 a.runOnUiThread(() -> {
-                    if (ok) KitsUi.feedChanged();
+                    if (good) KitsUi.kitChanged();
                     if (!row.isAttachedToWindow()) return;
-                    source(a, row, results, wide, ok ? null : "The list could not be checked. Try again with an internet connection.");
-                    if (ok) results(a, results, wide);
+                    source(a, row, results, wide, good ? null : "列表没能获取。请联网后再试一次。");
+                    if (good) results(a, results, wide);
                 });
             }, "games-check").start();
         }));
@@ -633,11 +644,12 @@ final class AboutPage {
             String st = GameCatalog.state(e.titleId);
             if (st != null) { mine = st; owned = e; break; }
         }
+        String label = s.label();
         card.addView(thumb(a, g.titleId, s.name, owned != null, 44));
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(PUi.dp(a, 10), 0, 0, 0);
-        TextView name = PUi.text(a, s.name, 14, R.color.pn_text, 600);
+        TextView name = PUi.text(a, label, 14, R.color.pn_text, 600);
         name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.END);
         col.addView(name);
@@ -673,8 +685,8 @@ final class AboutPage {
         card.setBackground(PUi.ripple(a, PUi.round(PUi.col(a, R.color.pn_card), PUi.dp(a, 20), PUi.col(a, R.color.pn_card_stroke), PUi.dp(a, 1))));
         card.setClickable(true);
         card.setFocusable(true);
-        card.setContentDescription(s.name + (why == null ? "" : ", " + why) + (zhSay(zhState).isEmpty() ? "" : "，" + zhSay(zhState)));
-        card.setTag(s.name);   // the letter jump reads it
+        card.setContentDescription(label + (why == null ? "" : ", " + why) + (zhSay(zhState).isEmpty() ? "" : "，" + zhSay(zhState)));
+        card.setTag(label);   // the letter jump reads it
         card.setOnClickListener(Haptics.on(Haptics.Word.CLICK, v -> GameCatalogPage.open(a, g.titleId)));
         String stated = mine;
         card.setOnFocusChangeListener((v, has) -> { if (has) explainCard(a, s, stated); });
@@ -774,7 +786,7 @@ final class AboutPage {
             BottomScreen.Explain e = new BottomScreen.Explain();
             e.key = "game:" + g.titleId;
             e.icon = "game";
-            e.title = s.name;
+            e.title = s.label();
             e.place = "关于 › 游戏";
             e.text = st == null ? "不在你的库中。" : "已在库中，" + st + "。";
             e.rows = new ArrayList<>();

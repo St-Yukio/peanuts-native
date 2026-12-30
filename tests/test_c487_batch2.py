@@ -35,6 +35,46 @@ class ChineseStatus(unittest.TestCase):
         self.assertIn('zhNote(column)', page)
         self.assertIn('有官方中文的区服（本应用还没有适配）', page)
 
+    def test_c487_game_names_and_list_dedup(self):
+        # c487 hand names: 13 Sentinels' Japanese ID merges into the same card, plus the other titles that lacked a Chinese name
+        names = read(JAVA / 'GameNames.java')
+        for m in ('id("010045C014650000", "十三机兵防卫圈");', 'region("010045C014650000", "日版");',
+                  'region("0100B8E016F76000", "亚版");', 'region("0100A9D01C446000", "欧美日版");',
+                  'id("01000B202041A000", "小镇惊魂");', 'name("DreadOut", "小镇惊魂");',
+                  'name("AI: The Somnium Files", "AI：梦境档案");',
+                  'name("DRAGON QUEST VII Reimagined (Asian release)", "勇者斗恶龙7 重制版");'):
+            self.assertIn(m, names)
+        about = read(JAVA / 'ui/AboutPage.java')
+        # the card shows the Chinese name with the catalog's own name after it when it differs (c487 Shown.label)
+        self.assertIn('String label()', about)
+        self.assertIn('return name + "（" + orig + "）";', about)
+        self.assertIn('new Shown(key, catalog, e.name)', about)
+        self.assertIn('e.title = s.label();', about)
+
+    def test_c487_list_page_check_now_chinese(self):
+        about = read(JAVA / 'ui/AboutPage.java')
+        for m in ('列表来自构建套件，检查于 ', '当前是本版本自带的列表。点「检查更新」可从构建套件获取完整列表。',
+                  'PUi.button(a, "检查更新"', 'b.setText("检查中")', '列表没能获取。请联网后再试一次。'):
+            self.assertIn(m, about)
+        for m in ('From the build kits', 'Check now', 'Checking', 'These are the games the app came with', 'The list could not be checked'):
+            self.assertNotIn(m, about)
+
+    def test_c487_detail_page_layout(self):
+        page = read(JAVA / 'ui/GameCatalogPage.java')
+        for m in ('String[] TABS = {"概览", "更新日志", "更多"}', '本应用支持的版本', '支持版本与Title ID',
+                  '点按复制Title ID', '打开分享页', '复制地址', '你的文件带了一个本应用不构建的更新档',
+                  '你的文件是这个版本不构建的更新档', '本应用支持的版本', '暂无更新记录'):
+            self.assertIn(m, page)
+        for m in ('游戏介绍', 'writeUp', 'writeUpOf', '玩法特色', 'covers/info.json'):
+            self.assertNotIn(m, page)
+        # sections are grouped under the three tabs like c487
+        self.assertIn('if (tab == 0) {', page)
+        self.assertIn('if (tab == 1) {', page)
+        self.assertIn('versions(column);', page)
+        self.assertIn('share(column);', page)
+        self.assertIn('regions(column);', page)
+        self.assertIn('known(column);', page)
+
     def test_regional_chinese_releases(self):
         r = read(JAVA / 'build/RegionalResolver.java')
         self.assertIn('public static boolean switch2Edition(String[] row)', r)

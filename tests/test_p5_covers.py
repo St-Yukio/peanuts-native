@@ -56,9 +56,11 @@ class Wiring(unittest.TestCase):
         for m in ('THUMB_CACHE', 'builtinThumb', 'coverCarried', 'Aliases.source(titleId)', 'thumb(a, g.titleId'):
             self.assertIn(m, about)
         cat = self.read('ui/GameCatalogPage.java')
-        for m in ('GamePictures.builtin(app, game.titleId)', 'covers/info.json', '"游戏介绍"', '"玩法特色"', 'writeUp(column);'):
-            self.assertIn(m, cat)
+        # c487: the game page has no game introduction section (info.json stays as a data asset, unused)
         self.assertIn('GamePictures.builtin(app, game.titleId)', cat)
+        for m in ('covers/info.json', '"游戏介绍"', '"玩法特色"', 'writeUp('):
+            self.assertNotIn(m, cat)
+        self.assertTrue((COVERS / 'info.json').is_file())
 
 
 if __name__ == '__main__':

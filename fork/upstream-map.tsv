@@ -613,3 +613,8 @@ app/src/jvmtest/java/dev/peanuts/ui/ShareTableJvmTest.java	0044	tests	low	0	new-
 tests/test_zh_status.py	0044	tests	low	0	new-file-or-untouched
 tests/test_c487_batch2.py	0044	tests	low	0	new-file-or-untouched
 tests/test_p4_online.py	0044	tests	low	0	share source assertions updated
+app/src/main/java/dev/peanuts/GameNames.java	0045	data	med	0	c487 58 ids + 3 names + 3 regions (list dedup/labels)
+app/src/main/java/dev/peanuts/ui/AboutPage.java	0045	ui-strings	high	0	c487 Shown.label + check-now Chinese
+app/src/main/java/dev/peanuts/ui/GameCatalogPage.java	0045	ui-strings	high	2	c487 detail layout/tabs, no writeUp
+tests/test_c487_batch2.py	0045	tests	low	0	follow-up assertions
+tests/test_p5_covers.py	0045	tests	low	0	intro removed assertion
