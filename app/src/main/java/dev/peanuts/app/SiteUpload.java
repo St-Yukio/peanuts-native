@@ -109,7 +109,7 @@ public final class SiteUpload extends JobService {
                 }
                 if (a == SiteRules.Act.RELINK) {
                     SiteLink.forget(c, uid);
-                    tell(c, "请重新关联以发送报告", "peanuts-native.dev 不再接受这台手机的关联。请在 设置 › 应用 › 账号 中重新关联；报告会继续等待。");
+                    tell(c, "请重新关联以发送报告", "peanuts-native.dev 不再接受这台手机的关联。请在 设置 › 帮助 › 账号 中重新关联；报告会继续等待。");
                 }
                 long wait = a == SiteRules.Act.RELINK ? 0 : SiteRules.waitMs(a, tries, r == null ? 0 : r.retryAfterS);
                 job.put("tries", tries).put("after", now + wait);

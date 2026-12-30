@@ -143,9 +143,14 @@ final class KitFile {
             else no("无法使用该文件", fileName, KitImportUi.userErrorMessage(e.code, e.getMessage(), e));
         }
 
-        /** The kit or companion is in place: Home, the pages and the feed's answers are read again */
-        private void changed(boolean kit) {
-            if (kit) { KitsUi.kitChanged(); Library.rescan(a, then); } else if (then != null) then.run();
+        /** Refresh Home even if the activity that picked the file has closed */
+        private void kitInstalled(String name, String id, String version, boolean unsigned) {
+            a.runOnUiThread(() -> {
+                KitsUi.kitChanged(then == null ? null : () -> {
+                    if (!a.isFinishing() && !a.isDestroyed()) then.run();
+                });
+                ui(() -> { closeSteps(); drop(); Feel.accepted(a); done(name, id, version, unsigned); });
+            });
         }
 
         // ---- Reading ----
@@ -266,7 +271,7 @@ final class KitFile {
                 KitWork.put(app, f, p, unsigned);
                 step(1);
                 PnkFeedClient.hold(app, id, held);
-                ui(() -> { closeSteps(); drop(); Feel.accepted(a); changed(true); done(p.name, id, p.version, unsigned); });
+                kitInstalled(p.name, id, p.version, unsigned);
             });
         }
 
@@ -340,7 +345,7 @@ final class KitFile {
                 step(2);
                 KitWork.put(app, pnk, p, true);
                 PnkFeedClient.hold(app, id, held);
-                ui(() -> { closeSteps(); drop(); Feel.accepted(a); changed(true); done(name, id, p.version, true); });
+                kitInstalled(name, id, p.version, true);
             });
         }
 
@@ -451,7 +456,7 @@ final class KitFile {
             closeSteps();
             drop();
             Feel.accepted(a);
-            changed(false);
+            if (then != null) then.run();
             ask("check", !changed ? "你已经安装了这个双屏伴侣" : t.inLibrary && t.built ? "双屏伴侣已安装" : "双屏伴侣等待它的游戏", name + "，双屏伴侣 " + version)
                     .say(!changed ? "没有任何改动。" : !t.inLibrary ? "该游戏还不在你的游戏库里。加入并构建它后，双屏伴侣就会显示。"
                             : !t.built ? name + " 还没有构建。构建游戏后，双屏伴侣就会显示。" : "游戏下次启动时，它会显示在第二屏上。")

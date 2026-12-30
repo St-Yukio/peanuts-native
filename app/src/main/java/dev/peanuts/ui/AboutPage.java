@@ -49,7 +49,7 @@ import dev.peanuts.build.Aliases;
  * <li>Overview: the app's badge, its name and version (the build tag below, to copy), what it is, Check for updates, the website, GitHub, the
  *     project's own Forgejo and Questions and answers; beside it Peanuts
  * cracked, the app's own peanut cracked open (CrackedPeanut) over the count.</li>
- * <li>Games: the games this version includes (GameCatalog), a search over them (GameSearch: names, short names, title IDs, a file's name), All, the ones
+ * <li>Games: the games with a build kit in the feed (GameCatalog), when the feed was checked and Check now, a search over them (GameSearch: names, short names, title IDs, a file's name), All, the ones
  * new in this version and the ones with a companion, each a card with the cover the library shows or its letter, its name, versions and tag, In your
  * library, and why a search found it; a card opens the game's page (GameCatalogPage). With a controller Y goes to the search, ZL and ZR jump by letter,
  * L and R change the filter; on a second screen the game the focus is on is explained.</li>
@@ -254,8 +254,43 @@ final class AboutPage {
         LinearLayout results = new LinearLayout(a);
         results.setOrientation(LinearLayout.VERTICAL);
         body.addView(searchField(a, results, wide), PUi.fill());
-        PUi.add(body, results, 12);
+        LinearLayout source = PUi.row(a);
+        PUi.add(body, source, 8);
+        PUi.add(body, results, 8);
+        source(a, source, results, wide, null);
         results(a, results, wide);
+        if (KitsUi.feed() == null) KitsUi.refreshSummaryAsync(a, () -> {
+            if (!results.isAttachedToWindow()) return;
+            source(a, source, results, wide, null);
+            results(a, results, wide);
+        });
+    }
+
+    /** Where the list is from and how old it is, and Check now, which fetches the kits' feed also while downloads are off (the player asks for it here) */
+    private static void source(Activity a, LinearLayout row, LinearLayout results, boolean wide, String said) {
+        row.removeAllViews();
+        String from = GameCatalog.fromFeed(a) ? "From the build kits. Checked: " + KitsPage.ago(KitsUi.fetchedAt()).toLowerCase(java.util.Locale.ROOT) + "."
+                : "These are the games the app came with. Check now gets the full list from the build kits.";
+        row.addView(PUi.small(a, said == null ? from : said), PUi.weight());
+        android.widget.Button b = PUi.button(a, "Check now", PUi.Kind.QUIET, null);
+        b.setOnClickListener(Haptics.on(Haptics.Word.CLICK, v -> {
+            b.setEnabled(false);
+            b.setText("Checking");
+            Context app = a.getApplicationContext();
+            new Thread(() -> {
+                dev.peanuts.build.PnkFeedClient.FeedSnapshot s = dev.peanuts.build.PnkFeedClient.syncFeedManual(app, null);
+                boolean ok = s.signatureVerified && s.error == null;
+                if (ok) KitsUi.cacheSnapshot(s);
+                else android.util.Log.w("peanuts", "games: the kits' list was not checked: " + s.error);
+                a.runOnUiThread(() -> {
+                    if (ok) KitsUi.feedChanged();
+                    if (!row.isAttachedToWindow()) return;
+                    source(a, row, results, wide, ok ? null : "The list could not be checked. Try again with an internet connection.");
+                    if (ok) results(a, results, wide);
+                });
+            }, "games-check").start();
+        }));
+        row.addView(b, PUi.wrap());
     }
 
     /** The search field: the magnifier, the words, and an x that empties it. Typing searches as it goes; Done or Enter hides the keyboard */
@@ -603,6 +638,7 @@ final class AboutPage {
         GameCatalog.Entry g = s.hitEntry != null ? s.hitEntry : s.game();
         if (h.file >= 0 && h.why != GameSearch.Why.DLC) {
             String v = g.version(h.file);
+            if (v == null && !g.unnumbered().isEmpty()) return "按其标题 ID 找到";   // the file can be one of the versions the feed names without a number
             if (h.file == 0) return v != null || g.updates().isEmpty() ? "这是本体。本应用会构建它。" : "这是本体。";
             if (v != null) return "这是更新档 " + v + "，本应用会构建它。";
             return "这是本应用不构建的更新档。请导出版本 " + GameCatalog.or(g.updates()) + "。";
@@ -684,7 +720,7 @@ final class AboutPage {
                 }
             }
             List<String> ups = g.updates();
-            e.rows.add(new CharSequence[] {"需要什么", ups.isEmpty() ? "本体，标题 ID " + g.titleId : "本体和更新档 " + GameCatalog.or(ups)});
+            e.rows.add(new CharSequence[] {"需要什么", ups.isEmpty() ? "本体，标题 ID " + g.titleId + (g.unnumbered().isEmpty() ? "" : "，版本 " + GameCatalog.or(g.unnumbered())) : "本体和更新档 " + GameCatalog.or(ups)});
             if (!ups.isEmpty()) e.rows.add(new CharSequence[] {"标题 ID", g.titleId + " 和 " + g.updateId()});
             List<String> with = new ArrayList<>();
             if (g.companion) with.add("双屏伴侣");
@@ -692,7 +728,7 @@ final class AboutPage {
             if (!dev.peanuts.build.ModKits.mods(a, g.titleId).isEmpty()) with.add("Mod 套件");
             if (GameCatalog.facts(g.titleId).cheats) with.add("金手指");
             if (!with.isEmpty()) e.rows.add(new CharSequence[] {"已支持", String.join(", ", with)});
-            List<dev.peanuts.build.KitNotes.Version> h = dev.peanuts.build.Kits.history(a, g.titleId);
+            List<dev.peanuts.build.KitNotes.Version> h = GameCatalog.history(a, g);
             if (!h.isEmpty() && !h.get(0).notes.isEmpty()) {
                 String d = KitsUi.day(h.get(0).date);
                 e.rows.add(new CharSequence[] {"最新改动 " + h.get(0).version + (d == null ? "" : ", " + d), h.get(0).notes.get(0).text});

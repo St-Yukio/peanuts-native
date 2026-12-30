@@ -143,7 +143,7 @@ final class KitVersions {
             e.version = before.version;
             e.text = before.tierLevel >= 2 ? "来自文件，未签名。它会留在此设备上。" : "它会留在此设备上。";
             e.action = before.tierLevel >= 2 ? "回到我的文件" : "回到 " + before.version;
-            e.run = () -> KitWork.add(a, i.key(), before.version, s -> { s.checks(); KitWork.back(a.getApplicationContext(), i.titleId); }, x -> KitsUi.kitChanged());
+            e.run = () -> KitWork.add(a, i.key(), before.version, s -> { s.checks(); KitWork.back(a.getApplicationContext(), i.titleId); }, x -> { if (x == null) KitsUi.kitChanged(); });
             out.add(e);
         }
         if (i.entry == null) for (KitNotes.Version v : Kits.history(c, i.titleId)) {   // no feed read yet: what the app brings

@@ -178,7 +178,8 @@ class Source(unittest.TestCase):
         self.assertNotIn('gain.put', r)
         self.assertNotIn('Map<Integer, Float> gain', r)
         ga = read(APP / 'app/GameActivity.java')
-        self.assertIn('new Rumble(this, id)', ga)
+        self.assertIn('if (Prefs.rumble(this, id)) startRumble();', ga)
+        self.assertIn('if (rumble == null && on) startRumble();', ga)
         self.assertIn('new Rumble(this, titleId())', ga)
 
     def test_game_settings_row(self):

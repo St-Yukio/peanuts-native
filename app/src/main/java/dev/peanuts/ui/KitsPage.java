@@ -263,6 +263,11 @@ public final class KitsPage extends Activity {
 
     private String checked() {
         long at = companions ? KitShelf.catalogAt() : KitsUi.fetchedAt();
+        return ago(at);
+    }
+
+    /** How long ago a list was fetched, in words */
+    static String ago(long at) {
         if (at <= 0) return "尚未检查";
         long min = Math.max(0, (System.currentTimeMillis() - at) / 60_000);
         return min < 1 ? "刚刚" : min == 1 ? "1 分钟前" : min < 60 ? min + " 分钟前" : min < 120 ? "1 小时前" : min < 48 * 60 ? min / 60 + " 小时前" : min / 1440 + " 天前";
@@ -298,7 +303,7 @@ public final class KitsPage extends Activity {
                 checking = false;
                 offline = !ok;
                 if (!ok && reason != null) android.util.Log.w("peanuts", "kits: not checked: " + reason);
-                if (ok && !companions) KitsUi.kitChanged();
+                if (ok && !companions) KitsUi.feedChanged();
                 work();
                 load();
             });

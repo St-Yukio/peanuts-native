@@ -43,3 +43,6 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）；已合入 `main` `07517
 
 ## 相关提交
 - ui: merge in-game menu foot bar and wire KeyWrap (c442)
+
+## 上游 dev 合并记录（2026-12-30）
+- 上游 `dev` `66f3dd106` 采取另一种简洁修法（无手柄隐藏底栏、暂时停用底栏说明文字）；本次合并保留本 ADR 的 c442 方案（说明行 + 手柄提示常显 + 键条 `keysBar`/`KeyWrap`），并将其重放到上游新 `Rail` 结构（Game 项、action、焦点逻辑）之上；`help`/`buttons`/`keys`/`KeysFlowLayout` 与 `tests/test_ingame_footbar.py`、`test_ingame_menus.py` 的底栏断言继续生效。

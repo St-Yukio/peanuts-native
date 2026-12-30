@@ -945,9 +945,12 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             for (Readiness.Check c : fails) placed |= "ext.VK_KHR_map_memory2".equals(c.fact) || "ext.VK_EXT_map_memory_placed".equals(c.fact) || "feature.memoryMapPlaced".equals(c.fact);
             GpuDriver.Info drv = GpuDriver.selected(this, id);
             boolean custom = Readiness.customDriversFit(f);   // the custom drivers are Adreno drivers: no help on another GPU (its reported vendor ID)
+            // Without a Vulkan device nothing is drawn either; a game that draws with its own Vulkan makes its own
+            boolean noDevice = !Pack.guestVulkan(id) && Readiness.noDevice(f, fails);
             // Android 12 (API 31/32): the app runs there, games need Android 13 (Readiness's android.sdk row fails only below 33): said plainly, in place of the rest
             boolean android12 = Build.VERSION.SDK_INT < 33 && Readiness.failed(fails, "android.sdk");
             if (android12) m.append(android12Note(custom));
+            else if (noDevice && !placed) m.append(Readiness.noDeviceNote(f, ownPick ? picked.label() : null, custom || dev.peanuts.ui.MaliDriver.arm(f)));
             else if (placed && dev.peanuts.ui.MaliDriver.arm(f)) m.append(dev.peanuts.ui.MaliDriver.advice(drv == null ? null : drv.label(), f));   // on Mali a PanVK build with placed maps, never System (#262)
             else if (placed && drv == null && !custom) m.append("。\n\n该 GPU 自带的驱动没有放置式内存映射，因此什么都不会绘制：游戏运行时屏幕保持黑屏。 "
                     + "应用可安装的自定义驱动仅支持 Adreno GPU，这台手机目前还无法渲染此游戏。");
@@ -955,7 +958,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                     .append(drv == null ? "请选择一个带放置式内存映射的自定义驱动" : "请选择“系统”（手机自带驱动）")
                     .append("，在“设置 › GPU 驱动”或此游戏的“游戏设置”中进行。");
             else m.append(custom ? "。\n\n游戏可能停止或绘制异常。改用自定义 GPU 驱动（设置 › GPU 驱动）可能有帮助。" : "。\n\n游戏可能停止或绘制异常。");
-            readinessDialog("本游戏尚未就绪", m.toString(), details(fails, warns, gpu), report, placed ? "仍要启动（黑屏）" : "仍然尝试", true);
+            readinessDialog("本游戏尚未就绪", m.toString(), details(fails, warns, gpu), report, placed || noDevice ? "仍要启动（黑屏）" : "仍然尝试", true);
         } else {   // warnings only ("Ready, with limits"): no notice at the start, it stopped every start; the log has the line (readinessLine) and Settings › Readiness check the details
             start();
         }
@@ -1234,7 +1237,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (r != 0) throw new IOException("宿主未能启动（" + r + (r == -1 ? "：此进程中已经尝试过启动" : "") + ")");
             // Rumble (Game settings, Settings) once the host has its environment and the log (Native.start): its DM_RUMBLE / DM_RUMBLE_GAIN are read then, and the
             // setup lines reach the game's log. Pads registered before get their vibrator now
-            if (Prefs.rumble(this, id)) { rumble = new Rumble(this, id); rumble.own(d -> usbPads == null ? null : usbPads.motor(d)); if (!rumble.start()) rumble = null; else for (int p : pads) rumble.route(p); }
+            if (Prefs.rumble(this, id)) startRumble();
             // Whether this game picks its own frame rate (the host's cap status: no rate it can hold), remembered for its Game settings, which then offer no cap.
             // Read once the game has run a while (the host finds the game's limiter after it starts); the in-game panel updates it too
             ui.postDelayed(this::noteOwnRate, 30000);
@@ -1341,11 +1344,16 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     void rumble(boolean on) {
         Prefs.rumble(this, titleId(), on);
         if (!started) return;
-        if (rumble == null && on) {
-            Rumble r = new Rumble(this, titleId());
-            if (r.start()) { rumble = r; for (int p : pads) r.route(p); }
-        }
+        if (rumble == null && on) startRumble();
         if (rumble != null) { rumble.mute(!on); Native.note("rumble: " + (on ? "on" : "off") + " (the in-game panel)"); }
+    }
+    /** The only place that makes the Rumble, for the game's start and the panel: the motors of a controller read over USB (UsbPad) are no Android vibrator, so it must be told of them */
+    private void startRumble() {
+        Rumble r = new Rumble(this, titleId());
+        r.own(d -> usbPads == null ? null : usbPads.motor(d));
+        if (!r.start()) return;
+        rumble = r;
+        for (int p : pads) r.route(p);
     }
 
     /** The in-game panel's Player 1 choice: the gamepads connected, the one on player 1 (null: none) */

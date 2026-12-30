@@ -46,3 +46,6 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）；分支 `mod/rumble-stre
 
 ## 相关提交
 - feat: per-game rumble strength with Vibe output rework (old 0.2.x port)
+
+## 上游 dev 合并记录（2026-12-30）
+- 上游 `dev` 引入 `GameActivity.startRumble()`（USB 手柄 Rumble 修复），构造统一改为 `new Rumble(this, titleId())`；`Rumble` 的 Vibe 曲线/每 tick `Prefs.rumblePct`/手柄 oneShot 逻辑与 `tests/test_rumble_strength.py` 断言已同步。

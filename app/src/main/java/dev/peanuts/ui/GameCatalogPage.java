@@ -45,6 +45,7 @@ import dev.peanuts.app.PeanutBackgroundView;
 import dev.peanuts.app.R;
 import dev.peanuts.app.Streams;
 import dev.peanuts.build.KitNotes;
+import dev.peanuts.build.KitStage;
 import dev.peanuts.build.Kits;
 import dev.peanuts.build.ModKits;
 import dev.peanuts.local.LdnGames;
@@ -400,7 +401,7 @@ public final class GameCatalogPage extends Activity {
 
     private void sections(LinearLayout column, boolean wide) {
         sections.clear();
-        List<KitNotes.Version> history = Kits.history(this, game.titleId);
+        List<KitNotes.Version> history = GameCatalog.history(this, game);
         writeUp(column);
         Section need = need();
         Section runs = runs(history);
@@ -418,7 +419,8 @@ public final class GameCatalogPage extends Activity {
         if ("版本不符".equals(state)) {   // the files are a version this app does not build   // fork-i18n-ok: state labels translated with Library
             LinearLayout w = PUi.inner(this, R.color.pn_warn_tint);
             w.addView(PUi.text(this, "你的文件带了一个本应用不构建的更新档", 15, R.color.pn_text, 700));
-            PUi.add(w, PUi.body(this, "请导出更新档 " + GameCatalog.or(game.updates()) + "（标题 ID " + game.updateId() + "）并添加进来，然后重新构建。"), 4);
+            PUi.add(w, PUi.body(this, game.updates().isEmpty() && !game.unnumbered().isEmpty() ? "请导出可构建的版本 " + GameCatalog.or(game.unnumbered()) + " 并添加进来，然后重新构建。"
+                    : "请导出更新档 " + GameCatalog.or(game.updates()) + "（标题 ID " + game.updateId() + "）并添加进来，然后重新构建。"), 4);
             LinearLayout.LayoutParams lp = PUi.fill();
             if (wide) lp.bottomMargin = PUi.dp(this, 10); else lp.topMargin = PUi.dp(this, 14);
             column.addView(w, wide ? 0 : column.indexOfChild(need.card) - 1, lp);
@@ -445,9 +447,10 @@ public final class GameCatalogPage extends Activity {
     /** What you need: the base game, the update this app builds, DLC, and the player's own files */
     private Section need() {
         Section s = new Section("需要什么");
-        List<String> ups = game.updates();
+        List<String> ups = game.updates(), other = game.unnumbered();
         String base = "标题 ID " + game.titleId;
-        if (ups.isEmpty()) {
+        if (ups.isEmpty() && !other.isEmpty()) s.row("游戏本体", base);
+        else if (ups.isEmpty()) {
             String v = game.versions.isEmpty() ? "" : game.versions.get(0);
             s.row("游戏本体", base + (v.isEmpty() ? "。无需更新档。" : "。版本 " + v + "，无需更新档。"));
         } else {
@@ -456,6 +459,7 @@ public final class GameCatalogPage extends Activity {
             String more = (ups.size() > 1 ? " " + newest + " 是最新的。" : "") + (game.baseAlone() ? " 没有它，本体也能构建。" : "");
             s.row("更新 " + GameCatalog.or(ups), "标题 ID " + game.updateId() + (more.isEmpty() ? "" : "。" + more));   // a title ID alone ends as the base game's does
         }
+        if (!other.isEmpty()) s.row("版本 " + GameCatalog.or(other), "构建套件会构建" + (other.size() == 1 ? "它" : "它们") + (ups.isEmpty() ? "" : "，也会构建更新档") + "。更新档的标题 ID 是 " + game.updateId() + "。");
         s.row("DLC", "可选。你自己拥有的 DLC 会随游戏一起进构建。");
         if (state != null) s.row("你的文件", yours(state));
         return s;
@@ -481,6 +485,8 @@ public final class GameCatalogPage extends Activity {
             for (KitNotes.Version v : h) for (KitNotes.Note n : v.notes) if (n.kind.equals(KitNotes.GAME)) s.row(stripDot(n.text), "构建套件 " + v.version);
             if (said == null) s.row(kit, null);
         }
+        if (game.kit != null) for (Map.Entry<String, KitStage> t : game.kit.newest().stages.entrySet())   // how far the kit was tried with each game version
+            s.row(t.getKey().matches("\\d.*") ? "Version " + t.getKey() + ", " + t.getValue().word.toLowerCase(Locale.ROOT) : t.getValue().word, t.getValue().words);
         GameCatalog.Facts f = GameCatalog.facts(game.titleId);
         if (f.status.equals("bring-up")) s.row("仍在 Android 上打磨中", "在任何设备上都可能闪退或画错。");
         String mem = GameCatalog.memory(f.reqs);
@@ -593,7 +599,8 @@ public final class GameCatalogPage extends Activity {
         if (s == null) {
             e.icon = "dlc";
             e.title = "需要什么";
-            e.text = game.updates().isEmpty() ? "导出游戏本体即可，本应用不依赖更新档就能构建。"
+            e.text = !game.unnumbered().isEmpty() ? "导出构建套件支持的版本的游戏文件。更新档的标题 ID 末三位是 800。"
+                    : game.updates().isEmpty() ? "导出游戏本体即可，本应用不依赖更新档就能构建。"
                     : "导出游戏本体和它的任意一个更新档。两者的标题 ID 只有末三位不同：000 是本体，800 是更新档。";
             e.rows = need == null ? new ArrayList<>() : need.rows;
             e.key = "need";

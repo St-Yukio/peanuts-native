@@ -354,6 +354,7 @@ public final class Rail {
     /** The menu opens: the buttons are read again (another controller, another mapping) */
     public void opened() { if (hints != null) { foot.removeView(hints); hints = null; } help(""); }
 
+
     /** The first row in sight beside the rail (Game's on Game): where Right from the rail goes */
     public View firstRow() { return onGame && gameRows != null ? firstGameRow() : firstIn(content); }
 
