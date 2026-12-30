@@ -268,6 +268,26 @@ public final class GamePagePort {
         return had;
     }
 
+    /** Pick the game file again for a game whose base is gone (c487): the picked file takes the game's place when it holds the same game (MainActivity.relink) */
+    public static boolean relink(android.app.Activity activity, String titleId, String name, String gameDir, String packDir) {
+        if (!(activity instanceof MainActivity) || activity.isFinishing() || activity.isDestroyed() || titleId == null) return false;
+        MainActivity main = (MainActivity) activity;
+        Game game = null;
+        if (gameDir != null && !gameDir.isEmpty()) {
+            for (Game x : Game.load(main)) {
+                if (x.gameDir.equals(gameDir) && !GameList.otherProgram(x.titleId, titleId, gameDir)) { game = x; break; }
+            }
+        }
+        if (game == null) {
+            if (name == null || name.isEmpty()) name = dev.peanuts.GameNames.of(titleId, titleId);
+            if (gameDir == null) gameDir = "";
+            if (packDir == null) packDir = "";
+            game = new Game(titleId, name, gameDir, packDir);
+        }
+        main.relink(game);
+        return true;
+    }
+
     public static void forgetTitle(Context c, String titleId) {
         Prefs.of(c).edit().remove("folder_save_" + titleId).remove("save_migrated@" + titleId).remove("save_migrated@" + titleId.toUpperCase(java.util.Locale.ROOT)).apply();
         c.getSharedPreferences("peanuts_panel", 0).edit().remove("page_" + titleId).apply();

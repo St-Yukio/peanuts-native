@@ -523,6 +523,20 @@ public final class Library {
     /** Settings › Library › Rescan, a folder change: the folders are read again */
     static void rescan(Activity a) { rescan(a, null); }
 
+    /** Take a game off the list at once (c487: Remove from the game page), before the rescan that is asked for next */
+    static void forgetScanned(String titleId) {
+        if (titleId == null) return;
+        List<LibraryScanner.Title> kept = new ArrayList<>();
+        for (LibraryScanner.Title t : lastTitles) if (!t.titleId.equalsIgnoreCase(titleId)) kept.add(t);
+        lastTitles = kept;
+        Library lib = current;
+        if (lib == null) return;
+        List<LibraryScanner.Title> kept2 = new ArrayList<>();
+        for (LibraryScanner.Title t : lib.titles) if (!t.titleId.equalsIgnoreCase(titleId)) kept2.add(t);
+        lib.titles = kept2;
+        if (lib.box != null && lib.box.isAttachedToWindow()) lib.render();
+    }
+
     private static final List<Runnable> afterScan = new ArrayList<>();
     private boolean rescanQueued;
 

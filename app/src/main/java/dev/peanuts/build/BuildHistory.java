@@ -48,6 +48,8 @@ public final class BuildHistory {
 
         public boolean ready() { return READY.equals(result); }
         public boolean stopped() { return STOPPED.equals(result); }
+        /** The game's own build stopped (not Mods & Cheats): Builds › retry opens its game page (c487) */
+        public boolean ownStopped() { return stopped() && !mods; }
         public boolean cancelled() { return stopped() && BuildListener.CANCELLED.equals(code); }
         /** It stopped at the companion: the game itself is built and plays, without its companion */
         public boolean companionOnly() { return stopped() && stage == COMPANION; }

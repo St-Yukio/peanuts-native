@@ -117,6 +117,11 @@ final class AboutPage {
         names.addView(PUi.text(a, "Peanuts Native", 24, R.color.pn_text, 800));
         String id = dev.peanuts.update.Shown.version(dev.peanuts.app.BuildConfig.NX_PEANUTS_ID);
         if (!id.isEmpty()) PUi.add(names, PUi.text(a, id, 15, R.color.pn_text_2, 600), 2);
+        if (!dev.peanuts.app.BuildConfig.NX_PEANUTS_ID.isEmpty()) {
+            TextView fork = PUi.chip(a, dev.peanuts.app.Prefs.FORK);
+            fork.setTextIsSelectable(true);
+            PUi.add(names, fork, 4, PUi.wrap());
+        }
         top.addView(names, PUi.weight());
         info.addView(top);
         if (buildTag != null && buildTag.length() > 0 && !buildTag.toString().equals(id)) {   // which build this is, to copy into a report (every log starts with it)
@@ -127,6 +132,16 @@ final class AboutPage {
         TextView what = PUi.body(a, "在这台设备上原生游玩你自己的 Switch 游戏。");
         what.setLineSpacing(0, 1.3f);
         PUi.add(info, what, 12);
+        if (!dev.peanuts.app.BuildConfig.NX_PEANUTS_ID.isEmpty()) {
+            StringBuilder sb = new StringBuilder("本版本是 " + dev.peanuts.app.Prefs.FORK + "：在 Peanuts Native 基础上修改（界面与游戏名汉化等），以 GPL-3.0-or-later 授权，与上游作者无关。");
+            if (!dev.peanuts.app.BuildConfig.NX_COMMIT.isEmpty() && !"unknown".equals(dev.peanuts.app.BuildConfig.NX_COMMIT)) {
+                sb.append("本版本对应的源码版本：").append(dev.peanuts.app.BuildConfig.NX_COMMIT).append("。");
+            }
+            sb.append("需要本版本源码的，请通过发布页面提供的联系方式索取。");
+            TextView small = PUi.small(a, sb.toString());
+            small.setLineSpacing(0, 1.3f);
+            PUi.add(info, small, 8);
+        }
         Flow buttons = new Flow(a, PUi.dp(a, 8));
         buttons.addView(PUi.button(a, "检查更新", PUi.Kind.PRIMARY, v -> update.run()));
         buttons.addView(PUi.button(a, "官网", PUi.Kind.TONAL, v -> open(a, AboutData.SITE)));
@@ -378,19 +393,29 @@ final class AboutPage {
                 if (s != null && !list.contains(s) && !close.contains(s)) close.add(s);
             }
         }
-        List<Shown> fresh = new ArrayList<>(), comp = new ArrayList<>();
-        for (Shown s : list) { if (s.any(e -> e.isNew)) fresh.add(s); if (s.any(e -> e.companion)) comp.add(s); }
-        boolean[] has = new boolean[3];   // a filter the catalog has games for: searching, its chip stays with its count, also 0
+        List<Shown> fresh = new ArrayList<>(), comp = new ArrayList<>(), shares = new ArrayList<>(), zhList = new ArrayList<>(), swapList = new ArrayList<>(), otherList = new ArrayList<>(), fanList = new ArrayList<>(), noneList = new ArrayList<>();
+        for (Shown s : list) {
+            if (s.any(e -> e.isNew)) fresh.add(s);
+            if (s.any(e -> e.companion)) comp.add(s);
+            if (s.any(e -> ShareLinks.any(a, e.titleId))) shares.add(s);
+            String zh = zhState(a, s);
+            if ("zh".equals(zh)) zhList.add(s);
+            else if ("swap".equals(zh)) swapList.add(s);
+            else if (dev.peanuts.build.BuildListener.OTHER.equals(zh)) otherList.add(s);
+            else if ("fan".equals(zh)) fanList.add(s);
+            else noneList.add(s);
+        }
+        final List<List<Shown>> filters = java.util.Arrays.asList(list, fresh, comp, shares, zhList, swapList, otherList, fanList, noneList);
+        int[] counts = {list.size(), fresh.size(), comp.size(), shares.size(), zhList.size(), swapList.size(), otherList.size(), fanList.size(), noneList.size()};
+        boolean[] has = new boolean[9];   // a filter the list has games for: searching, its chip stays with its count, also 0
         has[0] = true;
-        for (GameCatalog.Entry g : all) { has[1] |= g.isNew; has[2] |= g.companion; }
-        String app = GameCatalog.appVersion;
-        String[] labels = {"全部", "本版新增 " + app, "含双屏伴侣"};
-        int[] counts = {list.size(), fresh.size(), comp.size()};
+        for (int i = 1; i < 9; i++) has[i] = counts[i] > 0;
+        String[] labels = {"全部", "本版新增 " + GameCatalog.appVersion, "含双屏伴侣", "有网盘", "自带中文", "换区中文", "别区有中文", "民间汉化", "无中文"};
         LinearLayout grid = new LinearLayout(a);
         grid.setOrientation(LinearLayout.VERTICAL);
         Flow chips = new Flow(a, PUi.dp(a, 8));
         List<TextView> chipViews = new ArrayList<>();
-        if (!has[filter]) filter = 0;
+        if (filter < 0 || filter >= labels.length || !has[filter]) filter = 0;
         for (int i = 0; i < labels.length; i++) {
             if (!has[i]) continue;
             int k = i;
@@ -400,7 +425,7 @@ final class AboutPage {
                 filter = k;
                 Haptics.play(v, Haptics.Word.CLICK);
                 for (TextView t : chipViews) styleChip(a, t, ((Integer) t.getTag()) == filter);
-                grid(a, grid, wide, filter == 1 ? fresh : filter == 2 ? comp : list, chipViews);
+                grid(a, grid, wide, filters.get(filter), chipViews);
                 Motion.enterPage(grid, 0);
             });
             chip.setTag(k);
@@ -416,7 +441,7 @@ final class AboutPage {
             PUi.add(box, PUi.body(a, said), 12);
         }
         PUi.add(box, grid, 12);
-        grid(a, grid, wide, filter == 1 ? fresh : filter == 2 ? comp : list, chipViews);
+        grid(a, grid, wide, filters.get(filter), chipViews);
         if (!close.isEmpty()) {
             PUi.add(box, PUi.section(a, "相近的结果"), PUi.SECTION_GAP);
             LinearLayout near = new LinearLayout(a);
@@ -424,6 +449,43 @@ final class AboutPage {
             PUi.add(box, near, 8);
             grid(a, near, wide, close, chipViews);
         }
+    }
+
+    /** The Chinese status of a card: swap wins, then zh, fan, other; none when every release is none */
+    private static String zhState(Activity a, Shown shown) {
+        int best = 4;
+        for (GameCatalog.Entry e : shown.all) {
+            String s = ZhStatus.of(a, e.titleId);
+            if ("swap".equals(s)) return "swap";
+            int rank = "zh".equals(s) ? 0 : "fan".equals(s) ? 1 : dev.peanuts.build.BuildListener.OTHER.equals(s) ? 2 : 3;
+            if (rank < best) best = rank;
+        }
+        return best == 0 ? "zh" : best == 1 ? "fan" : best == 2 ? dev.peanuts.build.BuildListener.OTHER : "none";
+    }
+
+    static String zhBadge(String state) {
+        if ("none".equals(state)) return "无中文";
+        if (dev.peanuts.build.BuildListener.OTHER.equals(state)) return "别区有中文";
+        if ("fan".equals(state)) return "汉化";
+        if ("swap".equals(state)) return "换区中文";
+        return null;
+    }
+
+    static String zhSay(String state) {
+        return "none".equals(state) ? "没有中文" : dev.peanuts.build.BuildListener.OTHER.equals(state) ? "中文在别的区服，本应用还没有适配"
+                : "fan".equals(state) ? "中文靠民间汉化" : "swap".equals(state) ? "换一个区服就有中文" : "";
+    }
+
+    /** A small badge of a card (share, pending verification, Chinese status) */
+    private static TextView badge(Activity a, String text, int color) {
+        TextView t = PUi.text(a, text, 12, color, 600);
+        t.setSingleLine(true);
+        t.setGravity(Gravity.CENTER);
+        t.setIncludeFontPadding(false);
+        t.setBackground(PUi.round(PUi.col(a, R.color.pn_tint), PUi.dp(a, 999), 0, 0));
+        t.setPadding(PUi.dp(a, 6), 0, PUi.dp(a, 6), 0);
+        t.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return t;
     }
 
     private static TextView filterChip(Activity a, String label, int count) {
@@ -594,7 +656,12 @@ final class AboutPage {
             t.setPadding(PUi.dp(a, 8), PUi.dp(a, 2), PUi.dp(a, 8), PUi.dp(a, 2));
             line.addView(t);
         }
+        if (s.any(e -> ShareLinks.any(a, e.titleId))) line.addView(badge(a, "有网盘", R.color.pn_accent));
+        if (s.any(e -> ShareLinks.pending(a, e.titleId))) line.addView(badge(a, "待验证", R.color.pn_danger));
         if (mine != null) line.addView(PUi.status(a, "已在库", R.color.pn_leaf));
+        String zhState = zhState(a, s);
+        String zhBadge = zhBadge(zhState);
+        if (zhBadge != null) line.addView(badge(a, zhBadge, "swap".equals(zhState) ? R.color.pn_leaf : "fan".equals(zhState) ? R.color.pn_accent : R.color.pn_danger));
         if (line.getChildCount() > 0) PUi.add(col, line, 3);
         String why = why(s);
         if (why != null) {
@@ -606,7 +673,7 @@ final class AboutPage {
         card.setBackground(PUi.ripple(a, PUi.round(PUi.col(a, R.color.pn_card), PUi.dp(a, 20), PUi.col(a, R.color.pn_card_stroke), PUi.dp(a, 1))));
         card.setClickable(true);
         card.setFocusable(true);
-        card.setContentDescription(s.name + (why == null ? "" : ", " + why));
+        card.setContentDescription(s.name + (why == null ? "" : ", " + why) + (zhSay(zhState).isEmpty() ? "" : "，" + zhSay(zhState)));
         card.setTag(s.name);   // the letter jump reads it
         card.setOnClickListener(Haptics.on(Haptics.Word.CLICK, v -> GameCatalogPage.open(a, g.titleId)));
         String stated = mine;
@@ -728,6 +795,20 @@ final class AboutPage {
             if (!dev.peanuts.build.ModKits.mods(a, g.titleId).isEmpty()) with.add("Mod 套件");
             if (GameCatalog.facts(g.titleId).cheats) with.add("金手指");
             if (!with.isEmpty()) e.rows.add(new CharSequence[] {"已支持", String.join(", ", with)});
+            if (s.any(x -> ShareLinks.pending(a, x.titleId))) e.rows.add(new CharSequence[] {"网盘资源", "待验证：与已适配版本校验一致，但还没有在真机上完整跑过。"});
+            String zhState = zhState(a, s);
+            if (!"zh".equals(zhState)) {
+                for (GameCatalog.Entry r : s.all) {
+                    if (!zhState.equals(ZhStatus.of(a, r.titleId))) continue;
+                    String[] releases = ZhStatus.releases(a, r.titleId);
+                    e.rows.add(new CharSequence[] {"中文：" + zhSay(zhState) + (releases.length == 0 ? "" : "（" + String.join("、", releases) + "）"), String.valueOf(ZhStatus.note(a, r.titleId))});
+                }
+            } else {
+                for (GameCatalog.Entry r : s.all) {
+                    String note = ZhStatus.note(a, r.titleId);
+                    if (note != null) { e.rows.add(new CharSequence[] {"中文：自带", note}); break; }
+                }
+            }
             List<dev.peanuts.build.KitNotes.Version> h = GameCatalog.history(a, g);
             if (!h.isEmpty() && !h.get(0).notes.isEmpty()) {
                 String d = KitsUi.day(h.get(0).date);

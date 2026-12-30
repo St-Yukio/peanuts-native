@@ -316,7 +316,7 @@ public final class MainActivity extends Activity {
         LinearLayout trailing = dev.peanuts.ui.Library.headerTools(this);
         headerButtons(trailing);
 
-        content.addView(dev.peanuts.ui.Library.homeHeader(Ui.header(this, Ui.badge(this, 44), "Peanuts Native", dev.peanuts.update.Shown.version(Prefs.buildId()), trailing)));   // the build identifier under the title (Prefs.buildId, the part of the overlay's build tag after the app's name), so a screenshot of Home names its build; Settings › About has the full tag   // rebrand; homeHeader: the build line is no focus stop
+        content.addView(dev.peanuts.ui.Library.homeHeader(Ui.header(this, Ui.badge(this, 44), "Peanuts Native", dev.peanuts.update.Shown.version(Prefs.buildLine()), trailing)));   // the build identifier and fork name under the title (Prefs.buildLine), so a screenshot of Home names its build; Settings › About has the full tag   // rebrand; homeHeader: the build line is no focus stop
         dev.peanuts.ui.BottomScreen.home(this, () -> page(true));   // bottom screen (dev.peanuts.ui.BottomScreen)
         Ondevice.attach(this, content, content.getChildCount());   // a game being prepared and its progress (hidden when there is none)
         fixGap(content, Ui.GAP);
@@ -505,6 +505,11 @@ public final class MainActivity extends Activity {
         TextView tag = Ui.chip(this, dev.peanuts.update.Shown.version(Prefs.buildTag(this)));   // which build this is (also the first line of every log)
         tag.setTextIsSelectable(true);
         about.addView(tag, Ui.wrap());
+        if (!BuildConfig.NX_PEANUTS_ID.isEmpty()) {
+            TextView fork = Ui.chip(this, Prefs.FORK);
+            fork.setTextIsSelectable(true);
+            about.addView(fork, Ui.wrap());
+        }
         poppedText = Ui.small(this, poppedLine(Prefs.peanutsPopped(this)));   // the background's bananas pop when tapped (PeanutBackgroundView)
         Ui.add(about, poppedText, 10);
         StringBuilder ids = new StringBuilder();   // the games this build includes, so a player can tell whether it has theirs (Profile.missing points here)
@@ -512,7 +517,13 @@ public final class MainActivity extends Activity {
         String basedOn = !BuildConfig.NX_PEANUTS_ID.isEmpty()   // the fork credits Banana Native and its maker first (a Peanuts build, whatever its -PnxAppId)
                 ? "Peanuts Native 是 moceure 的 Banana Native（GPL-3.0）的分支，后者基于 seedds 的 nxnative。双屏伴侣运行在 Eden Duo 运行时上。LSFG 来自 Eden（GPL-3.0）。ZeroFG by hy300leosquizz and the ZeroFG contributors (Apache-2.0)."
                 : "基于 seedds 的 nxnative。LSFG 来自 Eden（GPL-3.0）。ZeroFG by hy300leosquizz and the ZeroFG contributors (Apache-2.0).";
-        TextView t = Ui.small(this, "本应用内的游戏：" + ids + "\n\n" + basedOn + (BuildConfig.NX_LSFG ? "" : " 未包含 LSFG 构建。") + (BuildConfig.NX_ZEROFG ? "" : " 未包含 ZeroFG 构建。"));   // basedOn above
+        String source = "";
+        if (!BuildConfig.NX_PEANUTS_ID.isEmpty()) {
+            source = "本版本是 " + Prefs.FORK + "：在 Peanuts Native 基础上修改（界面与游戏名汉化等），以 GPL-3.0-or-later 授权，与上游作者无关。";
+            if (!BuildConfig.NX_COMMIT.isEmpty() && !"unknown".equals(BuildConfig.NX_COMMIT)) source = source + "本版本对应的源码版本：" + BuildConfig.NX_COMMIT + "。";
+            source = source + "需要本版本源码的，请通过发布页面提供的联系方式索取。\n\n";
+        }
+        TextView t = Ui.small(this, source + "本应用内的游戏：" + ids + "\n\n" + basedOn + (BuildConfig.NX_LSFG ? "" : " 未包含 LSFG 构建。") + (BuildConfig.NX_ZEROFG ? "" : " 未包含 ZeroFG 构建。"));   // basedOn above
         t.setTextIsSelectable(true);
         Ui.add(about, t, 10);
         refreshSettings();

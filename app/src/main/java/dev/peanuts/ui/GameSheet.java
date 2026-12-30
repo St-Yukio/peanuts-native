@@ -443,6 +443,7 @@ public final class GameSheet {
     private void rows() {
         if (title == null) {
             PUi.add(box, info("这些游戏文件不在你的游戏文件夹里，所以应用无法在这里列出它们。请把它们所在的文件夹加到 设置 › 游戏库 › 文件夹，就能在本页把这个游戏重新构建一次。"), 4);   // a dump's Prepare again, when it has one, is upstream's row below
+            removeCard();
             return;
         }
         if (unknown()) {
@@ -465,6 +466,7 @@ public final class GameSheet {
                     });
                 }
             });
+            removeCard();
             return;
         }
         Library lib = Library.now();
@@ -497,6 +499,53 @@ public final class GameSheet {
         quiet(building, title.base != null && title.base.canReimport());
         // cloud drive shares
         share();
+        removeCard();
+    }
+
+    /** The game's folder in the app's game list, null when it is not listed (a scan temporary entry has one: title.scanTmp) */
+    private String listedGameDir() {
+        String id = titleId == null ? "" : titleId.toUpperCase(Locale.ROOT);
+        for (String[] g : dev.peanuts.app.GamePagePort.games(a)) {
+            String t = g[0];
+            if (t != null && t.equalsIgnoreCase(id) && g[2] != null && !g[2].isEmpty()) return g[2];
+        }
+        return null;
+    }
+
+    /** The Remove card: take the game off the list without deleting any file, save or build (c487) */
+    private void removeCard() {
+        String listed = listedGameDir();
+        boolean scanned = title != null;
+        if (listed == null && !scanned) return;
+        section("移除");
+        LinearLayout card = card();
+        card.addView(PUi.text(a, "从游戏列表移除", 16, R.color.pn_text, 700));
+        PUi.add(card, PUi.small(a, scanned && listed == null
+                ? "这个游戏是扫描文件夹时找到的临时条目。只把它从当前列表移除，不会删除任何文件、存档与构建产物；之后可在游戏库重新扫描或重新添加。"
+                : "只移除列表条目，不删除任何文件、存档与构建产物。之后可在游戏库重新扫描或重新添加。"), 4);
+        PUi.add(card, PUi.button(a, "从游戏列表移除", PUi.Kind.DANGER, Haptics.on(Haptics.Word.CLICK, v -> confirmRemoveFromList())), 12, PUi.wrap());
+        PUi.add(box, card, gap());
+        explain(card, () -> show(start("remove", "warning", "从游戏列表移除", "只移除列表条目，不删除任何文件、存档与构建产物。之后可在游戏库重新扫描或重新添加。", null),
+                keys(new String[] {"A", "从游戏列表移除"}, new String[] {"B", "返回"})));
+    }
+
+    private void confirmRemoveFromList() {
+        final String listed = listedGameDir();
+        PUi.confirmDanger(a, "从游戏列表移除？", "只会把「" + name + "」从游戏列表移除，不会删除任何文件、存档与构建产物。之后可在游戏库重新扫描或重新添加。", "移除", () -> {
+            if (listed != null) dev.peanuts.app.GamePagePort.removeListed(a, titleId, listed);
+            Library.forgetScanned(titleId);
+            Library.rescan(a);
+            Toast.makeText(a, "已从游戏列表移除（文件未删除）", Toast.LENGTH_SHORT).show();
+            dev.peanuts.app.GamePagePort.showHome(a);
+        });
+    }
+
+    /** Pick the game file again for a base that is gone or was not found (c487): the picked file takes this game's place */
+    private void relinkBase() {
+        String pack;
+        if (title != null && title.packDir != null) pack = title.packDir.getPath();
+        else pack = titleId != null ? dev.peanuts.app.AppStorage.pack(a, titleId).getPath() : "";
+        dev.peanuts.app.GamePagePort.relink(a, titleId, name, listedGameDir(), pack);
     }
 
     /** Cloud drive shares for this game (ShareLinks, ShareTable): one card each, with its link, Copy and Open */
@@ -811,11 +860,12 @@ public final class GameSheet {
                 : directNew ? "NSP 或 XCI，直接读取" : (dev.peanuts.build.Compressed.kind(b.file).isEmpty() ? "NSP 或 XCI" : dev.peanuts.build.Compressed.kind(b.file)) + "，已先导入";
         String baseLine = b == null ? "" : baseGone ? (directMissing.isEmpty() ? "已不在原位置" : dev.peanuts.build.NspDirect.missingSummary(directMissing) + " 缺失") : kind;
         View base = fileCard(wide, "game", b != null && (b.isDump() || b.isNup()) && b.version > 0 ? "本体 " + versionText(b.version) : "本体", wide ? baseValue : (b == null ? "未找到" : baseLine),
-                wide ? baseLine : null, baseGone ? R.color.pn_danger : 0, baseName, baseMark, null);
+                wide ? baseLine : null, baseGone ? R.color.pn_danger : 0, baseName, baseMark,
+                b == null || baseGone ? new Object[] {"重新选择文件", Haptics.on(Haptics.Word.TICK, v -> relinkBase())} : null);
         place(row, list, base, 0);
-        explain(base, () -> show(start("base", "game", "本体", b == null ? "未找到本体游戏。文件夹中只有更新或 DLC。"
-                : !directMissing.isEmpty() ? dev.peanuts.build.NspDirect.missingSummary(directMissing) + " 已不再位于应用找到它的位置。请在游玩或重新构建之前，把缺失的原始 NSP/XCI 文件放回原处。"
-                : baseGone ? b.file.getName() + " 已不在应用找到它的位置。请重新扫描，或在「设置 › 游戏库」里重新选择游戏文件夹。"
+        explain(base, () -> show(start("base", "game", "本体", b == null ? "未找到本体游戏。文件夹中只有更新或 DLC。点「重新选择文件」选这个游戏的转储文件夹、.nup/.nsp 文件。"
+                : !directMissing.isEmpty() ? dev.peanuts.build.NspDirect.missingSummary(directMissing) + " 已不再位于应用找到它的位置。请点「重新选择文件」选这个游戏的文件，或把缺失的原始 NSP/XCI 文件放回原处。"
+                : baseGone ? b.file.getName() + " 已不在应用找到它的位置。请点「重新选择文件」选这个游戏的文件，或重新扫描。"
                 : (b.isDirect() ? "直读 NSP/XCI：游戏直接读取你的原始 NSP/XCI 文件，不生成 .nup 副本。请把它们留在原处。"
                 : b.isDump() ? "转储文件夹：构建时原样使用。" : b.plainNsp ? "明文 NSP：构建原样使用这个文件，不做导入。" : b.isNup() ? "用你的游戏文件生成的 .nup：「构建」和「重新构建」会原样使用它，「重新导入」会重新生成。"
                 : directNew ? "NSP 或 XCI：构建会直接读取它，不生成 .nup 副本（「设置 › 游戏库 › 直接加载 NSP / XCI」）。请把原始文件留在原处。"

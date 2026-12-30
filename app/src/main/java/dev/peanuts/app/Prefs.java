@@ -695,6 +695,9 @@ public final class Prefs {
      * tree had changes. The play app adds " · official" when the release key signed the APK, else " · unofficial build" (Signer). The main screen shows it and it
      * is the first line of every game log ("[nxlaunch] build ...").
      */
+    /** The fork's name, shown beside the build in Home, About, every game log and the sign-in report */
+    public static final String FORK = "yukio版";
+
     static String buildTag(Context ctx) { return Signer.tag(buildTag(), false, signers(ctx)); }
 
     private static String[] signers;
@@ -723,8 +726,14 @@ public final class Prefs {
         return Signer.buildId(false, BuildConfig.VERSION_NAME, BuildConfig.NX_COMMIT, BuildConfig.NX_DIRTY, BuildConfig.NX_BRANCH);
     }
 
+    /** The Home header's version line: the build identifier and the fork's name ("peanuts-native-0.2.3 · yukio版") */
+    static String buildLine() {
+        if (BuildConfig.NX_PEANUTS_ID.isEmpty()) return buildId();
+        return buildId() + " · " + FORK;
+    }
+
     private static String buildTag() {
-        if (!BuildConfig.NX_PEANUTS_ID.isEmpty()) return BuildConfig.NX_PEANUTS_ID;   // the identifier is the whole tag (it names the app)
+        if (!BuildConfig.NX_PEANUTS_ID.isEmpty()) return BuildConfig.NX_PEANUTS_ID + " · " + FORK;   // the identifier is the whole tag (it names the app)
         return Signer.buildTag(false, buildId());
     }
 

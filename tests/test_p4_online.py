@@ -42,13 +42,21 @@ class Assets(unittest.TestCase):
 
 class Wiring(unittest.TestCase):
     def test_share_sources(self):
+        # c487: the share table is bundled (assets/quark.json) and no longer refreshed from the network
         remote = (JAVA / 'ui/ShareRemote.java').read_text(encoding='utf-8')
-        self.assertIn('notEatOranges/peanuts-native/share-links/links.json', remote)
-        self.assertIn('testingcf.jsdelivr.net/gh/notEatOranges/peanuts-native@share-links/links.json', remote)
+        self.assertNotIn('notEatOranges', remote)
+        self.assertNotIn('jsdelivr', remote)
+        self.assertIn('Collections.emptyList()', remote)
         links = (JAVA / 'ui/ShareLinks.java').read_text(encoding='utf-8')
-        self.assertIn('"share-links.json"', links)
+        self.assertNotIn('share-links.json', links)
+        self.assertNotIn('HttpsURLConnection', links)
+        self.assertNotIn('ShareRemote.urls', links)
         self.assertIn('"quark.json"', links)
         self.assertIn('CheatReport.RAW', links)
+        self.assertIn('ZhStatus.noChinese', links)
+        table = (JAVA / 'ui/ShareTable.java').read_text(encoding='utf-8')
+        self.assertIn('chineseStandIn', table)
+        self.assertIn('chineseReleases', table)
 
     def test_online_cheats_and_mods_entries(self):
         page = (JAVA / 'mods/CheatsPage.java').read_text(encoding='utf-8')

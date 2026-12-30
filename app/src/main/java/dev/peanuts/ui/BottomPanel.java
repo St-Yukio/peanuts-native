@@ -292,6 +292,9 @@ public final class BottomPanel extends Presentation {
             TextView v = PUi.text(c, id, 13, R.color.pn_text_2, 600);
             v.setGravity(Gravity.CENTER);
             PUi.add(col, v, 4, PUi.wrap());
+            TextView fork = PUi.text(c, dev.peanuts.app.Prefs.FORK, 13, R.color.pn_text_2, 600);
+            fork.setGravity(Gravity.CENTER);
+            PUi.add(col, fork, 4, PUi.wrap());
         }
         return col;
     }

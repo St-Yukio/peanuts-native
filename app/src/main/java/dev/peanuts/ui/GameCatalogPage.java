@@ -202,6 +202,7 @@ public final class GameCatalogPage extends Activity {
             PUi.add(column, button, 14, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, PUi.dp(this, 48)));
             root.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         }
+        zhNote(column);
         regions(column);
         sections(column, wide);
         frame.addView(root, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -321,6 +322,36 @@ public final class GameCatalogPage extends Activity {
     }
 
     // ---- The sections
+
+    /** Official Chinese status (ZhStatus): a sentence in a tinted card, and the other regions with Chinese when there are any */
+    private void zhNote(LinearLayout column) {
+        String of = ZhStatus.of(this, game.titleId);
+        String note = ZhStatus.note(this, game.titleId);
+        String[] releases = ZhStatus.releases(this, game.titleId);
+        if ("zh".equals(of) && note == null) return;
+        boolean isZh = "zh".equals(of), isFan = "fan".equals(of), isSwap = "swap".equals(of), isOther = "other".equals(of);
+        int fill = isZh || isSwap ? R.color.pn_tint : isFan ? R.color.pn_warn_tint : R.color.pn_danger_tint;
+        LinearLayout inner = PUi.inner(this, fill);
+        String head = isZh ? "中文：这个版本自带" : isSwap ? "中文：换一个区服就有（本应用已支持）"
+                : isOther ? "中文：在别的区服，本应用还没有适配" : isFan ? "中文：靠民间汉化" : "中文：没有";
+        inner.addView(PUi.text(this, head, 15, R.color.pn_text, 700));
+        if (note != null) PUi.add(inner, PUi.body(this, note), 4);
+        PUi.add(column, inner, 12);
+        if (releases.length == 0) return;
+        Section s = new Section(isSwap ? "有官方中文的区服（本应用已支持）" : "有官方中文的区服（本应用还没有适配）");
+        for (String rid : releases) {
+            GameCatalog.Entry e = GameCatalog.of(this, rid);
+            String versions = e == null ? "" : e.versionsLine();
+            String line = "Title ID " + rid + (isSwap
+                    ? (e == null ? "。这个区服靠本页这个版本构建，把它的游戏文件交给本应用即可。" : "。在 设置 › 关于 › 游戏 里搜这个Title ID 就是它。")
+                    : "。本应用还没有它的构建档案。");
+            s.row(GameNames.catalog(rid, rid) + (versions.isEmpty() ? "" : " " + versions), line);
+        }
+        PUi.add(column, PUi.section(this, s.label), PUi.SECTION_GAP);
+        s.card = card(s);
+        PUi.add(column, s.card, 8);
+        sections.add(s);
+    }
 
     /** Other regional releases of this game: region tag, versions this app builds and title ID */
     private void regions(LinearLayout column) {

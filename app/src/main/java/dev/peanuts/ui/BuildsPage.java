@@ -73,15 +73,24 @@ public final class BuildsPage {
 
     /** The Builds page in Home's place: Now, or History when this game's last build stopped; the focus on this game (null: the first) */
     public static void open(Activity a, String titleId) {
+        BuildHistory.Record last = (titleId == null || BuildPipeline.queued(titleId) != null || runs(titleId)) ? null : BuildPipeline.history(a).last(titleId);
+        if (last != null && last.ownStopped() && pageHere(a, titleId)) {   // its own build stopped: Retry goes to its game page (c487)
+            GameSheet.open(a, titleId);
+            return;
+        }
         open = true;
         focusOn = titleId;
         tab = NOW;
-        if (titleId != null && BuildPipeline.queued(titleId) == null && !runs(titleId)) {
-            BuildHistory.Record r = BuildPipeline.history(a).last(titleId);
-            if (r != null) tab = HISTORY;
-        }
+        if (last != null) tab = HISTORY;
         expanded = null;
         dev.peanuts.app.GamePagePort.showHome(a);
+    }
+
+    /** Whether the game has a page to open for a retry: in the scan, or on the game list */
+    private static boolean pageHere(Activity a, String titleId) {
+        if (Library.scannedGame(titleId) != null) return true;
+        for (String[] g : dev.peanuts.app.GamePagePort.games(a)) if (titleId.equalsIgnoreCase(g[0])) return true;
+        return false;
     }
 
     /** A build's notification opened the app (BuildPipeline.OPEN_BUILDS): the Builds page at its tab (MainActivity.fromIntent's hook) */

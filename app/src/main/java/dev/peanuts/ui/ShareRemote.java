@@ -1,90 +1,54 @@
 package dev.peanuts.ui;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.regex.Pattern;
 
+/** Validates a share link table (c487: kept for tests; the app reads only the bundled quark.json, so urls() is empty) */
 final class ShareRemote {
-    static final String BRANCH = "share-links";
-    static final String PATH = "links.json";
-    private static final String RAW = "https://raw.githubusercontent.com/notEatOranges/peanuts-native/share-links/links.json";
-    static final String REPO = "notEatOranges/peanuts-native";
-    private static final String[] JSD = {"https://fastly.jsdelivr.net/gh/notEatOranges/peanuts-native@share-links/links.json", "https://testingcf.jsdelivr.net/gh/notEatOranges/peanuts-native@share-links/links.json", "https://gcore.jsdelivr.net/gh/notEatOranges/peanuts-native@share-links/links.json", "https://jsd.onmicrosoft.cn/gh/notEatOranges/peanuts-native@share-links/links.json"};
     static final Pattern QUARK = Pattern.compile("^https://pan\\.quark\\.cn/s/[0-9a-z]{12}$");
     static final Pattern P115 = Pattern.compile("^https://115cdn\\.com/s/[0-9a-z]+\\?password=[0-9a-z]{4}$");
 
-    private ShareRemote() {
+    private ShareRemote() {}
+
+    static List<String> urls() { return Collections.emptyList(); }
+
+    static boolean wellFormed(String url) {
+        return url != null && (QUARK.matcher(url).matches() || P115.matcher(url).matches());
     }
 
-    static List<String> urls() {
-        String[] strArr = JSD;
-        ArrayList arrayList = new ArrayList(strArr.length + 1);
-        arrayList.add(RAW);
-        Collections.addAll(arrayList, strArr);
-        return Collections.unmodifiableList(arrayList);
-    }
-
-    static boolean wellFormed(String str) {
-        if (str != null) {
-            return QUARK.matcher(str).matches() || P115.matcher(str).matches();
-        }
-        return false;
-    }
-
-    static boolean acceptable(ShareTable shareTable, ShareTable shareTable2) {
-        if (shareTable == null || shareTable.count() == 0) {
-            return false;
-        }
-        int iCount = shareTable2 == null ? 0 : shareTable2.count();
-        if (iCount > 0 && shareTable.count() * 5 < iCount * 4) {
-            return false;
-        }
-        for (String str : shareTable.rows()) {
-            Iterator<String> it = shareTable.drives(str).iterator();
-            while (it.hasNext()) {
-                if (!wellFormed(shareTable.of(str, it.next()))) {
-                    return false;
-                }
-            }
-            if (shareTable.pending(str) && shareTable.drives(str).isEmpty()) {
-                return false;
-            }
+    static boolean acceptable(ShareTable table, ShareTable before) {
+        if (table == null || table.count() == 0) return false;
+        int had = before == null ? 0 : before.count();
+        if (had > 0 && table.count() * 5 < had * 4) return false;
+        for (String titleId : table.rows()) {
+            Iterator<String> it = table.drives(titleId).iterator();
+            while (it.hasNext()) if (!wellFormed(table.of(titleId, it.next()))) return false;
+            if (table.pending(titleId) && table.drives(titleId).isEmpty()) return false;
         }
         return true;
     }
 
-    static ShareTable parse(String str, ShareTable.Json json, ShareTable shareTable) {
-        if (str != null && !str.isEmpty()) {
+    static ShareTable parse(String text, ShareTable.Json json, ShareTable before) {
+        if (text != null && !text.isEmpty()) {
             try {
-                ShareTable shareTable2 = ShareTable.parse(str, json);
-                if (acceptable(shareTable2, shareTable)) {
-                    return shareTable2;
-                }
-            } catch (ShareTable.Bad | RuntimeException unused) {
+                ShareTable table = ShareTable.parse(text, json);
+                if (acceptable(table, before)) return table;
+            } catch (ShareTable.Bad | RuntimeException ignored) {
+                // not a usable table
             }
         }
         return null;
     }
 
-    static boolean same(ShareTable shareTable, ShareTable shareTable2) {
-        if (shareTable == shareTable2) {
-            return true;
-        }
-        if (shareTable == null || shareTable2 == null || shareTable.count() != shareTable2.count() || !shareTable.pendingRows().equals(shareTable2.pendingRows())) {
-            return false;
-        }
-        for (String str : shareTable.rows()) {
-            List<String> listDrives = shareTable.drives(str);
-            if (!listDrives.equals(shareTable2.drives(str))) {
-                return false;
-            }
-            for (String str2 : listDrives) {
-                if (!shareTable.of(str, str2).equals(shareTable2.of(str, str2))) {
-                    return false;
-                }
-            }
+    static boolean same(ShareTable a, ShareTable b) {
+        if (a == b) return true;
+        if (a == null || b == null || a.count() != b.count() || !a.pendingRows().equals(b.pendingRows())) return false;
+        for (String titleId : a.rows()) {
+            List<String> drives = a.drives(titleId);
+            if (!drives.equals(b.drives(titleId))) return false;
+            for (String drive : drives) if (!a.of(titleId, drive).equals(b.of(titleId, drive))) return false;
         }
         return true;
     }

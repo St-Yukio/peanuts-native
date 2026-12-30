@@ -234,6 +234,25 @@ public final class RegionalResolver {
         return VERIFIED.get(titleId.toUpperCase(Locale.ROOT));
     }
 
+    /** Whether a row of the regional title table is a Nintendo Switch 2 Edition (not a release of its own) */
+    public static boolean switch2Edition(String[] row) {
+        if (row == null) return false;
+        for (String s : row) if (s != null && s.toLowerCase(Locale.ROOT).contains("nintendo switch 2 edition")) return true;
+        return false;
+    }
+
+    /** Regional title IDs with a Chinese name in the regional table (not Switch 2 Editions): releases playable with Chinese */
+    public static Set<String> chineseReleases(Map<String, String[]> rows) {
+        Set<String> out = new HashSet<>();
+        if (rows != null) for (Map.Entry<String, String[]> e : rows.entrySet()) {
+            String[] v = e.getValue();
+            if (v != null && v.length > 0 && !v[0].trim().isEmpty() && !switch2Edition(v)) out.add(e.getKey().toUpperCase(Locale.ROOT));
+        }
+        return out;
+    }
+
+    public static Set<String> chineseReleases(Context context) { return chineseReleases(tsvRows(context)); }
+
     public static String resolveForScan(Context context, String titleId, Collection<String> names, Collection<Long> versions, Collection<ProfileEntry> profiles) {
         ScanHit hit = resolveScan(context, titleId, names, versions, profiles, null);
         return hit == null ? null : hit.profileTid;

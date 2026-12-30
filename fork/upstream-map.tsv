@@ -593,3 +593,23 @@ packer/vk_android_delta.py	0043	tools	low	0	c487 utf-8
 packer/vk_android_upgrade.py	0043	tools	low	0	c487 utf-8
 packer/docs_patches.py	0043	tools	low	0	c487 Snowdrop ledger update
 app/src/main/assets/covers/	0043	data	low	0	c487 compressed covers
+app/src/main/assets/zh-status.tsv	0044	data	low	0	c487 Chinese status table (71 rows)
+app/src/main/java/dev/peanuts/ui/ZhStatus.java	0044	ui	low	0	new-file-or-untouched (Chinese status parse/lookup)
+app/src/main/java/dev/peanuts/ui/AboutPage.java	0044	ui-strings	high	0	c487 zh filters/badges/source note
+app/src/main/java/dev/peanuts/ui/GameCatalogPage.java	0044	ui-strings	med	0	c487 zhNote section
+app/src/main/java/dev/peanuts/ui/GameSheet.java	0044	ui-strings	med	0	c487 remove from list / repick base
+app/src/main/java/dev/peanuts/app/GamePagePort.java	0044	ui	med	0	c487 relink helper
+app/src/main/java/dev/peanuts/ui/Library.java	0044	ui	med	0	c487 forgetScanned
+app/src/main/java/dev/peanuts/ui/BuildsPage.java	0044	ui	med	0	c487 retry opens game page
+app/src/main/java/dev/peanuts/build/BuildHistory.java	0044	build	low	0	c487 ownStopped
+app/src/main/java/dev/peanuts/build/RegionalResolver.java	0044	build	med	0	chineseReleases/switch2Edition
+app/src/main/java/dev/peanuts/ui/ShareLinks.java	0044	ui	med	0	c487 bundled-only share table + chinese stand-in
+app/src/main/java/dev/peanuts/ui/ShareTable.java	0044	ui	med	0	c487 chinese stand-in rule
+app/src/main/java/dev/peanuts/ui/ShareRemote.java	0044	ui	low	0	c487 urls() empty (validation kept)
+app/src/main/java/dev/peanuts/app/Prefs.java	0044	ui-strings	low	0	yukio label FORK/buildLine
+app/src/main/java/dev/peanuts/app/MainActivity.java	0044	ui-strings	med	0	home version line + source note
+app/src/main/java/dev/peanuts/ui/BottomPanel.java	0044	ui-strings	low	0	logo page fork label
+app/src/jvmtest/java/dev/peanuts/ui/ShareTableJvmTest.java	0044	tests	low	0	new-file-or-untouched
+tests/test_zh_status.py	0044	tests	low	0	new-file-or-untouched
+tests/test_c487_batch2.py	0044	tests	low	0	new-file-or-untouched
+tests/test_p4_online.py	0044	tests	low	0	share source assertions updated
