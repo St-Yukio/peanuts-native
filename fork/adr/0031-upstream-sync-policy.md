@@ -31,6 +31,7 @@ v0.2.3-1（cd676cc6d68df43675f784ad2942ad8f6ce42a57）；当前 `main` 已同步
 
 ## 同步记录
 - 2026-12-27：`main`（上游 `075173975` / v0.2.3-2）以 `--no-ff` 合入 `mod/p5-build`，无冲突；带入 6 个文件（`CONTRIBUTORS.md`/`release/contributors.tsv` 署名，`release/games.tsv`/`release/games.json`/`app/src/main/res/raw/peanuts_games.json`/`peanuts-docs/players/supported-games.md` 将《Donkey Kong Country: Tropical Freeze》`0100C1F0051B6000` 的 `companion` 标为 `yes`）；`scripts/games_catalog.py` 校验 205 游戏一致。`mod/p1-zh` 尚未合并。
+- 2026-12-30：`main` 快进到上游 `a6bf0d89b`（3 个目录/游戏表更新提交），以 `--no-ff` 合入 `mod/ubwc-advanced-row`；唯一冲突 `peanuts-docs/players/supported-games.md` 按上游新值保留《Rhythm Heaven Groove》/《Unicorn Overlord》`companion=Yes`，并保留我方 P5-2 新增的亚版行（Sangokushi 14 Asia `0100CD4012DCA000`、Unicorn Overlord (Asian release) `010054B01AD92000`）；`scripts/games_catalog.py --check` 通过。
 
 ## 相关提交
 - 本提交：`docs: upstream sync and branch policy (ADR 0031)`
